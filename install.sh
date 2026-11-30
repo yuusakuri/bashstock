@@ -51,7 +51,10 @@ _bashstock() {
   local _bashstock_changes='' _bashstock_status=0
   _bashstock_changes="$(mktemp "${TMPDIR:-/tmp}/bashstock.XXXXXX")" || return 73
   {
-    BASHSTOCK_CALLER_PID=$$ bash -c 'source "$1" && _bashstock.run-for-zsh "${@:2}"' \
+    # A library installed with --version from an earlier release has no
+    # runner, so its functions run without applying changes, as before.
+    BASHSTOCK_CALLER_PID=$$ bash -c 'source "$1" || exit
+      if declare -F _bashstock.run-for-zsh >/dev/null; then _bashstock.run-for-zsh "${@:2}"; else "${@:3}"; fi' \
       bashstock "${_bashstock_file}" "${_bashstock_changes}" "$@"
     _bashstock_status=$?
     source "${_bashstock_changes}"

@@ -85,28 +85,30 @@ _bashstock.dispatch-root() {
 # @internal
 _bashstock.run-for-zsh() {
   [[ "$#" -ge 2 ]] || return 64
-  local __bashstock_file="$1" __bashstock_before='' __bashstock_names='' __bashstock_after=''
-  local __bashstock_directory="${PWD}" __bashstock_status=0 __bashstock_name=''
+  # The state taken before the command is readonly, so a variable the command
+  # sets, such as one from a dotenv file, cannot redirect or alter the report.
+  local -r __bashstock_file="$1" __bashstock_directory="${PWD}"
+  local -r __bashstock_before="$(export -p)" __bashstock_names="$(compgen -e)"
+  local __bashstock_after='' __bashstock_status=0 __bashstock_name=''
   shift
-  __bashstock_before="$(export -p)"
-  __bashstock_names="$(compgen -e)"
   "$@"
   __bashstock_status="$?"
   __bashstock_after="$(compgen -e)"
   {
-    # Only names that Bash itself maintains are left out.
-    for __bashstock_name in ${__bashstock_after}; do
+    # Names are read one per line, whatever IFS the command left. Only names
+    # that Bash itself maintains and this function's own are left out.
+    while IFS= read -r __bashstock_name; do
       case "${__bashstock_name}" in
-        _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID) continue ;;
+        '' | _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID | __bashstock_*) continue ;;
       esac
       [[ $'\n'"${__bashstock_before}"$'\n' != *$'\n'"$(declare -p "${__bashstock_name}")"$'\n'* ]] ||
         continue
       printf 'export %s=%q\n' "${__bashstock_name}" "${!__bashstock_name}"
-    done
-    for __bashstock_name in ${__bashstock_names}; do
-      [[ $'\n'"${__bashstock_after}"$'\n' == *$'\n'"${__bashstock_name}"$'\n'* ]] ||
+    done <<<"${__bashstock_after}"
+    while IFS= read -r __bashstock_name; do
+      [[ -z "${__bashstock_name}" || $'\n'"${__bashstock_after}"$'\n' == *$'\n'"${__bashstock_name}"$'\n'* ]] ||
         printf 'unset %s\n' "${__bashstock_name}"
-    done
+    done <<<"${__bashstock_names}"
     [[ "${PWD}" == "${__bashstock_directory}" ]] || printf 'builtin cd -- %q\n' "${PWD}"
   } >"${__bashstock_file}" || return 74
   return "${__bashstock_status}"
