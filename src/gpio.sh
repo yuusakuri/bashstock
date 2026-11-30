@@ -16,7 +16,7 @@
 # @example
 #   gpio.chip.list
 gpio.chip.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _docker.run-command gpiodetect
 }
 
@@ -31,7 +31,7 @@ gpio.chip.list() {
 # @example
 #   gpio.line.list gpiochip0
 gpio.line.list() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local arguments=()
   [[ -z "${1:-}" ]] || arguments+=("$1")
   _docker.run-command gpioinfo "${arguments[@]}"

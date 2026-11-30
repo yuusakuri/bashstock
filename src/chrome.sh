@@ -16,7 +16,7 @@
 # @example
 #   chrome.profile.export-bookmarks "${HOME}/.config/google-chrome/Default" backup/bookmarks.json
 chrome.profile.export-bookmarks() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" && ! -L "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
   local output=''
   if [[ "$#" -eq 2 ]]; then output="$2"; else output='./bookmarks.json'; fi
   [[ -f "$1/Bookmarks" && ! -L "$1/Bookmarks" ]] || return 66
@@ -34,7 +34,7 @@ chrome.profile.export-bookmarks() {
 # @example
 #   chrome.profile.export-preferences "${HOME}/.config/google-chrome/Profile 1"
 chrome.profile.export-preferences() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" && ! -L "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
   local output=''
   if [[ "$#" -eq 2 ]]; then output="$2"; else output='./preferences.json'; fi
   [[ -f "$1/Preferences" && ! -L "$1/Preferences" ]] || return 66
@@ -53,7 +53,7 @@ chrome.profile.export-preferences() {
 # @example
 #   chrome.profile.email "${HOME}/.config/google-chrome/Default"
 chrome.profile.email() {
-  [[ "$#" -eq 1 && -d "$1" && -f "$1/Preferences" && ! -L "$1/Preferences" ]] || return 64
+  [[ "$#" -eq 1 && -d "$1" && -f "$1/Preferences" && ! -L "$1/Preferences" ]] || { _arg.invalid; return 64; }
   command -v jq >/dev/null 2>&1 || return 69
   local email=''
   email="$(jq -r '.. | objects | (.email? // .user_name? // empty) | select(type == "string")' "$1/Preferences" 2>/dev/null | head -n 1)" || return 74
@@ -73,7 +73,7 @@ chrome.profile.email() {
 # @example
 #   chrome.profile.find-by-email developer@example.com
 chrome.profile.find-by-email() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local email="$1" root='' path=''
   if [[ "$#" -eq 2 ]]; then root="$2"; elif [[ "$(system.operating-system)" == darwin ]]; then root="$HOME/Library/Application Support/Google/Chrome"; else root="$HOME/.config/google-chrome"; fi
   [[ -d "$root" ]] || return 66
@@ -104,7 +104,7 @@ chrome.profile.find-by-email() {
 # @example
 #   chrome.profile.export-user-data-by-email alice@example.com "${HOME}/chrome-backup"
 chrome.profile.export-user-data-by-email() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local output="${2:-.}" profiles='' profile='' name='' status=0
   profiles="$(chrome.profile.find-by-email "$1")" || return "$?"
   [[ -n "${profiles}" ]] || return 1
@@ -150,7 +150,7 @@ gpgkey=https://dl.google.com/linux/linux_signing_key.pub
 # @example
 #   chrome.versions | tail -n 1
 chrome.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -185,7 +185,7 @@ chrome.versions() {
 # @example
 #   chrome.install
 chrome.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

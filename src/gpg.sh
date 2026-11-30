@@ -15,7 +15,7 @@
 # @exitcode other The status of gpg.
 # @example
 #   gpg.decrypt secrets.env.gpg > .env
-gpg.decrypt() { [[ "$#" -eq 1 && -f "$1" ]] || return 64; _docker.run-command gpg --decrypt "$1"; }
+gpg.decrypt() { [[ "$#" -eq 1 && -f "$1" ]] || { _arg.invalid; return 64; }; _docker.run-command gpg --decrypt "$1"; }
 
 # @description Write a public GPG key in ASCII armor.
 #
@@ -29,7 +29,7 @@ gpg.decrypt() { [[ "$#" -eq 1 && -f "$1" ]] || return 64; _docker.run-command gp
 # @example
 #   gpg.public-key.armor > public.asc
 gpg.public-key.armor() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local fingerprint="${1:-}" fingerprints=''
   command.require gpg || return "$?"
   if [[ -z "${fingerprint}" ]]; then
@@ -50,7 +50,7 @@ gpg.public-key.armor() {
 # @example
 #   gpg.secret-key.fingerprints
 gpg.secret-key.fingerprints() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require gpg || return "$?"
   local listing='' fingerprints=''
   listing="$(gpg --batch --list-secret-keys --with-colons 2>/dev/null)" || return 1
@@ -70,7 +70,7 @@ gpg.secret-key.fingerprints() {
 # @exitcode other The status of gpg.
 # @example
 #   gpg.secret-key.list
-gpg.secret-key.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command gpg --list-secret-keys; }
+gpg.secret-key.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command gpg --list-secret-keys; }
 
 # @description Create a GPG key and use it for pass, Git credentials, and Git commit signing.
 #
@@ -159,24 +159,24 @@ gpg.key.generate() {
         ;;
     esac
   done
-  ( [[ "${usage}" =~ ^(sign|cert|auth)(,(sign|cert|auth))*$ ]] ) || return 64
+  ( [[ "${usage}" =~ ^(sign|cert|auth)(,(sign|cert|auth))*$ ]] ) || { _arg.invalid; return 64; }
   arg.one-of --algorithm "${algorithm}" ed25519 rsa3072 rsa4096 || return "$?"
-  ( [[ "${expires}" =~ ^(0|[1-9][0-9]*[dwmy]?)$ ]] ) || return 64
-  ( [[ -z "${passphrase_fd}" || "${passphrase_fd}" =~ ^[0-9]+$ ]] ) || return 64
-  [[ "${pinentry}" == 'false' || -z "${passphrase_fd}" ]] || return 64
+  ( [[ "${expires}" =~ ^(0|[1-9][0-9]*[dwmy]?)$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ -z "${passphrase_fd}" || "${passphrase_fd}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "${pinentry}" == 'false' || -z "${passphrase_fd}" ]] || { _arg.invalid; return 64; }
   command.require gpg || return "$?"
   if [[ -z "${user_id}" ]]; then
     local name='' email=''
     name="$(git config --get user.name 2>/dev/null)"
     email="$(git config --get user.email 2>/dev/null)"
-    [[ -n "${name}" && -n "${email}" ]] || return 64
+    [[ -n "${name}" && -n "${email}" ]] || { _arg.invalid; return 64; }
     user_id="${name} <${email}>"
   fi
   # A control character such as a newline would add a directive, for example
   # %no-protection, to the GnuPG parameter file.
-  [[ "${user_id}" != *[[:cntrl:]]* ]] || return 64
+  [[ "${user_id}" != *[[:cntrl:]]* ]] || { _arg.invalid; return 64; }
   local user_id_pattern='^([^<>]+) <([^<>@[:space:]]+@[^<>[:space:]]+)>$'
-  ( [[ "${user_id}" =~ ${user_id_pattern} ]] ) || return 64
+  ( [[ "${user_id}" =~ ${user_id_pattern} ]] ) || { _arg.invalid; return 64; }
   # The name and the address hold no < or >, so the first " <" separates them.
   local real_name="${user_id%% <*}" email_address="${user_id#* <}" parameters='' directory='' status=0
   email_address="${email_address%>}"

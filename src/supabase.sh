@@ -16,7 +16,7 @@
 # @example
 #   supabase.versions | tail -n 1
 supabase.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
@@ -38,7 +38,7 @@ supabase.versions() {
 #   supabase.install
 #   supabase --version
 supabase.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform='' architecture='' url=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

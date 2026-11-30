@@ -15,7 +15,7 @@
 # @example
 #   gimp.versions
 gimp.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
@@ -36,7 +36,7 @@ gimp.versions() {
 # @example
 #   gimp.install '' official
 gimp.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
@@ -93,7 +93,7 @@ _gimp.gmic.official-entries() {
 # @example
 #   gimp.gmic.versions official
 gimp.gmic.versions() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local source="${1:-os}" package='' official_entries=''
   case "${source}" in
     os)
@@ -104,7 +104,7 @@ gimp.gmic.versions() {
       official_entries="$(_gimp.gmic.official-entries)" || return "$?"
       printf '%s\n' "${official_entries}" | cut -f 1 | _package.sort-versions
       ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
 }
 
@@ -127,7 +127,7 @@ gimp.gmic.versions() {
 # @example
 #   gimp.gmic.install '' official
 gimp.gmic.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" package='' versions='' official_entries='' url=''
   case "${source}" in
     os)
@@ -150,6 +150,6 @@ gimp.gmic.install() {
       url="$(printf '%s\n' "${official_entries}" | awk -F '\t' -v version="${version}" '$1 == version {print $2; exit}')"
       apt.deb.install-from-url "${url}"
       ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
 }

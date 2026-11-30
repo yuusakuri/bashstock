@@ -18,7 +18,7 @@
 # @arg $2 string Python script.
 # @arg $@ string Arguments of the script.
 python.run() {
-  [[ "$#" -ge 2 && "$1" == '-c' ]] || return 64
+  [[ "$#" -ge 2 && "$1" == '-c' ]] || { _arg.invalid; return 64; }
   local interpreter=''
   interpreter="$(type -P python3)" || return 69
   [[ -n "${interpreter}" ]] || return 69

@@ -18,7 +18,7 @@
 # @example
 #   ls "$(android.sdk.directory)/platforms"
 android.sdk.directory() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   if [[ -n "${ANDROID_HOME:-}" && -n "${ANDROID_SDK_ROOT:-}" &&
     "${ANDROID_HOME}" != "${ANDROID_SDK_ROOT}" ]]; then
     _console.write-error 'ANDROID_HOME and ANDROID_SDK_ROOT identify different SDKs.'
@@ -74,9 +74,9 @@ _android.cli-command() {
 #   android.cli.install
 #   android --version
 android.cli.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" artifact='' temporary='' actual='' path=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   artifact="$(_android.cli-artifact)" || return "$?"
   temporary="$(_package.temporary-directory)" || return "$?"
   if [[ -n "${version}" ]]; then path="${version}"; else path='latest'; fi
@@ -101,6 +101,7 @@ android.cli.install() {
 #
 # @arg $1 string Optional absolute SDK directory. Defaults to android.sdk.directory.
 # @arg $2 string Optional complete Android CLI version. Defaults to the latest.
+# @stderr A message when ANDROID_HOME or ANDROID_SDK_ROOT identifies a different SDK.
 # @exitcode 0 The SDK directory and CLI are ready.
 # @exitcode 64 The directory is not absolute or differs from ANDROID_HOME or ANDROID_SDK_ROOT.
 # @exitcode 69 The Android CLI is unavailable for this OS and CPU.
@@ -108,13 +109,19 @@ android.cli.install() {
 # @example
 #   android.sdk.install "${HOME}/Android/Sdk"
 android.sdk.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory='' selected=''
   selected="$(android.sdk.directory)" || return "$?"
   directory="${1:-${selected}}"
-  [[ -n "${directory}" && "${directory}" == /* ]] || return 64
-  if [[ -n "${ANDROID_HOME:-}" && "${ANDROID_HOME}" != "${directory}" ]]; then return 64; fi
-  if [[ -n "${ANDROID_SDK_ROOT:-}" && "${ANDROID_SDK_ROOT}" != "${directory}" ]]; then return 64; fi
+  [[ -n "${directory}" && "${directory}" == /* ]] || { _arg.invalid; return 64; }
+  if [[ -n "${ANDROID_HOME:-}" && "${ANDROID_HOME}" != "${directory}" ]]; then
+    _console.write-error "ANDROID_HOME identifies a different SDK: ${ANDROID_HOME}"
+    return 64
+  fi
+  if [[ -n "${ANDROID_SDK_ROOT:-}" && "${ANDROID_SDK_ROOT}" != "${directory}" ]]; then
+    _console.write-error "ANDROID_SDK_ROOT identifies a different SDK: ${ANDROID_SDK_ROOT}"
+    return 64
+  fi
   android.cli.install "${2:-}" || return "$?"
   mkdir -p -- "${directory}" || return 74
   env.set-variable ANDROID_HOME "${directory}"
@@ -156,7 +163,7 @@ _android.sdk-install() {
 #   android.platform-tools.install
 #   adb devices
 android.platform-tools.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _android.sdk-install platform-tools "${1:-}" || return "$?"
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
@@ -176,7 +183,7 @@ android.platform-tools.install() {
 # @example
 #   android.sdk-platform.install 35
 android.sdk-platform.install() {
-  ( [[ "$#" -ge 1 && "$#" -le 2 && "$1" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -ge 1 && "$#" -le 2 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   _android.sdk-install "platforms/android-$1" "${2:-}" || return "$?"
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
@@ -195,9 +202,9 @@ android.sdk-platform.install() {
 #   android.build-tools.install 35.0.0
 #   aapt2 version
 android.build-tools.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" directory=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   [[ -n "${version}" ]] || version="$(android.build-tools.latest-version)" || return "$?"
   _android.sdk-install "build-tools/${version}" "${2:-}" || return "$?"
   directory="$(android.sdk.directory)" || return "$?"
@@ -220,7 +227,7 @@ android.build-tools.install() {
 # @example
 #   android.emulator.install
 android.emulator.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform='' directory=''
   _android.cli-artifact >/dev/null || return "$?"
   platform="$(_package.platform)" || return "$?"
@@ -257,7 +264,7 @@ android.emulator.install() {
 #   android.command-line-tools.install
 #   avdmanager list device -c
 android.command-line-tools.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _android.sdk-install cmdline-tools/latest "${1:-}" || return "$?"
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
@@ -280,7 +287,7 @@ android.command-line-tools.install() {
 # @example
 #   android.avd.list | grep -Fqx pixel_api35 || android.avd.create pixel_api35 35
 android.avd.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
   [[ -x "${directory}/emulator/emulator" ]] || return 69
@@ -298,7 +305,7 @@ android.avd.list() {
 # @example
 #   android.avd.profiles | grep pixel
 android.avd.profiles() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
   [[ -x "${directory}/cmdline-tools/latest/bin/avdmanager" ]] || return 69
@@ -319,11 +326,11 @@ android.avd.profiles() {
 #   android.system-images.versions 35 google_apis x86_64
 #   # 35 google_apis x86_64 9
 android.system-images.versions() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local api="${1:-}" tag="${2:-}" abi="${3:-}" directory='' command='' listing=''
-  ( [[ -z "${api}" || "${api}" =~ ^[0-9]+$ ]] ) || return 64
-  ( [[ -z "${tag}" || "${tag}" =~ ^[a-z0-9_]+$ ]] ) || return 64
-  ( [[ -z "${abi}" || "${abi}" =~ ^[A-Za-z0-9_-]+$ ]] ) || return 64
+  ( [[ -z "${api}" || "${api}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ -z "${tag}" || "${tag}" =~ ^[a-z0-9_]+$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ -z "${abi}" || "${abi}" =~ ^[A-Za-z0-9_-]+$ ]] ) || { _arg.invalid; return 64; }
   directory="$(android.sdk.directory)" || return "$?"
   command="$(_android.cli-command)" || return "$?"
   listing="$("${command}" --no-metrics "--sdk=${directory}" sdk list 'system-images/*' \
@@ -398,23 +405,23 @@ _android.avd.same-revision() {
 #   android.avd.create pixel_api35 35 pixel_8
 #   android.avd.create pixel_api35 35 pixel_8 google_apis arm64-v8a '' --replace
 android.avd.create() {
-  [[ "$#" -ge 1 && "$#" -le 7 ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 7 ]] || { _arg.invalid; return 64; }
   local replace='' count=0
   if [[ "$#" -gt 1 && "${!#}" == --replace ]]; then
     replace='--replace'
     count=$(($#-1))
     set -- "${@:1:count}"
   fi
-  ( [[ "$#" -le 6 && "$1" =~ ^[A-Za-z0-9._-]+$ ]] ) || return 64
+  ( [[ "$#" -le 6 && "$1" =~ ^[A-Za-z0-9._-]+$ ]] ) || { _arg.invalid; return 64; }
   local name="$1" api="${2:-}" profile="${3:-medium_phone}" tag="${4:-google_apis}"
   local abi="${5:-}" revision="${6:-}" directory='' root=''
   local candidates='' selected='' package='' installed='' command='' backup='' status=0
-  ( [[ -z "${api}" || "${api}" =~ ^[0-9]+$ ]] ) || return 64
-  ( [[ "${profile}" =~ ^[A-Za-z0-9._-]+$ && "${tag}" =~ ^[a-z0-9_]+$ ]] ) || return 64
-  ( [[ -z "${revision}" || "${revision}" =~ ^[0-9]+(\.[0-9]+)*$ ]] ) || return 64
-  [[ -z "${replace}" || "${replace}" == --replace ]] || return 64
+  ( [[ -z "${api}" || "${api}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ "${profile}" =~ ^[A-Za-z0-9._-]+$ && "${tag}" =~ ^[a-z0-9_]+$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ -z "${revision}" || "${revision}" =~ ^[0-9]+(\.[0-9]+)*$ ]] ) || { _arg.invalid; return 64; }
+  [[ -z "${replace}" || "${replace}" == --replace ]] || { _arg.invalid; return 64; }
   [[ -n "${abi}" ]] || abi="$(_android.avd.abi)" || return "$?"
-  ( [[ "${abi}" =~ ^[A-Za-z0-9_-]+$ ]] ) || return 64
+  ( [[ "${abi}" =~ ^[A-Za-z0-9_-]+$ ]] ) || { _arg.invalid; return 64; }
   directory="$(android.sdk.directory)" || return "$?"
   root="$(_android.avd.directory)" || return "$?"
   [[ -x "${directory}/cmdline-tools/latest/bin/avdmanager" &&
@@ -493,9 +500,9 @@ android.avd.create() {
 # @example
 #   android.avd.port.available 5556 && android.avd.start pixel_api35 5556
 android.avd.port.available() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   local port="$1" occupied=''
-  (( port >= 5554 && port <= 5682 && port % 2 == 0 )) || return 64
+  (( port >= 5554 && port <= 5682 && port % 2 == 0 )) || { _arg.invalid; return 64; }
   if command -v lsof >/dev/null 2>&1; then
     lsof -nP -iTCP:"${port}" -iTCP:"$((port+1))" 2>/dev/null | grep -q . && return 1
   elif command -v ss >/dev/null 2>&1; then
@@ -519,7 +526,7 @@ android.avd.port.available() {
 # @example
 #   port="$(android.avd.port.first)"
 android.avd.port.first() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local port=0 status=0
   for ((port=5554; port<=5682; port+=2)); do
     android.avd.port.available "${port}" && { printf '%s\n' "${port}"; return 0; }
@@ -606,17 +613,17 @@ _android.avd.stop-started() {
 #   serial="$(android.avd.start pixel_api35 '' 300 --headless)"
 #   adb -s "${serial}" install app.apk
 android.avd.start() {
-  [[ "$#" -le 4 ]] || return 64
+  [[ "$#" -le 4 ]] || { _arg.invalid; return 64; }
   local name="${1:-}" port="${2:-}" timeout="${3:-180}" headless="${4:-}"
   local directory='' avds='' serial=''
   local started='' process_id='' state='' completed='' log=''
-  ( [[ "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || return 64
-  [[ -z "${headless}" || "${headless}" == --headless ]] || return 64
+  ( [[ "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
+  [[ -z "${headless}" || "${headless}" == --headless ]] || { _arg.invalid; return 64; }
   directory="$(android.sdk.directory)" || return "$?"
   [[ -x "${directory}/emulator/emulator" && -x "${directory}/platform-tools/adb" ]] || return 69
   avds="$(android.avd.list)" || return "$?"
   if [[ -z "${name}" ]]; then
-    [[ -n "${avds}" && "${avds}" != *$'\n'* ]] || return 64
+    [[ -n "${avds}" && "${avds}" != *$'\n'* ]] || { _arg.invalid; return 64; }
     name="${avds}"
   fi
   grep -Fqx -- "${name}" <<<"${avds}" || return 66
@@ -675,7 +682,7 @@ android.avd.start() {
 # @example
 #   android.avd.stop pixel_api35
 android.avd.stop() {
-  ( [[ "$#" -le 1 && ( "$#" -eq 0 || "$1" =~ ^[A-Za-z0-9._-]+$ ) ]] ) || return 64
+  ( [[ "$#" -le 1 && ( "$#" -eq 0 || "$1" =~ ^[A-Za-z0-9._-]+$ ) ]] ) || { _arg.invalid; return 64; }
   local directory='' name="${1:-}" serial='' state='' identity='' listing='' selected=''
   local started='' response=''
   directory="$(android.sdk.directory)" || return "$?"
@@ -687,7 +694,7 @@ android.avd.stop() {
     identity="${identity%%$'\n'*}"
     identity="${identity%$'\r'}"
     [[ -z "${name}" || "${identity}" == "${name}" ]] || continue
-    [[ -z "${selected}" ]] || return 64
+    [[ -z "${selected}" ]] || { _arg.invalid; return 64; }
     selected="${serial}"
   done <<<"${listing}"
   [[ -n "${selected}" ]] || return 66
@@ -713,7 +720,7 @@ android.avd.stop() {
 # @example
 #   android.avd.delete pixel_api35
 android.avd.delete() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9._-]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9._-]+$ ]] ) || { _arg.invalid; return 64; }
   local directory='' avds=''
   directory="$(android.sdk.directory)" || return "$?"
   [[ -x "${directory}/cmdline-tools/latest/bin/avdmanager" ]] || return 69
@@ -736,7 +743,7 @@ android.avd.delete() {
 # @example
 #   android.build-tools.versions | tail -n 3
 android.build-tools.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local listing='' versions=''
   local arguments=(--no-metrics)
   if command -v android >/dev/null 2>&1; then
@@ -771,7 +778,7 @@ for line in sys.stdin:
 # @example
 #   sdkmanager "build-tools;$(android.build-tools.latest-version)"
 android.build-tools.latest-version() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local versions=''
   versions="$(android.build-tools.versions)" || return "$?"
   printf '%s\n' "${versions##*$'\n'}"

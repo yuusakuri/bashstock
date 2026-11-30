@@ -15,7 +15,7 @@
 # @exitcode other The status of git-credential-manager.
 # @example
 #   git-credential-manager.version.list
-git-credential-manager.version.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command git-credential-manager --version; }
+git-credential-manager.version.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command git-credential-manager --version; }
 
 # @description Write the release asset names that may hold one Git Credential Manager version.
 #
@@ -108,9 +108,9 @@ _git-credential-manager.install-icu() {
 # @example
 #   git-credential-manager.install 2.6.1
 git-credential-manager.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform='' architecture='' candidates='' candidate='' status=69
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     darwin) platform='osx' ;;

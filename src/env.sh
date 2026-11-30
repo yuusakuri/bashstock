@@ -20,7 +20,7 @@
 # @example
 #   env.dotenv.import .env && printf '%s\n' "${DATABASE_URL}"
 env.dotenv.import() {
-  [[ "$#" -eq 1 && -f "$1" && ! -L "$1" ]] || return 64
+  [[ "$#" -eq 1 && -f "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
   _env.dotenv.entries "$1" >/dev/null || return "$?"
   local __bashstock_dotenv_key='' __bashstock_dotenv_value=''
   # A readonly variable such as UID cannot be assigned, so the whole file is
@@ -130,9 +130,9 @@ _env.dotenv.entries() (
 # @example
 #   env.set-variable EDITOR vim bash
 env.set-variable() {
-  ( [[ "$#" -ge 2 && "$#" -le 3 && "$1" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] ) || return 64
+  ( [[ "$#" -ge 2 && "$#" -le 3 && "$1" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] ) || { _arg.invalid; return 64; }
   local name="$1" value="$2" shells="${3:-bash,zsh}" shell='' rc='' quoted=''
-  ( [[ "$shells" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || return 64
+  ( [[ "$shells" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || { _arg.invalid; return 64; }
   printf -v quoted '%q' "$value"
   local _util_shells=()
   IFS=',' read -r -a _util_shells <<<"$shells"
@@ -157,9 +157,9 @@ env.set-variable() {
 # @example
 #   env.add-path "${HOME}/.local/bin"
 env.add-path() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -d "$1" ]] || { _arg.invalid; return 64; }
   local path="$1" shells="${2:-bash,zsh}" shell='' rc='' quoted='' line=''
-  ( [[ "$shells" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || return 64
+  ( [[ "$shells" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || { _arg.invalid; return 64; }
   printf -v quoted '%q' "$path"
   line="__bashstock_path=${quoted}; case \":\$PATH:\" in *\":\$__bashstock_path:\"*) ;; *) if [ -n \"\$PATH\" ]; then PATH=\"\$PATH:\$__bashstock_path\"; else PATH=\"\$__bashstock_path\"; fi; export PATH ;; esac; unset __bashstock_path"
   local _util_shells=()
@@ -188,9 +188,9 @@ env.add-path() {
 # @example
 #   env.dotenv.register "${HOME}/.config/app/.env" zsh
 env.dotenv.register() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" && ! -L "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
   local file="$1" shells="${2:-bash,zsh}" shell='' rc='' line='' library='' quoted_file=''
-  ( [[ "${shells}" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || return 64
+  ( [[ "${shells}" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || { _arg.invalid; return 64; }
   [[ "${file}" == /* ]] || file="${PWD}/${file}"
   file="$(path.normalize "${file}")" || return "$?"
   printf -v quoted_file '%q' "${file}"

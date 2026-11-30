@@ -16,7 +16,7 @@
 # @example
 #   systemd.file ssh.service
 systemd.file() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   systemctl show --property=FragmentPath --value -- "$1"
 }
@@ -40,7 +40,7 @@ _systemd.require-unit() {
 # @example
 #   systemd.dependencies docker.service
 systemd.dependencies() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   systemctl show --property=After --property=Requires --property=Wants -- "$1"
 }
@@ -55,7 +55,7 @@ systemd.dependencies() {
 # @example
 #   systemd.restart nginx.service
 systemd.restart() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   command.run-as-root systemctl restart -- "$1"
 }
@@ -70,7 +70,7 @@ systemd.restart() {
 # @example
 #   systemd.start docker.service
 systemd.start() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   command.run-as-root systemctl start -- "$1"
 }
@@ -85,7 +85,7 @@ systemd.start() {
 # @example
 #   systemd.stop docker.service
 systemd.stop() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   command.run-as-root systemctl stop -- "$1"
 }
@@ -100,7 +100,7 @@ systemd.stop() {
 # @example
 #   systemd.enable ssh.service
 systemd.enable() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   command.run-as-root systemctl enable -- "$1"
 }
@@ -115,7 +115,7 @@ systemd.enable() {
 # @example
 #   systemd.disable cups.service
 systemd.disable() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   command.run-as-root systemctl disable -- "$1"
 }
@@ -131,7 +131,7 @@ systemd.disable() {
 # @example
 #   systemd.status ssh.service
 systemd.status() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _systemd.require-unit "$1" || return "$?"
   systemctl status --no-pager -- "$1"
 }
@@ -146,7 +146,7 @@ systemd.status() {
 # @exitcode other The status of systemctl.
 # @example
 #   systemd.service.list
-systemd.service.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command systemctl list-units --type=service; }
+systemd.service.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command systemctl list-units --type=service; }
 
 # @description Write the running systemd services.
 #
@@ -158,7 +158,7 @@ systemd.service.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command syst
 # @exitcode other The status of systemctl.
 # @example
 #   systemd.service.list-running
-systemd.service.list-running() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command systemctl list-units --type=service --state=running; }
+systemd.service.list-running() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command systemctl list-units --type=service --state=running; }
 
 # @description Write the failed systemd services.
 #
@@ -170,7 +170,7 @@ systemd.service.list-running() { [[ "$#" -eq 0 ]] || return 64; _docker.run-comm
 # @exitcode other The status of systemctl.
 # @example
 #   systemd.service.list-failed
-systemd.service.list-failed() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command systemctl list-units --type=service --state=failed; }
+systemd.service.list-failed() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command systemctl list-units --type=service --state=failed; }
 
 # @description Write every systemd service unit file and its enablement state.
 #
@@ -182,4 +182,4 @@ systemd.service.list-failed() { [[ "$#" -eq 0 ]] || return 64; _docker.run-comma
 # @exitcode other The status of systemctl.
 # @example
 #   systemd.service.list-files | grep enabled
-systemd.service.list-files() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command systemctl list-unit-files --type=service; }
+systemd.service.list-files() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command systemctl list-unit-files --type=service; }

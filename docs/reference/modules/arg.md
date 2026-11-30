@@ -4,7 +4,7 @@ Validation and Tab completion of named function arguments.
 
 ## Overview
 
-Functions that take --kebab-case named arguments use these helpers to report missing or invalid values with status 64 and to complete names with Tab.
+Functions that take --kebab-case named arguments use these helpers to report missing or invalid values with status 64 and to complete names with Tab. Public functions that reject their arguments write their usage with _arg.invalid before returning 64.
 
 ## Index
 

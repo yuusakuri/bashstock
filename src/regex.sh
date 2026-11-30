@@ -14,6 +14,7 @@
 #   regex.is-match "${version}" '^[0-9]+\.[0-9]+\.[0-9]+$'
 regex.is-match() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -29,6 +30,7 @@ regex.is-match() {
   fi
 
   if [[ "${status}" -eq 2 ]]; then
+    _arg.invalid
     return 64
   fi
   return 1
@@ -49,6 +51,7 @@ regex.is-match() {
 regex.capture-group() {
   if [[ "$#" -ne 3 ]] ||
     ! _number.is-non-negative-integer-at-most "$3" 2147483647; then
+    _arg.invalid
     return 64
   fi
 
@@ -60,9 +63,11 @@ regex.capture-group() {
     local status=''
     if [[ "${value}" =~ ${expression} ]]; then
       if ((group >= ${#BASH_REMATCH[@]})); then
+        _arg.invalid
         return 64
       fi
       if ! _string.require-one-line "${BASH_REMATCH[group]}"; then
+        _arg.invalid
         return 64
       fi
       printf '%s\n' "${BASH_REMATCH[group]}"
@@ -72,6 +77,7 @@ regex.capture-group() {
       status="$?"
     fi
     if [[ "${status}" -eq 2 ]]; then
+      _arg.invalid
       return 64
     fi
     return 1
@@ -92,6 +98,7 @@ regex.capture-group() {
 #   # example.com
 regex.capture-groups() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -104,6 +111,7 @@ regex.capture-groups() {
     if [[ "${value}" =~ ${expression} ]]; then
       for ((index = 1; index < ${#BASH_REMATCH[@]}; index++)); do
         if ! _string.require-one-line "${BASH_REMATCH[index]}"; then
+          _arg.invalid
           return 64
         fi
         printf '%s\n' "${BASH_REMATCH[index]}"
@@ -114,6 +122,7 @@ regex.capture-groups() {
       status="$?"
     fi
     if [[ "${status}" -eq 2 ]]; then
+      _arg.invalid
       return 64
     fi
     return 1

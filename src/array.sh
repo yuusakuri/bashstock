@@ -14,6 +14,7 @@
 #   array.contains main "${branches[@]}" && printf 'main exists\n'
 array.contains() {
   if [[ "$#" -lt 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -47,6 +48,7 @@ array.reverse() {
 
   for ((index = ${#values[@]} - 1; index >= 0; index--)); do
     if ! _string.require-one-line "${values[index]}"; then
+      _arg.invalid
       return 64
     fi
     printf '%s\n' "${values[index]}"
@@ -78,6 +80,7 @@ array.first() {
     return 1
   fi
   if ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -104,6 +107,7 @@ array.last() {
   done
 
   if ! _string.require-one-line "${value}"; then
+    _arg.invalid
     return 64
   fi
   printf '%s\n' "${value}"
@@ -128,6 +132,7 @@ array.unique() {
 
   for value in "$@"; do
     if ! _string.require-one-line "${value}"; then
+      _arg.invalid
       return 64
     fi
 
@@ -159,6 +164,7 @@ array.unique() {
 #   # --exclude=node_modules
 array.prepend-to-each() {
   if [[ "$#" -lt 1 ]] || ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -168,6 +174,7 @@ array.prepend-to-each() {
 
   for value in "$@"; do
     if ! _string.require-one-line "${value}"; then
+      _arg.invalid
       return 64
     fi
     printf '%s%s\n' "${prefix}" "${value}"

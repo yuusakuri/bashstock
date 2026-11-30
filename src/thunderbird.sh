@@ -15,7 +15,7 @@
 # @example
 #   thunderbird.versions | tail -n 1
 thunderbird.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
@@ -39,7 +39,7 @@ thunderbird.versions() {
 # @example
 #   thunderbird.install
 thunderbird.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

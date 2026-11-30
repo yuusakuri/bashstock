@@ -153,7 +153,7 @@ adb.device.wait() { _adb.run wait-for-device "$@"; }
 # @exitcode other The status of adb pull.
 # @example
 #   adb.device.pull /sdcard/DCIM/Camera ./camera --serial emulator-5554
-adb.device.pull() { [[ "$#" -ge 1 ]] || return 64; _adb.run pull "$@"; }
+adb.device.pull() { [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }; _adb.run pull "$@"; }
 
 # @description Copy files from the host to an ADB device.
 #
@@ -165,7 +165,7 @@ adb.device.pull() { [[ "$#" -ge 1 ]] || return 64; _adb.run pull "$@"; }
 # @exitcode other The status of adb push.
 # @example
 #   adb.device.push app-debug.apk /data/local/tmp/
-adb.device.push() { [[ "$#" -ge 1 ]] || return 64; _adb.run push "$@"; }
+adb.device.push() { [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }; _adb.run push "$@"; }
 
 # @description Clear the selected device log buffers.
 #
@@ -217,13 +217,13 @@ adb.logcat.continuous() { _adb.run logcat "$@"; }
 # @example
 #   adb.device.reboot 120 --serial emulator-5554
 adb.device.reboot() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local timeout=60 serial='' start='' state='' disconnected=0
   local serial_args=()
   if [[ "$#" -ge 1 && "$1" != '--serial' ]]; then timeout="$1"; shift; fi
-  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   if [[ "$#" -gt 0 ]]; then
-    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || return 64
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
     serial="$2"
     serial_args=(--serial "$serial")
   fi
@@ -253,7 +253,7 @@ adb.device.reboot() {
 # @example
 #   serial="$(adb.device.first)"
 adb.device.first() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local devices=''
   devices="$(adb.device.list)" || return "$?"
   [[ -n "$devices" ]] || return 1
@@ -271,7 +271,7 @@ adb.device.first() {
 # @example
 #   adb.device.list
 adb.device.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local devices=''
   devices="$(_adb.run devices)" || return "$?"
   printf '%s\n' "$devices" | awk 'NR>1 && $2=="device" {print $1}'
@@ -289,17 +289,17 @@ adb.device.list() {
 # @example
 #   adb.device.wait-for-path /sdcard/Download/report.json 60
 adb.device.wait-for-path() {
-  [[ "$#" -ge 1 && "$#" -le 4 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 4 && -n "$1" ]] || { _arg.invalid; return 64; }
   local path="$1" timeout=30 start='' quoted=''
   local serial_args=()
   shift
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then timeout="$1"; shift; fi
-  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   if [[ "$#" -gt 0 ]]; then
-    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || return 64
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
     serial_args=(--serial "$2")
   fi
-  [[ "$path" != *$'\n'* && "$path" != *$'\r'* ]] || return 64
+  [[ "$path" != *$'\n'* && "$path" != *$'\r'* ]] || { _arg.invalid; return 64; }
   printf -v quoted '%q' "$path"
   start="$(date +%s)" || return 74
   while (( $(date +%s) - start < timeout )); do
@@ -321,12 +321,12 @@ adb.device.wait-for-path() {
 # @example
 #   adb.device.screen.capture-once ./screen.png --serial emulator-5554
 adb.device.screen.capture-once() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local output='' stamp='' directory='' temporary=''
   local serial_args=()
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then output="$1"; shift; fi
   if [[ "$#" -gt 0 ]]; then
-    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || return 64
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
     serial_args=(--serial "$2")
   fi
   if [[ -z "$output" ]]; then
@@ -356,18 +356,18 @@ adb.device.screen.capture-once() {
 # @example
 #   adb.device.select-and-pull /sdcard/Download /sdcard/DCIM --output-directory ./device
 adb.device.select-and-pull() {
-  [[ "$#" -ge 1 ]] || return 64
+  [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }
   local output='.' serial='' selected=''
   local paths=() serial_args=()
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
-      --output-directory) [[ "$#" -ge 2 && -n "$2" ]] || return 64; output="$2"; shift 2 ;;
-      --serial) [[ "$#" -ge 2 && -n "$2" && -z "$serial" ]] || return 64; serial="$2"; shift 2 ;;
+      --output-directory) [[ "$#" -ge 2 && -n "$2" ]] || { _arg.invalid; return 64; }; output="$2"; shift 2 ;;
+      --serial) [[ "$#" -ge 2 && -n "$2" && -z "$serial" ]] || { _arg.invalid; return 64; }; serial="$2"; shift 2 ;;
       --) shift; paths+=("$@"); break ;;
       *) paths+=("$1"); shift ;;
     esac
   done
-  [[ "${#paths[@]}" -gt 0 ]] || return 64
+  [[ "${#paths[@]}" -gt 0 ]] || { _arg.invalid; return 64; }
   [[ -z "$serial" ]] || serial_args=(--serial "$serial")
   selected="$(shell.choose-one 'Select a device path' "${paths[@]}")" || return "$?"
   mkdir -p -- "$output" || return 74
@@ -385,7 +385,7 @@ adb.device.select-and-pull() {
 #   adb.device.bootloader.enter --serial 0123456789ABCDEF
 # shellcheck disable=SC2329
 adb.device.bootloader.enter() {
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.run reboot bootloader "$@"
 }
 
@@ -404,7 +404,7 @@ adb.device.bootloader.enter() {
 # @example
 #   adb.device.bootloader.unlock --serial 0123456789ABCDEF
 adb.device.bootloader.unlock() {
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   command -v fastboot >/dev/null 2>&1 || return 69
   local start='' ready=0
   local fastboot_args=()
@@ -468,7 +468,7 @@ _adb.wait-device() {
 # @example
 #   adb.device.verity.disable && adb.device.partition.remount
 adb.device.verity.disable() {
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.run root "$@" || return "$?"
   _adb.wait-device 60 "$@" || return "$?"
   _adb.run disable-verity "$@" || return "$?"
@@ -490,7 +490,7 @@ adb.device.verity.disable() {
 # @example
 #   adb.device.partition.remount --serial emulator-5554
 adb.device.partition.remount() {
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.run root "$@" || return "$?"
   _adb.wait-device 60 "$@" || return "$?"
   _adb.run remount "$@" || return "$?"
@@ -559,16 +559,16 @@ adb.device.build.kernel-version() { _adb.run shell uname -r "$@"; }
 # @example
 #   adb.device.screen.capture-continuous ./frames 0.5 20
 adb.device.screen.capture-continuous() {
-  [[ "$#" -le 5 ]] || return 64
+  [[ "$#" -le 5 ]] || { _arg.invalid; return 64; }
   local directory='./screencap-loop' interval=1 max=0 index=0
   local serial_args=()
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then directory="$1"; shift; fi
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then interval="$1"; shift; fi
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then max="$1"; shift; fi
-  ( [[ "$interval" =~ ^[0-9]+([.][0-9]+)?$ && "$interval" =~ [1-9] ]] ) || return 64
-  ( [[ "$max" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$interval" =~ ^[0-9]+([.][0-9]+)?$ && "$interval" =~ [1-9] ]] ) || { _arg.invalid; return 64; }
+  ( [[ "$max" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   if [[ "$#" -gt 0 ]]; then
-    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || return 64
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
     serial_args=(--serial "$2")
   fi
   mkdir -p -- "$directory" || return 74
@@ -592,12 +592,12 @@ adb.device.screen.capture-continuous() {
 # @example
 #   adb.device.partition.sha256 /dev/block/by-name/boot_a
 adb.device.partition.sha256() {
-  [[ "$#" -eq 1 || "$#" -eq 3 ]] || return 64
+  [[ "$#" -eq 1 || "$#" -eq 3 ]] || { _arg.invalid; return 64; }
   local path="$1"
-  ( [[ "$path" =~ ^/dev/block/[A-Za-z0-9._/-]+$ && "$path" != *'..'* ]] ) || return 64
+  ( [[ "$path" =~ ^/dev/block/[A-Za-z0-9._/-]+$ && "$path" != *'..'* ]] ) || { _arg.invalid; return 64; }
   shift
   if [[ "$#" -gt 0 ]]; then
-    [[ "$1" == '--serial' && -n "$2" ]] || return 64
+    [[ "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
   fi
   _adb.run shell sha256sum "$path" "$@"
 }
@@ -625,11 +625,11 @@ _adb.wake.require-root() {
 # @example
 #   adb.wake.lock benchmark
 adb.wake.lock() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local tag=debug
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then tag="$1"; shift; fi
-  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || return 64
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.wake.require-root "$@" || return "$?"
   _adb.run shell "test -w /sys/power/wake_lock" "$@" || return 69
   _adb.run shell "printf '%s' '$tag' > /sys/power/wake_lock" "$@"
@@ -648,11 +648,11 @@ adb.wake.lock() {
 # @example
 #   adb.wake.unlock benchmark
 adb.wake.unlock() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local tag=debug
   if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then tag="$1"; shift; fi
-  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || return 64
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.wake.require-root "$@" || return "$?"
   _adb.run shell "test -w /sys/power/wake_unlock" "$@" || return 69
   _adb.run shell "printf '%s' '$tag' > /sys/power/wake_unlock" "$@"
@@ -669,7 +669,7 @@ adb.wake.unlock() {
 # @example
 #   adb.wake.list
 adb.wake.list() {
-  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
   _adb.wake.require-root "$@" || return "$?"
   _adb.run shell "test -r /sys/power/wake_lock" "$@" || return 69
   _adb.run shell "cat /sys/power/wake_lock" "$@"
@@ -684,7 +684,7 @@ adb.wake.list() {
 # @example
 #   adb.device.set-default "$(adb.device.first)"
 adb.device.set-default() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9._:-]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9._:-]+$ ]] ) || { _arg.invalid; return 64; }
   export ANDROID_SERIAL="$1"
 }
 
@@ -697,7 +697,7 @@ adb.device.set-default() {
 # @exitcode other The status of adb start-server.
 # @example
 #   adb.server.start
-adb.server.start() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command adb start-server; }
+adb.server.start() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command adb start-server; }
 
 # @description Stop the host ADB server.
 #
@@ -708,7 +708,7 @@ adb.server.start() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command adb star
 # @exitcode other The status of adb kill-server.
 # @example
 #   adb.server.stop
-adb.server.stop() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command adb kill-server; }
+adb.server.stop() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command adb kill-server; }
 
 # @description Stop and then start the host ADB server.
 #
@@ -719,4 +719,4 @@ adb.server.stop() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command adb kill-
 # @exitcode other The status of adb.
 # @example
 #   adb.server.restart
-adb.server.restart() { [[ "$#" -eq 0 ]] || return 64; adb.server.stop || return "$?"; adb.server.start; }
+adb.server.restart() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; adb.server.stop || return "$?"; adb.server.start; }

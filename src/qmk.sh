@@ -15,7 +15,7 @@
 # @example
 #   qmk.toolbox.install
 qmk.toolbox.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.install-cask qmk-toolbox "${1:-}"
 }
 
@@ -37,7 +37,7 @@ qmk.toolbox.install() {
 #   qmk.cli.install
 #   qmk setup -y
 qmk.cli.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory='' status=0
   if [[ -n "${1:-}" ]]; then
     local latest=''

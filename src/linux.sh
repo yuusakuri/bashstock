@@ -39,7 +39,7 @@ _linux.setup-prerequisites() {
 # @example
 #   linux.setup
 linux.setup() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu fedora || return "$?"
   _command.run-step sudo.passwordless.enable || return "$?"
   _linux.setup-prerequisites || return "$?"

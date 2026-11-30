@@ -1,7 +1,26 @@
 #!/usr/bin/env bash
 # @file arg
 # @brief Validation and Tab completion of named function arguments.
-# @description Functions that take --kebab-case named arguments use these helpers to report missing or invalid values with status 64 and to complete names with Tab.
+# @description Functions that take --kebab-case named arguments use these helpers to report missing or invalid values with status 64 and to complete names with Tab. Public functions that reject their arguments write their usage with _arg.invalid before returning 64.
+
+# @description Write the usage of the public function that called it to standard error.
+#
+# Public functions call it just before they return 64 for invalid arguments.
+# The usage is the arguments, options, and example from the documentation that
+# help.show writes, so no function needs its own usage text. When the
+# documentation cannot be read, only the first and last lines are written.
+# @internal
+_arg.invalid() {
+  [[ -n "${FUNCNAME[1]:-}" ]] || return 64
+  local name="${FUNCNAME[1]}" usage=''
+  _console.write-error "Invalid arguments for ${name}."
+  usage="$(help.show "${name}" 2>/dev/null | awk '
+    /^[A-Z]/ { keep = ($0 == "ARGUMENTS" || $0 == "OPTIONS" || $0 == "EXAMPLE"); if (keep) print; next }
+    keep && NF { print }
+  ')" || usage=''
+  [[ -z "${usage}" ]] || printf '%s\n' "${usage}" >&2
+  printf 'Run help.show %s for details.\n' "${name}" >&2
+}
 
 # @description Require a value to follow the current named argument.
 #
@@ -23,6 +42,7 @@
 #   esac
 arg.require-next() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -46,6 +66,7 @@ arg.require-next() {
 #   arg.require --name "${name}" || return "$?"
 arg.require() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -69,6 +90,7 @@ arg.require() {
 #   arg.integer --count "${count}" || return "$?"
 arg.integer() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -93,6 +115,7 @@ arg.integer() {
 #   arg.one-of --algorithm "${algorithm}" ed25519 rsa3072 rsa4096 || return "$?"
 arg.one-of() {
   if [[ "$#" -lt 3 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -124,6 +147,7 @@ arg.one-of() {
 #   esac
 arg.unknown() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -209,6 +233,7 @@ arg.completion.dispatch() {
 #   arg.completion.register-all
 arg.completion.register-all() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   type complete >/dev/null 2>&1 || return 0

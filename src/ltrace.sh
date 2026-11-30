@@ -19,7 +19,7 @@
 # @example
 #   ltrace.attach-pid 4242
 ltrace.attach-pid() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
   command.require ltrace || return "$?"
   if _process.trace-needs-root "$1"; then
@@ -40,7 +40,7 @@ ltrace.attach-pid() {
 # @example
 #   ltrace.attach-name myapp
 ltrace.attach-name() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local id=''
   id="$(_process.first-id-by-name "$1")" || return "$?"
   ltrace.attach-pid "${id}"

@@ -16,6 +16,6 @@
 # @example
 #   asciidoc.html docs/design.adoc build/html
 asciidoc.html() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || { _arg.invalid; return 64; }
   _docker.run-command asciidoctor -r asciidoctor-diagram -b html5 -D "${2:-.}" "$1"
 }

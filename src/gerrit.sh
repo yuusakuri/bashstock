@@ -17,10 +17,10 @@
 # @example
 #   gerrit.push-review main
 gerrit.push-review() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "${branch}" ]] || branch="$(git.branch.current "${directory}")" || return "$?"
-  _git.require-operands "${remote}" "${branch}" || return 64
+  _git.require-operands "${remote}" "${branch}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" push "${remote}" "HEAD:refs/for/${branch}"
 }
 
@@ -36,9 +36,9 @@ gerrit.push-review() {
 # @example
 #   gerrit.push-review-wip main
 gerrit.push-review-wip() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "${branch}" ]] || branch="$(git.branch.current "${directory}")" || return "$?"
-  _git.require-operands "${remote}" "${branch}" || return 64
+  _git.require-operands "${remote}" "${branch}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" push "${remote}" "HEAD:refs/for/${branch}%wip"
 }

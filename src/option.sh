@@ -15,6 +15,7 @@
 #   option.require-single --file "${file}" --url "${url}" || return "$?"
 option.require-single() {
   if [[ "$#" -lt 4 ]] || (($# % 2 != 0)); then
+    _arg.invalid
     return 64
   fi
 
@@ -29,6 +30,7 @@ option.require-single() {
     shift 2
 
     if ! _string.require-non-empty-line "${name}"; then
+      _arg.invalid
       return 64
     fi
     if [[ -n "${names}" ]]; then

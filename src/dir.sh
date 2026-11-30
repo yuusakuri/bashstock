@@ -17,7 +17,7 @@
 # @exitcode 2 diff failed.
 # @example
 #   dir.diff config.orig config > config.patch
-dir.diff() { [[ "$#" -eq 2 && -d "$1" && -d "$2" ]] || return 64; command -v diff >/dev/null 2>&1 || return 69; diff -uprN -- "$1" "$2"; }
+dir.diff() { [[ "$#" -eq 2 && -d "$1" && -d "$2" ]] || { _arg.invalid; return 64; }; command -v diff >/dev/null 2>&1 || return 69; diff -uprN -- "$1" "$2"; }
 
 # @description Merge every entry of SOURCE into DESTINATION by moving it, then remove SOURCE.
 #
@@ -33,10 +33,10 @@ dir.diff() { [[ "$#" -eq 2 && -d "$1" && -d "$2" ]] || return 64; command -v dif
 # @example
 #   dir.merge "${HOME}/デスクトップ" "${HOME}/Desktop"
 dir.merge() {
-  [[ "$#" -eq 2 && -d "$1" && ! -L "$1" && -n "$2" ]] || return 64
+  [[ "$#" -eq 2 && -d "$1" && ! -L "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
   local source="$1" destination="$2" entry='' name='' target=''
   local source_path='' destination_path='' created=0
-  if [[ -L "${destination}" || (-e "${destination}" && ! -d "${destination}") ]]; then return 64; fi
+  if [[ -L "${destination}" || (-e "${destination}" && ! -d "${destination}") ]]; then _arg.invalid; return 64; fi
   [[ -e "${destination}" ]] || created=1
   mkdir -p -- "${destination}" || return 74
   source_path="$(cd -P -- "${source}" && pwd -P)" || return 74
@@ -47,11 +47,13 @@ dir.merge() {
   case "${destination_path%/}/" in
     "${source_path%/}/"*)
       [[ "${created}" -eq 0 ]] || rmdir -- "${destination}" 2>/dev/null
+      _arg.invalid
       return 64
       ;;
   esac
   if [[ "${destination_path%/}/${source_path##*/}" == "${source_path}" &&
     ( -e "${source}/${source_path##*/}" || -L "${source}/${source_path##*/}" ) ]]; then
+    _arg.invalid
     return 64
   fi
   while IFS= read -r -d '' entry; do
@@ -84,7 +86,7 @@ dir.merge() {
 # @example
 #   backup="$(dir.create-with-date-time /var/backups)"
 dir.create-with-date-time() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1:-.}" name='' path='' index=2
   [[ -d "${directory}" ]] || return 66
   name="$(time.local-date-time-seconds-basic)" || return "$?"
@@ -111,9 +113,9 @@ dir.create-with-date-time() {
 # @example
 #   dir.clear ./build
 dir.clear() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1-.}" physical='' home=''
-  [[ -n "${directory}" && -d "${directory}" && ! -L "${directory%/}" ]] || return 64
+  [[ -n "${directory}" && -d "${directory}" && ! -L "${directory%/}" ]] || { _arg.invalid; return 64; }
   physical="$(cd -P -- "${directory}" && pwd -P)" || return 66
   home="$(cd -P -- "${HOME:-/}" 2>/dev/null && pwd -P)" || home=''
   if [[ "${physical}" == / || "${physical}" == "${home}" ]]; then

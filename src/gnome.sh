@@ -20,7 +20,7 @@
 # @example
 #   gnome.keybinding.set-custom custom100 Terminal gnome-terminal '<Super>Return'
 gnome.keybinding.set-custom() {
-  ( [[ "$#" -eq 4 && "$1" =~ ^[A-Za-z0-9_-]+$ && -n "$2" && -n "$3" && -n "$4" ]] ) || return 64
+  ( [[ "$#" -eq 4 && "$1" =~ ^[A-Za-z0-9_-]+$ && -n "$2" && -n "$3" && -n "$4" ]] ) || { _arg.invalid; return 64; }
   local schema='org.gnome.settings-daemon.plugins.media-keys'
   local item_schema="${schema}.custom-keybinding"
   local base='/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/'
@@ -59,7 +59,7 @@ gnome.keybinding.set-custom() {
 # @example
 #   gnome.input-source.set-layout us
 gnome.input-source.set-layout() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _keyboard.require-layout "$1" || return "$?"
   command.require gsettings || return "$?"
   gsettings set org.gnome.desktop.input-sources sources "[('ibus', 'mozc-jp'), ('xkb', '$1')]"
@@ -75,7 +75,7 @@ gnome.input-source.set-layout() {
 # @example
 #   gnome.keyboard-layout.set-us
 gnome.keyboard-layout.set-us() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   gnome.input-source.set-layout us || return "$?"
   keyboard.system-layout.set us
 }
@@ -90,7 +90,7 @@ gnome.keyboard-layout.set-us() {
 # @example
 #   gnome.keyboard-layout.set-jp
 gnome.keyboard-layout.set-jp() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   gnome.input-source.set-layout jp || return "$?"
   keyboard.system-layout.set jp
 }
@@ -175,7 +175,7 @@ gnome.input-source.set-shortcuts() {
 #   keyboard.setup-ime-keys 4653 0001
 #   gnome.input-source.setup-ime-keys
 gnome.input-source.setup-ime-keys() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == 'linux' ]] || return 69
   command.require gsettings || return "$?"
   command.require ibus || return "$?"
@@ -206,7 +206,7 @@ _gnome.input-source.first-layout() {
 # @example
 #   gnome.input-source.set-mozc-first
 gnome.input-source.set-mozc-first() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local layout=''
   layout="$(_gnome.input-source.first-layout)" || return "$?"
   gnome.input-source.set-layout "${layout}"
@@ -222,9 +222,9 @@ gnome.input-source.set-mozc-first() {
 # @example
 #   gnome.window.set-button-layout close,minimize,maximize:
 gnome.window.set-button-layout() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local layout="${1:-appmenu:minimize,maximize,close}"
-  ( [[ "${layout}" =~ ^[a-z,:]*$ ]] ) || return 64
+  ( [[ "${layout}" =~ ^[a-z,:]*$ ]] ) || { _arg.invalid; return 64; }
   command.require gsettings || return "$?"
   gsettings set org.gnome.desktop.wm.preferences button-layout "${layout}"
 }

@@ -15,7 +15,7 @@
 # @example
 #   mac.wake-on-lan.enable
 mac.wake-on-lan.enable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root pmset -a womp 1
 }
@@ -31,7 +31,7 @@ mac.wake-on-lan.enable() {
 # @example
 #   mac.sleep.disable-automatic
 mac.sleep.disable-automatic() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require pmset || return "$?"
   command.run-as-root pmset -a sleep 0
@@ -48,7 +48,7 @@ mac.sleep.disable-automatic() {
 # @example
 #   mac.sleep.enable-automatic
 mac.sleep.enable-automatic() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require pmset || return "$?"
   command.run-as-root pmset -a sleep 10
@@ -67,7 +67,7 @@ mac.sleep.enable-automatic() {
 # @example
 #   mac.software-update.enable-automatic-install
 mac.software-update.enable-automatic-install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool true
@@ -86,7 +86,7 @@ mac.software-update.enable-automatic-install() {
 # @example
 #   mac.software-update.disable-automatic-install
 mac.software-update.disable-automatic-install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool false
@@ -102,7 +102,7 @@ mac.software-update.disable-automatic-install() {
 # @example
 #   mac.keyboard.use-function-keys
 mac.keyboard.use-function-keys() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
 }
@@ -120,9 +120,9 @@ mac.keyboard.use-function-keys() {
 # @example
 #   mac.keyboard.set-repeat 15 2
 mac.keyboard.set-repeat() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local initial="${1:-30}" repeat="${2:-1}"
-  ( [[ "${initial}" =~ ^[0-9]+$ && "${repeat}" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "${initial}" =~ ^[0-9]+$ && "${repeat}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain InitialKeyRepeat -int "${initial}" || return "$?"
   defaults write NSGlobalDomain KeyRepeat -int "${repeat}"
@@ -142,14 +142,14 @@ mac.keyboard.set-repeat() {
 #   mac.keyboard.set-globe-key
 #   mac.keyboard.set-globe-key input-source
 mac.keyboard.set-globe-key() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local usage=''
   case "${1:-nothing}" in
     nothing) usage=0 ;;
     input-source) usage=1 ;;
     emoji) usage=2 ;;
     dictation) usage=3 ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
   _package.require-platform darwin || return "$?"
   defaults write com.apple.HIToolbox AppleFnUsageType -int "${usage}"
@@ -181,9 +181,9 @@ _mac.pointer.require-boolean() {
 #   mac.pointer.set-tracking-speed
 #   mac.pointer.set-tracking-speed 1.5
 mac.pointer.set-tracking-speed() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local mouse="${1:-0.6875}" trackpad="${1:-1}"
-  _mac.pointer.require-non-negative-decimal "${mouse}" || return 64
+  _mac.pointer.require-non-negative-decimal "${mouse}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
   defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}"
@@ -200,9 +200,9 @@ mac.pointer.set-tracking-speed() {
 #   mac.pointer.set-scrolling-speed
 #   mac.pointer.set-scrolling-speed 0.5
 mac.pointer.set-scrolling-speed() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local speed="${1:-0.3125}"
-  _mac.pointer.require-non-negative-decimal "${speed}" || return 64
+  _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}"
 }
@@ -220,9 +220,9 @@ mac.pointer.set-scrolling-speed() {
 #   mac.pointer.set-double-click-speed
 #   mac.pointer.set-double-click-speed 1.5
 mac.pointer.set-double-click-speed() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local speed="${1:-0.5}"
-  _mac.pointer.require-non-negative-decimal "${speed}" || return 64
+  _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}"
 }
@@ -238,9 +238,9 @@ mac.pointer.set-double-click-speed() {
 #   mac.pointer.set-acceleration
 #   mac.pointer.set-acceleration false
 mac.pointer.set-acceleration() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local enabled="${1:-true}" linear='true'
-  _mac.pointer.require-boolean "${enabled}" || return 64
+  _mac.pointer.require-boolean "${enabled}" || { _arg.invalid; return 64; }
   [[ "${enabled}" == false ]] || linear='false'
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}"
@@ -259,9 +259,9 @@ mac.pointer.set-acceleration() {
 #   mac.pointer.set-momentum-scrolling
 #   mac.pointer.set-momentum-scrolling false
 mac.pointer.set-momentum-scrolling() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local enabled="${1:-true}"
-  _mac.pointer.require-boolean "${enabled}" || return 64
+  _mac.pointer.require-boolean "${enabled}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.mouse \
     MouseMomentumScroll -bool "${enabled}" || return "$?"
@@ -301,7 +301,7 @@ _mac.natural-scrolling.set() {
 # @example
 #   mac.natural-scrolling.enable
 mac.natural-scrolling.enable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _mac.natural-scrolling.set true
 }
 
@@ -317,7 +317,7 @@ mac.natural-scrolling.enable() {
 # @example
 #   mac.natural-scrolling.disable
 mac.natural-scrolling.disable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _mac.natural-scrolling.set false
 }
 
@@ -337,7 +337,7 @@ mac.natural-scrolling.disable() {
 #   mac.display.set-mode
 #   mac.display.set-mode extend
 mac.display.set-mode() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local mode="${1:-mirror}"
   if [[ "${mode}" != mirror && "${mode}" != extend ]]; then
     _console.write-error "Unknown display mode: ${mode} (use mirror or extend)"
@@ -405,7 +405,7 @@ function run(argv) {
 # @example
 #   mac.trackpad.disable-smart-zoom
 mac.trackpad.disable-smart-zoom() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadTwoFingerDoubleTapGesture -int 0 ||
     return "$?"
@@ -425,7 +425,7 @@ mac.trackpad.disable-smart-zoom() {
 # @example
 #   mac.trackpad.enable-tap-to-click
 mac.trackpad.enable-tap-to-click() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true || return "$?"
   defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true || return "$?"
@@ -445,7 +445,7 @@ mac.trackpad.enable-tap-to-click() {
 # @example
 #   mac.trackpad.disable-tap-to-click
 mac.trackpad.disable-tap-to-click() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool false || return "$?"
   defaults write com.apple.AppleMultitouchTrackpad Clicking -bool false || return "$?"
@@ -472,7 +472,7 @@ _mac.dock.restart() {
 # @example
 #   mac.dock.set-autohide-instant
 mac.dock.set-autohide-instant() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.dock autohide-time-modifier -float 0 || return "$?"
   defaults write com.apple.dock autohide-delay -float 0 || return "$?"
@@ -489,7 +489,7 @@ mac.dock.set-autohide-instant() {
 # @example
 #   mac.dock.hide-recent-applications
 mac.dock.hide-recent-applications() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.dock show-recents -bool false || return "$?"
   _mac.dock.restart
@@ -505,9 +505,9 @@ mac.dock.hide-recent-applications() {
 # @example
 #   mac.dock.set-minimize-effect genie
 mac.dock.set-minimize-effect() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local effect="${1:-scale}"
-  [[ "${effect}" == genie || "${effect}" == scale || "${effect}" == suck ]] || return 64
+  [[ "${effect}" == genie || "${effect}" == scale || "${effect}" == suck ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.dock mineffect -string "${effect}" || return "$?"
   _mac.dock.restart
@@ -523,9 +523,9 @@ mac.dock.set-minimize-effect() {
 # @example
 #   mac.dock.set-position bottom
 mac.dock.set-position() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local position="${1:-left}"
-  [[ "${position}" == left || "${position}" == bottom || "${position}" == right ]] || return 64
+  [[ "${position}" == left || "${position}" == bottom || "${position}" == right ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.dock orientation -string "${position}" || return "$?"
   _mac.dock.restart
@@ -560,7 +560,7 @@ _mac.finder.write-bool() {
 #   mac.finder.set-show-hidden-files
 #   mac.finder.set-show-hidden-files false
 mac.finder.set-show-hidden-files() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder AppleShowAllFiles "${1:-true}"
 }
 
@@ -579,7 +579,7 @@ mac.finder.set-show-hidden-files() {
 #   mac.finder.set-show-extensions
 #   mac.finder.set-show-extensions false
 mac.finder.set-show-extensions() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool NSGlobalDomain AppleShowAllExtensions "${1:-true}"
 }
 
@@ -596,7 +596,7 @@ mac.finder.set-show-extensions() {
 #   mac.finder.set-show-path-in-title
 #   mac.finder.set-show-path-in-title false
 mac.finder.set-show-path-in-title() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
 }
 
@@ -613,7 +613,7 @@ mac.finder.set-show-path-in-title() {
 #   mac.finder.set-show-path-bar
 #   mac.finder.set-show-path-bar false
 mac.finder.set-show-path-bar() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder ShowPathbar "${1:-true}"
 }
 
@@ -630,7 +630,7 @@ mac.finder.set-show-path-bar() {
 #   mac.finder.set-show-status-bar
 #   mac.finder.set-show-status-bar false
 mac.finder.set-show-status-bar() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder ShowStatusBar "${1:-true}"
 }
 
@@ -647,7 +647,7 @@ mac.finder.set-show-status-bar() {
 #   mac.finder.set-folders-first
 #   mac.finder.set-folders-first false
 mac.finder.set-folders-first() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder _FXSortFoldersFirst "${1:-true}"
 }
 
@@ -664,7 +664,7 @@ mac.finder.set-folders-first() {
 #   mac.finder.set-extension-change-warning
 #   mac.finder.set-extension-change-warning true
 mac.finder.set-extension-change-warning() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _mac.finder.write-bool com.apple.finder FXEnableExtensionChangeWarning "${1:-false}"
 }
 
@@ -683,9 +683,9 @@ mac.finder.set-extension-change-warning() {
 #   mac.finder.set-network-ds-store
 #   mac.finder.set-network-ds-store true
 mac.finder.set-network-ds-store() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local write="${1:-false}" skip='true'
-  [[ "${write}" == true || "${write}" == false ]] || return 64
+  [[ "${write}" == true || "${write}" == false ]] || { _arg.invalid; return 64; }
   [[ "${write}" == false ]] || skip='false'
   _mac.finder.write-bool com.apple.desktopservices DSDontWriteNetworkStores "${skip}"
 }
@@ -705,9 +705,9 @@ mac.finder.set-network-ds-store() {
 #   mac.finder.set-usb-ds-store
 #   mac.finder.set-usb-ds-store true
 mac.finder.set-usb-ds-store() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local write="${1:-false}" skip='true'
-  [[ "${write}" == true || "${write}" == false ]] || return 64
+  [[ "${write}" == true || "${write}" == false ]] || { _arg.invalid; return 64; }
   [[ "${write}" == false ]] || skip='false'
   _mac.finder.write-bool com.apple.desktopservices DSDontWriteUSBStores "${skip}"
 }
@@ -725,13 +725,13 @@ mac.finder.set-usb-ds-store() {
 #   mac.finder.set-search-scope
 #   mac.finder.set-search-scope mac
 mac.finder.set-search-scope() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local scope=''
   case "${1:-current}" in
     current) scope=SCcf ;;
     mac) scope=SCev ;;
     previous) scope=SCsp ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
   _package.require-platform darwin || return "$?"
   defaults write com.apple.finder FXDefaultSearchScope -string "${scope}" || return "$?"
@@ -751,14 +751,14 @@ mac.finder.set-search-scope() {
 #   mac.finder.set-view-style
 #   mac.finder.set-view-style column
 mac.finder.set-view-style() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local style=''
   case "${1:-list}" in
     list) style=Nlsv ;;
     icon) style=icnv ;;
     column) style=clmv ;;
     gallery) style=glyv ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
   _package.require-platform darwin || return "$?"
   defaults write com.apple.finder FXPreferredViewStyle -string "${style}" || return "$?"
@@ -778,7 +778,7 @@ mac.finder.set-view-style() {
 # @example
 #   mac.applications.remove-bundled
 mac.applications.remove-bundled() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root rm -rf -- \
     /Applications/iMovie.app \
@@ -814,7 +814,7 @@ _mac.quarantine.applications-directory() {
 # @example
 #   mac.quarantine.remove-applications
 mac.quarantine.remove-applications() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local directory='' application=''
   directory="$(_mac.quarantine.applications-directory)" || return "$?"
@@ -845,7 +845,7 @@ mac.quarantine.remove-applications() {
 #   mac.full-disk-access.target-paths python3.12
 #   mac.full-disk-access.target-paths Terminal
 mac.full-disk-access.target-paths() {
-  [[ "$#" -eq 1 && -n "$1" && "$1" != *$'\n'* ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" && "$1" != *$'\n'* ]] || { _arg.invalid; return 64; }
   local target='' directory='' bundle=''
   if [[ "$1" == */* ]]; then
     target="$1"
@@ -897,7 +897,7 @@ _mac.full-disk-access.is-ad-hoc-signed() {
 # @example
 #   mac.full-disk-access.show-hint
 mac.full-disk-access.show-hint() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _console.write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
 }
@@ -954,7 +954,7 @@ mac.full-disk-access.open() {
 # @example
 #   mac.full-disk-access.is-granted || mac.full-disk-access.open Terminal
 mac.full-disk-access.is-granted() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
 }
@@ -974,7 +974,7 @@ mac.full-disk-access.is-granted() {
 # @example
 #   mac.gatekeeper.disable
 mac.gatekeeper.disable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root spctl --master-disable 2>/dev/null || true
   _console.write-error 'Select "Allow applications from anywhere" in Privacy & Security.'
@@ -1007,7 +1007,7 @@ mac.gatekeeper.disable() {
 # @example
 #   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
 mac.setup() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _command.run-step sudo.passwordless.enable || return "$?"
   file.ensure-exists "${HOME}/.env" 0600 || return "$?"
@@ -1078,7 +1078,7 @@ mac.setup() {
 # @example
 #   mac.setup-external
 mac.setup-external() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _command.run-step sudo.passwordless.enable || return "$?"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
@@ -1219,10 +1219,10 @@ function run(argv) {
 # @example
 #   mac.default-app.set com.microsoft.VSCode .md public.json
 mac.default-app.set() {
-  [[ "$#" -ge 2 ]] || return 64
+  [[ "$#" -ge 2 ]] || { _arg.invalid; return 64; }
   local argument='' output='' line='' status=0
   for argument in "$@"; do
-    [[ -n "${argument}" ]] || return 64
+    [[ -n "${argument}" ]] || { _arg.invalid; return 64; }
   done
   output="$(_mac.default-app.launch-services set "$@")" || return "$?"
   while IFS=$'\t' read -r argument line status; do
@@ -1250,7 +1250,7 @@ mac.default-app.set() {
 # @example
 #   mac.default-app.get md
 mac.default-app.get() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local bundle=''
   bundle="$(_mac.default-app.launch-services get "$1")" || return "$?"
   [[ -n "${bundle}" ]] || return 1
@@ -1268,7 +1268,7 @@ mac.default-app.get() {
 # @example
 #   mac.keyboard.disable-option-t
 mac.keyboard.disable-option-t() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   plist.set "${HOME}/Library/KeyBindings/DefaultKeyBinding.dict" '~t' 'noop:'
 }

@@ -20,7 +20,7 @@
 # @example
 #   sudo.start-keep-alive && go.install && rust.install
 sudo.start-keep-alive() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require sudo || return "$?"
   local parent="${BASHSTOCK_CALLER_PID:-$$}"
   command.run-as-root true || return "$?"
@@ -76,7 +76,7 @@ _sudo.passwordless.file() {
 # @example
 #   sudo.passwordless.enable "$(id -un)"
 sudo.passwordless.enable() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local user='' file='' directory='' status=0
   user="$(_sudo.passwordless.user "$@")" || return "$?"
   if ! user.exists "${user}"; then
@@ -122,7 +122,7 @@ sudo.passwordless.enable() {
 # @example
 #   sudo.passwordless.disable
 sudo.passwordless.disable() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local user='' file=''
   user="$(_sudo.passwordless.user "$@")" || return "$?"
   file="$(_sudo.passwordless.file "${user}")" || return "$?"

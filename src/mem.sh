@@ -16,7 +16,7 @@
 # @example
 #   mem.physical-total-bytes
 mem.physical-total-bytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin) command -v sysctl >/dev/null 2>&1 || return 69; sysctl -n hw.memsize || return 74 ;;
     linux) awk '/^MemTotal:/ {print $2 * 1024; exit}' /proc/meminfo 2>/dev/null || return 74 ;;
@@ -35,7 +35,7 @@ mem.physical-total-bytes() {
 # @example
 #   mem.physical-total-gibibytes
 mem.physical-total-gibibytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local bytes=''; bytes="$(mem.physical-total-bytes)" || return "$?"
   awk -v b="$bytes" 'BEGIN {printf "%.2f\n", b / 1073741824}'
 }
@@ -51,7 +51,7 @@ mem.physical-total-gibibytes() {
 # @example
 #   [[ "$(mem.swap.total-bytes)" -gt 0 ]] || mem.swap.create 4
 mem.swap.total-bytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin)
       # sysctl writes "total = 2048.00M  used = ...", so the size follows "=".
@@ -87,7 +87,7 @@ mem.swap.total-bytes() {
 # @example
 #   mem.swap.total-gibibytes
 mem.swap.total-gibibytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local bytes=''; bytes="$(mem.swap.total-bytes)" || return "$?"
   awk -v b="$bytes" 'BEGIN {printf "%.2f\n", b / 1073741824}'
 }
@@ -103,7 +103,7 @@ mem.swap.total-gibibytes() {
 # @example
 #   mem.total-bytes
 mem.total-bytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local a='' b=''; a="$(mem.physical-total-bytes)" || return "$?"; b="$(mem.swap.total-bytes)" || return "$?"; printf '%s\n' "$((a+b))"
 }
 
@@ -118,7 +118,7 @@ mem.total-bytes() {
 # @example
 #   printf 'Memory and swap: %s GiB\n' "$(mem.total-gibibytes)"
 mem.total-gibibytes() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local bytes=''; bytes="$(mem.total-bytes)" || return "$?"; awk -v b="$bytes" 'BEGIN {printf "%.2f\n", b / 1073741824}'
 }
 
@@ -132,7 +132,7 @@ mem.total-gibibytes() {
 # @example
 #   mem.swap.disable-all
 mem.swap.disable-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require swapoff || return "$?"
   command.run-as-root swapoff --all
 }
@@ -150,7 +150,7 @@ mem.swap.disable-all() {
 # @example
 #   mem.swap.remove-all-files && mem.swap.create 4294967296
 mem.swap.remove-all-files() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ -r /proc/swaps ]] || return 69
   local path='' content=''
   while IFS= read -r path; do
@@ -182,11 +182,11 @@ mem.swap.remove-all-files() {
 # @example
 #   mem.swap.create 4294967296
 mem.swap.create() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local size="${1:-8589934592}" path="${2:-/swapfile}"
-  ( [[ "${size}" =~ ^[1-9][0-9]*$ && "${path}" == /* ]] ) || return 64
+  ( [[ "${size}" =~ ^[1-9][0-9]*$ && "${path}" == /* ]] ) || { _arg.invalid; return 64; }
   # /etc/fstab separates fields with blanks and escapes with backslashes.
-  [[ "${path}" != *[[:space:]\\]* ]] || return 64
+  [[ "${path}" != *[[:space:]\\]* ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
   command.require mkswap || return "$?"
   if [[ -e "${path}" || -L "${path}" ]]; then
@@ -229,7 +229,7 @@ mem.swap.create() {
 # @exitcode 69 swapon is unavailable.
 # @example
 #   mem.swap.list
-mem.swap.list() { [[ "$#" -eq 0 ]] || return 64; command -v swapon >/dev/null 2>&1 || return 69; swapon --show; }
+mem.swap.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; command -v swapon >/dev/null 2>&1 || return 69; swapon --show; }
 
 # @description Extend swap capacity up to a target size.
 #
@@ -242,11 +242,11 @@ mem.swap.list() { [[ "$#" -eq 0 ]] || return 64; command -v swapon >/dev/null 2>
 # @example
 #   mem.swap.ensure-total-size 8589934592
 mem.swap.ensure-total-size() {
-  ( [[ "$#" -ge 1 && "$#" -le 3 && "$1" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "$#" -ge 1 && "$#" -le 3 && "$1" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   local target="$1" max='' path='' current='' add=''
   if [[ "$#" -ge 2 ]]; then max="$2"; else max="$target"; fi
   if [[ "$#" -ge 3 ]]; then path="$3"; else path='/swapfile'; fi
-  ( [[ "$max" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$max" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   current="$(mem.swap.total-bytes)" || return "$?"
   (( current >= target )) && return 0
   add=$((target - current))

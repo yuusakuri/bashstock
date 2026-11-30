@@ -26,7 +26,7 @@
 # @example
 #   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' fedora.setup
 fedora.setup() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform fedora || return "$?"
   linux.setup || return "$?"
 }
@@ -46,7 +46,7 @@ fedora.setup() {
 # @example
 #   fedora.setup-external
 fedora.setup-external() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform fedora || return "$?"
   _linux.setup-external gnupg2
 }

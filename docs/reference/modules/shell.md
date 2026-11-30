@@ -139,7 +139,7 @@ fi
 
 #### Output on stderr
 
-* The question followed by [yes/no].
+* The question followed by [yes/no], and a message when the answer is invalid.
 
 ### shell.read-line
 
@@ -202,7 +202,7 @@ esac
 
 #### Output on stderr
 
-* The question followed by [yes/no/cancel].
+* The question followed by [yes/no/cancel], and a message when the answer is invalid.
 
 ### shell.choose-one
 
@@ -231,7 +231,7 @@ version="$(shell.choose-one 'Node.js version' 20.18.0 22.11.0)"
 
 #### Output on stderr
 
-* The message, the numbered choices, and a Selection: prompt.
+* The message, the numbered choices, a Selection: prompt, and a message when the selection is invalid.
 
 ### shell.pause
 

@@ -20,7 +20,7 @@
 #   homebrew.install
 #   brew --version
 homebrew.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command -v brew >/dev/null 2>&1 && return 0
   local directory='' status=0
@@ -50,6 +50,6 @@ homebrew.install() {
 # @example
 #   homebrew.cask.disable-quarantine
 homebrew.cask.disable-quarantine() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   env.set-variable HOMEBREW_CASK_OPTS --no-quarantine
 }

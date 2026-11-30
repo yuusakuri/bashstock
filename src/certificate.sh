@@ -244,7 +244,7 @@ _certificate.write-browser-steps() {
 #   certificate.install-ca ./organization-root-ca.crt
 #   certificate.install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
 certificate.install-ca() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local file="$1" destination="${2-}" platform='' name=''
   [[ "${file}" == /* ]] || file="${PWD%/}/${file}"
   if [[ ! -f "${file}" || ! -r "${file}" ]]; then

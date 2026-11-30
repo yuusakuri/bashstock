@@ -19,7 +19,7 @@
 # @example
 #   strace.attach-pid "$(pgrep -x nginx | head -n 1)"
 strace.attach-pid() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
   command.require strace || return "$?"
   if _process.trace-needs-root "$1"; then
@@ -40,7 +40,7 @@ strace.attach-pid() {
 # @example
 #   strace.attach-name nginx
 strace.attach-name() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local id=''
   id="$(_process.first-id-by-name "$1")" || return "$?"
   strace.attach-pid "${id}"

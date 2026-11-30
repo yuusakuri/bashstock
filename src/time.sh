@@ -133,6 +133,7 @@ _time.provider-error() {
 #   printf '%s ms\n' "$(( $(time.monotonic-milliseconds) - start ))"
 time.monotonic-milliseconds() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   _time.clock-milliseconds monotonic || _time.provider-error
@@ -149,6 +150,7 @@ time.monotonic-milliseconds() {
 #   time.boot-time-milliseconds
 time.boot-time-milliseconds() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   _time.clock-milliseconds boot-time || _time.provider-error
@@ -166,6 +168,7 @@ time.boot-time-milliseconds() {
 #   # 1791900000123
 time.unix-milliseconds() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   _time.realtime-milliseconds || _time.provider-error
@@ -182,6 +185,7 @@ time.unix-milliseconds() {
 #   expires=$(( $(time.unix-seconds) + 3600 ))
 time.unix-seconds() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   local milliseconds=''
@@ -204,6 +208,7 @@ time.unix-seconds() {
 #   # 20739
 time.unix-days() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   local milliseconds=''
@@ -244,7 +249,7 @@ _time.date-time() {
 #   time.utc-date-time-milliseconds-extended
 #   # 2026-10-14T03:04:05.678Z
 time.utc-date-time-milliseconds-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time utc-ms-extended
 }
 
@@ -259,7 +264,7 @@ time.utc-date-time-milliseconds-extended() {
 #   time.utc-date-time-seconds-extended
 #   # 2026-10-14T03:04:05Z
 time.utc-date-time-seconds-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time utc-s-extended
 }
 
@@ -274,7 +279,7 @@ time.utc-date-time-seconds-extended() {
 #   time.utc-date-extended
 #   # 2026-10-14
 time.utc-date-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time utc-date-extended
 }
 
@@ -289,7 +294,7 @@ time.utc-date-extended() {
 #   time.local-date-time-milliseconds-extended
 #   # 2026-10-14T12:04:05.678+09:00
 time.local-date-time-milliseconds-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time local-ms-extended
 }
 
@@ -303,7 +308,7 @@ time.local-date-time-milliseconds-extended() {
 # @example
 #   log_line="$(time.local-date-time-seconds-extended) started"
 time.local-date-time-seconds-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time local-s-extended
 }
 
@@ -317,7 +322,7 @@ time.local-date-time-seconds-extended() {
 # @example
 #   mkdir -p "backup/$(time.local-date-extended)"
 time.local-date-extended() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time local-date-extended
 }
 
@@ -333,7 +338,7 @@ time.local-date-extended() {
 # @example
 #   cp config.yaml "config.yaml.$(time.local-date-time-seconds-basic)"
 time.local-date-time-seconds-basic() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _time.date-time local-s-basic
 }
 
@@ -346,7 +351,7 @@ time.local-date-time-seconds-basic() {
 # @example
 #   time.sleep-hours 2 && make release
 time.sleep-hours() {
-  if ( [[ "$#" -ne 1 || ! "$1" =~ ^(0|[1-9][0-9]*)$ ]] ); then return 64; fi
+  if ( [[ "$#" -ne 1 || ! "$1" =~ ^(0|[1-9][0-9]*)$ ]] ); then _arg.invalid; return 64; fi
   command -v sleep >/dev/null 2>&1 || return 69
   sleep "$((10#$1 * 3600))"
 }
@@ -364,17 +369,17 @@ time.sleep-hours() {
 #   time.posix-timezone +09:00
 #   # UTC-9
 time.posix-timezone() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   local sign='' hours=0 minutes=0 text=''
   if [[ "$1" == Z ]]; then
     printf 'UTC0\n'
     return 0
   fi
-  ( [[ "$1" =~ ^[+-][0-9]{2}:[0-9]{2}$ ]] ) || return 64
+  ( [[ "$1" =~ ^[+-][0-9]{2}:[0-9]{2}$ ]] ) || { _arg.invalid; return 64; }
   sign="${1:0:1}"
   hours=$((10#${1:1:2}))
   minutes=$((10#${1:4:2}))
-  ((hours <= 23 && minutes <= 59)) || return 64
+  ((hours <= 23 && minutes <= 59)) || { _arg.invalid; return 64; }
   if ((hours == 0 && minutes == 0)); then
     printf 'UTC0\n'
     return 0
@@ -395,7 +400,7 @@ time.posix-timezone() {
 # @example
 #   time.status-continuous   # Stop with Ctrl-C.
 time.status-continuous() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local milliseconds='' now=''
   while :; do
     milliseconds="$(time.boot-time-milliseconds)" || return "$?"

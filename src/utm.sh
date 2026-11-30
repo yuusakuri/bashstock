@@ -15,7 +15,7 @@
 # @example
 #   utm.open
 utm.open() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == darwin ]] || return 69
   open -a UTM
 }
@@ -31,7 +31,7 @@ utm.open() {
 # @example
 #   utm.versions | tail -n 1
 utm.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.github-release-versions utmapp/UTM
 }
 
@@ -47,7 +47,7 @@ utm.versions() {
 # @example
 #   utm.install 4.6.4
 utm.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require hdiutil || return "$?"
   local version="${1:-}" applications="${2:-/Applications}" directory='' mount='' status=0

@@ -20,7 +20,7 @@
 # @example
 #   go.version.list
 go.version.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' versions=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -52,7 +52,7 @@ go.version.list() {
 # @example
 #   go.install "$(go.version.latest)"
 go.version.latest() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local versions=''
   versions="$(go.version.list)" || return "$?"
   printf '%s\n' "${versions##*$'\n'}"
@@ -69,7 +69,7 @@ go.version.latest() {
 # @example
 #   go.repository.register
 go.repository.register() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(_package.platform)" in
     darwin) command.require brew ;;
     ubuntu) command.require apt-get ;;
@@ -119,7 +119,7 @@ _go.select-ubuntu-version() {
 # @example
 #   go.install "$(go.version.latest)"
 go.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   go.repository.register || return "$?"
   local platform='' version="${1:-}"
   platform="$(_package.platform)" || return "$?"

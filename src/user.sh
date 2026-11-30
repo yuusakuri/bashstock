@@ -16,6 +16,7 @@
 #   printf 'Installing for %s\n' "$(user.name)"
 user.name() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   id -un 2>/dev/null || return 74
@@ -32,6 +33,7 @@ user.name() {
 #   chown "$(user.name):$(user.primary-group)" "${file}"
 user.primary-group() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   id -gn 2>/dev/null || return 74
@@ -47,6 +49,7 @@ user.primary-group() {
 #   user.is-root || printf 'Run this with sudo.\n' >&2
 user.is-root() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ "${EUID}" -eq 0 ]]
@@ -63,6 +66,7 @@ user.is-root() {
 user.exists() {
   if [[ "$#" -ne 1 || -z "$1" || "$1" == -* ]] ||
     ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
   id -u "$1" >/dev/null 2>&1
@@ -162,7 +166,7 @@ user.create-login() {
 # @example
 #   user.add-to-group dialout
 user.add-to-group() {
-  if ( [[ "$#" -lt 1 || "$#" -gt 2 || ! "$1" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] ); then return 64; fi
+  if ( [[ "$#" -lt 1 || "$#" -gt 2 || ! "$1" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] ); then _arg.invalid; return 64; fi
   local user="${2:-}"
   [[ -n "${user}" ]] || user="$(user.name)" || return "$?"
   case "$(system.operating-system)" in
@@ -191,7 +195,7 @@ user.add-to-group() {
 # @example
 #   user.directory.create-english-links
 user.directory.create-english-links() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local home="${1:-${HOME}}" pair='' key='' name='' localized='' english='' status=0
   [[ -d "${home}" ]] || return 66
   command.require xdg-user-dir || return "$?"

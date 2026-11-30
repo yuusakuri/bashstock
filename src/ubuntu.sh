@@ -61,7 +61,7 @@ _ubuntu.server-iso-checksums() {
 # @example
 #   ubuntu.server-iso-versions arm64
 ubuntu.server-iso-versions() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local architecture='' metadata='' series='' versions=''
   architecture="$(_ubuntu.server-iso-architecture "${1:-}")" || return "$?"
   metadata="$(_package.fetch https://changelogs.ubuntu.com/meta-release-lts)" || return "$?"
@@ -91,7 +91,7 @@ ubuntu.server-iso-versions() {
 # @example
 #   ubuntu.download-server-iso 24.04.3 amd64 "${HOME}/iso/ubuntu.iso"
 ubuntu.download-server-iso() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" architecture='' output="${3:-}" versions='' series='' name='' directory=''
   local checksum='' temporary='' status=0
   architecture="$(_ubuntu.server-iso-architecture "${2:-}")" || return "$?"
@@ -138,7 +138,7 @@ ubuntu.download-server-iso() {
 # @example
 #   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' ubuntu.setup
 ubuntu.setup() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   linux.setup || return "$?"
 }
@@ -158,7 +158,7 @@ ubuntu.setup() {
 # @example
 #   ubuntu.setup-external
 ubuntu.setup-external() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   _linux.setup-external gnupg
 }
@@ -181,7 +181,7 @@ ubuntu.setup-external() {
 # @example
 #   ubuntu.setup-desktop
 ubuntu.setup-desktop() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   ubuntu.setup || return "$?"
   _command.run-step mozc.ibus.upgrade || return "$?"

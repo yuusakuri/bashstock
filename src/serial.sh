@@ -15,7 +15,7 @@
 # @exitcode other The status of stty.
 # @example
 #   serial.configure /dev/ttyUSB0 9600
-serial.configure() { [[ "$#" -ge 1 && "$#" -le 2 && -e "$1" ]] || return 64; local device="$1" baud="${2:-115200}"; command -v stty >/dev/null 2>&1 || return 69; stty -F "$device" "$baud" 2>/dev/null || stty -f "$device" "$baud"; }
+serial.configure() { [[ "$#" -ge 1 && "$#" -le 2 && -e "$1" ]] || { _arg.invalid; return 64; }; local device="$1" baud="${2:-115200}"; command -v stty >/dev/null 2>&1 || return 69; stty -F "$device" "$baud" 2>/dev/null || stty -f "$device" "$baud"; }
 
 # @description Write literal data to a serial device.
 #
@@ -26,7 +26,7 @@ serial.configure() { [[ "$#" -ge 1 && "$#" -le 2 && -e "$1" ]] || return 64; loc
 # @exitcode 64 The argument count is not two or the device does not exist.
 # @example
 #   serial.write /dev/ttyUSB0 'AT'
-serial.write() { [[ "$#" -eq 2 && -e "$1" ]] || return 64; printf '%s' "$2" >"$1"; }
+serial.write() { [[ "$#" -eq 2 && -e "$1" ]] || { _arg.invalid; return 64; }; printf '%s' "$2" >"$1"; }
 
 # @description Write a command and terminator to a serial device.
 #
@@ -40,17 +40,17 @@ serial.write() { [[ "$#" -eq 2 && -e "$1" ]] || return 64; printf '%s' "$2" >"$1
 # @example
 #   serial.write-command /dev/ttyUSB0 'AT+GMR' crlf 0.5
 serial.write-command() {
-  [[ "$#" -ge 2 && "$#" -le 4 && -e "$1" ]] || return 64
+  [[ "$#" -ge 2 && "$#" -le 4 && -e "$1" ]] || { _arg.invalid; return 64; }
   local device="$1" data="$2" terminator="${3:-cr}" wait="${4:-0}" suffix=''
   case "$terminator" in
     none) suffix='' ;;
     cr) suffix=$'\r' ;;
     lf) suffix=$'\n' ;;
     crlf) suffix=$'\r\n' ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
   # Every argument is validated before the device receives anything.
-  ( [[ "$wait" =~ ^[0-9]+([.][0-9]+)?$ ]] ) || return 64
+  ( [[ "$wait" =~ ^[0-9]+([.][0-9]+)?$ ]] ) || { _arg.invalid; return 64; }
   printf '%s%s' "$data" "$suffix" >"$device" || return 74
   [[ "$wait" == 0 ]] || sleep "$wait"
 }
@@ -69,6 +69,6 @@ serial.write-command() {
 # @example
 #   serial.release /dev/ttyACM0 && esptool.py --port /dev/ttyACM0 chip_id
 serial.release() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -e "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -e "$1" ]] || { _arg.invalid; return 64; }
   file.release "$@"
 }

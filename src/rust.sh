@@ -16,7 +16,7 @@
 # @example
 #   rust.install 1.81.0
 rust.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   command -v curl >/dev/null 2>&1 || return 69
   local temporary='' platform=''
   local toolchain='stable'
@@ -51,7 +51,7 @@ rust.install() {
 # @example
 #   rust.versions | tail -n 1
 rust.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local versions=''
   versions="$(_package.github-release-versions rust-lang/rust)" || return "$?"
   [[ -n "${versions}" ]] || return 1

@@ -66,7 +66,7 @@ run_install() {
     _bashstock unset GONE
     _bashstock cd sub
     print -r -- "$FOO|$BAR|$ANDROID_SERIAL|${GONE-unset}|${PWD:t}|$(string.upper out)"
-    string.upper
+    string.upper 2>/dev/null
     print -r -- "status=$?"
     # Variables named like those of the wrapper do not reach it.
     printf "_bashstock_changes=%s\n_bashstock_status=9\n" "$1/.env" >wrapper.env

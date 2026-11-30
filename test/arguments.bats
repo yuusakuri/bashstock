@@ -45,6 +45,61 @@ _demo.create-args() {
   esac
 }
 
+@test "a public function that rejects its arguments writes its usage to stderr" {
+  run --separate-stderr string.upper
+  [ "${status}" -eq 64 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = "bashstock: Invalid arguments for string.upper.
+ARGUMENTS
+    \$1 string Value to convert.
+EXAMPLE
+    string.upper 'Hello World'
+    # HELLO WORLD
+Run help.show string.upper for details." ]
+
+  run --separate-stderr git.config.enable-prune-fetch extra
+  [ "${status}" -eq 64 ]
+  [[ "${stderr}" == *$'ARGUMENTS\n    This function takes no arguments.\n'* ]]
+
+  # A function that checks its argument with another public function names only itself.
+  run --separate-stderr command.require -x
+  [ "${status}" -eq 64 ]
+  [[ "${stderr}" == 'bashstock: Invalid arguments for command.require.'* ]]
+  [[ "${stderr}" != *command.exists* ]]
+}
+
+@test "the usage falls back to the function name when it has no documentation" {
+  demo.undocumented() { _arg.invalid; return 64; }
+  run --separate-stderr demo.undocumented
+  [ "${status}" -eq 64 ]
+  [ "${stderr}" = 'bashstock: Invalid arguments for demo.undocumented.
+Run help.show demo.undocumented for details.' ]
+}
+
+@test "every public library function writes a message before it returns 64" {
+  # Each return 64 follows _arg.invalid or a specific _console.write-error message.
+  run awk '
+    FNR == 1 { name = ""; previous = "" }
+    /^[A-Za-z_][A-Za-z0-9_.:-]*\(\) *[{(]/ { name = $1; sub(/\(\).*/, "", name) }
+    {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      if (line ~ /^#/) next
+      if (name !~ /^_/ && line ~ /return 64/) {
+        before = line
+        sub(/return 64.*/, "", before)
+        if (before !~ /_arg\.invalid; $/ && before !~ /_console\.write-error/ &&
+            !(line ~ /^return 64/ && previous ~ /^_arg\.invalid$|_console\.write-error/)) {
+          print FILENAME ":" FNR ": " line
+        }
+      }
+      if (line != "") previous = line
+    }
+  ' "${PROJECT_ROOT}"/src/*.sh
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+}
+
 @test "arg.require-next accepts a value and rejects a trailing flag" {
   run arg.require-next 2 --name
   [ "${status}" -eq 0 ]

@@ -86,9 +86,9 @@ for release, files in data["releases"].items():
 # @example
 #   pipx.versions official | tail -n 1
 pipx.versions() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local source="${1:-os}" python_version=''
-  [[ "${source}" == os || "${source}" == official ]] || return 64
+  [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
   if [[ "${source}" == os ]]; then
     _package.versions pipx
     return
@@ -160,9 +160,9 @@ _pipx.install-official-venv() {
 #   pipx.install
 #   pipx install pycowsay
 pipx.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" platform='' versions='' installed=''
-  [[ "${source}" == os || "${source}" == official ]] || return 64
+  [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   if [[ "${source}" == os ]]; then
     versions="$(pipx.versions os)" || return "$?"

@@ -16,7 +16,7 @@
 # @example
 #   colima.versions
 colima.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _package.versions colima
 }
@@ -38,7 +38,7 @@ colima.versions() {
 #   colima.install
 #   docker.install
 colima.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _package.install-version colima "${1:-}" || return "$?"
   _package.install docker || return "$?"

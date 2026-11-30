@@ -41,7 +41,7 @@ _log.write() {
 # @example
 #   BASHSTOCK_NAME=deploy log.info 'Uploading the release.'
 log.info() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _log.write INFO "$1"
 }
 
@@ -55,7 +55,7 @@ log.info() {
 # @example
 #   log.warn 'The cache is older than one day.'
 log.warn() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _log.write WARN "$1"
 }
 
@@ -69,6 +69,6 @@ log.warn() {
 # @example
 #   docker.install || log.error 'Docker could not be installed.'
 log.error() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _log.write ERROR "$1"
 }

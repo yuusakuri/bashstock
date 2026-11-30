@@ -18,6 +18,7 @@
 #   # /usr/local/bin
 path.directory-name() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -57,6 +58,7 @@ path.directory-name() {
 #   # archive
 path.base-name() {
   if [[ "$#" -lt 1 || "$#" -gt 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -95,6 +97,7 @@ path.base-name() {
 #   path.is-directory "${HOME}/.ssh" || mkdir -m 700 "${HOME}/.ssh"
 path.is-directory() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -d "$1" ]]
@@ -112,6 +115,7 @@ path.is-directory() {
 #   path.is-empty-directory build && rmdir build
 path.is-empty-directory() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ ! -d "$1" ]]; then
@@ -136,6 +140,7 @@ path.is-empty-directory() {
 #   path.is-executable "${HOME}/.local/bin/android"
 path.is-executable() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -x "$1" ]]
@@ -151,6 +156,7 @@ path.is-executable() {
 #   path.is-executable-file ./gradlew && ./gradlew build
 path.is-executable-file() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -f "$1" && -x "$1" ]]
@@ -166,6 +172,7 @@ path.is-executable-file() {
 #   path.is-regular-file "${HOME}/.env" && env.dotenv.import "${HOME}/.env"
 path.is-regular-file() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -f "$1" ]]
@@ -181,6 +188,7 @@ path.is-regular-file() {
 #   path.is-symbolic-link "${HOME}/Desktop" && readlink "${HOME}/Desktop"
 path.is-symbolic-link() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -L "$1" ]]
@@ -196,6 +204,7 @@ path.is-symbolic-link() {
 #   path.is-readable /etc/os-release && . /etc/os-release
 path.is-readable() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -r "$1" ]]
@@ -211,6 +220,7 @@ path.is-readable() {
 #   path.is-writable /etc/hosts || command.run-as-root cp hosts /etc/hosts
 path.is-writable() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ -w "$1" ]]
@@ -229,6 +239,7 @@ path.is-writable() {
 #   [[ "$(path.mode "${HOME}/.ssh")" == 700 ]] || chmod 700 "${HOME}/.ssh"
 path.mode() {
   if [[ "$#" -ne 1 || -z "$1" ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ ! -e "$1" && ! -L "$1" ]]; then
@@ -251,6 +262,7 @@ path.mode() {
 #   # .gz
 path.extension() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -291,6 +303,7 @@ path.extension() {
 #   # /usr/local/bin
 path.normalize() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -365,6 +378,7 @@ path.normalize() {
 #   # ../../share/doc
 path.relative() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -385,6 +399,7 @@ path.relative() {
   [[ "${from}" == /* ]] && from_absolute='1'
   [[ "${to}" == /* ]] && to_absolute='1'
   if [[ "${from_absolute}" -ne "${to_absolute}" ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -456,12 +471,14 @@ path.relative() {
 #   mkdir -p "$(path.config-home)/mozc"
 path.config-home() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
 
   if [[ -n "${XDG_CONFIG_HOME:-}" ]]; then
     if [[ "${XDG_CONFIG_HOME}" != /* ]] ||
       ! _string.require-one-line "${XDG_CONFIG_HOME}"; then
+      _arg.invalid
       return 64
     fi
     printf '%s\n' "${XDG_CONFIG_HOME}"
@@ -470,6 +487,7 @@ path.config-home() {
 
   if [[ -z "${HOME:-}" || "${HOME}" != /* ]] ||
     ! _string.require-one-line "${HOME:-}"; then
+    _arg.invalid
     return 64
   fi
   printf '%s/.config\n' "${HOME%/}"
@@ -491,15 +509,18 @@ path.config-home() {
 #   path.change-owner-recursively /srv/app deploy
 path.change-owner-recursively() {
   if [[ "$#" -lt 2 || "$#" -gt 3 ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ ! -d "$1" || -L "$1" ]]; then
     return 66
   fi
   if ! _string.require-non-empty-line "$2"; then
+    _arg.invalid
     return 64
   fi
   if [[ "$#" -eq 3 ]] && ! _string.require-non-empty-line "$3"; then
+    _arg.invalid
     return 64
   fi
 
@@ -528,13 +549,13 @@ _path.validate-ownership() {
 # @example
 #   path.find '\.(jpe?g|png)$' "${HOME}/Pictures" | xargs -0 ls -l
 path.find() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local expression="$1" directory="${2:-.}" path='' found=1 status=0
   [[ -d "${directory}" ]] || return 66
   # [[ =~ ]] returns 2 for an invalid expression.
   # shellcheck disable=SC2319
   ( [[ '' =~ ${expression} ]] ) || status="$?"
-  [[ "${status}" -ne 2 ]] || return 64
+  [[ "${status}" -ne 2 ]] || { _arg.invalid; return 64; }
   (
     shopt -s nocasematch
     while IFS= read -r -d '' path; do

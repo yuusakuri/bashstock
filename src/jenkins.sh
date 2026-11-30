@@ -14,6 +14,6 @@
 # @example
 #   jenkins.restart
 jenkins.restart() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   systemd.restart jenkins.service
 }

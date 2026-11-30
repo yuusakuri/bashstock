@@ -63,9 +63,9 @@ _file.require-no-nul() {
 # @example
 #   file.ensure-exists "${HOME}/.env" 0600
 file.ensure-exists() {
-  [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64
-  [[ -n "$1" ]] || return 64
-  ( [[ "${2:-0644}" =~ ^0[0-7]{3}$ ]] ) || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }
+  [[ -n "$1" ]] || { _arg.invalid; return 64; }
+  ( [[ "${2:-0644}" =~ ^0[0-7]{3}$ ]] ) || { _arg.invalid; return 64; }
   if [[ ! -e "$1" ]]; then
     (umask 077 && : >>"$1") && chmod "${2:-0644}" "$1" || return 74
   fi
@@ -384,6 +384,7 @@ _file.prepare-replacement() {
 #   file.contains-match /etc/hosts '^127\.0\.0\.1\s+localhost\b'
 file.contains-match() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   _file.require-existing "$1" || return "$?"
@@ -430,6 +431,7 @@ sys.exit(1)
 #   file.replace-matches app.desktop '^(Exec=\S+)(.*)$' '\1 --verbose\2'
 file.replace-matches() {
   if [[ "$#" -ne 3 ]] || ! _string.require-one-line "$3"; then
+    _arg.invalid
     return 64
   fi
   _file.require-regular-target "$1" || return "$?"
@@ -508,10 +510,12 @@ except OSError:
 #   file.verify-sha256 node.tar.gz "${expected_sha256}" || rm -f node.tar.gz
 file.verify-sha256() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   _file.require-existing "$1" || return "$?"
   if ! ( [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] ); then
+    _arg.invalid
     return 64
   fi
 
@@ -550,6 +554,7 @@ file.verify-sha256() {
 #   file.append-text "${HOME}/.bashrc" $'export EDITOR=vim\n'
 file.append-text() {
   if [[ "$#" -ne 2 || -z "$1" || -L "$1" ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ -e "$1" && ! -f "$1" ]]; then
@@ -609,6 +614,7 @@ _file.replace-text() {
 #   file.replace-text /etc/ssh/sshd_config '^#?PasswordAuthentication .*$' 'PasswordAuthentication no'
 file.replace-text() {
   if [[ "$#" -ne 3 ]]; then
+    _arg.invalid
     return 64
   fi
   _file.require-regular-target "$1" || return "$?"
@@ -635,6 +641,7 @@ file.replace-text() {
 #   file.replace-all-text settings.ini 'http://' 'https://'
 file.replace-all-text() {
   if [[ "$#" -ne 3 ]]; then
+    _arg.invalid
     return 64
   fi
   _file.require-regular-target "$1" || return "$?"
@@ -750,6 +757,7 @@ _file.replace-text-in-files() {
 #   file.replace-text-in-files '^version=.*$' 'version=2.0.0' app/a.properties app/b.properties
 file.replace-text-in-files() {
   if [[ "$#" -lt 3 ]]; then
+    _arg.invalid
     return 64
   fi
   local paths=("${@:3}")
@@ -780,6 +788,7 @@ file.replace-text-in-files() {
 #   file.replace-all-text-in-files 'example\.org' 'example.com' docs/*.md
 file.replace-all-text-in-files() {
   if [[ "$#" -lt 3 ]]; then
+    _arg.invalid
     return 64
   fi
   local paths=("${@:3}")
@@ -836,6 +845,7 @@ _file.replace-text-or-append() {
 #   file.replace-text-or-append "${HOME}/.zshrc" '^export EDITOR=.*$' 'export EDITOR=vim'
 file.replace-text-or-append() {
   if [[ "$#" -ne 3 ]]; then
+    _arg.invalid
     return 64
   fi
   _file.require-regular-target "$1" || return "$?"
@@ -878,7 +888,7 @@ file.replace-or-append-text() {
 # @example
 #   file.append-text-as-root /etc/hosts $'192.0.2.10 build-server\n'
 file.append-text-as-root() {
-  [[ "$#" -eq 2 ]] || return 64
+  [[ "$#" -eq 2 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root append-text "$@"
 }
 
@@ -897,7 +907,7 @@ file.append-text-as-root() {
 # @example
 #   file.replace-text-as-root /etc/default/grub '^GRUB_TIMEOUT=.*$' 'GRUB_TIMEOUT=3'
 file.replace-text-as-root() {
-  [[ "$#" -eq 3 ]] || return 64
+  [[ "$#" -eq 3 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root replace-text "$@"
 }
 
@@ -916,7 +926,7 @@ file.replace-text-as-root() {
 # @example
 #   file.replace-all-text-as-root /etc/apt/sources.list 'http://archive' 'https://archive'
 file.replace-all-text-as-root() {
-  [[ "$#" -eq 3 ]] || return 64
+  [[ "$#" -eq 3 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root replace-all-text "$@"
 }
 
@@ -935,7 +945,7 @@ file.replace-all-text-as-root() {
 # @example
 #   file.replace-text-in-files-as-root '^Port .*$' 'Port 2222' /etc/ssh/sshd_config
 file.replace-text-in-files-as-root() {
-  [[ "$#" -ge 3 ]] || return 64
+  [[ "$#" -ge 3 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root replace-text-in-files "$@"
 }
 
@@ -954,7 +964,7 @@ file.replace-text-in-files-as-root() {
 # @example
 #   file.replace-all-text-in-files-as-root 'old-mirror' 'new-mirror' /etc/apt/sources.list.d/*.list
 file.replace-all-text-in-files-as-root() {
-  [[ "$#" -ge 3 ]] || return 64
+  [[ "$#" -ge 3 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root replace-all-text-in-files "$@"
 }
 
@@ -973,7 +983,7 @@ file.replace-all-text-in-files-as-root() {
 # @example
 #   file.replace-or-append-text-as-root /etc/sysctl.conf '^vm\.swappiness=.*$' 'vm.swappiness=10'
 file.replace-or-append-text-as-root() {
-  [[ "$#" -eq 3 ]] || return 64
+  [[ "$#" -eq 3 ]] || { _arg.invalid; return 64; }
   _bashstock.run-as-root replace-or-append-text "$@"
 }
 
@@ -992,7 +1002,7 @@ file.replace-or-append-text-as-root() {
 # @example
 #   file.write-text /etc/udev/rules.d/90-device.rules $'SUBSYSTEM=="usb", MODE="0666"\n'
 file.write-text() {
-  if [[ "$#" -ne 2 || -z "$1" || -L "$1" ]]; then return 64; fi
+  if [[ "$#" -ne 2 || -z "$1" || -L "$1" ]]; then _arg.invalid; return 64; fi
   local file="$1" text="$2" temporary='' new_file=0
   if [[ -e "$file" && ! -f "$file" ]]; then return 66; fi
   if _file.requires-root "$file"; then
@@ -1031,23 +1041,23 @@ file.write-text() {
 # @example
 #   file.find-by-content 'FIXME|XXX' src | xargs -0 grep -nE 'FIXME|XXX'
 file.find-by-content() {
-  [[ "$#" -ge 1 && "$#" -le 4 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 4 && -n "$1" ]] || { _arg.invalid; return 64; }
   local expression="$1" directory="${2:-.}" processes="${3:-}" binary="${4:-skip}" output='' status=0
   local binary_option=''
   [[ -d "${directory}" ]] || return 66
   case "${binary}" in
     skip) binary_option='-I' ;;
     include) binary_option='-a' ;;
-    *) return 64 ;;
+    *) _arg.invalid; return 64 ;;
   esac
   command.require grep || return "$?"
   command.require xargs || return "$?"
   if [[ -z "${processes}" ]]; then
     processes="$(getconf _NPROCESSORS_ONLN 2>/dev/null)" || processes=1
   fi
-  ( [[ "${processes}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "${processes}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   grep -E -e "${expression}" </dev/null >/dev/null 2>&1 || status="$?"
-  [[ "${status}" -ne 2 ]] || return 64
+  [[ "${status}" -ne 2 ]] || { _arg.invalid; return 64; }
   output="$(mktemp -d "${TMPDIR:-/tmp}/bashstock-find.XXXXXX")" || return 74
   status=0
   # The file list is collected first, so a directory that find cannot read
@@ -1091,7 +1101,7 @@ file.find-by-content() {
 # @example
 #   file.latest-by-name '^backup-.*\.tar\.gz$' /var/backups
 file.latest-by-name() {
-  [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local expression="$1" directory="${2:-.}" path='' newest='' newest_time=0 current_time='' LC_ALL=C
   [[ -d "${directory}" ]] || return 66
   while IFS= read -r -d '' path; do
@@ -1121,7 +1131,7 @@ file.latest-by-name() {
 # @example
 #   EDITOR=nano file.edit /etc/hosts
 file.edit() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   if [[ -e "$1" && ! -f "$1" ]]; then
     return 66
   fi
@@ -1153,9 +1163,9 @@ file.edit() {
 # @example
 #   file.release "${HOME}/.local/share/app/database.lock" 5
 file.release() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || { _arg.invalid; return 64; }
   local timeout="${2:-2}" start='' pid=''
-  ( [[ "${timeout}" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "${timeout}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   command -v lsof >/dev/null 2>&1 || return 69
   start="$(date +%s)" || return 74
   while read -r pid; do
@@ -1191,10 +1201,10 @@ file.release() {
 # @example
 #   file.tree-with-contents src 1 2 > context.txt
 file.tree-with-contents() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local path="${1:-.}" minimum="${2:-1}" maximum="${3:-}" entry=''
   [[ -e "${path}" ]] || return 66
-  ( [[ "${minimum}" =~ ^[0-9]+$ && ( -z "${maximum}" || "${maximum}" =~ ^[0-9]+$ ) ]] ) || return 64
+  ( [[ "${minimum}" =~ ^[0-9]+$ && ( -z "${maximum}" || "${maximum}" =~ ^[0-9]+$ ) ]] ) || { _arg.invalid; return 64; }
   command.require file || return "$?"
   local arguments=("${path}" -mindepth "${minimum}")
   [[ -z "${maximum}" ]] || arguments+=(-maxdepth "${maximum}")
@@ -1231,7 +1241,7 @@ _file.print-text() {
 # @example
 #   file.modified-time-unix-seconds /etc/hosts
 file.modified-time-unix-seconds() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   [[ -e "$1" || -L "$1" ]] || return 66
   command.require stat || return "$?"
   case "$(system.operating-system)" in

@@ -24,7 +24,7 @@ _keyboard.require-layout() {
 # @example
 #   keyboard.system-layout.set us
 keyboard.system-layout.set() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   _keyboard.require-layout "$1" || return "$?"
   if [[ -f /etc/default/keyboard ]]; then
     file.replace-text-or-append /etc/default/keyboard '^XKBLAYOUT=.*$' "XKBLAYOUT=\"$1\""
@@ -53,10 +53,10 @@ keyboard.system-layout.set() {
 # @example
 #   keyboard.setup-ime-keys 4653 0001
 keyboard.setup-ime-keys() {
-  [[ "$#" -eq 0 || "$#" -eq 2 ]] || return 64
+  [[ "$#" -eq 0 || "$#" -eq 2 ]] || { _arg.invalid; return 64; }
   local match='evdev:input:b0003v*p*' content=''
   if [[ "$#" -eq 2 ]]; then
-    ( [[ "$1" =~ ^[0-9A-Fa-f]{4}$ && "$2" =~ ^[0-9A-Fa-f]{4}$ ]] ) || return 64
+    ( [[ "$1" =~ ^[0-9A-Fa-f]{4}$ && "$2" =~ ^[0-9A-Fa-f]{4}$ ]] ) || { _arg.invalid; return 64; }
     match="evdev:input:b0003v$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')p$(printf '%s' "$2" | tr '[:lower:]' '[:upper:]')*"
   fi
   [[ "$(system.operating-system)" == 'linux' ]] || return 69

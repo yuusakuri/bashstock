@@ -71,6 +71,7 @@ _number.is-positive-integer-at-most() {
 #   # integer
 number.is-integer() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -90,6 +91,7 @@ number.is-integer() {
 #   # not a fraction
 number.is-decimal() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -107,6 +109,7 @@ number.is-decimal() {
 #   # not a number
 number.is-number() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 

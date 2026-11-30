@@ -14,7 +14,7 @@
 # @exitcode other The status of screen.
 # @example
 #   screen.open build
-screen.open() { if [[ "$#" -gt 1 ]]; then return 64; fi; command -v screen >/dev/null 2>&1 || return 69; screen "${1:-default}"; }
+screen.open() { if [[ "$#" -gt 1 ]]; then _arg.invalid; return 64; fi; command -v screen >/dev/null 2>&1 || return 69; screen "${1:-default}"; }
 
 # @description Open a serial device in GNU Screen through administrator execution and log the session.
 #
@@ -29,9 +29,9 @@ screen.open() { if [[ "$#" -gt 1 ]]; then return 64; fi; command -v screen >/dev
 # @example
 #   TTY_LOG_DIR="${HOME}/logs" screen.open-serial /dev/ttyUSB0
 screen.open-serial() {
-  [[ "$#" -ge 1 && "$#" -le 3 && -e "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 3 && -e "$1" ]] || { _arg.invalid; return 64; }
   local device="$1" baud="${2:-115200}" log="${3:-}" stamp=''
-  ( [[ "${baud}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "${baud}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   command.require screen || return "$?"
   if [[ -z "${log}" ]]; then
     stamp="$(time.local-date-time-seconds-basic)" || return "$?"
@@ -53,7 +53,7 @@ screen.open-serial() {
 # @example
 #   screen.kill-all
 screen.kill-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require pkill || return "$?"
   local status=0
   command.run-as-root pkill screen || status="$?"

@@ -19,7 +19,7 @@
 # @example
 #   discord.install
 discord.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' directory='' file='' status=0
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in

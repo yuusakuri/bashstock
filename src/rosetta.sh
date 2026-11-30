@@ -17,7 +17,7 @@
 # @example
 #   rosetta.install
 rosetta.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == darwin ]] || return 69
   if /usr/bin/arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
     return 0

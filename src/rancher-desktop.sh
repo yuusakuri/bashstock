@@ -16,7 +16,7 @@
 # @example
 #   rancher-desktop.versions
 rancher-desktop.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' index_entries=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -52,7 +52,7 @@ rancher-desktop.versions() {
 # @example
 #   rancher-desktop.install
 rancher-desktop.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in

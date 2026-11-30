@@ -15,7 +15,7 @@
 # @example
 #   graphviz.versions
 graphviz.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.versions graphviz
 }
 
@@ -30,6 +30,6 @@ graphviz.versions() {
 #   graphviz.install
 #   dot -Tpng graph.dot -o graph.png
 graphviz.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.install-version graphviz "${1:-}"
 }
