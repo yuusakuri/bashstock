@@ -41,7 +41,8 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 
 ## 公開関数の名前空間
 
-公開関数は`domain.action`または`domain.category.action`のどちらかで命名します。
+公開関数は`domain.action`、または`domain`と`action`の間に`category`を置いた`domain.category.action`で命名します。
+`category`の下位概念にも同じ条件を満たす下位概念がある場合は、`domain.category.category.action`のように`category`を重ねます。
 名前空間の各要素と関数名には小文字の`kebab-case`を使用し、要素の間を`.`で区切ります。
 
 区切りに`::`を使用しない理由は、Bashの補完が`COMP_WORDBREAKS`に含まれる`:`で単語を分割し、関数名の補完で`:`をエスケープして、それ以降の補完が働かなくなるためです。
@@ -62,6 +63,7 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | `path.config-home` | パスとして返す一つの値を表すため、`path`の直下に置きます。 |
 | `git.commit.edit-via-rebase` | Gitが所有するコミットを操作し、ブランチ、差分、stashとは異なる語彙を持つため、`commit`を下位概念にします。 |
 | `arg.completion.dispatch` | 引数処理が所有する補完機構を操作するため、`completion`を下位概念にします。 |
+| `adb.device.bootloader.enter` | 接続した機器が所有するブートローダーを操作し、画面やパーティションとは異なる操作を持つため、`device`の下に`bootloader`を置きます。 |
 
 ### 関数名
 
