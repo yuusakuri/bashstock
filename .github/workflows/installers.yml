@@ -375,7 +375,7 @@ jobs:
           submodules: recursive
       - name: Build the standalone library
         run: ./scripts/build
-      - name: Run mac::setup twice and check the settings, applications, and tools
+      - name: Run mac::setup and mac::setup-external twice and check the settings, applications, and tools
         shell: bash
         run: bash ./scripts/test-macos-setup
 

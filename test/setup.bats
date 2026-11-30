@@ -1529,33 +1529,166 @@ gsettings_value() {
   [ "$(<"${write_log}")" = 'install gh' ]
 }
 
-@test "VS Code default app skips only extensions without a declared file type" {
+@test "VS Code and IINA defaults pass every type to Launch Services without duti" {
   use_platform darwin
-  DUTI_LOG="${BATS_TEST_TMPDIR}/duti.log"
+  LS_LOG="${BATS_TEST_TMPDIR}/launch-services.log"
   killall() { :; }
-  duti() {
-    printf '%s\n' "$3" >>"${DUTI_LOG}"
-    case "$3" in
-      .gitignore) printf 'failed to set %s as handler for dyn.ah62d4qmxhk2x45per7506 (error -50)\n' "$2" >&2; return 1 ;;
-      public.javascript) printf '%s does not conform to any UTI hierarchy\n' "$3" >&2; return 1 ;;
-      "${DUTI_BROKEN:-}") printf 'failed to set %s as handler for public.json (error -54)\n' "$2" >&2; return 2 ;;
-    esac
+  duti() { return 99; }
+  # Stands in for the osascript call: one line per skipped or refused type.
+  mac::default-app::_launch-services() {
+    printf '%s\n' "$*" >>"${LS_LOG}"
+    local type=''
+    for type in "${@:3}"; do
+      case "${type}" in
+        .gitignore | public.javascript | mkv) printf 'skipped\t%s\n' "${type}" ;;
+        "${LS_REFUSED:-}") printf 'failed\t%s\t-54\n' "${type}"; return 0 ;;
+      esac
+    done
   }
+
   run --separate-stderr vscode::set-default-app
   [ "${status}" -eq 0 ]
-  [[ "${stderr}" == *'Skipped .gitignore'* ]]
-  [[ "${stderr}" == *'Skipped public.javascript'* ]]
-  [ "$(tail -n 1 "${DUTI_LOG}")" = 'public.source-code' ]
+  [[ "${stderr}" == *'Skipped .gitignore, which this macOS does not declare as a file type.'* ]]
+  [[ "${stderr}" == *'Skipped public.javascript, which this macOS does not declare as a file type.'* ]]
+  # One call carries every extension with its dot and then every UTI.
+  [ "$(wc -l <"${LS_LOG}" | tr -d ' ')" -eq 1 ]
+  [[ "$(<"${LS_LOG}")" == 'set com.microsoft.VSCode .txt .text .md '* ]]
+  [[ "$(<"${LS_LOG}")" == *' .Dockerfile .gitignore public.plain-text '*' public.source-code' ]]
 
-  DUTI_BROKEN=.json
-  : >"${DUTI_LOG}"
+  : >"${LS_LOG}"
+  run --separate-stderr iina::set-default-app
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" == *'Skipped mkv'* ]]
+  [ "$(<"${LS_LOG}")" = 'set com.colliderli.iina mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx' ]
+
+  LS_REFUSED=.json
   run --separate-stderr vscode::set-default-app
-  [ "${status}" -eq 2 ]
-  [[ "${stderr}" == *'public.json (error -54)'* ]]
-  [ "$(tail -n 1 "${DUTI_LOG}")" = '.json' ]
+  [ "${status}" -eq 1 ]
+  [[ "${stderr}" == *'Cannot make com.microsoft.VSCode the default for .json: Launch Services error -54.'* ]]
+
+  use_platform ubuntu 24.04 noble
+  : >"${LS_LOG}"
+  run vscode::set-default-app
+  [ "${status}" -eq 69 ]
+  run iina::set-default-app
+  [ "${status}" -eq 69 ]
+  [ ! -s "${LS_LOG}" ]
 }
 
-@test "macOS setup runs every step and returns the first failed status" {
+@test "default app functions check their arguments and read the Launch Services output" {
+  use_platform darwin
+  command::require() { [ "$1" = osascript ]; }
+  osascript() {
+    # The language, the inline script, then the mode and the types.
+    [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] || return 99
+    [[ "$4" == *LSSetDefaultRoleHandlerForContentType* && "$4" == *UTTypeCreatePreferredIdentifierForTag* ]] || return 98
+    shift 4
+    case "$1" in
+      get) [ "$2" = md ] && printf 'com.microsoft.VSCode\n' ;;
+      set) printf '%s\n' "$*" >"${BATS_TEST_TMPDIR}/set.log" ;;
+    esac
+  }
+  run mac::default-app::get md
+  [ "${status}" -eq 0 ]
+  [ "${output}" = com.microsoft.VSCode ]
+  run mac::default-app::get unknown
+  [ "${status}" -eq 1 ]
+  run mac::default-app::set com.example.App .md public.json
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BATS_TEST_TMPDIR}/set.log")" = 'set com.example.App .md public.json' ]
+
+  rm -f "${BATS_TEST_TMPDIR}/set.log"
+  run mac::default-app::set com.example.App
+  [ "${status}" -eq 64 ]
+  run mac::default-app::set com.example.App ''
+  [ "${status}" -eq 64 ]
+  run mac::default-app::set '' md
+  [ "${status}" -eq 64 ]
+  run mac::default-app::get
+  [ "${status}" -eq 64 ]
+  run mac::default-app::get ''
+  [ "${status}" -eq 64 ]
+  run mac::default-app::get md txt
+  [ "${status}" -eq 64 ]
+  [ ! -e "${BATS_TEST_TMPDIR}/set.log" ]
+
+  command::require() { return 69; }
+  run mac::default-app::get md
+  [ "${status}" -eq 69 ]
+  use_platform ubuntu 24.04 noble
+  command::require() { return 0; }
+  run mac::default-app::set com.example.App md
+  [ "${status}" -eq 69 ]
+}
+
+@test "default app functions run the real Launch Services script on macOS without changing a handler" {
+  [ "$(uname -s)" = Darwin ] || skip 'Launch Services exists only on macOS.'
+  # Neither type is declared, so set skips both and nothing changes.
+  run --separate-stderr mac::default-app::set com.example.BashStockTest zzbashstocktest public.bashstock-test
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" == *'Skipped zzbashstocktest, which this macOS does not declare as a file type.'* ]]
+  [[ "${stderr}" == *'Skipped public.bashstock-test, which this macOS does not declare as a file type.'* ]]
+  run mac::default-app::get public.bashstock-test
+  [ "${status}" -eq 1 ]
+  run mac::default-app::get .zzbashstocktest
+  [ "${status}" -eq 1 ]
+}
+
+@test "Xcode opens in the App Store only when it is missing" {
+  use_platform darwin
+  OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
+  XCODE="${BATS_TEST_TMPDIR}/Xcode.app"
+  open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
+  xcode::_app-path() { printf '%s\n' "${XCODE}"; }
+
+  run --separate-stderr xcode::install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${OPEN_LOG}")" = 'macappstore://apps.apple.com/app/id497799835' ]
+  [[ "${stderr}" == *'Click Get in the App Store to install Xcode.'* ]]
+
+  mkdir -p "${XCODE}"
+  : >"${OPEN_LOG}"
+  run --separate-stderr xcode::install
+  [ "${status}" -eq 0 ]
+  [ -z "${stderr}" ]
+  [ ! -s "${OPEN_LOG}" ]
+
+  rmdir "${XCODE}"
+  open() { return 3; }
+  run xcode::install
+  [ "${status}" -eq 3 ]
+  run xcode::install now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run xcode::install
+  [ "${status}" -eq 69 ]
+}
+
+@test "the Full Disk Access hint and the VS Code Extensions view are public steps" {
+  use_platform darwin
+  run --separate-stderr mac::full-disk-access::show-hint
+  [ "${status}" -eq 0 ]
+  [ "${stderr}" = 'bashstock: Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.' ]
+  run mac::full-disk-access::show-hint now
+  [ "${status}" -eq 64 ]
+
+  command::require() { [ "$1" = code ]; }
+  code() { printf '%s\n' "$*" >"${BATS_TEST_TMPDIR}/code.log"; }
+  run vscode::show-extensions
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BATS_TEST_TMPDIR}/code.log")" = '--command workbench.view.extensions' ]
+  run vscode::show-extensions now
+  [ "${status}" -eq 64 ]
+  command::require() { return 69; }
+  run vscode::show-extensions
+  [ "${status}" -eq 69 ]
+
+  use_platform ubuntu 24.04 noble
+  run mac::full-disk-access::show-hint
+  [ "${status}" -eq 69 ]
+}
+
+@test "macOS setup runs every settings step in order and returns the first failed status" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
@@ -1563,23 +1696,40 @@ gsettings_value() {
   command::_run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     case "$1" in
-      colima::install) return 75 ;;
-      docker::install) return 69 ;;
+      mac::keyboard::set-repeat) return 75 ;;
+      mac::gatekeeper::disable) return 69 ;;
     esac
   }
   run --separate-stderr mac::setup
   [ "${status}" -eq 75 ]
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
-  # sudo becomes passwordless before any step that needs it.
-  [ "$(head -n 1 "${STEP_LOG}")" = 'sudo::passwordless::enable' ]
-  grep -Fqx "shell::editor::set-default code --wait bash,zsh" "${STEP_LOG}"
-  grep -Fqx 'mac::dock::set-position' "${STEP_LOG}"
-  grep -Fqx 'mac::trackpad::enable-tap-to-click' "${STEP_LOG}"
-  # Natural scrolling is only suggested at the end, not changed.
-  ! grep -Fq 'natural-scrolling' "${STEP_LOG}"
-  grep -Fqx 'mac::display::set-mode' "${STEP_LOG}"
-  # Every Finder setting runs with its default, right after the Dock settings.
-  [ "$(grep -A 11 -Fx 'mac::dock::set-position' "${STEP_LOG}" | tail -n 11)" = 'mac::finder::set-show-hidden-files
+  # Every step runs once, in this order, even after a failed one. Git follows
+  # Homebrew, which brings the Command Line Tools, and natural scrolling is
+  # only suggested at the end.
+  [ "$(<"${STEP_LOG}")" = "sudo::passwordless::enable
+env::dotenv::register ${HOME}/.env
+shell::zsh::enable-interactive-comments
+env::add-path ${HOME}/.local/bin
+shell::completion::enable-ignore-case
+homebrew::cask::disable-quarantine
+homebrew::install
+brew update
+brew upgrade
+brew install python
+git::config::setup
+git::config::use-osx-keychain
+mac::wake-on-lan::enable
+mac::keyboard::use-function-keys
+mac::keyboard::disable-option-t
+mac::keyboard::set-repeat
+mac::dock::set-autohide-instant
+mac::trackpad::disable-smart-zoom
+mac::trackpad::enable-tap-to-click
+mac::display::set-mode
+mac::dock::hide-recent-applications
+mac::dock::set-minimize-effect
+mac::dock::set-position
+mac::finder::set-show-hidden-files
 mac::finder::set-show-extensions
 mac::finder::set-show-path-in-title
 mac::finder::set-show-path-bar
@@ -1589,14 +1739,91 @@ mac::finder::set-search-scope
 mac::finder::set-view-style
 mac::finder::set-network-ds-store
 mac::finder::set-usb-ds-store
-mac::finder::set-extension-change-warning' ]
-  grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
-  grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
-  [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
+mac::finder::set-extension-change-warning
+mac::applications::remove-bundled
+mac::quarantine::remove-applications
+mac::full-disk-access::show-hint
+mac::gatekeeper::disable" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.' ]
+
+  run mac::setup now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac::setup
+  [ "${status}" -eq 69 ]
+}
+
+@test "macOS external setup installs each tool as its own step and returns the first failed status" {
+  use_platform darwin
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  command::_run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    case "$1" in
+      colima::install) return 75 ;;
+      docker::install) return 69 ;;
+    esac
+  }
+  run --separate-stderr mac::setup-external
+  [ "${status}" -eq 75 ]
+  # One step per formula and cask, without duti, and VS Code through its install function.
+  [ "$(<"${STEP_LOG}")" = 'sudo::passwordless::enable
+shell::editor::set-default code --wait bash,zsh
+xcode::install
+brew install sqlite
+brew install postgresql
+brew install rustup
+brew install ffmpeg
+brew install pnpm
+brew install tree
+brew install ripgrep
+brew install fd
+brew install gh
+brew install shellcheck
+brew install shfmt
+brew install font-udev-gothic
+pipx::install
+node::install
+jdk::install
+ruby::install
+colima::install
+docker::install
+rancher-desktop::install
+brew install --cask google-chrome
+brew install --cask brave-browser
+brew install --cask obs
+brew install --cask zoom
+brew install --cask webex
+vscode::install
+brew install --cask android-studio
+brew install --cask thunderbird
+brew install --cask discord
+brew install --cask google-drive
+brew install --cask dropbox
+brew install --cask megasync
+brew install --cask onedrive
+brew install --cask gimp
+brew install --cask adobe-acrobat-reader
+brew install --cask iina
+brew install --cask karabiner-elements
+brew install --cask marta
+brew install --cask antigravity
+brew install --cask antigravity-ide
+opencode::install
+qmk::toolbox::install
+qmk::cli::install
+supabase::install
+vscode::show-extensions
+vscode::set-default-app
+iina::set-default-app' ]
+
+  run mac::setup-external now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac::setup-external
+  [ "${status}" -eq 69 ]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {

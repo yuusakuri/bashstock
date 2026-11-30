@@ -44,10 +44,14 @@ Settings are written with defaults and take effect after the related process res
 * [mac::applications::remove-bundled](#macapplicationsremove-bundled)
 * [mac::quarantine::remove-applications](#macquarantineremove-applications)
 * [mac::full-disk-access::target-paths](#macfull-disk-accesstarget-paths)
+* [mac::full-disk-access::show-hint](#macfull-disk-accessshow-hint)
 * [mac::full-disk-access::open](#macfull-disk-accessopen)
 * [mac::full-disk-access::is-granted](#macfull-disk-accessis-granted)
 * [mac::gatekeeper::disable](#macgatekeeperdisable)
 * [mac::setup](#macsetup)
+* [mac::setup-external](#macsetup-external)
+* [mac::default-app::set](#macdefault-appset)
+* [mac::default-app::get](#macdefault-appget)
 * [mac::keyboard::disable-option-t](#mackeyboarddisable-option-t)
 
 ### mac::wake-on-lan::enable
@@ -870,6 +874,28 @@ mac::full-disk-access::target-paths Terminal
 
 * The absolute paths to add to Full Disk Access, one per line.
 
+### mac::full-disk-access::show-hint
+
+Tell which programs need Full Disk Access in System Settings.
+
+#### Example
+
+```bash
+mac::full-disk-access::show-hint
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The hint was written.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+
+#### Output on stderr
+
+* The programs to add in Privacy & Security.
+
 ### mac::full-disk-access::open
 
 Open Full Disk Access in System Settings and show the programs to add in Finder.
@@ -954,14 +980,19 @@ _Function has no arguments._
 
 ### mac::setup
 
-Apply the complete macOS setup, continuing after failed steps.
+Apply the macOS settings and install Homebrew and Python, continuing after failed steps.
 
 sudo is first made passwordless for the current user and stays so after
-the setup. The setup removes bundled applications, removes quarantine
-attributes below /Applications, and disables Gatekeeper. It also mirrors
-connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
-hint to turn it off for an external mouse. It returns the status of the first
-failed step after every step has run.
+the setup. The setup registers ~/.env and writes the shell startup
+settings. Homebrew is told to install casks without quarantine, installed
+with the Command Line Tools, updated, and upgraded, and Python is installed.
+Git is configured next, and the keyboard, Dock, trackpad, display, and
+Finder settings follow. The bundled applications and the quarantine
+attributes below /Applications are then removed, and Gatekeeper is disabled.
+mac::setup-external installs the other applications and tools. Natural
+scrolling stays unchanged; the setup ends with a hint to turn it off for an
+external mouse. It returns the status of the first failed step after every
+step has run.
 
 #### Example
 
@@ -981,6 +1012,101 @@ _Function has no arguments._
 #### Output on stderr
 
 * Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
+
+### mac::setup-external
+
+Install Xcode and the external applications and tools on macOS, continuing after failed steps.
+
+Run mac::setup first, which installs Homebrew. sudo is made passwordless for
+the current user and stays so after the setup, and the editor of Bash and
+Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
+missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
+each as its own step. The VS Code Extensions view then opens, and VS Code
+and IINA become the default applications. It returns the status of the
+first failed step after every step has run.
+
+#### Example
+
+```bash
+mac::setup-external
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Every step succeeded.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of the first step that failed.
+
+#### Output on stderr
+
+* Failed steps and what to do in the App Store.
+
+### mac::default-app::set
+
+Make an application the default for file types on macOS, without duti.
+
+Launch Services is called through osascript, as duti does. Each type is a
+file name extension, with or without the leading dot, or a uniform type
+identifier such as public.json; a type with a dot inside, such as
+public.json, is an identifier. The application opens files in every role.
+Types that this macOS does not declare, such as an extension that no
+installed application claims, are reported and skipped. The first type that
+Launch Services refuses stops the call.
+
+#### Example
+
+```bash
+mac::default-app::set com.microsoft.VSCode .md public.json
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier of the application, such as com.microsoft.VSCode.
+* **...** (string): File name extensions or uniform type identifiers.
+
+#### Exit codes
+
+* **0**: The application opens every declared type.
+* **1**: Launch Services refused a type.
+* **64**: Fewer than two arguments were given, or an argument is empty.
+* **69**: The system is not macOS or osascript is unavailable.
+* other The status of osascript.
+
+#### Output on stderr
+
+* Each skipped type, and the type that Launch Services refused.
+
+### mac::default-app::get
+
+Write the bundle identifier of the default application for a file type on macOS.
+
+The type is read like the types of mac::default-app::set.
+
+#### Example
+
+```bash
+mac::default-app::get md
+```
+
+#### Arguments
+
+* **$1** (string): A file name extension or a uniform type identifier.
+
+#### Exit codes
+
+* **0**: The identifier was written.
+* **1**: No application is the default for the type.
+* **64**: The argument count is wrong or the type is empty.
+* **69**: The system is not macOS or osascript is unavailable.
+* other The status of osascript.
+
+#### Output on stdout
+
+* The bundle identifier, such as com.microsoft.VSCode.
 
 ### mac::keyboard::disable-option-t
 

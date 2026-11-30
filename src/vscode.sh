@@ -30,43 +30,25 @@ vscode::remove-user-data() {
   rm -rf -- "${directory}" || return 74
 }
 
-# @description Set one handler with duti, skipping a type that macOS does not know.
-#
-# An extension that no installed application declares has only a dynamic
-# UTI, and a UTI that the running macOS does not define has no hierarchy;
-# LaunchServices refuses both, so they are reported and skipped.
-# @internal
-vscode::_set-handler() {
-  [[ "$#" -eq 2 ]] || return 64
-  local output='' status=0
-  output="$(duti -s "$1" "$2" all 2>&1)" || status="$?"
-  [[ "${status}" -ne 0 ]] || return 0
-  if [[ "${output}" == *' for dyn.'* || "${output}" == *'does not conform to any UTI hierarchy'* ]]; then
-    console::_write-error "Skipped $2, which this macOS does not declare as a file type."
-    return 0
-  fi
-  printf '%s\n' "${output}" >&2
-  return "${status}"
-}
-
 # @description Set VS Code as the default application for text and source file types on macOS.
 #
+# The types are set with mac::default-app::set, so duti is not needed.
 # Extensions and UTIs that this macOS does not declare are reported and
 # skipped; any other failure returns its status.
 #
 # @noargs
 # @stderr Each skipped extension or UTI.
 # @exitcode 0 VS Code opens the listed types.
+# @exitcode 1 Launch Services refused a type.
 # @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS, or duti is unavailable.
-# @exitcode other The status of duti.
+# @exitcode 69 The system is not macOS, or osascript is unavailable.
+# @exitcode other The status of osascript.
 # @example
 #   vscode::set-default-app
 vscode::set-default-app() {
   [[ "$#" -eq 0 ]] || return 64
   package::_require-platform darwin || return "$?"
-  command::require duti || return "$?"
-  local bundle='com.microsoft.VSCode' type=''
+  local bundle='com.microsoft.VSCode'
   local extensions=(
     txt text md markdown mdown mkd json jsonc yaml yml toml ini conf config env log csv tsv
     xml html htm css scss sass js jsx ts tsx mjs cjs sh bash zsh fish py rb php java c h cpp
@@ -78,12 +60,7 @@ vscode::set-default-app() {
     public.html public.css public.javascript public.comma-separated-values-text
     public.tab-separated-values-text public.source-code
   )
-  for type in "${extensions[@]}"; do
-    vscode::_set-handler "${bundle}" ".${type}" || return "$?"
-  done
-  for type in "${types[@]}"; do
-    vscode::_set-handler "${bundle}" "${type}" || return "$?"
-  done
+  mac::default-app::set "${bundle}" "${extensions[@]/#/.}" "${types[@]}" || return "$?"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -kill -r -domain local -domain system -domain user >/dev/null 2>&1
   killall Finder >/dev/null 2>&1 || true
@@ -147,6 +124,21 @@ vscode::versions() {
       package::_rpm-repository-versions https://packages.microsoft.com/yumrepos/vscode code
       ;;
   esac
+}
+
+# @description Open the Extensions view in VS Code.
+#
+# @noargs
+# @exitcode 0 VS Code opened the Extensions view.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The code command is unavailable.
+# @exitcode other The status of code.
+# @example
+#   vscode::show-extensions
+vscode::show-extensions() {
+  [[ "$#" -eq 0 ]] || return 64
+  command::require code || return "$?"
+  code --command workbench.view.extensions
 }
 
 # @description Install VS Code from the Microsoft repository or Homebrew.

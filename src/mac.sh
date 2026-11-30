@@ -844,6 +844,21 @@ mac::full-disk-access::_is-ad-hoc-signed() {
   [[ $'\n'"${details}" == *$'\nSignature=adhoc'* ]]
 }
 
+# @description Tell which programs need Full Disk Access in System Settings.
+#
+# @noargs
+# @stderr The programs to add in Privacy & Security.
+# @exitcode 0 The hint was written.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @example
+#   mac::full-disk-access::show-hint
+mac::full-disk-access::show-hint() {
+  [[ "$#" -eq 0 ]] || return 64
+  package::_require-platform darwin || return "$?"
+  console::_write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
+}
+
 # @description Open Full Disk Access in System Settings and show the programs to add in Finder.
 #
 # macOS grants Full Disk Access only through System Settings, so the function
@@ -925,14 +940,19 @@ mac::gatekeeper::disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
-# @description Apply the complete macOS setup, continuing after failed steps.
+# @description Apply the macOS settings and install Homebrew and Python, continuing after failed steps.
 #
 # sudo is first made passwordless for the current user and stays so after
-# the setup. The setup removes bundled applications, removes quarantine
-# attributes below /Applications, and disables Gatekeeper. It also mirrors
-# connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
-# hint to turn it off for an external mouse. It returns the status of the first
-# failed step after every step has run.
+# the setup. The setup registers ~/.env and writes the shell startup
+# settings. Homebrew is told to install casks without quarantine, installed
+# with the Command Line Tools, updated, and upgraded, and Python is installed.
+# Git is configured next, and the keyboard, Dock, trackpad, display, and
+# Finder settings follow. The bundled applications and the quarantine
+# attributes below /Applications are then removed, and Gatekeeper is disabled.
+# mac::setup-external installs the other applications and tools. Natural
+# scrolling stays unchanged; the setup ends with a hint to turn it off for an
+# external mouse. It returns the status of the first failed step after every
+# step has run.
 #
 # @noargs
 # @stderr Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
@@ -946,26 +966,23 @@ mac::setup() {
   [[ "$#" -eq 0 ]] || return 64
   package::_require-platform darwin || return "$?"
   # Each failed step replaces status only while it is still 0.
-  local status=0 formula='' cask=''
-  local formulae=(
-    duti sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh shellcheck shfmt font-udev-gothic
-  )
-  local casks=(
-    google-chrome brave-browser obs zoom webex visual-studio-code android-studio thunderbird discord
-    google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements marta
-    antigravity antigravity-ide
-  )
+  local status=0
 
   command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
   file::ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
   command::_run-step env::dotenv::register "${HOME}/.env" || status="${status/#0/$?}"
-  # Zsh is the default macOS shell, so the editor also goes into .zshrc.
-  command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
   command::_run-step shell::zsh::enable-interactive-comments || status="${status/#0/$?}"
-  command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
   mkdir -p -- "${HOME}/.local/bin" || status="${status/#0/$?}"
   command::_run-step env::add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
   command::_run-step shell::completion::enable-ignore-case || status="${status/#0/$?}"
+  command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
+  command::_run-step homebrew::install || status="${status/#0/$?}"
+  command::_run-step brew update || status="${status/#0/$?}"
+  command::_run-step brew upgrade || status="${status/#0/$?}"
+  command::_run-step brew install python || status="${status/#0/$?}"
+  # Git needs the Command Line Tools, which the Homebrew installer provides.
+  command::_run-step git::config::setup || status="${status/#0/$?}"
+  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
   command::_run-step mac::wake-on-lan::enable || status="${status/#0/$?}"
   command::_run-step mac::keyboard::use-function-keys || status="${status/#0/$?}"
   command::_run-step mac::keyboard::disable-option-t || status="${status/#0/$?}"
@@ -989,13 +1006,55 @@ mac::setup() {
   command::_run-step mac::finder::set-usb-ds-store || status="${status/#0/$?}"
   command::_run-step mac::finder::set-extension-change-warning || status="${status/#0/$?}"
   command::_run-step mac::applications::remove-bundled || status="${status/#0/$?}"
-  command::_run-step homebrew::install || status="${status/#0/$?}"
-  command::_run-step brew update || status="${status/#0/$?}"
-  command::_run-step brew upgrade || status="${status/#0/$?}"
-  command::_run-step brew install python || status="${status/#0/$?}"
-  for formula in "${formulae[@]}"; do
-    command::_run-step brew install "${formula}" || status="${status/#0/$?}"
-  done
+  command::_run-step mac::quarantine::remove-applications || status="${status/#0/$?}"
+  command::_run-step mac::full-disk-access::show-hint || status="${status/#0/$?}"
+  command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
+  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
+  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
+  return "${status}"
+}
+
+# @description Install Xcode and the external applications and tools on macOS, continuing after failed steps.
+#
+# Run mac::setup first, which installs Homebrew. sudo is made passwordless for
+# the current user and stays so after the setup, and the editor of Bash and
+# Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
+# missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+# Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
+# each as its own step. The VS Code Extensions view then opens, and VS Code
+# and IINA become the default applications. It returns the status of the
+# first failed step after every step has run.
+#
+# @noargs
+# @stderr Failed steps and what to do in the App Store.
+# @exitcode 0 Every step succeeded.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of the first step that failed.
+# @example
+#   mac::setup-external
+mac::setup-external() {
+  [[ "$#" -eq 0 ]] || return 64
+  package::_require-platform darwin || return "$?"
+  # Each failed step replaces status only while it is still 0.
+  local status=0
+
+  command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
+  # Zsh is the default macOS shell, so the editor also goes into .zshrc.
+  command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
+  command::_run-step xcode::install || status="${status/#0/$?}"
+  command::_run-step brew install sqlite || status="${status/#0/$?}"
+  command::_run-step brew install postgresql || status="${status/#0/$?}"
+  command::_run-step brew install rustup || status="${status/#0/$?}"
+  command::_run-step brew install ffmpeg || status="${status/#0/$?}"
+  command::_run-step brew install pnpm || status="${status/#0/$?}"
+  command::_run-step brew install tree || status="${status/#0/$?}"
+  command::_run-step brew install ripgrep || status="${status/#0/$?}"
+  command::_run-step brew install fd || status="${status/#0/$?}"
+  command::_run-step brew install gh || status="${status/#0/$?}"
+  command::_run-step brew install shellcheck || status="${status/#0/$?}"
+  command::_run-step brew install shfmt || status="${status/#0/$?}"
+  command::_run-step brew install font-udev-gothic || status="${status/#0/$?}"
   command::_run-step pipx::install || status="${status/#0/$?}"
   command::_run-step node::install || status="${status/#0/$?}"
   command::_run-step jdk::install || status="${status/#0/$?}"
@@ -1003,24 +1062,143 @@ mac::setup() {
   command::_run-step colima::install || status="${status/#0/$?}"
   command::_run-step docker::install || status="${status/#0/$?}"
   command::_run-step rancher-desktop::install || status="${status/#0/$?}"
-  for cask in "${casks[@]}"; do
-    command::_run-step brew install --cask "${cask}" || status="${status/#0/$?}"
-  done
+  command::_run-step brew install --cask google-chrome || status="${status/#0/$?}"
+  command::_run-step brew install --cask brave-browser || status="${status/#0/$?}"
+  command::_run-step brew install --cask obs || status="${status/#0/$?}"
+  command::_run-step brew install --cask zoom || status="${status/#0/$?}"
+  command::_run-step brew install --cask webex || status="${status/#0/$?}"
+  command::_run-step vscode::install || status="${status/#0/$?}"
+  command::_run-step brew install --cask android-studio || status="${status/#0/$?}"
+  command::_run-step brew install --cask thunderbird || status="${status/#0/$?}"
+  command::_run-step brew install --cask discord || status="${status/#0/$?}"
+  command::_run-step brew install --cask google-drive || status="${status/#0/$?}"
+  command::_run-step brew install --cask dropbox || status="${status/#0/$?}"
+  command::_run-step brew install --cask megasync || status="${status/#0/$?}"
+  command::_run-step brew install --cask onedrive || status="${status/#0/$?}"
+  command::_run-step brew install --cask gimp || status="${status/#0/$?}"
+  command::_run-step brew install --cask adobe-acrobat-reader || status="${status/#0/$?}"
+  command::_run-step brew install --cask iina || status="${status/#0/$?}"
+  command::_run-step brew install --cask karabiner-elements || status="${status/#0/$?}"
+  command::_run-step brew install --cask marta || status="${status/#0/$?}"
+  command::_run-step brew install --cask antigravity || status="${status/#0/$?}"
+  command::_run-step brew install --cask antigravity-ide || status="${status/#0/$?}"
   command::_run-step opencode::install || status="${status/#0/$?}"
   command::_run-step qmk::toolbox::install || status="${status/#0/$?}"
   command::_run-step qmk::cli::install || status="${status/#0/$?}"
   command::_run-step supabase::install || status="${status/#0/$?}"
-  command::_run-step mac::quarantine::remove-applications || status="${status/#0/$?}"
-  console::_write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
-  command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
-  command::_run-step git::config::setup || status="${status/#0/$?}"
-  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
-  command::_run-step code --command workbench.view.extensions || status="${status/#0/$?}"
+  command::_run-step vscode::show-extensions || status="${status/#0/$?}"
   command::_run-step vscode::set-default-app || status="${status/#0/$?}"
   command::_run-step iina::set-default-app || status="${status/#0/$?}"
-  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
-  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
+}
+
+# @description Run the Launch Services script that reads or sets default applications.
+#
+# A type that starts with a dot or contains no dot is a file name extension;
+# any other type is a uniform type identifier. Extensions are turned into
+# their preferred identifier as duti does. The output has one line per
+# skipped or failed type, or the bundle identifier for get.
+# @internal
+mac::default-app::_launch-services() {
+  [[ "$#" -ge 2 ]] || return 64
+  package::_require-platform darwin || return "$?"
+  command::require osascript || return "$?"
+  # shellcheck disable=SC2016
+  osascript -l JavaScript -e '
+function object(ref) {
+  var value = ObjC.castRefToObject(ref);
+  return value === undefined || value === null || value.isNil() ? null : value;
+}
+function identifier(type) {
+  var extension = type.charAt(0) === "." ? type.slice(1) : type.indexOf(".") < 0 ? type : null, id = null;
+  if (extension === null) return type;
+  id = object($.UTTypeCreatePreferredIdentifierForTag($.kUTTagClassFilenameExtension, $(extension), null));
+  return id === null ? "" : id.js;
+}
+function declared(id) {
+  return id !== "" && id.indexOf("dyn.") !== 0 && object($.UTTypeCopyDeclaration($(id))) !== null;
+}
+function run(argv) {
+  ObjC.import("CoreServices");
+  var lines = [], id = "", handler = null, status = 0, i = 0;
+  if (argv[0] === "get") {
+    id = identifier(argv[1]);
+    handler = id === "" ? null : object($.LSCopyDefaultRoleHandlerForContentType($(id), $.kLSRolesAll));
+    return handler === null ? "" : handler.js;
+  }
+  for (i = 2; i < argv.length; i++) {
+    id = identifier(argv[i]);
+    if (!declared(id)) {
+      lines.push("skipped\t" + argv[i]);
+      continue;
+    }
+    status = $.LSSetDefaultRoleHandlerForContentType($(id), $.kLSRolesAll, $(argv[1]));
+    if (status !== 0) {
+      lines.push("failed\t" + argv[i] + "\t" + status);
+      break;
+    }
+  }
+  return lines.join("\n");
+}' "$@"
+}
+
+# @description Make an application the default for file types on macOS, without duti.
+#
+# Launch Services is called through osascript, as duti does. Each type is a
+# file name extension, with or without the leading dot, or a uniform type
+# identifier such as public.json; a type with a dot inside, such as
+# public.json, is an identifier. The application opens files in every role.
+# Types that this macOS does not declare, such as an extension that no
+# installed application claims, are reported and skipped. The first type that
+# Launch Services refuses stops the call.
+#
+# @arg $1 string Bundle identifier of the application, such as com.microsoft.VSCode.
+# @arg $@ string File name extensions or uniform type identifiers.
+# @stderr Each skipped type, and the type that Launch Services refused.
+# @exitcode 0 The application opens every declared type.
+# @exitcode 1 Launch Services refused a type.
+# @exitcode 64 Fewer than two arguments were given, or an argument is empty.
+# @exitcode 69 The system is not macOS or osascript is unavailable.
+# @exitcode other The status of osascript.
+# @example
+#   mac::default-app::set com.microsoft.VSCode .md public.json
+mac::default-app::set() {
+  [[ "$#" -ge 2 ]] || return 64
+  local argument='' output='' line='' status=0
+  for argument in "$@"; do
+    [[ -n "${argument}" ]] || return 64
+  done
+  output="$(mac::default-app::_launch-services set "$@")" || return "$?"
+  while IFS=$'\t' read -r argument line status; do
+    case "${argument}" in
+      skipped) console::_write-error "Skipped ${line}, which this macOS does not declare as a file type." ;;
+      failed)
+        console::_write-error "Cannot make $1 the default for ${line}: Launch Services error ${status}."
+        return 1
+        ;;
+    esac
+  done <<<"${output}"
+}
+
+# @description Write the bundle identifier of the default application for a file type on macOS.
+#
+# The type is read like the types of mac::default-app::set.
+#
+# @arg $1 string A file name extension or a uniform type identifier.
+# @stdout The bundle identifier, such as com.microsoft.VSCode.
+# @exitcode 0 The identifier was written.
+# @exitcode 1 No application is the default for the type.
+# @exitcode 64 The argument count is wrong or the type is empty.
+# @exitcode 69 The system is not macOS or osascript is unavailable.
+# @exitcode other The status of osascript.
+# @example
+#   mac::default-app::get md
+mac::default-app::get() {
+  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  local bundle=''
+  bundle="$(mac::default-app::_launch-services get "$1")" || return "$?"
+  [[ -n "${bundle}" ]] || return 1
+  printf '%s\n' "${bundle}"
 }
 
 # @description Disable the Option+T key binding on macOS.
