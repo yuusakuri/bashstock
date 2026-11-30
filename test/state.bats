@@ -37,9 +37,9 @@ load test_helper
   shell_options_before="$(shopt -p)"
   BASH_REMATCH=('caller-value')
 
-  ! string.contains value missing
-  ! number.is-integer decimal
-  ! path.is-regular-file "${BATS_TEST_TMPDIR}/missing"
+  ! string.contains value missing || false
+  ! number.is-integer decimal || false
+  ! path.is-regular-file "${BATS_TEST_TMPDIR}/missing" || false
 
   [ "$(set +o)" = "${options_before}" ]
   [ "$(shopt -p)" = "${shell_options_before}" ]

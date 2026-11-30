@@ -45,7 +45,7 @@ colima.install() {
   if colima status >/dev/null 2>&1; then
     return 0
   fi
-  if [[ "$(sysctl -n kern.hv_support 2>/dev/null)" != 1 ]]; then
+  if ! _mac.hypervisor.is-available; then
     _console.write-error 'Colima needs Hypervisor.framework, which this Mac does not provide.'
     return 69
   fi

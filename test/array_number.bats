@@ -4,7 +4,7 @@ load test_helper
 
 @test "array queries preserve exact values" {
   array.contains 'a*b' 'plain' 'a*b'
-  ! array.contains 'missing' 'plain' 'a*b'
+  ! array.contains 'missing' 'plain' 'a*b' || false
 
   run array.length '' 'two'
   [ "${status}" -eq 0 ]
@@ -43,11 +43,11 @@ load test_helper
 
 @test "numeric predicates distinguish integers and decimals" {
   number.is-integer '-001'
-  ! number.is-integer '1.0'
+  ! number.is-integer '1.0' || false
 
   number.is-decimal '+.5'
   number.is-decimal '1.'
-  ! number.is-decimal '1'
+  ! number.is-decimal '1' || false
 
   number.is-number '-10'
   number.is-number '10.25'

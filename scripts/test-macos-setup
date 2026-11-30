@@ -55,26 +55,19 @@ failed_steps() {
   sed -n 's/^.*Setup step failed with status [0-9]*: \(.*\)$/\1/p' "$1"
 }
 
-# @description Run mac.setup or mac.setup-external, keep its error output, and check its failed steps.
-#
-# Runners without Hypervisor.framework cannot start the Colima VM, so Colima
-# and the Docker CLI that waits for a running engine are the only steps of
-# mac.setup-external that may fail there; every step of mac.setup must
-# succeed. The returned status must be the first failed step's status.
+# @description Run mac.setup or mac.setup-external, keep its error output, and check that every step succeeded.
 run_setup() {
-  local setup="$1" log="$2" status=0 first='' unexpected=''
+  local setup="$1" log="$2" status=0
   "${setup}" 2> >(tee "${log}" >&2) || status="$?"
   sleep 1
   printf '== %s returned %s; failed steps:\n' "${setup}" "${status}"
   failed_steps "${log}"
-  first="$(sed -n 's/^.*Setup step failed with status \([0-9]*\): .*$/\1/p' "${log}" | head -n 1)"
-  unexpected="$(failed_steps "${log}" | grep -vx -e 'colima.install' -e 'docker.install' || true)"
-  if [[ "${setup}" == mac.setup || "$(sysctl -n kern.hv_support 2>/dev/null)" == 1 ]]; then
-    unexpected="$(failed_steps "${log}")"
-  fi
-  check test -z "${unexpected}"
-  check test "${status}" -eq "${first:-0}"
+  check test "${status}" -eq 0
+  check test -z "$(failed_steps "${log}")"
 }
+
+# On runners without Hypervisor.framework, mac.setup-external itself installs
+# Colima and the Docker CLI without starting them, and the setup continues.
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
 # /bin/bash -i otherwise warns on stderr that the default shell is now zsh.

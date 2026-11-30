@@ -717,8 +717,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.full-disk-access.open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac.full-disk-access.is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
 | [`mac.gatekeeper.disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
-| [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python. |
-| [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, continuing after failed steps. |
+| [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, stopping at the first failure. |
+| [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, stopping at the first failure. |
 | [`mac.default-app.set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |
 | [`mac.default-app.get`](modules/mac.md#macdefault-appget) | Write the bundle identifier of the default application for a file type on macOS. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |

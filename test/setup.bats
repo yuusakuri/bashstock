@@ -174,7 +174,7 @@ use_fake_curl() {
   apt-cache() { return 100; }
   run --separate-stderr docker.install '5:1.0.0-1~ubuntu.24.04~noble'
   [ "${status}" -eq 69 ]
-  ! grep -q 'apt-get remove' "${ROOT_LOG}"
+  ! grep -q 'apt-get remove' "${ROOT_LOG}" || false
 
   # The installation fails after docker.io was removed, so docker.io returns.
   apt-cache() { :; }
@@ -213,7 +213,7 @@ use_fake_curl() {
   use_platform ubuntu 18.04 bionic
   run docker.install
   [ "${status}" -eq 77 ]
-  ! grep -q 'install -y.*docker-ce' "${ROOT_LOG}"
+  ! grep -q 'install -y.*docker-ce' "${ROOT_LOG}" || false
 
   : >"${ROOT_LOG}"
   use_platform fedora 34
@@ -240,7 +240,7 @@ use_fake_curl() {
   run --separate-stderr claude-desktop.install
   [ "${status}" -eq 65 ]
   [ ! -e "${FAKE_ROOT}/etc/apt/sources.list.d/claude-desktop.list" ]
-  ! grep -q 'claude-desktop' "${ROOT_LOG}"
+  ! grep -q 'claude-desktop' "${ROOT_LOG}" || false
 
   : >"${ROOT_LOG}"
   KEY_FINGERPRINT='31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE'
@@ -307,7 +307,7 @@ use_fake_curl() {
   run --separate-stderr claude-code.install
   [ "${status}" -eq 65 ]
   [ ! -e "${FAKE_ROOT}/etc/apt/sources.list.d/claude-code.list" ]
-  ! grep -q 'claude-code' "${ROOT_LOG}"
+  ! grep -q 'claude-code' "${ROOT_LOG}" || false
 
   : >"${ROOT_LOG}"
   KEY_FINGERPRINT='31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE'
@@ -484,7 +484,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   electron.wayland.disable
   [ ! -e "${file}" ]
   grep -Fxq -- '--user unset-environment ELECTRON_OZONE_PLATFORM_HINT' "${SYSTEMCTL_LOG}"
-  ! grep -q 'XDG_SESSION_TYPE' "${SYSTEMCTL_LOG}"
+  ! grep -q 'XDG_SESSION_TYPE' "${SYSTEMCTL_LOG}" || false
 
   # Without systemd nothing is written and the manual step is reported.
   command() {
@@ -604,7 +604,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   run docker.install
   [ "${status}" -eq 0 ]
   grep -Fqx 'env DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin' "${ROOT_LOG}"
-  ! grep -q -- '--allow-downgrades' "${ROOT_LOG}"
+  ! grep -q -- '--allow-downgrades' "${ROOT_LOG}" || false
 
   : >"${ROOT_LOG}"
   run docker.install '5:29.8.0-1~ubuntu.22.04~jammy'
@@ -1160,7 +1160,7 @@ gsettings_value() {
 
   run gpg.key.generate --user-id 'Test User <test@example.invalid>' --passphrase-fd 3
   [ "${status}" -eq 0 ]
-  ! grep -Fq '%no-protection' "${PARAMETERS}"
+  ! grep -Fq '%no-protection' "${PARAMETERS}" || false
   [[ "$(<"${PARAMETERS}.args")" == '--batch --pinentry-mode loopback --passphrase-fd 3 --generate-key '* ]]
 
   run gpg.key.generate --algorithm dsa --user-id 'Test <test@example.invalid>'
@@ -1381,10 +1381,10 @@ gsettings_value() {
   [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
-  ! grep -Fq '_package.install gnupg' "${STEP_LOG}"
-  ! grep -Fq 'gh.install' "${STEP_LOG}"
-  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}"
-  ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}"
+  ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
+  ! grep -Fq 'gh.install' "${STEP_LOG}" || false
+  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
+  ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
 
   run ubuntu.setup-external
   [ "${status}" -eq 0 ]
@@ -1408,9 +1408,9 @@ gsettings_value() {
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
   ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
-  ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}"
-  ! grep -Fq '_package.install gnupg2' "${STEP_LOG}"
-  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}"
+  ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
+  ! grep -Fq '_package.install gnupg2' "${STEP_LOG}" || false
+  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
   case "$(uname -s)" in
     Darwin) [ "$(stat -f '%Lp' "${HOME}/.env")" = 600 ] ;;
     *) [ "$(stat -c '%a' "${HOME}/.env")" = 600 ] ;;
@@ -1706,24 +1706,20 @@ gsettings_value() {
   [ "${status}" -eq 69 ]
 }
 
-@test "macOS setup runs every settings step in order and returns the first failed status" {
+@test "macOS setup runs every settings step in order and stops at the first failure" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   mkdir -p "${HOME}"
   _command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    case "$1" in
-      mac.keyboard.set-repeat) return 75 ;;
-      mac.gatekeeper.disable) return 69 ;;
-    esac
+    [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
   run --separate-stderr mac.setup
-  [ "${status}" -eq 75 ]
+  [ "${status}" -eq 0 ]
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
-  # Every step runs once, in this order, even after a failed one. Git follows
-  # Homebrew, which brings the Command Line Tools, and natural scrolling is
-  # only suggested at the end.
+  # Every step runs once, in this order. Git follows Homebrew, which brings
+  # the Command Line Tools, and natural scrolling is only suggested at the end.
   [ "$(<"${STEP_LOG}")" = "sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
@@ -1767,6 +1763,15 @@ mac.gatekeeper.disable" ]
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.' ]
 
+  # A failed step stops the setup, and the closing hints are not shown.
+  : >"${STEP_LOG}"
+  FAILED_STEP=mac.keyboard.set-repeat
+  run --separate-stderr mac.setup
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = mac.keyboard.set-repeat ]
+  ! grep -Fq mac.dock.set-autohide-instant "${STEP_LOG}" || false
+  [[ "${stderr}" != *'natural-scrolling'* ]]
+
   run mac.setup now
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
@@ -1774,18 +1779,16 @@ mac.gatekeeper.disable" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "macOS external setup installs each tool as its own step and returns the first failed status" {
+@test "macOS external setup installs each tool as its own step and stops at the first failure" {
   use_platform darwin
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   _command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    case "$1" in
-      colima.install) return 75 ;;
-      docker.install) return 69 ;;
-    esac
+    [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
+  _mac.hypervisor.is-available() { return 0; }
   run --separate-stderr mac.setup-external
-  [ "${status}" -eq 75 ]
+  [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
   [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
@@ -1837,6 +1840,25 @@ mac.quarantine.remove-applications
 vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app' ]
+
+  : >"${STEP_LOG}"
+  FAILED_STEP=colima.install
+  run --separate-stderr mac.setup-external
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = colima.install ]
+
+  # Without Hypervisor.framework, Colima and the Docker CLI are only installed,
+  # and the setup continues.
+  : >"${STEP_LOG}"
+  FAILED_STEP=''
+  _mac.hypervisor.is-available() { return 1; }
+  run --separate-stderr mac.setup-external
+  [ "${status}" -eq 0 ]
+  [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
+brew install colima docker" ]
+  ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
+  [ "$(tail -n 1 "${STEP_LOG}")" = iina.set-default-app ]
+  [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
 
   run mac.setup-external now
   [ "${status}" -eq 64 ]
@@ -2494,7 +2516,7 @@ use_fake_sudoers() {
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades code=1.85.2-1705561292' ]
   # The 1.85 package skips its own repository definition only when vscode.list exists.
   [ -e "${FAKE_ROOT}/etc/apt/sources.list.d/vscode.list" ]
-  ! grep -Eq '^[[:space:]]*deb[[:space:]]' "${FAKE_ROOT}/etc/apt/sources.list.d/vscode.list"
+  ! grep -Eq '^[[:space:]]*deb[[:space:]]' "${FAKE_ROOT}/etc/apt/sources.list.d/vscode.list" || false
 
   : >"${ROOT_LOG}"
   run --separate-stderr vscode.install 1.86.0-1706698139
@@ -2769,7 +2791,7 @@ use_fake_sudoers() {
   [ "${status}" -eq 0 ]
   [ "${output}" = '1.2.3' ]
   grep -Fqx 'stdin: header = "Authorization: Bearer secret-token"' "${CURL_LOG}"
-  ! grep '^args:' "${CURL_LOG}" | grep -q secret-token
+  ! grep '^args:' "${CURL_LOG}" | grep -q secret-token || false
 
   : >"${CURL_LOG}"
   GITHUB_TOKEN='' run supabase.versions
@@ -2844,7 +2866,7 @@ use_fake_sudoers() {
   BREW_OUTDATED=''
   run _ruby.install-rbenv
   [ "${status}" -eq 0 ]
-  ! grep -q '^upgrade' "${BREW_LOG}"
+  ! grep -q '^upgrade' "${BREW_LOG}" || false
 
   : >"${BREW_LOG}"
   BREW_OUTDATED='ruby-build'

@@ -77,7 +77,7 @@ SCRIPT
   run jfrog.setup test-server https://example.invalid alice
   [ "$status" -eq 0 ]
   [ "$(cat "$BATS_TEST_TMPDIR/token")" = test-token-value ]
-  ! grep -Fq test-token-value "$BATS_TEST_TMPDIR/args"
+  ! grep -Fq test-token-value "$BATS_TEST_TMPDIR/args" || false
   grep -Fxq -- '--access-token-stdin' "$BATS_TEST_TMPDIR/args"
 
   unset JFROG_ACCESS_TOKEN
@@ -189,7 +189,7 @@ SCRIPT
   git -C "$repo" switch -q main
   printf 'main\n' >"$repo/file"
   git -C "$repo" commit -qam main
-  ! git -C "$repo" cherry-pick "$feature_commit" >/dev/null 2>&1
+  ! git -C "$repo" cherry-pick "$feature_commit" >/dev/null 2>&1 || false
   printf 'untracked\n' >"$repo/new"
   printf 'ignored\n' >"$repo/ignored"
   run git.cherry-pick-abort "$repo"
