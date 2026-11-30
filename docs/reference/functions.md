@@ -692,6 +692,17 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::dock::hide-recent-applications`](modules/mac.md#macdockhide-recent-applications) | Hide recently used applications in the Dock. |
 | [`mac::dock::set-minimize-effect`](modules/mac.md#macdockset-minimize-effect) | Set the effect used when a window is minimized into the Dock. |
 | [`mac::dock::set-position`](modules/mac.md#macdockset-position) | Place the Dock on one edge of the screen. |
+| [`mac::finder::set-show-hidden-files`](modules/mac.md#macfinderset-show-hidden-files) | Show or hide hidden files in Finder. |
+| [`mac::finder::set-show-extensions`](modules/mac.md#macfinderset-show-extensions) | Show or hide every file name extension. |
+| [`mac::finder::set-show-path-in-title`](modules/mac.md#macfinderset-show-path-in-title) | Show or hide the full POSIX path in the Finder window title. |
+| [`mac::finder::set-show-path-bar`](modules/mac.md#macfinderset-show-path-bar) | Show or hide the path bar at the bottom of Finder windows. |
+| [`mac::finder::set-show-status-bar`](modules/mac.md#macfinderset-show-status-bar) | Show or hide the status bar at the bottom of Finder windows. |
+| [`mac::finder::set-folders-first`](modules/mac.md#macfinderset-folders-first) | Keep folders above files when Finder sorts by name. |
+| [`mac::finder::set-extension-change-warning`](modules/mac.md#macfinderset-extension-change-warning) | Turn the warning on or off that Finder shows before a file name extension changes. |
+| [`mac::finder::set-network-ds-store`](modules/mac.md#macfinderset-network-ds-store) | Let Finder write .DS_Store files on network volumes, or stop it. |
+| [`mac::finder::set-usb-ds-store`](modules/mac.md#macfinderset-usb-ds-store) | Let Finder write .DS_Store files on USB volumes, or stop it. |
+| [`mac::finder::set-search-scope`](modules/mac.md#macfinderset-search-scope) | Choose where a Finder search looks first. |
+| [`mac::finder::set-view-style`](modules/mac.md#macfinderset-view-style) | Choose the view that new Finder windows use. |
 | [`mac::applications::remove-bundled`](modules/mac.md#macapplicationsremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac::quarantine::remove-applications`](modules/mac.md#macquarantineremove-applications) | Remove the quarantine attribute from everything below /Applications. |
 | [`mac::full-disk-access::target-paths`](modules/mac.md#macfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |

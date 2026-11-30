@@ -30,6 +30,17 @@ Settings are written with defaults and take effect after the related process res
 * [mac::dock::hide-recent-applications](#macdockhide-recent-applications)
 * [mac::dock::set-minimize-effect](#macdockset-minimize-effect)
 * [mac::dock::set-position](#macdockset-position)
+* [mac::finder::set-show-hidden-files](#macfinderset-show-hidden-files)
+* [mac::finder::set-show-extensions](#macfinderset-show-extensions)
+* [mac::finder::set-show-path-in-title](#macfinderset-show-path-in-title)
+* [mac::finder::set-show-path-bar](#macfinderset-show-path-bar)
+* [mac::finder::set-show-status-bar](#macfinderset-show-status-bar)
+* [mac::finder::set-folders-first](#macfinderset-folders-first)
+* [mac::finder::set-extension-change-warning](#macfinderset-extension-change-warning)
+* [mac::finder::set-network-ds-store](#macfinderset-network-ds-store)
+* [mac::finder::set-usb-ds-store](#macfinderset-usb-ds-store)
+* [mac::finder::set-search-scope](#macfinderset-search-scope)
+* [mac::finder::set-view-style](#macfinderset-view-style)
 * [mac::applications::remove-bundled](#macapplicationsremove-bundled)
 * [mac::quarantine::remove-applications](#macquarantineremove-applications)
 * [mac::full-disk-access::target-paths](#macfull-disk-accesstarget-paths)
@@ -520,6 +531,276 @@ mac::dock::set-position bottom
 * **69**: The system is not macOS.
 * other The status of defaults.
 
+### mac::finder::set-show-hidden-files
+
+Show or hide hidden files in Finder.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-show-hidden-files
+mac::finder::set-show-hidden-files false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-show-extensions
+
+Show or hide every file name extension.
+
+The setting applies to Finder and to open and save dialogs.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-show-extensions
+mac::finder::set-show-extensions false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-show-path-in-title
+
+Show or hide the full POSIX path in the Finder window title.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-show-path-in-title
+mac::finder::set-show-path-in-title false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-show-path-bar
+
+Show or hide the path bar at the bottom of Finder windows.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-show-path-bar
+mac::finder::set-show-path-bar false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-show-status-bar
+
+Show or hide the status bar at the bottom of Finder windows.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-show-status-bar
+mac::finder::set-show-status-bar false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-folders-first
+
+Keep folders above files when Finder sorts by name.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-folders-first
+mac::finder::set-folders-first false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-extension-change-warning
+
+Turn the warning on or off that Finder shows before a file name extension changes.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-extension-change-warning
+mac::finder::set-extension-change-warning true
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to false.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-network-ds-store
+
+Let Finder write .DS_Store files on network volumes, or stop it.
+
+The value says whether .DS_Store files are written, so false stops them. Volumes that are already mounted keep the old behavior until they are mounted again.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-network-ds-store
+mac::finder::set-network-ds-store true
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to false.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-usb-ds-store
+
+Let Finder write .DS_Store files on USB volumes, or stop it.
+
+The value says whether .DS_Store files are written, so false stops them. Volumes that are already mounted keep the old behavior until they are mounted again.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-usb-ds-store
+mac::finder::set-usb-ds-store true
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to false.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-search-scope
+
+Choose where a Finder search looks first.
+
+Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-search-scope
+mac::finder::set-search-scope mac
+```
+
+#### Arguments
+
+* **$1** (string): Optional scope: current (the current folder), mac (this Mac), or previous (the scope used last). Defaults to current.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the scope is unknown.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::finder::set-view-style
+
+Choose the view that new Finder windows use.
+
+Folders whose view was already chosen keep it. Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac::finder::set-view-style
+mac::finder::set-view-style column
+```
+
+#### Arguments
+
+* **$1** (string): Optional view: list, icon, column, or gallery. Defaults to list.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the view is unknown.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
 ### mac::applications::remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -685,7 +966,7 @@ Apply the complete macOS setup, continuing after failed steps.
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup removes bundled applications, removes quarantine
 attributes below /Applications, and disables Gatekeeper. It also mirrors
-connected displays. Natural scrolling stays unchanged; the setup ends with a
+connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
 hint to turn it off for an external mouse. It returns the status of the first
 failed step after every step has run.
 

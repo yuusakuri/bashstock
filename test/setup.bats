@@ -1578,6 +1578,18 @@ gsettings_value() {
   # Natural scrolling is only suggested at the end, not changed.
   ! grep -Fq 'natural-scrolling' "${STEP_LOG}"
   grep -Fqx 'mac::display::set-mode' "${STEP_LOG}"
+  # Every Finder setting runs with its default, right after the Dock settings.
+  [ "$(grep -A 11 -Fx 'mac::dock::set-position' "${STEP_LOG}" | tail -n 11)" = 'mac::finder::set-show-hidden-files
+mac::finder::set-show-extensions
+mac::finder::set-show-path-in-title
+mac::finder::set-show-path-bar
+mac::finder::set-show-status-bar
+mac::finder::set-folders-first
+mac::finder::set-search-scope
+mac::finder::set-view-style
+mac::finder::set-network-ds-store
+mac::finder::set-usb-ds-store
+mac::finder::set-extension-change-warning' ]
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
   grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
@@ -1863,6 +1875,98 @@ extend' ]
   run mac::display::set-mode extend
   [ "${status}" -eq 69 ]
   [ ! -s "${OSASCRIPT_LOG}" ]
+}
+
+@test "Finder settings write their defaults, map named choices, and restart Finder" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; return 1; }
+  local function=''
+  local switches=(
+    set-show-hidden-files set-show-extensions set-show-path-in-title set-show-path-bar
+    set-show-status-bar set-folders-first set-extension-change-warning set-network-ds-store
+    set-usb-ds-store
+  )
+
+  # Defaults first, then the opposite value for every switch.
+  for function in "${switches[@]}" set-search-scope set-view-style; do
+    run "mac::finder::${function}"
+    [ "${status}" -eq 0 ]
+  done
+  run mac::finder::set-show-hidden-files false
+  [ "${status}" -eq 0 ]
+  run mac::finder::set-extension-change-warning true
+  [ "${status}" -eq 0 ]
+  run mac::finder::set-network-ds-store true
+  [ "${status}" -eq 0 ]
+  run mac::finder::set-usb-ds-store true
+  [ "${status}" -eq 0 ]
+  for function in mac previous current; do
+    run mac::finder::set-search-scope "${function}"
+    [ "${status}" -eq 0 ]
+  done
+  for function in icon column gallery list; do
+    run mac::finder::set-view-style "${function}"
+    [ "${status}" -eq 0 ]
+  done
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder AppleShowAllFiles -bool true
+write NSGlobalDomain AppleShowAllExtensions -bool true
+write com.apple.finder _FXShowPosixPathInTitle -bool true
+write com.apple.finder ShowPathbar -bool true
+write com.apple.finder ShowStatusBar -bool true
+write com.apple.finder _FXSortFoldersFirst -bool true
+write com.apple.finder FXEnableExtensionChangeWarning -bool false
+write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+write com.apple.desktopservices DSDontWriteUSBStores -bool true
+write com.apple.finder FXDefaultSearchScope -string SCcf
+write com.apple.finder FXPreferredViewStyle -string Nlsv
+write com.apple.finder AppleShowAllFiles -bool false
+write com.apple.finder FXEnableExtensionChangeWarning -bool true
+write com.apple.desktopservices DSDontWriteNetworkStores -bool false
+write com.apple.desktopservices DSDontWriteUSBStores -bool false
+write com.apple.finder FXDefaultSearchScope -string SCev
+write com.apple.finder FXDefaultSearchScope -string SCsp
+write com.apple.finder FXDefaultSearchScope -string SCcf
+write com.apple.finder FXPreferredViewStyle -string icnv
+write com.apple.finder FXPreferredViewStyle -string clmv
+write com.apple.finder FXPreferredViewStyle -string glyv
+write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
+  # Every write restarts Finder, and a Finder that is not running is no failure.
+  [ "$(grep -c '^Finder$' "${KILLALL_LOG}")" -eq 22 ]
+
+  rm -f "${DEFAULTS_LOG}"
+  for function in "${switches[@]}"; do
+    run "mac::finder::${function}" yes
+    [ "${status}" -eq 64 ]
+    run "mac::finder::${function}" TRUE
+    [ "${status}" -eq 64 ]
+    run "mac::finder::${function}" true false
+    [ "${status}" -eq 64 ]
+  done
+  for function in SCcf everywhere Current; do
+    run mac::finder::set-search-scope "${function}"
+    [ "${status}" -eq 64 ]
+  done
+  for function in Nlsv flow List; do
+    run mac::finder::set-view-style "${function}"
+    [ "${status}" -eq 64 ]
+  done
+  run mac::finder::set-search-scope mac current
+  [ "${status}" -eq 64 ]
+  run mac::finder::set-view-style list icon
+  [ "${status}" -eq 64 ]
+  run mac::finder::_write-bool com.apple.finder ShowPathbar 1
+  [ "${status}" -eq 64 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+
+  use_platform ubuntu 24.04 noble
+  for function in "${switches[@]}" set-search-scope set-view-style; do
+    run "mac::finder::${function}"
+    [ "${status}" -eq 69 ]
+  done
+  [ ! -e "${DEFAULTS_LOG}" ]
 }
 
 @test "macOS cleanup functions remove bundled applications and ask before disabling Gatekeeper" {
