@@ -186,7 +186,7 @@ _archive.verify-file() {
 # @example
 #   archive.verify "${HOME}/Downloads"
 archive.verify() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local file='' list='' result=0 broken=0
   list="$(_archive.found-list "${1:-.}")" || return "$?"
   while IFS= read -r -d '' file; do
@@ -214,7 +214,7 @@ archive.verify() {
 # @example
 #   archive.remove-broken "${HOME}/Downloads"
 archive.remove-broken() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local file='' list='' result=0 removed=0 status=0
   list="$(_archive.found-list "${1:-.}")" || return "$?"
   while IFS= read -r -d '' file; do
@@ -333,10 +333,10 @@ _archive.unpack() {
 #   archive.extract-file release.tar.xz /opt/release
 #   archive.extract-file access.log.gz
 archive.extract-file() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || { _arg.invalid; return 64; }
   local file="$1" destination="${2:-}" format='' suffix='' listing='' entry='' staging='' link='' target='' resolved='' status=0
-  read -r format suffix <<<"$(_archive.format "${file}")" || return 64
-  [[ -n "${format}" ]] || return 64
+  read -r format suffix <<<"$(_archive.format "${file}")" || { _arg.invalid; return 64; }
+  [[ -n "${format}" ]] || { _arg.invalid; return 64; }
   case "${format}" in
     gz | xz | bz2 | zst)
       _archive.extract-stream "${file}" "${format}" "${suffix}" "${destination}"
@@ -382,7 +382,7 @@ archive.extract-file() {
 # @exitcode other The status of tar.
 # @example
 #   archive.compress-tar-gzip --output backup.tar.gz Documents Pictures
-archive.compress-tar-gzip() { [[ "$#" -ge 1 ]] || return 64; local output='' paths=() path=''; while [[ "$#" -gt 0 ]]; do if [[ "$1" == '--output' ]]; then [[ "$#" -ge 2 ]] || return 64; output="$2"; shift 2; else paths+=("$1"); shift; fi; done; [[ "${#paths[@]}" -gt 0 ]] || return 64; [[ -n "$output" ]] || output="${paths[0]}.tar.gz"; command -v tar >/dev/null 2>&1 || return 69; tar -czf "$output" -- "${paths[@]}"; }
+archive.compress-tar-gzip() { [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }; local output='' paths=() path=''; while [[ "$#" -gt 0 ]]; do if [[ "$1" == '--output' ]]; then [[ "$#" -ge 2 ]] || { _arg.invalid; return 64; }; output="$2"; shift 2; else paths+=("$1"); shift; fi; done; [[ "${#paths[@]}" -gt 0 ]] || { _arg.invalid; return 64; }; [[ -n "$output" ]] || output="${paths[0]}.tar.gz"; command -v tar >/dev/null 2>&1 || return 69; tar -czf "$output" -- "${paths[@]}"; }
 
 # @description List the named arguments of archive.compress-tar-gzip.
 # @internal
@@ -401,7 +401,7 @@ _archive.compress-tar-gzip-args() {
 # @example
 #   archive.extract "${HOME}/Downloads"
 archive.extract() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local path="${1:-.}" file='' list='' status=0
   if [[ -f "${path}" ]]; then
     archive.extract-file "${path}"

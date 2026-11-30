@@ -35,7 +35,7 @@ _xcode.command-line-tools.latest-label() {
 #   xcode.command-line-tools.upgrade
 #   clang --version
 xcode.command-line-tools.upgrade() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require xcode-select || return "$?"
   local label='' status=0
@@ -70,7 +70,7 @@ _xcode.app-path() {
 # @example
 #   xcode.install
 xcode.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   [[ ! -d "$(_xcode.app-path)" ]] || return 0
   _console.write-error 'Click Get in the App Store to install Xcode.'

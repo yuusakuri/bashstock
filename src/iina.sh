@@ -20,7 +20,7 @@
 # @example
 #   iina.set-default-app
 iina.set-default-app() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local bundle='com.colliderli.iina'
   local extensions=(

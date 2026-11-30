@@ -15,6 +15,7 @@
 #   terminal.is-available && shell.confirm 'Continue?'
 terminal.is-available() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
 

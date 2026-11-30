@@ -105,6 +105,10 @@ android.sdk.install "${HOME}/Android/Sdk"
 * **69**: The Android CLI is unavailable for this OS and CPU.
 * **74**: The directory could not be created or the CLI could not be installed.
 
+#### Output on stderr
+
+* A message when ANDROID_HOME or ANDROID_SDK_ROOT identifies a different SDK.
+
 ### android.platform-tools.install
 
 Install Android Platform Tools and add adb and fastboot to PATH.

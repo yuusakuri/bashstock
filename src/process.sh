@@ -15,7 +15,7 @@
 # @exitcode 69 pgrep is unavailable.
 # @example
 #   process.ids-by-name sshd
-process.ids-by-name() { [[ "$#" -eq 1 && -n "$1" ]] || return 64; _docker.run-command pgrep -x "$1"; }
+process.ids-by-name() { [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }; _docker.run-command pgrep -x "$1"; }
 
 # @description Write the IDs of the processes whose command line matches an ERE evaluated by pgrep -f.
 #
@@ -27,7 +27,7 @@ process.ids-by-name() { [[ "$#" -eq 1 && -n "$1" ]] || return 64; _docker.run-co
 # @exitcode 69 pgrep is unavailable.
 # @example
 #   process.ids-by-name-regex 'python3 .*manage\.py runserver'
-process.ids-by-name-regex() { [[ "$#" -eq 1 && -n "$1" ]] || return 64; _docker.run-command pgrep -f "$1"; }
+process.ids-by-name-regex() { [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }; _docker.run-command pgrep -f "$1"; }
 
 # @description Write the threads of one process.
 #
@@ -42,7 +42,7 @@ process.ids-by-name-regex() { [[ "$#" -eq 1 && -n "$1" ]] || return 64; _docker.
 # @example
 #   process.threads-by-pid "$$"
 process.threads-by-pid() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   command.require ps || return "$?"
   case "$(system.operating-system)" in
     darwin) ps -M -p "$1" ;;
@@ -72,7 +72,7 @@ _process.first-id-by-name() {
 # @example
 #   process.threads-by-name java
 process.threads-by-name() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local id=''
   id="$(_process.first-id-by-name "$1")" || return "$?"
   process.threads-by-pid "${id}"

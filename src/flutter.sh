@@ -14,7 +14,7 @@
 # @exitcode other The status of flutter run or cd.
 # @example
 #   flutter.run-chrome-release apps/mobile
-flutter.run-chrome-release() { [[ "$#" -le 1 ]] || return 64; (cd "${1:-.}" && _docker.run-command flutter run --release -d chrome); }
+flutter.run-chrome-release() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; (cd "${1:-.}" && _docker.run-command flutter run --release -d chrome); }
 
 # @description Run a Flutter project as a Linux desktop application in release mode.
 #
@@ -25,7 +25,7 @@ flutter.run-chrome-release() { [[ "$#" -le 1 ]] || return 64; (cd "${1:-.}" && _
 # @exitcode other The status of flutter run or cd.
 # @example
 #   flutter.run-linux-release apps/desktop
-flutter.run-linux-release() { [[ "$#" -le 1 ]] || return 64; (cd "${1:-.}" && _docker.run-command flutter run --release -d linux); }
+flutter.run-linux-release() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; (cd "${1:-.}" && _docker.run-command flutter run --release -d linux); }
 
 # @description Run the Flutter tests of a project with optional flutter test arguments.
 #
@@ -36,7 +36,7 @@ flutter.run-linux-release() { [[ "$#" -le 1 ]] || return 64; (cd "${1:-.}" && _d
 # @exitcode other The status of flutter test or cd.
 # @example
 #   flutter.test apps/mobile --name 'login'
-flutter.test() { [[ "$#" -ge 0 ]] || return 64; local directory='.'; [[ "$#" -gt 0 && -d "$1" ]] && { directory="$1"; shift; }; (cd "$directory" && _docker.run-command flutter test "$@"); }
+flutter.test() { [[ "$#" -ge 0 ]] || { _arg.invalid; return 64; }; local directory='.'; [[ "$#" -gt 0 && -d "$1" ]] && { directory="$1"; shift; }; (cd "$directory" && _docker.run-command flutter test "$@"); }
 
 # @description Run the Flutter tests with coverage and write the LCOV HTML report.
 #
@@ -49,7 +49,7 @@ flutter.test() { [[ "$#" -ge 0 ]] || return 64; local directory='.'; [[ "$#" -gt
 # @example
 #   flutter.coverage '' apps/mobile
 flutter.coverage() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${2:-.}" output="${1:-}"
   command.require flutter || return "$?"
   command.require genhtml || return "$?"
@@ -72,7 +72,7 @@ flutter.coverage() {
 # @example
 #   flutter.use-version 3.24.3
 flutter.use-version() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version='' directory=''
   if [[ "$#" -ge 1 ]]; then version="$1"; fi
   if [[ "$#" -ge 2 ]]; then directory="$2"; else directory="$HOME/.local/flutter"; fi
@@ -98,7 +98,7 @@ flutter.use-version() {
 # @example
 #   flutter.versions | tail -n 1
 flutter.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' index='linux' json='' versions=''
   platform="$(_package.platform)" || return "$?"
   [[ "${platform}" != 'darwin' ]] || index='macos'
@@ -124,7 +124,7 @@ for release in data["releases"]:
 # @example
 #   flutter.dependencies.install
 flutter.dependencies.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' library=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -170,9 +170,9 @@ flutter.dependencies.install() {
 #   flutter.install 3.35.7
 #   flutter doctor
 flutter.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" directory="${2:-${HOME}/.local/flutter}"
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   flutter.dependencies.install || return "$?"
   if [[ -z "${version}" ]]; then
     version="$(flutter.versions | _package.latest-stable-version)" || return "$?"

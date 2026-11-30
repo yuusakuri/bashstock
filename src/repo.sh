@@ -19,7 +19,7 @@
 # @example
 #   repo.init https://android.googlesource.com/platform/manifest android-14.0.0_r1 default.xml aosp
 repo.init() {
-  [[ "$#" -ge 3 && "$#" -le 4 && -n "$1" && -n "$2" && -n "$3" ]] || return 64
+  [[ "$#" -ge 3 && "$#" -le 4 && -n "$1" && -n "$2" && -n "$3" ]] || { _arg.invalid; return 64; }
   local directory="${4:-.}"
   command.require repo || return "$?"
   mkdir -p -- "${directory}" || return 74
@@ -38,9 +38,9 @@ repo.init() {
 # @example
 #   repo.sync frameworks/base 8 aosp
 repo.sync() {
-  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || { _arg.invalid; return 64; }
   local jobs="${2:-4}" directory="${3:-.}"
-  ( [[ "${jobs}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "${jobs}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   command.require repo || return "$?"
   (cd -- "${directory}" && repo sync --force-sync -j "${jobs}" "$1")
 }
@@ -56,7 +56,7 @@ repo.sync() {
 # @example
 #   repo.write-manifest pinned.xml aosp
 repo.write-manifest() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local output="${1:-./manifest.xml}" directory="${2:-.}"
   command.require repo || return "$?"
   [[ "${output}" == /* ]] || output="${PWD}/${output}"
@@ -74,7 +74,7 @@ repo.write-manifest() {
 # @example
 #   repo.check aosp
 repo.check() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   command.require repo || return "$?"
   (cd -- "${1:-.}" && repo forall -c 'git fsck')
 }
@@ -91,7 +91,7 @@ repo.check() {
 # @example
 #   repo.reset aosp
 repo.reset() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   command.require repo || return "$?"
   (cd -- "${1:-.}" && repo forall -c 'git reset --hard && git clean -fd')
 }

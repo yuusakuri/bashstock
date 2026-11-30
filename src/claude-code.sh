@@ -87,7 +87,7 @@ gpgkey=file://${keyring}
 # @example
 #   claude-code.install && claude --version
 claude-code.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in

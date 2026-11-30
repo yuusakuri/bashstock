@@ -18,7 +18,7 @@
 # @example
 #   selinux.generate-rule /var/log/audit/audit.log ./allow.te
 selinux.generate-rule() {
-  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && -f "$1" ]] || { _arg.invalid; return 64; }
   local output="${2:-$(path.directory-name "$1")/selinux.txt}" denials=''
   command.require audit2allow || return "$?"
   denials="$(grep -F 'avc:' -- "$1")" || {

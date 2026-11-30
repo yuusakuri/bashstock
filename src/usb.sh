@@ -15,7 +15,7 @@
 # @exitcode other The status of lsusb.
 # @example
 #   usb.device.list
-usb.device.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command lsusb; }
+usb.device.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command lsusb; }
 
 # @description Select a USB partition, or a USB disk without partitions, and write its device path.
 #
@@ -31,7 +31,7 @@ usb.device.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command lsusb; }
 # @example
 #   device="$(usb.partition.select)"
 usb.partition.select() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local candidates='' line='' selected=''
   local choices=()
   candidates="$(_usb.candidates)" || return "$?"
@@ -107,7 +107,7 @@ _usb.candidates() {
 # @example
 #   usb.filesystem.repair
 usb.filesystem.repair() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local device='' type=''
   device="$(usb.partition.select)" || return "$?"
   type="$(lsblk -no FSTYPE "${device}" | head -n 1)" || return 74
@@ -131,7 +131,7 @@ usb.filesystem.repair() {
 # @example
 #   usb.filesystem.format-fat32
 usb.filesystem.format-fat32() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local device=''
   device="$(usb.partition.select)" || return "$?"
   _usb.unmount "${device}" || return "$?"

@@ -19,7 +19,7 @@ _docker.run-command() { [[ "$#" -ge 1 ]] || return 64; command -v "$1" >/dev/nul
 # @exitcode other The status of docker ps.
 # @example
 #   docker.container.list-running
-docker.container.list-running() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command docker ps; }
+docker.container.list-running() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command docker ps; }
 
 # @description List Docker containers.
 #
@@ -31,7 +31,7 @@ docker.container.list-running() { [[ "$#" -eq 0 ]] || return 64; _docker.run-com
 # @exitcode other The status of docker ps.
 # @example
 #   docker.container.list
-docker.container.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command docker ps -a; }
+docker.container.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command docker ps -a; }
 
 # @description Copy files between a Docker container and the host.
 #
@@ -44,7 +44,7 @@ docker.container.list() { [[ "$#" -eq 0 ]] || return 64; _docker.run-command doc
 # @exitcode other The status of docker cp.
 # @example
 #   docker.container.pull web /var/log/nginx ./logs
-docker.container.pull() { [[ "$#" -ge 2 && "$#" -le 3 ]] || return 64; local container="$1" source="$2" destination="${3:-.}"; _docker.run-command docker cp "$container:$source" "$destination"; }
+docker.container.pull() { [[ "$#" -ge 2 && "$#" -le 3 ]] || { _arg.invalid; return 64; }; local container="$1" source="$2" destination="${3:-.}"; _docker.run-command docker cp "$container:$source" "$destination"; }
 
 # @description Copy a host path into a container.
 #
@@ -58,7 +58,7 @@ docker.container.pull() { [[ "$#" -ge 2 && "$#" -le 3 ]] || return 64; local con
 # @example
 #   docker.container.push web ./nginx.conf /etc/nginx/nginx.conf
 docker.container.push() {
-  [[ "$#" -ge 2 && "$#" -le 3 ]] || return 64
+  [[ "$#" -ge 2 && "$#" -le 3 ]] || { _arg.invalid; return 64; }
   _docker.run-command docker cp "$2" "$1:${3:-.}"
 }
 
@@ -78,7 +78,7 @@ docker.container.push() {
 #   docker.container.shell web
 #   docker.container.shell web nginx -t
 docker.container.shell() {
-  [[ "$#" -ge 1 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local container="$1"
   shift
   if [[ "$#" -eq 0 ]]; then
@@ -99,7 +99,7 @@ docker.container.shell() {
 # @example
 #   docker.container.logs web
 docker.container.logs() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   _docker.run-command docker logs --follow "$1"
 }
 
@@ -112,7 +112,7 @@ docker.container.logs() {
 # @exitcode other The status of docker stop.
 # @example
 #   docker.container.stop web
-docker.container.stop() { [[ "$#" -eq 1 ]] || return 64; _docker.run-command docker stop "$1"; }
+docker.container.stop() { [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }; _docker.run-command docker stop "$1"; }
 
 # @description Start a container.
 #
@@ -123,7 +123,7 @@ docker.container.stop() { [[ "$#" -eq 1 ]] || return 64; _docker.run-command doc
 # @exitcode other The status of docker start.
 # @example
 #   docker.container.start web
-docker.container.start() { [[ "$#" -eq 1 ]] || return 64; _docker.run-command docker start "$1"; }
+docker.container.start() { [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }; _docker.run-command docker start "$1"; }
 
 # @description Stop every running container; having none is a success.
 #
@@ -135,7 +135,7 @@ docker.container.start() { [[ "$#" -eq 1 ]] || return 64; _docker.run-command do
 # @example
 #   docker.container.stop-all
 docker.container.stop-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require docker || return "$?"
   local identifier='' identifiers=''
   identifiers="$(docker ps -q)" || return "$?"
@@ -155,7 +155,7 @@ docker.container.stop-all() {
 # @example
 #   docker.container.remove-all
 docker.container.remove-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require docker || return "$?"
   local identifier='' identifiers=''
   identifiers="$(docker ps -aq)" || return "$?"
@@ -175,7 +175,7 @@ docker.container.remove-all() {
 # @example
 #   docker.volume.remove-all
 docker.volume.remove-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require docker || return "$?"
   local volume='' volumes=''
   volumes="$(docker volume ls -q)" || return "$?"
@@ -195,7 +195,7 @@ docker.volume.remove-all() {
 # @example
 #   docker.remove-all
 docker.remove-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   docker.container.remove-all || return "$?"
   docker.volume.remove-all
 }
@@ -214,7 +214,7 @@ docker.remove-all() {
 # @example
 #   docker.login-artifactory example.jfrog.io builder "$(pass show jfrog/token)"
 docker.login-artifactory() {
-  [[ "$#" -eq 3 && -n "$1" && -n "$2" && -n "$3" ]] || return 64
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && -n "$3" ]] || { _arg.invalid; return 64; }
   command -v docker >/dev/null 2>&1 || return 69
   printf '%s\n' "$3" | docker login "$1" --username "$2" --password-stdin
 }
@@ -230,7 +230,7 @@ docker.login-artifactory() {
 # @example
 #   docker.versions | tail -n 1
 docker.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture='' codename='' index_entries=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -282,7 +282,7 @@ _docker.ubuntu-codename() {
 #   docker.install
 #   docker run --rm hello-world
 docker.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in

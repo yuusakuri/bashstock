@@ -16,7 +16,7 @@
 # @example
 #   storage.usage "${HOME}"
 storage.usage() {
-  if [[ "$#" -gt 1 ]]; then return 64; fi
+  if [[ "$#" -gt 1 ]]; then _arg.invalid; return 64; fi
   local path="${1:-.}"
   [[ -e "$path" || -d "$path" ]] || return 66
   command -v df >/dev/null 2>&1 || return 69
@@ -36,9 +36,9 @@ storage.usage() {
 # @example
 #   storage.largest-entries "${HOME}/Library/Caches" 5
 storage.largest-entries() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${1:-.}" max="${2:-10}"
-  ( [[ -d "${directory}" && "${max}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ -d "${directory}" && "${max}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   command.require du || return "$?"
   command.require sort || return "$?"
   du -h -a -d 1 -- "${directory}" 2>/dev/null | sort -hr | head -n "${max}"
@@ -56,7 +56,7 @@ storage.largest-entries() {
 # @example
 #   storage.clear-trash
 storage.clear-trash() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
   local trash="${XDG_DATA_HOME:-${HOME}/.local/share}/Trash" part=''
   for part in files info; do

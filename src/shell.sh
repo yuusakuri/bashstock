@@ -16,6 +16,7 @@
 shell.is-function-defined() {
   if [[ "$#" -ne 1 || -z "$1" || "$1" == -* ]] ||
     ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -33,7 +34,7 @@ shell.is-function-defined() {
 # @example
 #   shell.editor.set-default vim bash,zsh
 shell.editor.set-default() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   env.set-variable EDITOR "${1:-code --wait}" "${2:-bash}"
 }
 
@@ -50,9 +51,9 @@ shell.editor.set-default() {
 # @example
 #   shell.completion.enable-ignore-case bash
 shell.completion.enable-ignore-case() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local shells="${1:-bash,zsh}" shell='' line=''
-  ( [[ "${shells}" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || return 64
+  ( [[ "${shells}" =~ ^(bash|zsh)(,(bash|zsh))*$ ]] ) || { _arg.invalid; return 64; }
   local _util_shells=()
   IFS=',' read -r -a _util_shells <<<"${shells}"
   for shell in "${_util_shells[@]}"; do
@@ -86,7 +87,7 @@ shell.completion.enable-ignore-case() {
 # @example
 #   shell.zsh.enable-interactive-comments
 shell.zsh.enable-interactive-comments() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   file.ensure-exists "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^setopt interactivecomments.*$' 'setopt interactivecomments'
 }
@@ -118,7 +119,7 @@ _shell.read-answer() {
 # @arg $1 string Question without newlines.
 # @arg $2 string Optional default for an empty answer: yes or no. Without it an empty answer is invalid.
 # @stdout yes or no.
-# @stderr The question followed by [yes/no].
+# @stderr The question followed by [yes/no], and a message when the answer is invalid.
 # @exitcode 0 An answer was written.
 # @exitcode 64 The answer or the default is invalid.
 # @exitcode 66 Standard input ended before an answer.
@@ -129,6 +130,7 @@ _shell.read-answer() {
 shell.confirm() {
   if [[ "$#" -lt 1 || "$#" -gt 2 ]] ||
     ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -137,6 +139,7 @@ shell.confirm() {
   local value=''
 
   if [[ -n "${default}" && "${default}" != 'yes' && "${default}" != 'no' ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -152,11 +155,13 @@ shell.confirm() {
       ;;
     '')
       if [[ -z "${default}" ]]; then
+        _console.write-error 'Answer yes or no.'
         return 64
       fi
       printf '%s\n' "${default}"
       ;;
     *)
+      _console.write-error 'Answer yes or no.'
       return 64
       ;;
   esac
@@ -175,6 +180,7 @@ shell.confirm() {
 #   name="$(shell.read-line 'Branch' main)"
 shell.read-line() {
   if [[ "$#" -ne 2 ]] || ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -194,7 +200,7 @@ shell.read-line() {
 # @arg $1 string Question without newlines.
 # @arg $2 string Optional default for an empty answer: yes, no, or cancel.
 # @stdout yes, no, or cancel.
-# @stderr The question followed by [yes/no/cancel].
+# @stderr The question followed by [yes/no/cancel], and a message when the answer is invalid.
 # @exitcode 0 An answer was written.
 # @exitcode 64 The answer or the default is invalid.
 # @exitcode 66 Standard input ended before an answer.
@@ -206,6 +212,7 @@ shell.read-line() {
 shell.confirm-or-cancel() {
   if [[ "$#" -lt 1 || "$#" -gt 2 ]] ||
     ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -217,6 +224,7 @@ shell.confirm-or-cancel() {
     '' | yes | no | cancel)
       ;;
     *)
+      _arg.invalid
       return 64
       ;;
   esac
@@ -236,11 +244,13 @@ shell.confirm-or-cancel() {
       ;;
     '')
       if [[ -z "${default}" ]]; then
+        _console.write-error 'Answer yes, no, or cancel.'
         return 64
       fi
       printf '%s\n' "${default}"
       ;;
     *)
+      _console.write-error 'Answer yes, no, or cancel.'
       return 64
       ;;
   esac
@@ -251,7 +261,7 @@ shell.confirm-or-cancel() {
 # @arg $1 string Message shown above the choices.
 # @arg $@ string Choices without newlines; at least one.
 # @stdout The chosen value.
-# @stderr The message, the numbered choices, and a Selection: prompt.
+# @stderr The message, the numbered choices, a Selection: prompt, and a message when the selection is invalid.
 # @exitcode 0 A choice was written.
 # @exitcode 64 The selection is not a listed number, or an argument is invalid.
 # @exitcode 66 Standard input ended before a selection.
@@ -259,6 +269,7 @@ shell.confirm-or-cancel() {
 #   version="$(shell.choose-one 'Node.js version' 20.18.0 22.11.0)"
 shell.choose-one() {
   if [[ "$#" -lt 2 ]] || ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -272,6 +283,7 @@ shell.choose-one() {
 
   for item in "${items[@]}"; do
     if ! _string.require-one-line "${item}"; then
+      _arg.invalid
       return 64
     fi
   done
@@ -284,9 +296,11 @@ shell.choose-one() {
 
   selected="$(_shell.read-answer)" || return "$?"
   if ! _number.is-positive-integer-at-most "${selected}" 2147483647; then
+    _console.write-error "Choose a number from 1 to ${#items[@]}."
     return 64
   fi
   if ((10#${selected} > ${#items[@]})); then
+    _console.write-error "Choose a number from 1 to ${#items[@]}."
     return 64
   fi
   printf '%s\n' "${items[10#${selected}-1]}"
@@ -302,7 +316,7 @@ shell.choose-one() {
 # @example
 #   shell.pause 'Connect the device, then press Enter.'
 shell.pause() {
-  if [[ "$#" -gt 1 ]]; then return 64; fi
+  if [[ "$#" -gt 1 ]]; then _arg.invalid; return 64; fi
   local message="${1:-Press Enter to continue.}"
   terminal.is-available || return 69
   local line=''

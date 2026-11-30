@@ -101,7 +101,7 @@ _help.format() {
 # @example
 #   help.show string.trim
 help.show() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local location='' line='' file='' block=''
   if ! declare -F "$1" >/dev/null 2>&1; then
     _console.write-error "No function is named $1."

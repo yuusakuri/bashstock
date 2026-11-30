@@ -52,6 +52,7 @@ git.commit.edit-via-rebase() {
   if [[ "$#" -lt 1 || "$#" -gt 2 ]] ||
     ! _string.require-non-empty-line "$1" ||
     [[ "$1" == -* ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -130,7 +131,7 @@ _git.require-operands() {
 # @exitcode other The status of git clone.
 # @example
 #   git.clone-shallow https://github.com/reconquest/shdoc.git --branch v1.4 vendor/shdoc
-git.clone-shallow() { [[ "$#" -ge 1 && "$#" -le 4 ]] || return 64; local url="$1" dir='' branch='' args=(); shift; while [[ "$#" -gt 0 ]]; do case "$1" in --branch) [[ "$#" -ge 2 ]] || return 64; branch="$2"; shift 2 ;; *) [[ -z "$dir" ]] || return 64; dir="$1"; shift ;; esac; done; args=(clone --depth 1); [[ -n "$branch" ]] && args+=(--branch "$branch"); args+=("$url"); [[ -n "$dir" ]] && args+=("$dir"); command git "${args[@]}"; }
+git.clone-shallow() { [[ "$#" -ge 1 && "$#" -le 4 ]] || { _arg.invalid; return 64; }; local url="$1" dir='' branch='' args=(); shift; while [[ "$#" -gt 0 ]]; do case "$1" in --branch) [[ "$#" -ge 2 ]] || { _arg.invalid; return 64; }; branch="$2"; shift 2 ;; *) [[ -z "$dir" ]] || { _arg.invalid; return 64; }; dir="$1"; shift ;; esac; done; args=(clone --depth 1); [[ -n "$branch" ]] && args+=(--branch "$branch"); args+=("$url"); [[ -n "$dir" ]] && args+=("$dir"); command git "${args[@]}"; }
 
 # @description List the named arguments of git.clone-shallow.
 # @internal
@@ -146,7 +147,7 @@ _git.clone-shallow-args() {
 # @exitcode other The status of git rebase.
 # @example
 #   git.rebase-abort "${HOME}/src/project"
-git.rebase-abort() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" rebase --abort; }
+git.rebase-abort() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" rebase --abort; }
 
 # @description Continue an in-progress rebase.
 #
@@ -156,7 +157,7 @@ git.rebase-abort() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-
 # @exitcode other The status of git rebase.
 # @example
 #   git add README.md && git.rebase-continue
-git.rebase-continue() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" rebase --continue; }
+git.rebase-continue() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" rebase --continue; }
 
 # @description Amend the last commit without changing its message.
 #
@@ -166,7 +167,7 @@ git.rebase-continue() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${
 # @exitcode other The status of git commit.
 # @example
 #   git add README.md && git.commit.amend
-git.commit.amend() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" commit --amend --no-edit; }
+git.commit.amend() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" commit --amend --no-edit; }
 
 # @description Create a commit with a message.
 #
@@ -177,7 +178,7 @@ git.commit.amend() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-
 # @exitcode other The status of git commit.
 # @example
 #   git add README.md && git.commit.create 'docs: describe the installer'
-git.commit.create() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" commit -m "$1"; }
+git.commit.create() { [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" commit -m "$1"; }
 
 # @description Remove the last commit while keeping its changes staged.
 #
@@ -187,7 +188,7 @@ git.commit.create() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; _git.run-in-d
 # @exitcode other The status of git reset.
 # @example
 #   git.commit.uncommit
-git.commit.uncommit() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" reset --soft HEAD^; }
+git.commit.uncommit() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" reset --soft HEAD^; }
 
 # @description Write the current branch name.
 #
@@ -198,7 +199,7 @@ git.commit.uncommit() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${
 # @exitcode 64 More than one argument was given.
 # @example
 #   branch="$(git.branch.current)"
-git.branch.current() { [[ "$#" -le 1 ]] || return 64; local branch=''; branch="$(_git.run-in-directory "${1:-.}" symbolic-ref --quiet --short HEAD 2>/dev/null)" || return 1; [[ -n "$branch" ]] && printf '%s\n' "$branch"; }
+git.branch.current() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; local branch=''; branch="$(_git.run-in-directory "${1:-.}" symbolic-ref --quiet --short HEAD 2>/dev/null)" || return 1; [[ -n "$branch" ]] && printf '%s\n' "$branch"; }
 
 # @description Create a branch at a starting revision.
 #
@@ -211,10 +212,10 @@ git.branch.current() { [[ "$#" -le 1 ]] || return 64; local branch=''; branch="$
 # @example
 #   git.branch.create release/1.2 v1.2.0
 git.branch.create() {
-  [[ "$#" -ge 1 && "$#" -le 3 ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 3 ]] || { _arg.invalid; return 64; }
   # A name such as -D would make git branch delete a branch instead.
-  _git.require-operands "$1" "${2:-HEAD}" || return 64
-  command git check-ref-format --branch "$1" >/dev/null 2>&1 || return 64
+  _git.require-operands "$1" "${2:-HEAD}" || { _arg.invalid; return 64; }
+  command git check-ref-format --branch "$1" >/dev/null 2>&1 || { _arg.invalid; return 64; }
   _git.run-in-directory "${3:-.}" branch "$1" "${2:-HEAD}"
 }
 
@@ -227,7 +228,7 @@ git.branch.create() {
 # @exitcode other The status of git branch.
 # @example
 #   git.branch.list
-git.branch.list() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" branch -a; }
+git.branch.list() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" branch -a; }
 
 # @description Show file names changed between two revisions.
 #
@@ -240,7 +241,7 @@ git.branch.list() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.
 # @exitcode other The status of git diff.
 # @example
 #   git.diff.files origin/main
-git.diff.files() { [[ "$#" -ge 1 && "$#" -le 3 ]] || return 64; _git.run-in-directory "${3:-.}" diff --name-only "$1" "${2:-HEAD}"; }
+git.diff.files() { [[ "$#" -ge 1 && "$#" -le 3 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${3:-.}" diff --name-only "$1" "${2:-HEAD}"; }
 
 # @description Show a patch between two revisions.
 #
@@ -253,7 +254,7 @@ git.diff.files() { [[ "$#" -ge 1 && "$#" -le 3 ]] || return 64; _git.run-in-dire
 # @exitcode other The status of git diff.
 # @example
 #   git.diff.patch v1.0.0 v1.1.0 > changes.patch
-git.diff.patch() { [[ "$#" -ge 1 && "$#" -le 3 ]] || return 64; _git.run-in-directory "${3:-.}" diff "$1" "${2:-HEAD}"; }
+git.diff.patch() { [[ "$#" -ge 1 && "$#" -le 3 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${3:-.}" diff "$1" "${2:-HEAD}"; }
 
 # @description Show the patch for uncommitted tracked changes.
 #
@@ -264,7 +265,7 @@ git.diff.patch() { [[ "$#" -ge 1 && "$#" -le 3 ]] || return 64; _git.run-in-dire
 # @exitcode other The status of git diff.
 # @example
 #   git.diff.uncommitted-patch > work.patch
-git.diff.uncommitted-patch() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" diff HEAD; }
+git.diff.uncommitted-patch() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" diff HEAD; }
 
 # @description Show file names changed by uncommitted tracked changes.
 #
@@ -275,7 +276,7 @@ git.diff.uncommitted-patch() { [[ "$#" -le 1 ]] || return 64; _git.run-in-direct
 # @exitcode other The status of git diff.
 # @example
 #   git.diff.uncommitted-files
-git.diff.uncommitted-files() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" diff --name-only HEAD; }
+git.diff.uncommitted-files() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" diff --name-only HEAD; }
 
 # @description Show the patch introduced by the latest commit.
 #
@@ -286,7 +287,7 @@ git.diff.uncommitted-files() { [[ "$#" -le 1 ]] || return 64; _git.run-in-direct
 # @exitcode other The status of git show.
 # @example
 #   git.diff.latest-patch > latest.patch
-git.diff.latest-patch() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" show --format= --patch HEAD; }
+git.diff.latest-patch() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" show --format= --patch HEAD; }
 
 # @description Show file names changed by the latest commit.
 #
@@ -297,7 +298,7 @@ git.diff.latest-patch() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "
 # @exitcode other The status of git show.
 # @example
 #   git.diff.latest-files
-git.diff.latest-files() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" show --format= --name-only HEAD; }
+git.diff.latest-files() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" show --format= --name-only HEAD; }
 
 # @description Write the unified diff that one commit introduced.
 #
@@ -316,7 +317,7 @@ git.diff.latest-files() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "
 # @example
 #   git.commit.patch 3ce3b61 > fix.patch
 git.commit.patch() {
-  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || { _arg.invalid; return 64; }
   local revision="$1" remote="${2:-origin}" directory="${3:-.}" parent='' empty_tree='' object=''
   _git.require-commit "${revision}" "${remote}" "${directory}" || return "$?"
   # The commit object names its parents even at a shallow boundary, where
@@ -357,7 +358,7 @@ _git.require-commit() {
 # @exitcode other The status of git revert.
 # @example
 #   git.commit.revert-without-commit 3ce3b61
-git.commit.revert-without-commit() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" revert --no-commit "${1:-HEAD}"; }
+git.commit.revert-without-commit() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" revert --no-commit "${1:-HEAD}"; }
 
 # @description Revert a commit and create the revert commit.
 #
@@ -368,7 +369,7 @@ git.commit.revert-without-commit() { [[ "$#" -le 2 ]] || return 64; _git.run-in-
 # @exitcode other The status of git revert.
 # @example
 #   git.commit.revert 3ce3b61
-git.commit.revert() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" revert "${1:-HEAD}"; }
+git.commit.revert() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" revert "${1:-HEAD}"; }
 
 # @description Fetch one remote or all remotes.
 #
@@ -379,7 +380,7 @@ git.commit.revert() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:
 # @exitcode other The status of git fetch.
 # @example
 #   git.fetch upstream
-git.fetch() { [[ "$#" -le 2 ]] || return 64; local remote="${1:-}" directory="${2:-.}"; if [[ -n "$remote" ]]; then _git.run-in-directory "$directory" fetch "$remote"; else _git.run-in-directory "$directory" fetch --all; fi; }
+git.fetch() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; local remote="${1:-}" directory="${2:-.}"; if [[ -n "$remote" ]]; then _git.run-in-directory "$directory" fetch "$remote"; else _git.run-in-directory "$directory" fetch --all; fi; }
 
 # @description Convert a shallow clone into a complete history.
 #
@@ -392,7 +393,7 @@ git.fetch() { [[ "$#" -le 2 ]] || return 64; local remote="${1:-}" directory="${
 # @example
 #   git.fetch-unshallow origin
 git.fetch-unshallow() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${2:-.}" remote='' remotes=''
   if [[ -n "${1:-}" ]]; then
     remotes="$1"
@@ -401,7 +402,7 @@ git.fetch-unshallow() {
     [[ -n "${remotes}" ]] || return 66
   fi
   while IFS= read -r remote; do
-    _git.require-operands "${remote}" || return 64
+    _git.require-operands "${remote}" || { _arg.invalid; return 64; }
     # Only the first fetch can unshallow; later remotes complete normally.
     if [[ "$(_git.run-in-directory "${directory}" rev-parse --is-shallow-repository)" == true ]]; then
       _git.run-in-directory "${directory}" fetch --unshallow "${remote}" || return "$?"
@@ -421,7 +422,7 @@ git.fetch-unshallow() {
 # @exitcode other The status of git stash.
 # @example
 #   git.stash.patch 'stash@{1}'
-git.stash.patch() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" stash show --patch "${1:-stash@{0}}"; }
+git.stash.patch() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" stash show --patch "${1:-stash@{0}}"; }
 
 # @description Save tracked changes and untracked files in a new stash.
 #
@@ -433,7 +434,7 @@ git.stash.patch() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.
 # @example
 #   git.stash.push 'before rebase'
 git.stash.push() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${2:-.}"
   local arguments=(stash push --include-untracked)
   [[ -z "${1:-}" ]] || arguments+=(-m "$1")
@@ -449,7 +450,7 @@ git.stash.push() {
 # @exitcode other The status of git stash.
 # @example
 #   git.stash.pop
-git.stash.pop() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" stash pop "${1:-stash@{0}}"; }
+git.stash.pop() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" stash pop "${1:-stash@{0}}"; }
 
 # @description Delete a stash.
 #
@@ -460,7 +461,7 @@ git.stash.pop() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}"
 # @exitcode other The status of git stash.
 # @example
 #   git.stash.drop 'stash@{2}'
-git.stash.drop() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}" stash drop "${1:-stash@{0}}"; }
+git.stash.drop() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" stash drop "${1:-stash@{0}}"; }
 
 # @description Reset a working tree to a revision.
 #
@@ -471,7 +472,7 @@ git.stash.drop() { [[ "$#" -le 2 ]] || return 64; _git.run-in-directory "${2:-.}
 # @exitcode other The status of git reset.
 # @example
 #   git.fetch origin && git.reset origin/main
-git.reset() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; _git.require-operands "$1" || return 64; _git.run-in-directory "${2:-.}" reset --hard "$1" --; }
+git.reset() { [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }; _git.require-operands "$1" || { _arg.invalid; return 64; }; _git.run-in-directory "${2:-.}" reset --hard "$1" --; }
 
 # @description Update a branch from a remote with rebase.
 #
@@ -485,10 +486,10 @@ git.reset() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; _git.require-operands
 # @example
 #   git.pull-rebase main upstream
 git.pull-rebase() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "${branch}" ]] || branch="$(git.branch.current "${directory}")" || return "$?"
-  _git.require-operands "${remote}" "${branch}" || return 64
+  _git.require-operands "${remote}" "${branch}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" pull --rebase "${remote}" "${branch}"
 }
 
@@ -503,7 +504,7 @@ git.pull-rebase() {
 # @example
 #   git.cherry-pick 3ce3b61 upstream
 git.cherry-pick() {
-  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || { _arg.invalid; return 64; }
   local revision="$1" remote="${2:-origin}" directory="${3:-.}"
   _git.require-commit "${revision}" "${remote}" "${directory}" || return "$?"
   _git.run-in-directory "${directory}" cherry-pick "${revision}"
@@ -517,7 +518,7 @@ git.cherry-pick() {
 # @exitcode other The status of git cherry-pick.
 # @example
 #   git add src/util.sh && git.cherry-pick-continue
-git.cherry-pick-continue() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" cherry-pick --continue; }
+git.cherry-pick-continue() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" cherry-pick --continue; }
 
 # @description Abort an in-progress cherry-pick.
 #
@@ -530,7 +531,7 @@ git.cherry-pick-continue() { [[ "$#" -le 1 ]] || return 64; _git.run-in-director
 # @example
 #   git.cherry-pick-abort
 git.cherry-pick-abort() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1:-.}" path=''
   local untracked=()
   _git.run-in-directory "$directory" cherry-pick --abort || return "$?"
@@ -553,7 +554,7 @@ git.cherry-pick-abort() {
 # @example
 #   git.push feature/login
 git.push() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "$branch" ]] || branch="$(git.branch.current "$directory")" || return "$?"
   _git.run-in-directory "$directory" push "$remote" "$branch"
@@ -571,7 +572,7 @@ git.push() {
 # @example
 #   git rebase origin/main && git.push.force-with-lease
 git.push.force-with-lease() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "$branch" ]] || branch="$(git.branch.current "$directory")" || return "$?"
   _git.run-in-directory "$directory" push --force-with-lease "$remote" "$branch"
@@ -589,10 +590,10 @@ git.push.force-with-lease() {
 # @example
 #   git.remote.delete-branch feature/login
 git.remote.delete-branch() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "${branch}" ]] || branch="$(git.branch.current "${directory}")" || return "$?"
-  _git.require-operands "${remote}" "${branch}" || return 64
+  _git.require-operands "${remote}" "${branch}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" push "${remote}" --delete "${branch}"
 }
 
@@ -604,7 +605,7 @@ git.remote.delete-branch() {
 # @exitcode other The status of git submodule.
 # @example
 #   git.submodule.update-all
-git.submodule.update-all() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" submodule update --init --recursive; }
+git.submodule.update-all() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" submodule update --init --recursive; }
 
 # @description Discard all changes in a working tree.
 #
@@ -617,7 +618,7 @@ git.submodule.update-all() { [[ "$#" -le 1 ]] || return 64; _git.run-in-director
 # @example
 #   git.commit.discard
 git.commit.discard() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1:-.}"
   _git.run-in-directory "$directory" rev-parse --verify 'HEAD^' >/dev/null || return "$?"
   _git.run-in-directory "$directory" stash push --include-untracked || return "$?"
@@ -635,10 +636,10 @@ git.commit.discard() {
 # @example
 #   git.reset-remote upstream
 git.reset-remote() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local remote="${1:-origin}" directory="${2:-.}" branch=''
   branch="$(git.branch.current "${directory}")" || return "$?"
-  _git.require-operands "${remote}" || return 64
+  _git.require-operands "${remote}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" fetch "${remote}" || return "$?"
   _git.run-in-directory "${directory}" reset --hard "${remote}/${branch}" --
 }
@@ -656,7 +657,7 @@ git.reset-remote() {
 # @exitcode other The status of git checkout or git rebase.
 # @example
 #   git.pull-base-branch develop
-git.pull-base-branch() { [[ "$#" -le 2 ]] || return 64; local base="${1:-main}" directory="${2:-.}" current=''; current="$(git.branch.current "$directory")" || return 65; _git.run-in-directory "$directory" checkout "$base" -- || return "$?"; if ! _git.run-in-directory "$directory" pull --ff-only origin "$base"; then _git.run-in-directory "$directory" checkout "$current" -- >/dev/null 2>&1 || true; return 75; fi; _git.run-in-directory "$directory" checkout "$current" -- || return 75; _git.run-in-directory "$directory" rebase "$base"; }
+git.pull-base-branch() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; local base="${1:-main}" directory="${2:-.}" current=''; current="$(git.branch.current "$directory")" || return 65; _git.run-in-directory "$directory" checkout "$base" -- || return "$?"; if ! _git.run-in-directory "$directory" pull --ff-only origin "$base"; then _git.run-in-directory "$directory" checkout "$current" -- >/dev/null 2>&1 || true; return 75; fi; _git.run-in-directory "$directory" checkout "$current" -- || return 75; _git.run-in-directory "$directory" rebase "$base"; }
 
 # @description Fetch a remote base branch, switch to the local branch, and rebase it onto the remote one.
 #
@@ -669,9 +670,9 @@ git.pull-base-branch() { [[ "$#" -le 2 ]] || return 64; local base="${1:-main}" 
 # @example
 #   git.rebase-base-branch develop origin
 git.rebase-base-branch() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-main}" remote="${2:-upstream}" directory="${3:-.}"
-  _git.require-operands "${branch}" "${remote}" || return 64
+  _git.require-operands "${branch}" "${remote}" || { _arg.invalid; return 64; }
   _git.run-in-directory "${directory}" fetch "${remote}" || return "$?"
   _git.run-in-directory "${directory}" checkout "${branch}" -- || return "$?"
   _git.run-in-directory "${directory}" rebase "${remote}/${branch}"
@@ -686,7 +687,7 @@ git.rebase-base-branch() {
 # @example
 #   git.credentials.remove
 git.credentials.remove() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   if git config --global --get-all credential.helper >/dev/null 2>&1; then
     git config --global --unset-all credential.helper || return "$?"
   fi
@@ -701,7 +702,7 @@ git.credentials.remove() {
 # @exitcode other The status of git config.
 # @example
 #   git.config.enable-origin-all-fetch && git.fetch origin
-git.config.enable-origin-all-fetch() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'; }
+git.config.enable-origin-all-fetch() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'; }
 
 # @description Enable pruning on fetch in the global Git configuration.
 #
@@ -711,7 +712,7 @@ git.config.enable-origin-all-fetch() { [[ "$#" -le 1 ]] || return 64; _git.run-i
 # @exitcode other The status of git config.
 # @example
 #   git.config.enable-prune-fetch
-git.config.enable-prune-fetch() { [[ "$#" -eq 0 ]] || return 64; git config --global fetch.prune true; }
+git.config.enable-prune-fetch() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; git config --global fetch.prune true; }
 
 # @description Set the default branch name of new repositories.
 #
@@ -722,9 +723,9 @@ git.config.enable-prune-fetch() { [[ "$#" -eq 0 ]] || return 64; git config --gl
 # @example
 #   git.config.set-default-branch trunk
 git.config.set-default-branch() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local branch="${1:-main}"
-  git check-ref-format --branch "${branch}" >/dev/null 2>&1 || return 64
+  git check-ref-format --branch "${branch}" >/dev/null 2>&1 || { _arg.invalid; return 64; }
   git config --global init.defaultBranch "${branch}"
 }
 
@@ -736,7 +737,7 @@ git.config.set-default-branch() {
 # @exitcode other The status of git config.
 # @example
 #   git.config.enable-rebase-on-pull
-git.config.enable-rebase-on-pull() { [[ "$#" -eq 0 ]] || return 64; git config --global pull.rebase true; }
+git.config.enable-rebase-on-pull() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; git config --global pull.rebase true; }
 
 # @description Set the global Git email address.
 #
@@ -749,7 +750,7 @@ git.config.enable-rebase-on-pull() { [[ "$#" -eq 0 ]] || return 64; git config -
 # @example
 #   git.config.set-email developer@example.com
 git.config.set-email() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _git.config.set-identity user.email "${1:-}" GIT_EMAIL 'email address'
 }
 
@@ -785,7 +786,7 @@ _git.config.set-identity() {
 # @example
 #   git.config.set-username 'Alex Example'
 git.config.set-username() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _git.config.set-identity user.name "${1:-}" GIT_USERNAME 'user name'
 }
 
@@ -798,9 +799,9 @@ git.config.set-username() {
 # @example
 #   git.config.set-http-buffer 1048576000
 git.config.set-http-buffer() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local size="${1:-524288000}"
-  ( [[ "${size}" =~ ^(0|[1-9][0-9]*)$ ]] ) || return 64
+  ( [[ "${size}" =~ ^(0|[1-9][0-9]*)$ ]] ) || { _arg.invalid; return 64; }
   git config --global http.postBuffer "${size}"
 }
 
@@ -816,7 +817,7 @@ git.config.set-http-buffer() {
 # @example
 #   git.config.use-gpg-credential-store && pass.store.init
 git.config.use-gpg-credential-store() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   git config --global credential.credentialStore gpg || return "$?"
   _console.write-error 'Git Credential Manager now stores credentials with pass; initialize it with pass.store.init FINGERPRINT.'
 }
@@ -834,7 +835,7 @@ git.config.use-gpg-credential-store() {
 # @example
 #   git-credential-manager.install && git.config.use-credential-manager
 git.config.use-credential-manager() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   git config --global --replace-all credential.helper manager
 }
 
@@ -847,7 +848,7 @@ git.config.use-credential-manager() {
 # @exitcode other The status of git config.
 # @example
 #   git.config.use-osx-keychain
-git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || return 64; [[ "$(system.operating-system)" == darwin ]] || return 69; git config --global credential.helper osxkeychain; }
+git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; [[ "$(system.operating-system)" == darwin ]] || return 69; git config --global credential.helper osxkeychain; }
 
 # @description Apply the user identity and the standard global Git settings.
 #
@@ -859,7 +860,7 @@ git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || return 64; [[ "$(system.oper
 # @example
 #   git.config.setup developer@example.com 'Alex Example'
 git.config.setup() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   git.config.set-email "${1:-}" || return "$?"
   git.config.set-username "${2:-}" || return "$?"
   git.config.set-default-branch main || return "$?"
@@ -876,4 +877,4 @@ git.config.setup() {
 # @exitcode other The status of git stash.
 # @example
 #   git.stash.list
-git.stash.list() { [[ "$#" -le 1 ]] || return 64; _git.run-in-directory "${1:-.}" stash list; }
+git.stash.list() { [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }; _git.run-in-directory "${1:-.}" stash list; }

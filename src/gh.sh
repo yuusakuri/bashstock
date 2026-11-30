@@ -82,7 +82,7 @@ gpgkey=file://${keyring}
 # @example
 #   gh.install
 gh.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu fedora || return "$?"
   _gh.register-repository || return "$?"
   _package.install gh

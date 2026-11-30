@@ -15,10 +15,10 @@
 # @example
 #   pass.store.remove "${HOME}/.password-store-old"
 pass.store.remove() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory=''
   directory="$(_pass.store.directory "$@")" || return "$?"
-  [[ -n "${directory}" && "${directory}" != / && ! -L "${directory}" ]] || return 64
+  [[ -n "${directory}" && "${directory}" != / && ! -L "${directory}" ]] || { _arg.invalid; return 64; }
   [[ -d "${directory}" ]] || return 66
   rm -rf -- "${directory}" || return 74
 }
@@ -42,7 +42,7 @@ _pass.store.directory() {
 # @example
 #   pass.store.init "$(gpg.secret-key.fingerprints | head -n 1)"
 pass.store.init() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local fingerprint="${1:-}" directory='' fingerprints=''
   command.require pass || return "$?"
   directory="$(_pass.store.directory "${2:-}")" || return "$?"
@@ -63,7 +63,7 @@ pass.store.init() {
 # @example
 #   pass.versions
 pass.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.versions pass
 }
 
@@ -78,6 +78,6 @@ pass.versions() {
 #   pass.install
 #   pass init "$(gpg.secret-key.fingerprints | head -n 1)"
 pass.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.install-version pass "${1:-}"
 }

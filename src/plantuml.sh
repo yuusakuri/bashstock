@@ -15,7 +15,7 @@
 # @example
 #   plantuml.versions
 plantuml.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.versions plantuml
 }
 
@@ -30,6 +30,6 @@ plantuml.versions() {
 #   plantuml.install
 #   plantuml -tsvg diagram.puml
 plantuml.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.install-version plantuml "${1:-}"
 }

@@ -61,6 +61,7 @@ _string.require-utf8-locale() {
 #   # hello world
 string.trim() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -98,6 +99,7 @@ string.trim() {
 #   # a b c
 string.collapse-whitespace() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -139,6 +141,7 @@ string.split() {
   if [[ "$#" -ne 2 || -z "$2" ]] ||
     ! _string.require-one-line "$1" ||
     ! _string.require-one-line "$2"; then
+    _arg.invalid
     return 64
   fi
 
@@ -217,6 +220,7 @@ _string.translate-ascii() {
 #   # hello world
 string.lower() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   _string.translate-ascii "$1" lower
@@ -235,6 +239,7 @@ string.lower() {
 #   # HELLO WORLD
 string.upper() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   _string.translate-ascii "$1" upper
@@ -251,6 +256,7 @@ string.upper() {
 #   # hELLO wORLD
 string.swap-case() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   _string.translate-ascii "$1" swap
@@ -267,6 +273,7 @@ string.swap-case() {
 #   # hello
 string.lower-first() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ -z "$1" ]]; then
@@ -290,6 +297,7 @@ string.lower-first() {
 #   # Hello
 string.upper-first() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ -z "$1" ]]; then
@@ -313,6 +321,7 @@ string.upper-first() {
 #   # /opt/my app
 string.strip-surrounding-quotes() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -338,6 +347,7 @@ string.strip-surrounding-quotes() {
 #   # abc
 string.remove-all-matches() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   # shellcheck disable=SC2295
@@ -356,6 +366,7 @@ string.remove-all-matches() {
 #   # ab-c
 string.remove-first-match() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   # shellcheck disable=SC2295
@@ -374,6 +385,7 @@ string.remove-first-match() {
 #   # node
 string.remove-prefix() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   # shellcheck disable=SC2295
@@ -392,6 +404,7 @@ string.remove-prefix() {
 #   # archive
 string.remove-suffix() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   # shellcheck disable=SC2295
@@ -411,6 +424,7 @@ string.remove-suffix() {
 #   # a%20b%26c
 string.encode-url() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -451,6 +465,7 @@ string.encode-url() {
 #   # a b&c
 string.decode-url() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -464,10 +479,12 @@ string.decode-url() {
   while ((index < ${#value})); do
     if [[ "${value:index:1}" == '%' ]]; then
       if ((index + 2 >= ${#value})); then
+        _arg.invalid
         return 64
       fi
       hex="${value:index+1:2}"
       if ! ( [[ "${hex}" =~ ^[0-9A-Fa-f]{2}$ ]] ) || [[ "${hex}" == '00' ]]; then
+        _arg.invalid
         return 64
       fi
       printf -v byte '%b' "\\x${hex}"
@@ -493,6 +510,7 @@ string.decode-url() {
 #   string.contains "${PATH}" /usr/local/bin && printf 'on PATH\n'
 string.contains() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ "$1" == *"$2"* ]]
@@ -509,6 +527,7 @@ string.contains() {
 #   string.starts-with "${url}" https:// || return 64
 string.starts-with() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   [[ "${1:0:${#2}}" == "$2" ]]
@@ -525,6 +544,7 @@ string.starts-with() {
 #   string.ends-with "${file}" .tar.gz && tar -xzf "${file}"
 string.ends-with() {
   if [[ "$#" -ne 2 ]]; then
+    _arg.invalid
     return 64
   fi
   if [[ -z "$2" ]]; then
@@ -548,6 +568,7 @@ string.ends-with() {
 #   # a,b,c
 string.join() {
   if [[ "$#" -lt 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -577,6 +598,7 @@ string.join() {
 #   # 3
 string.byte-length() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   local LC_ALL=C
@@ -595,6 +617,7 @@ string.byte-length() {
 #   # 2
 string.length() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
   _string.require-utf8-locale || return "$?"
@@ -621,6 +644,7 @@ string.length() {
 #   # a+b-c
 string.replace-first() {
   if [[ "$#" -ne 3 || -z "$2" ]]; then
+    _arg.invalid
     return 64
   fi
   local value="$1"
@@ -649,6 +673,7 @@ string.replace-first() {
 #   # a+b+c
 string.replace-all() {
   if [[ "$#" -ne 3 || -z "$2" ]]; then
+    _arg.invalid
     return 64
   fi
   local value="$1"
@@ -675,6 +700,7 @@ string.replace-all() {
 #   # a-b+c
 string.replace-last() {
   if [[ "$#" -ne 3 || -z "$2" ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -715,6 +741,7 @@ string.replace-last() {
 #   string.require-non-empty USER_NAME "${user_name}" || return "$?"
 string.require-non-empty() {
   if [[ "$#" -ne 2 ]] || ! _string.require-non-empty-line "$1"; then
+    _arg.invalid
     return 64
   fi
   if [[ -n "$2" ]]; then
@@ -735,6 +762,7 @@ string.require-non-empty() {
 #   string.require-empty REMAINDER "${remainder}" || return "$?"
 string.require-empty() {
   if [[ "$#" -ne 2 ]] || ! _string.require-non-empty-line "$1"; then
+    _arg.invalid
     return 64
   fi
   if [[ -z "$2" ]]; then
@@ -756,6 +784,7 @@ string.require-empty() {
 #   string.require-allowed SOURCE "${source}" os official || return "$?"
 string.require-allowed() {
   if [[ "$#" -lt 3 ]] || ! _string.require-non-empty-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -789,6 +818,7 @@ string.require-allowed() {
 string.slice() {
   if [[ "$#" -lt 2 || "$#" -gt 3 ]] ||
     ! _number.is-non-negative-integer-at-most "$2" 2147483647; then
+    _arg.invalid
     return 64
   fi
   _string.require-utf8-locale || return "$?"
@@ -803,9 +833,11 @@ string.slice() {
   local length="${#value}"
 
   if ! _number.is-non-negative-integer-at-most "${end}" 2147483647; then
+    _arg.invalid
     return 64
   fi
   if ((10#${start} > 10#${end} || 10#${end} > length)); then
+    _arg.invalid
     return 64
   fi
   printf '%s\n' "${value:10#${start}:10#${end}-10#${start}}"

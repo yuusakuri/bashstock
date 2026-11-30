@@ -46,7 +46,7 @@ _microsoft-edge.artifact-url() {
 # @example
 #   microsoft-edge.versions | tail -n 1
 microsoft-edge.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' index=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -78,7 +78,7 @@ microsoft-edge.versions() {
 # @example
 #   microsoft-edge.install
 microsoft-edge.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform='' url='' versions='' version="${1:-}"
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

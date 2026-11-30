@@ -114,7 +114,7 @@ _gsettings.string-array-values() {
 # @example
 #   gsettings.string-array.add org.gnome.shell favorite-apps code.desktop
 gsettings.string-array.add() {
-  [[ "$#" -eq 3 && -n "$3" && "$3" != *$'\n'* ]] || return 64
+  [[ "$#" -eq 3 && -n "$3" && "$3" != *$'\n'* ]] || { _arg.invalid; return 64; }
   local array_values='' array=''
   array_values="$(_gsettings.string-array-values "$1" "$2")" || return "$?"
   if [[ -n "${array_values}" ]] && printf '%s\n' "${array_values}" | grep -Fqx -- "$3"; then
@@ -138,7 +138,7 @@ gsettings.string-array.add() {
 # @example
 #   gsettings.string-array.remove org.gnome.shell favorite-apps firefox.desktop
 gsettings.string-array.remove() {
-  [[ "$#" -eq 3 && -n "$3" && "$3" != *$'\n'* ]] || return 64
+  [[ "$#" -eq 3 && -n "$3" && "$3" != *$'\n'* ]] || { _arg.invalid; return 64; }
   local array_values='' value='' array=''
   array_values="$(_gsettings.string-array-values "$1" "$2")" || return "$?"
   array="$(while IFS= read -r value; do

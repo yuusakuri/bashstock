@@ -21,7 +21,7 @@
 # @example
 #   symlink.create ./dotfiles/.vimrc "${HOME}/.vimrc"
 symlink.create() {
-  [[ "$#" -eq 2 && -n "$1" && -n "$2" ]] || return 64
+  [[ "$#" -eq 2 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
   local source="$1" link="${2%/}" parent=''
   [[ -e "${source}" || -L "${source}" ]] || return 66
   [[ "${source}" == /* ]] || source="${PWD}/${source}"
@@ -48,7 +48,7 @@ symlink.create() {
 # @example
 #   symlink.remove "${HOME}/.vimrc"
 symlink.remove() {
-  [[ "$#" -eq 1 && -L "${1%/}" ]] || return 64
+  [[ "$#" -eq 1 && -L "${1%/}" ]] || { _arg.invalid; return 64; }
   local link="${1%/}" parent=''
   parent="$(path.directory-name "${link}")" || return "$?"
   if [[ -w "${parent}" ]]; then
@@ -69,4 +69,4 @@ symlink.remove() {
 # @exitcode other The status of symlink.create.
 # @example
 #   symlink.create-in-local-bin /opt/flutter/bin/flutter
-symlink.create-in-local-bin() { [[ "$#" -ge 1 && "$#" -le 3 && -e "$1" ]] || return 64; local source="$1" name="${2:-$(basename -- "$1")}" directory="${3:-$HOME/.local/bin}"; mkdir -p -- "$directory" || return 74; symlink.create "$source" "$directory/$name"; }
+symlink.create-in-local-bin() { [[ "$#" -ge 1 && "$#" -le 3 && -e "$1" ]] || { _arg.invalid; return 64; }; local source="$1" name="${2:-$(basename -- "$1")}" directory="${3:-$HOME/.local/bin}"; mkdir -p -- "$directory" || return 74; symlink.create "$source" "$directory/$name"; }

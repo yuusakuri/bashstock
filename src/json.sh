@@ -14,6 +14,7 @@
 #   json.require-present .tag_name "${tag}" || return "$?"
 json.require-present() {
   if [[ "$#" -ne 2 ]] || ! _string.require-non-empty-line "$1"; then
+    _arg.invalid
     return 64
   fi
 

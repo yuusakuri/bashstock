@@ -15,7 +15,7 @@
 # @example
 #   mozc.config.open
 mozc.config.open() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local tool=''
   for tool in /usr/lib/mozc/mozc_tool /usr/libexec/mozc/mozc_tool /usr/lib64/mozc/mozc_tool; do
     if [[ -x "${tool}" ]]; then
@@ -57,7 +57,7 @@ _mozc.package-name() {
 # @example
 #   mozc.server.versions
 mozc.server.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local package=''
   package="$(_mozc.package-name server)" || return "$?"
   _package.versions "${package}"
@@ -73,7 +73,7 @@ mozc.server.versions() {
 # @example
 #   mozc.server.install
 mozc.server.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local package='' version="${1:-}"
   package="$(_mozc.package-name server)" || return "$?"
   if [[ -z "${version}" ]]; then
@@ -92,7 +92,7 @@ mozc.server.install() {
 # @example
 #   mozc.ibus.versions
 mozc.ibus.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local package=''
   package="$(_mozc.package-name ibus)" || return "$?"
   _package.versions "${package}"
@@ -108,7 +108,7 @@ mozc.ibus.versions() {
 # @example
 #   mozc.ibus.install
 mozc.ibus.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local package='' server='' version="${1:-}"
   package="$(_mozc.package-name ibus)" || return "$?"
   server="$(_mozc.package-name server)" || return "$?"
@@ -138,7 +138,7 @@ mozc.ibus.install() {
 # @example
 #   mozc.ibus.upgrade
 mozc.ibus.upgrade() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   local record='' installed='' versions='' latest=''
   record="$(dpkg-query -W -f='${Status}\t${Version}' ibus-mozc 2>/dev/null)" || record=''
@@ -167,7 +167,7 @@ mozc.ibus.upgrade() {
 # @example
 #   mozc.tool.versions
 mozc.tool.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local package=''
   package="$(_mozc.package-name tool)" || return "$?"
   _package.versions "${package}"
@@ -184,7 +184,7 @@ mozc.tool.versions() {
 #   mozc.tool.install
 #   mozc.config.open
 mozc.tool.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local package=''
   package="$(_mozc.package-name tool)" || return "$?"
   _package.install-version "${package}" "${1:-}"
@@ -249,7 +249,7 @@ active_on_launch: False
 # @example
 #   mozc.ibus.set-hiragana-as-default
 mozc.ibus.set-hiragana-as-default() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local file="${HOME}/.config/mozc/ibus_config.textproto"
   mkdir -p -- "$(path.directory-name "${file}")" || return 74
   _mozc.ibus.ensure-engines "${file}" || return "$?"

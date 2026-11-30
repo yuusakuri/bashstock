@@ -26,7 +26,7 @@
 #   textproto.set-scalar config.textproto timeout_seconds 30
 #   textproto.set-scalar config.textproto name '"production"'
 textproto.set-scalar() {
-  ( [[ "$#" -eq 3 && -f "$1" && ! -L "$1" && "$2" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && -n "$3" ]] ) || return 64
+  ( [[ "$#" -eq 3 && -f "$1" && ! -L "$1" && "$2" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && -n "$3" ]] ) || { _arg.invalid; return 64; }
   _string.require-one-line "$3" || return "$?"
   local content=''
   content="$(python.run -c '

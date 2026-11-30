@@ -44,7 +44,7 @@ _brave.register-repository() {
 # @example
 #   brave.versions | tail -n 1
 brave.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -79,7 +79,7 @@ brave.versions() {
 # @example
 #   brave.install
 brave.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

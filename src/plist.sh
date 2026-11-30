@@ -22,7 +22,7 @@
 # @example
 #   plist.set "${HOME}/Library/Preferences/com.example.app.plist" Theme dark
 plist.set() {
-  [[ "$#" -eq 3 && -n "$1" && -n "$2" && "$2" != *.* && ! -L "$1" ]] || return 64
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && "$2" != *.* && ! -L "$1" ]] || { _arg.invalid; return 64; }
   command.require plutil || return "$?"
   if [[ ! -e "$1" ]]; then
     mkdir -p -- "$(path.directory-name "$1")" || return 74

@@ -16,7 +16,7 @@
 # @example
 #   jdk.version.list
 jdk.version.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' versions='' name=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -59,7 +59,7 @@ jdk.version.list() {
 # @example
 #   jdk.install "$(jdk.version.latest)"
 jdk.version.latest() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   jdk.version.list | _package.latest-stable-version
 }
 
@@ -75,9 +75,9 @@ jdk.version.latest() {
 #   jdk.install 21
 #   java -version
 jdk.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform='' home=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   if [[ -z "${version}" ]]; then
     version="$(jdk.version.latest)" || return "$?"

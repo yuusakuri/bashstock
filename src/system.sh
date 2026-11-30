@@ -15,6 +15,7 @@
 #   [[ "$(system.operating-system)" == darwin ]] && brew --version
 system.operating-system() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -46,6 +47,7 @@ system.operating-system() {
 #   printf 'Running on %s\n' "$(system.host-name)"
 system.host-name() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -161,7 +163,7 @@ _system.set-linux-host-name() {
 # @exitcode 69 uname is unavailable.
 # @example
 #   system.kernel-name
-system.kernel-name() { [[ "$#" -eq 0 ]] || return 64; command -v uname >/dev/null 2>&1 || return 69; uname -s; }
+system.kernel-name() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; command -v uname >/dev/null 2>&1 || return 69; uname -s; }
 
 # @description Write the distribution name.
 #
@@ -172,7 +174,7 @@ system.kernel-name() { [[ "$#" -eq 0 ]] || return 64; command -v uname >/dev/nul
 # @exitcode 69 The distribution cannot be identified.
 # @example
 #   [[ "$(system.distribution-name)" == ubuntu ]] && sudo apt-get update
-system.distribution-name() { [[ "$#" -eq 0 ]] || return 64; _platform.identifier; }
+system.distribution-name() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _platform.identifier; }
 
 # @description Enable system sleep.
 #
@@ -185,7 +187,7 @@ system.distribution-name() { [[ "$#" -eq 0 ]] || return 64; _platform.identifier
 # @example
 #   system.enable-sleep
 system.enable-sleep() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin)
       command.require pmset || return "$?"
@@ -213,7 +215,7 @@ system.enable-sleep() {
 # @example
 #   system.disable-sleep
 system.disable-sleep() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin)
       command.require pmset || return "$?"
@@ -244,7 +246,7 @@ system.disable-sleep() {
 # @example
 #   system.disable-auto-lock
 system.disable-auto-lock() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local lock_status=''
   case "$(system.operating-system)" in
     linux)
@@ -279,9 +281,9 @@ system.disable-auto-lock() {
 #   system.enable-auto-lock
 #   system.enable-auto-lock 300
 system.enable-auto-lock() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local delay="${1:-0}" lock_status='' expected=''
-  ( [[ "${delay}" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "${delay}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   delay="$((10#${delay}))"
   case "$(system.operating-system)" in
     linux)

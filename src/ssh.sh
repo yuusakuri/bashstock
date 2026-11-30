@@ -20,7 +20,7 @@
 # @example
 #   ssh.setup-directory
 ssh.setup-directory() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local directory="${HOME}/.ssh" path='' header=''
   mkdir -p -- "${directory}" || return 74
   if [[ -n "$(find "${directory}" ! -user "$(id -u)" -print 2>/dev/null | head -n 1)" ]]; then
@@ -116,8 +116,8 @@ _ssh.config.write-block() {
 # @example
 #   ssh.config.update "${HOME}/.ssh/config" github.com IdentityFile '~/.ssh/github'
 ssh.config.update() {
-  ( [[ "$#" -eq 4 && -n "$1" && -n "$2" && "$3" =~ ^[A-Za-z][A-Za-z0-9]*$ && -n "$4" ]] ) || return 64
-  [[ "$4" != *$'\n'* && "$4" != *$'\r'* ]] || return 64
+  ( [[ "$#" -eq 4 && -n "$1" && -n "$2" && "$3" =~ ^[A-Za-z][A-Za-z0-9]*$ && -n "$4" ]] ) || { _arg.invalid; return 64; }
+  [[ "$4" != *$'\n'* && "$4" != *$'\r'* ]] || { _arg.invalid; return 64; }
   _ssh.config.write-block "$1" "$2" "  $3 $4"
 }
 
@@ -135,8 +135,8 @@ ssh.config.update() {
 # @example
 #   ssh.config.set "${HOME}/.ssh/config" 'build-*' User builder
 ssh.config.set() {
-  [[ "$#" -eq 4 && -n "$1" ]] || return 64
-  [[ ! -L "$1" ]] || return 64
+  [[ "$#" -eq 4 && -n "$1" ]] || { _arg.invalid; return 64; }
+  [[ ! -L "$1" ]] || { _arg.invalid; return 64; }
   if [[ -e "$1" && ! -f "$1" ]]; then return 66; fi
   if [[ ! -e "$1" ]]; then
     mkdir -p -- "$(path.directory-name "$1")" || return 74
@@ -155,7 +155,7 @@ ssh.config.set() {
 # @example
 #   ssh.config.enable-auto-add-keys
 ssh.config.enable-auto-add-keys() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local file='' pattern=''
   if [[ "$#" -ge 1 ]]; then file="$1"; else file="$HOME/.ssh/config"; fi
   if [[ "$#" -ge 2 ]]; then pattern="$2"; else pattern='*'; fi
@@ -176,11 +176,11 @@ ssh.config.enable-auto-add-keys() {
 # @example
 #   ssh.config.disable-host-key-checking "${HOME}/.ssh/config" '192.168.56.*'
 ssh.config.disable-host-key-checking() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local file='' pattern=''
   if [[ "$#" -ge 1 ]]; then file="$1"; else file="$HOME/.ssh/config"; fi
   if [[ "$#" -ge 2 ]]; then pattern="$2"; else pattern='*'; fi
-  [[ ! -L "$file" ]] || return 64
+  [[ ! -L "$file" ]] || { _arg.invalid; return 64; }
   if [[ -e "$file" && ! -f "$file" ]]; then return 66; fi
   if [[ ! -e "$file" ]]; then
     mkdir -p -- "$(path.directory-name "$file")" || return 74
@@ -200,7 +200,7 @@ ssh.config.disable-host-key-checking() {
 # @example
 #   ssh.key.private-files
 ssh.key.private-files() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory='' path=''
   if [[ "$#" -ge 1 ]]; then directory="$1"; else directory="$HOME/.ssh"; fi
   [[ -d "$directory" && ! -L "$directory" ]] || return 66
@@ -225,7 +225,7 @@ ssh.key.private-files() {
 # @example
 #   ssh.key.add "${HOME}/.ssh/id_ed25519"
 ssh.key.add() {
-  [[ "$#" -eq 1 && -f "$1" && ! -L "$1" ]] || return 64
+  [[ "$#" -eq 1 && -f "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
   command -v ssh-add >/dev/null 2>&1 || return 69
   ssh-add "$1"
 }
@@ -241,7 +241,7 @@ ssh.key.add() {
 # @example
 #   ssh.key.add-all
 ssh.key.add-all() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory='' path='' key_list='' status=0
   if [[ "$#" -ge 1 ]]; then directory="$1"; else directory="$HOME/.ssh"; fi
   [[ -d "$directory" && ! -L "$directory" ]] || return 66
@@ -430,7 +430,7 @@ _ssh.key.generate-ed25519-args() {
 # @example
 #   ssh.kill-all
 ssh.kill-all() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command -v pkill >/dev/null 2>&1 || return 69
   pkill -u "$(id -un)" ssh
 }
@@ -461,7 +461,7 @@ _ssh.server.names() {
 # @example
 #   ssh.server.versions
 ssh.server.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local server_names=''
   server_names="$(_ssh.server.names)" || return "$?"
   _package.versions "${server_names%% *}"
@@ -477,7 +477,7 @@ ssh.server.versions() {
 # @example
 #   ssh.server.install
 ssh.server.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local server_names=''
   server_names="$(_ssh.server.names)" || return "$?"
   _package.install-version "${server_names%% *}" "${1:-}" || return "$?"

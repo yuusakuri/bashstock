@@ -19,7 +19,7 @@
 #   apt.package.candidates gcc-
 #   # gcc-12	12.3.0-1ubuntu1~22.04
 apt.package.candidates() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[a-z0-9][a-z0-9.+-]*$ ]] ) || return 64
+  ( [[ "$#" -eq 1 && "$1" =~ ^[a-z0-9][a-z0-9.+-]*$ ]] ) || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   command.require apt-cache || return "$?"
   local prefix="$1" name='' policy=''
@@ -58,7 +58,7 @@ for line in sys.stdin:
 # @example
 #   _package.install "$(apt.package.latest gcc-)"
 apt.package.latest() {
-  [[ "$#" -eq 1 ]] || return 64
+  [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }
   local candidates='' line=''
   candidates="$(apt.package.candidates "$1")" || return "$?"
   [[ -n "${candidates}" ]] || return 1
@@ -79,7 +79,7 @@ apt.package.latest() {
 # @example
 #   apt.deb.install-from-url https://example.com/tool_1.2.3_amd64.deb
 apt.deb.install-from-url() {
-  [[ "$#" -ge 1 && "$#" -le 2 && "$1" == https://* ]] || return 64
+  [[ "$#" -ge 1 && "$#" -le 2 && "$1" == https://* ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   local required_command=''
   for required_command in curl dpkg dpkg-deb apt-get chmod; do

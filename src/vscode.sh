@@ -17,7 +17,7 @@
 # @example
 #   vscode.remove-user-data
 vscode.remove-user-data() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory=''
   if [[ "$#" -eq 1 ]]; then
     directory="$1"
@@ -46,7 +46,7 @@ vscode.remove-user-data() {
 # @example
 #   vscode.set-default-app
 vscode.set-default-app() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local bundle='com.microsoft.VSCode'
   local extensions=(
@@ -107,7 +107,7 @@ gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 # @example
 #   vscode.versions | tail -n 1
 vscode.versions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -136,7 +136,7 @@ vscode.versions() {
 # @example
 #   vscode.show-extensions
 vscode.show-extensions() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   command.require code || return "$?"
   code --command workbench.view.extensions
 }
@@ -156,7 +156,7 @@ vscode.show-extensions() {
 #   vscode.install
 #   code --version
 vscode.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then

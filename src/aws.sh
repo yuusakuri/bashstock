@@ -154,6 +154,7 @@ _aws.imds-document() {
 #   aws.is-ec2-instance && region="$(aws.instance-region)"
 aws.is-ec2-instance() {
   if [[ "$#" -ne 0 ]]; then
+    _arg.invalid
     return 64
   fi
   _aws.imds-token >/dev/null 2>&1 || return 1
@@ -173,6 +174,7 @@ aws.instance-metadata() {
   if [[ "$#" -ne 1 || -z "$1" || "$1" == /* || "$1" == */ ||
     "$1" == *'//'* || "$1" == *'?'* || "$1" == *'#'* ||
     "$1" == *[[:cntrl:]]* ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -188,6 +190,7 @@ aws.instance-metadata() {
       remaining=''
     fi
     if [[ "${part}" == '.' || "${part}" == '..' || -z "${part}" ]]; then
+      _arg.invalid
       return 64
     fi
     [[ -z "${remaining}" ]] && break
@@ -208,7 +211,7 @@ aws.instance-metadata() {
 # @example
 #   instance_id="$(aws.instance-id)"
 aws.instance-id() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   aws.instance-metadata instance-id
 }
 
@@ -225,7 +228,7 @@ aws.instance-id() {
 # @example
 #   aws.instance-tags "$(aws.instance-id)" "$(aws.instance-region)"
 aws.instance-region() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
 
   local token=''
   local document=''
@@ -257,7 +260,7 @@ print(value)
 # @example
 #   aws.instance-availability-zone
 aws.instance-availability-zone() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   aws.instance-metadata placement/availability-zone
 }
 
@@ -272,7 +275,7 @@ aws.instance-availability-zone() {
 # @example
 #   printf 'listen %s:8080\n' "$(aws.instance-private-ip)"
 aws.instance-private-ip() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   aws.instance-metadata local-ipv4
 }
 
@@ -290,6 +293,7 @@ aws.instance-private-ip() {
 #   aws.instance-tags i-0123456789abcdef0 ap-northeast-1
 aws.instance-tags() {
   if [[ "$#" -ne 2 ]] || ! _aws.require-value "$1" || ! _aws.require-value "$2"; then
+    _arg.invalid
     return 64
   fi
   _aws.cli ec2 describe-tags \
@@ -316,6 +320,7 @@ aws.instance-tag() {
     ! _aws.require-value "$1" ||
     ! _aws.require-value "$2" ||
     ! _aws.require-value "$3"; then
+    _arg.invalid
     return 64
   fi
 
@@ -369,6 +374,7 @@ aws.wait-for-instance-tag() {
     ! _aws.require-value "$3" ||
     ! _number.is-positive-integer-at-most "$4" 2147483647 ||
     ! _number.is-positive-integer-at-most "$5" 2147483647; then
+    _arg.invalid
     return 64
   fi
 
@@ -426,6 +432,7 @@ aws.instances-with-tag() {
     ! _aws.require-value "$1" ||
     ! _aws.require-value "$2" ||
     ! _aws.require-value "$3"; then
+    _arg.invalid
     return 64
   fi
 
@@ -450,6 +457,7 @@ aws.instances-with-tag() {
 #   aws.auto-scaling-group web-asg ap-northeast-1
 aws.auto-scaling-group() {
   if [[ "$#" -ne 2 ]] || ! _aws.require-value "$1" || ! _aws.require-value "$2"; then
+    _arg.invalid
     return 64
   fi
 
@@ -482,6 +490,7 @@ aws.auto-scaling-group() {
 #   aws.instances-in-auto-scaling-group web-asg ap-northeast-1
 aws.instances-in-auto-scaling-group() {
   if [[ "$#" -ne 2 ]] || ! _aws.require-value "$1" || ! _aws.require-value "$2"; then
+    _arg.invalid
     return 64
   fi
 
@@ -545,6 +554,7 @@ aws.auto-scaling-group-name() {
   if [[ "$#" -ne 2 ]] ||
     ! _number.is-positive-integer-at-most "$1" 2147483647 ||
     ! _number.is-positive-integer-at-most "$2" 2147483647; then
+    _arg.invalid
     return 64
   fi
 
@@ -571,6 +581,7 @@ aws.auto-scaling-group-name() {
 #   aws.auto-scaling-group-size web-asg ap-northeast-1
 aws.auto-scaling-group-size() {
   if [[ "$#" -ne 2 ]] || ! _aws.require-value "$1" || ! _aws.require-value "$2"; then
+    _arg.invalid
     return 64
   fi
 
@@ -612,7 +623,7 @@ _aws.vpn-client.log.default-directory() {
 # @example
 #   aws.vpn-client.log.files | xargs -0 tail -n 50
 aws.vpn-client.log.files() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1:-}"
   [[ -n "${directory}" ]] || directory="$(_aws.vpn-client.log.default-directory)"
   [[ -d "${directory}" && ! -L "${directory}" ]] || return 66
@@ -631,7 +642,7 @@ aws.vpn-client.log.files() {
 # @example
 #   aws.vpn-client.log.clear
 aws.vpn-client.log.clear() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local directory="${1:-}"
   [[ -n "${directory}" ]] || directory="$(_aws.vpn-client.log.default-directory)"
   [[ -d "${directory}" && ! -L "${directory}" ]] || return 66
@@ -653,7 +664,7 @@ aws.vpn-client.log.clear() {
 #   while IFS= read -r -d '' file; do files+=("${file}"); done < <(aws.vpn-client.log.files)
 #   aws.vpn-client.log.open code "${files[@]}"
 aws.vpn-client.log.open() {
-  [[ "$#" -ge 2 && -n "$1" ]] || return 64
+  [[ "$#" -ge 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local editor="$1" path=''
   shift
   for path in "$@"; do

@@ -35,9 +35,9 @@ _node.official-platform() {
 # @example
 #   node.versions official | tail -n 3
 node.versions() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local source="${1:-os}" platform='' versions='' raw='' artifact='' json=''
-  [[ "${source}" == os || "${source}" == official ]] || return 64
+  [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   if [[ "${source}" == official ]]; then
     artifact="$(_node.official-platform)" || return "$?"
@@ -96,10 +96,10 @@ for formula in data["formulae"][:1]:
 #   node.install 22.11.0 official
 #   pnpm --version
 node.install() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" platform='' available='' raw='' selected=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
-  [[ "${source}" == os || "${source}" == official ]] || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   available="$(node.versions "${source}")" || return "$?"
   if [[ -z "${version}" ]]; then

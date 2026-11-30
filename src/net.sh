@@ -299,6 +299,7 @@ net.ip.set-static() {
     [[ -n "${prefix_length}" ]] || prefix_length="${cidr##*/}"
   fi
   if ( [[ ! "${host_name}" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$ ]] ); then
+    _arg.invalid
     return 64
   fi
 
@@ -312,6 +313,7 @@ net.ip.set-static() {
   if ! (umask 077 && _net.render-static-ipv4 "${interface}" "${address}" "${prefix_length}" \
     "${gateway}" "${dns_servers}" "${renderer}" >"${candidate}"); then
     rm -rf -- "${temporary_root}"
+    _arg.invalid
     return 64
   fi
   if ! netplan generate --root-dir "${temporary_root}"; then
@@ -336,7 +338,7 @@ net.ip.set-static() {
 # @exitcode 69 No default route exists, or the routing tool is unavailable.
 # @example
 #   net.ip.private-v4 "$(net.interface.default)"
-net.interface.default() { [[ "$#" -eq 0 ]] || return 64; _net.default-interface; }
+net.interface.default() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _net.default-interface; }
 
 # @description Write the first default-route gateway.
 #
@@ -347,7 +349,7 @@ net.interface.default() { [[ "$#" -eq 0 ]] || return 64; _net.default-interface;
 # @exitcode 69 No default route exists, or the routing tool is unavailable.
 # @example
 #   net.ping "$(net.gateway.default)"
-net.gateway.default() { [[ "$#" -eq 0 ]] || return 64; _net.default-gateway; }
+net.gateway.default() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _net.default-gateway; }
 
 # @description Write the primary RFC 1918 IPv4 address of an interface.
 #
@@ -360,7 +362,7 @@ net.gateway.default() { [[ "$#" -eq 0 ]] || return 64; _net.default-gateway; }
 # @example
 #   net.ip.private-v4 eth0
 net.ip.private-v4() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local interface="${1:-}" address='' candidate='' cidr=''
   if [[ -z "${interface}" ]]; then
     interface="$(_net.default-interface)" || return "$?"
@@ -399,7 +401,7 @@ net.ip.private-v4() {
 # @example
 #   net.ip.private-v6 en0 fe80
 net.ip.private-v6() {
-  [[ "$#" -le 2 ]] || return 64
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local interface="${1:-}" excluded="${2-fe80,fda6}" candidate='' prefix='' skip='' lower=''
   local prefixes=()
   if [[ -z "${interface}" ]]; then
@@ -442,7 +444,7 @@ net.ip.private-v6() {
 # @example
 #   net.ip.public
 net.ip.public() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local address=''
   if command -v curl >/dev/null 2>&1; then
     address="$(curl -fsS --max-time 10 https://ifconfig.me)" || return 74
@@ -469,7 +471,7 @@ net.ip.public() {
 # @example
 #   net.dns.test github.com || net.dns.use-google
 net.dns.test() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   if command -v getent >/dev/null 2>&1; then
     getent ahosts "$1" >/dev/null 2>&1
     return
@@ -491,9 +493,9 @@ net.dns.test() {
 # @example
 #   net.ping 192.168.1.1 1 2
 net.ping() {
-  [[ "$#" -le 3 ]] || return 64
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local host="${1:-google.com}" attempts="${2:-3}" timeout="${3:-5}"
-  ( [[ -n "${host}" && "${attempts}" =~ ^[1-9][0-9]*$ && "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ -n "${host}" && "${attempts}" =~ ^[1-9][0-9]*$ && "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   command.require ping || return "$?"
   case "$(system.operating-system)" in
     # BSD ping takes the reply timeout in milliseconds.
@@ -525,9 +527,9 @@ _net.is-ip-address() {
 #   net.tcp.test github.com 22 5 && git.fetch
 # shellcheck disable=SC2329
 net.tcp.test() {
-  ( [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && "$2" =~ ^[0-9]+$ ]] ) || return 64
+  ( [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && "$2" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   local timeout="${3:-10}"
-  ( [[ "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  ( [[ "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
   command.require nc || return "$?"
   nc -z -w "${timeout}" "$1" "$2" >/dev/null 2>&1
 }
@@ -546,7 +548,7 @@ net.tcp.test() {
 # @exitcode other The status of tcpdump.
 # @example
 #   net.capture-host 192.168.1.20 eth0
-net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command.run-as-root tcpdump -i "$interface" host "$host"; }
+net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command.run-as-root tcpdump -i "$interface" host "$host"; }
 
 # @description Write a TCP port number the operating system reports as unused.
 #
@@ -561,7 +563,7 @@ net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1
 # @example
 #   port="$(net.unused-port)" && python3 -m http.server "${port}"
 net.unused-port() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   python.run -c '
 import socket
 try:
@@ -616,7 +618,7 @@ _net.dns.resolved-servers() {
 # @example
 #   net.dns.servers
 net.dns.servers() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local servers=''
   case "$(system.operating-system)" in
     darwin)
@@ -642,7 +644,7 @@ net.dns.servers() {
 # @exitcode 64 An argument was given.
 # @example
 #   [[ "$(net.dns.manager)" == systemd-resolved ]] && resolvectl status
-net.dns.manager() { [[ "$#" -eq 0 ]] || return 64; _net.dns.manager; }
+net.dns.manager() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _net.dns.manager; }
 
 # @description Write one setting from the effective NetworkManager configuration.
 # @internal
@@ -780,7 +782,7 @@ _net.dns.verify() {
 # @example
 #   net.dns.use-systemd-resolved
 net.dns.use-systemd-resolved() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local link='/run/systemd/resolve/stub-resolv.conf'
   _package.enable-service systemd-resolved || return "$?"
   _net.dns.backup-resolv-conf "${link}" || return "$?"
@@ -802,7 +804,7 @@ net.dns.use-systemd-resolved() {
 # @example
 #   net.dns.use-network-manager
 net.dns.use-network-manager() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local link='/run/NetworkManager/resolv.conf'
   command.require NetworkManager || return "$?"
   command.run-as-root install -d -m 0755 /etc/NetworkManager/conf.d || return 74
@@ -829,7 +831,7 @@ net.dns.use-network-manager() {
 # @example
 #   net.dns.use-google && net.dns.servers
 net.dns.use-google() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local manager='' connection='' connections=''
   manager="$(_net.dns.manager)" || return "$?"
   case "${manager}" in

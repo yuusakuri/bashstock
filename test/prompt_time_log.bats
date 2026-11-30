@@ -15,6 +15,7 @@ bats_require_minimum_version 1.5.0
 
   run --separate-stderr shell.confirm 'Continue' <<<"maybe"
   [ "${status}" -eq 64 ]
+  [ "${stderr}" = 'Continue [yes/no]: bashstock: Answer yes or no.' ]
 }
 
 @test "line input uses the default only for empty input" {
@@ -36,8 +37,13 @@ bats_require_minimum_version 1.5.0
   [ "${status}" -eq 0 ]
   [[ "${output}" == *'second value' ]]
 
-  run shell.choose-one 'Choose' first second <<<"3"
+  run --separate-stderr shell.choose-one 'Choose' first second <<<"3"
   [ "${status}" -eq 64 ]
+  [[ "${stderr}" == *'Selection: bashstock: Choose a number from 1 to 2.' ]]
+
+  run --separate-stderr shell.confirm-or-cancel 'Continue' <<<"maybe"
+  [ "${status}" -eq 64 ]
+  [ "${stderr}" = 'Continue [yes/no/cancel]: bashstock: Answer yes, no, or cancel.' ]
 }
 
 @test "time functions format one fixed real-time value" {

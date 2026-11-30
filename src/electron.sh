@@ -24,7 +24,7 @@
 # @example
 #   electron.wayland.enable
 electron.wayland.enable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == 'linux' ]] || return 69
   [[ "${XDG_SESSION_TYPE:-}" == 'wayland' && -n "${WAYLAND_DISPLAY:-}" ]] || return 0
   command -v mkdir >/dev/null 2>&1 || return 69
@@ -73,7 +73,7 @@ electron.wayland.enable() {
 # @example
 #   electron.wayland.disable
 electron.wayland.disable() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == 'linux' ]] || return 69
 
   local file="${HOME}/.config/environment.d/90-bashstock-electron-wayland.conf"

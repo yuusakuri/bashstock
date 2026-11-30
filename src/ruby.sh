@@ -16,7 +16,7 @@
 # @example
 #   ruby.version.list | tail -n 5
 ruby.version.list() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local rbenv='' versions='' version=''
   rbenv="$(_ruby.rbenv-command)" || return "$?"
   versions="$("${rbenv}" install --list-all 2>/dev/null)" || return 74
@@ -37,7 +37,7 @@ ruby.version.list() {
 # @example
 #   ruby.version.latest
 ruby.version.latest() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   ruby.version.list | _package.latest-stable-version
 }
 
@@ -123,9 +123,9 @@ _ruby.configure-shell() {
 #   ruby.install 3.4.7
 #   ruby --version
 ruby.install() {
-  [[ "$#" -le 1 ]] || return 64
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" rbenv='' platform=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || return 64
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu)

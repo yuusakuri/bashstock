@@ -16,6 +16,7 @@
 command.exists() {
   if [[ "$#" -ne 1 || -z "$1" || "$1" == -* ]] ||
     ! _string.require-one-line "$1"; then
+    _arg.invalid
     return 64
   fi
 
@@ -33,15 +34,17 @@ command.exists() {
 #   command.require curl || return "$?"
 command.require() {
   if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
     return 64
   fi
 
-  if command.exists "$1"; then
-    return 0
-  fi
-
-  local status="$?"
+  # command.exists writes only its own usage, which this function writes instead.
+  # The status is read right after the check, since $? after fi is always 0.
+  local status=0
+  command.exists "$1" 2>/dev/null || status="$?"
+  [[ "${status}" -ne 0 ]] || return 0
   if [[ "${status}" -eq 64 ]]; then
+    _arg.invalid
     return 64
   fi
 
@@ -68,6 +71,7 @@ command.require() {
 #   command.run-as-root install -m 0644 ./rule /etc/udev/rules.d/90-device.rules
 command.run-as-root() {
   if [[ "$#" -lt 1 || -z "$1" ]]; then
+    _arg.invalid
     return 64
   fi
 

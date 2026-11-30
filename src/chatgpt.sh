@@ -115,7 +115,7 @@ _chatgpt.configure-wayland-launchers() {
 # @example
 #   chatgpt.configure-wayland-launchers
 chatgpt.configure-wayland-launchers() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _chatgpt.configure-wayland-launchers
 }
 
@@ -141,7 +141,7 @@ chatgpt.configure-wayland-launchers() {
 # @example
 #   chatgpt.install
 chatgpt.install() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture='' directory='' file='' status=0
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
