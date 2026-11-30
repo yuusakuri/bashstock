@@ -175,7 +175,7 @@ SCRIPT
   grep -Fqx -- '-s target-1 getvar version' "$FASTBOOT_TEST_LOG"
   grep -Fqx -- '-s target-1 flashing unlock' "$FASTBOOT_TEST_LOG"
   # The device rebooted by itself, so fastboot reboot would wait forever.
-  ! grep -Fqx -- '-s target-1 reboot' "$FASTBOOT_TEST_LOG"
+  ! grep -Fqx -- '-s target-1 reboot' "$FASTBOOT_TEST_LOG" || false
 
   # A bootloader that stays in fastboot is rebooted.
   : >"$FASTBOOT_TEST_LOG"

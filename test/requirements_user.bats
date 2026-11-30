@@ -9,7 +9,7 @@ bats_require_minimum_version 1.5.0
   }
   command.exists printf
   command.exists sample.command
-  ! command.exists command-that-does-not-exist
+  ! command.exists command-that-does-not-exist || false
 
   run command.exists ''
   [ "${status}" -eq 64 ]
@@ -68,12 +68,12 @@ bats_require_minimum_version 1.5.0
   [ -n "${output}" ]
 
   user.exists "$(id -un)"
-  ! user.exists bashstock-user-that-does-not-exist
+  ! user.exists bashstock-user-that-does-not-exist || false
 
   if [[ "${EUID}" -eq 0 ]]; then
     user.is-root
   else
-    ! user.is-root
+    ! user.is-root || false
   fi
 }
 

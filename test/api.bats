@@ -42,8 +42,8 @@ for line in sys.stdin:
   declare -F regex.capture-group >/dev/null
   declare -F regex.capture-groups >/dev/null
 
-  ! declare -F string.is-match >/dev/null
-  ! declare -F string.capture-group >/dev/null
+  ! declare -F string.is-match >/dev/null || false
+  ! declare -F string.capture-group >/dev/null || false
   ! declare -F string.capture-groups >/dev/null
 }
 
@@ -70,8 +70,8 @@ for line in sys.stdin:
   declare -F file.replace-all-text-as-root >/dev/null
   declare -F file.replace-text-in-files-as-root >/dev/null
   declare -F file.replace-all-text-in-files-as-root >/dev/null
-  ! declare -F file.replace-all-text-or-append >/dev/null
-  ! declare -F user.create-system-as-root >/dev/null
-  ! declare -F user.create-login-as-root >/dev/null
+  ! declare -F file.replace-all-text-or-append >/dev/null || false
+  ! declare -F user.create-system-as-root >/dev/null || false
+  ! declare -F user.create-login-as-root >/dev/null || false
   ! declare -F path.change-owner-recursively-as-root >/dev/null
 }

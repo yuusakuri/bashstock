@@ -8,7 +8,7 @@ load test_helper
 
   file.contains-match "${file}" '^alpha=[0-9]+$'
   file.contains-match "${file}" '(?<=alpha)=[0-9]+'
-  ! file.contains-match "${file}" '^gamma='
+  ! file.contains-match "${file}" '^gamma=' || false
 
   run file.contains-match "${file}" '['
   [ "${status}" -eq 64 ]

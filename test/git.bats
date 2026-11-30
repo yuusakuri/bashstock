@@ -282,7 +282,7 @@ git_test.create-remote-and-clone() {
   git -C "${clone}" push --quiet origin topic
   run git.remote.delete-branch '' '' "${clone}"
   [ "${status}" -eq 0 ]
-  ! git -C "${remote}" rev-parse --verify --quiet refs/heads/topic
+  ! git -C "${remote}" rev-parse --verify --quiet refs/heads/topic || false
 
   git -C "${clone}" checkout --quiet main
   run gerrit.push-review '' '' "${clone}"

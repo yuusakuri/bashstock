@@ -211,6 +211,6 @@ record_root_commands() {
   }
   run mem.swap.create 1048576 "${BATS_TEST_TMPDIR}/swapfile"
   [ "$status" -eq 74 ]
-  ! grep -q '^swapon\|^swapoff' "${ROOT_LOG}"
+  ! grep -q '^swapon\|^swapoff' "${ROOT_LOG}" || false
   grep -Fqx "rm -f -- ${BATS_TEST_TMPDIR}/swapfile" "${ROOT_LOG}"
 }

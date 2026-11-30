@@ -144,7 +144,7 @@ record_root_commands() {
   run ssh.key.generate-ed25519 --output "$protected" --passphrase-fd 3 3<<<'secret phrase'
   [ "$status" -eq 0 ]
   ssh-keygen -y -P 'secret phrase' -f "$protected" >/dev/null
-  ! ssh-keygen -y -P '' -f "$protected" >/dev/null 2>&1
+  ! ssh-keygen -y -P '' -f "$protected" >/dev/null 2>&1 || false
   run ssh.key.generate-rsa4096 -Unknown value
   [ "$status" -eq 64 ]
 }

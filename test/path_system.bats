@@ -137,7 +137,7 @@ load test_helper
     :
   }
   shell.is-function-defined sample.function
-  ! shell.is-function-defined printf
+  ! shell.is-function-defined printf || false
 
   run shell.is-function-defined
   [ "${status}" -eq 64 ]
