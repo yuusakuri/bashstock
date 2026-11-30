@@ -682,6 +682,9 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::pointer::set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
 | [`mac::pointer::set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration. |
 | [`mac::pointer::set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad. |
+| [`mac::natural-scrolling::enable`](modules/mac.md#macnatural-scrollingenable) | Turn on natural scrolling, where the content follows the fingers. |
+| [`mac::natural-scrolling::disable`](modules/mac.md#macnatural-scrollingdisable) | Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel. |
+| [`mac::display::set-mode`](modules/mac.md#macdisplayset-mode) | Mirror all displays or extend the desktop across them. |
 | [`mac::trackpad::disable-smart-zoom`](modules/mac.md#mactrackpaddisable-smart-zoom) | Turn off smart zoom, the two-finger double tap, on built-in and external trackpads. |
 | [`mac::trackpad::enable-tap-to-click`](modules/mac.md#mactrackpadenable-tap-to-click) | Let a tap on built-in and external trackpads act as a click. |
 | [`mac::trackpad::disable-tap-to-click`](modules/mac.md#mactrackpaddisable-tap-to-click) | Make built-in and external trackpads click only when pressed, not when tapped. |

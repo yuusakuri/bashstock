@@ -1556,6 +1556,8 @@ gsettings_value() {
   grep -Fqx "shell::editor::set-default code --wait bash,zsh" "${STEP_LOG}"
   grep -Fqx 'mac::dock::set-position' "${STEP_LOG}"
   grep -Fqx 'mac::trackpad::enable-tap-to-click' "${STEP_LOG}"
+  grep -Fqx 'mac::natural-scrolling::disable' "${STEP_LOG}"
+  grep -Fqx 'mac::display::set-mode' "${STEP_LOG}"
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
   grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
@@ -1745,6 +1747,96 @@ write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 2.' ]
     [ "${status}" -eq 69 ]
   done
   [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "natural scrolling writes the shared direction and applies it when activateSettings exists" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  ACTIVATE_LOG="${BATS_TEST_TMPDIR}/activate.log"
+  ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  mac::natural-scrolling::_activate-settings() { printf '%s\n' "${ACTIVATE}"; }
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s"\nexit "${ACTIVATE_STATUS:-0}"\n' "${ACTIVATE_LOG}" >"${ACTIVATE}"
+  chmod +x "${ACTIVATE}"
+
+  run mac::natural-scrolling::enable
+  [ "${status}" -eq 0 ]
+  run mac::natural-scrolling::disable
+  [ "${status}" -eq 0 ]
+  [ "$(<"${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.swipescrolldirection -bool true
+write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
+  [ "$(<"${ACTIVATE_LOG}")" = '-u
+-u' ]
+
+  # A failure of activateSettings is reported after the setting was written.
+  ACTIVATE_STATUS=3 run mac::natural-scrolling::disable
+  [ "${status}" -eq 3 ]
+  [ "$(wc -l <"${DEFAULTS_LOG}" | tr -d ' ')" -eq 3 ]
+
+  # Without activateSettings the setting is still written and applies at the next login.
+  rm -f "${ACTIVATE}"
+  run mac::natural-scrolling::enable
+  [ "${status}" -eq 0 ]
+  [ "$(tail -n 1 "${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.swipescrolldirection -bool true' ]
+  [ "$(wc -l <"${ACTIVATE_LOG}" | tr -d ' ')" -eq 3 ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac::natural-scrolling::enable true
+  [ "${status}" -eq 64 ]
+  run mac::natural-scrolling::disable false
+  [ "${status}" -eq 64 ]
+  run mac::natural-scrolling::_set yes
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac::natural-scrolling::enable
+  [ "${status}" -eq 69 ]
+  run mac::natural-scrolling::disable
+  [ "${status}" -eq 69 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "display mode defaults to mirror, passes the mode to osascript, and rejects other modes" {
+  use_platform darwin
+  OSASCRIPT_LOG="${BATS_TEST_TMPDIR}/osascript.log"
+  command::require() { [ "$1" = osascript ]; }
+  osascript() {
+    # The language, the inline script, and the mode as the only script argument.
+    [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] && [ "$#" -eq 5 ] || return 99
+    [[ "$4" == *CGConfigureDisplayMirrorOfDisplay* ]] || return 98
+    printf '%s\n' "$5" >>"${OSASCRIPT_LOG}"
+    return "${OSASCRIPT_STATUS:-0}"
+  }
+
+  run mac::display::set-mode
+  [ "${status}" -eq 0 ]
+  run mac::display::set-mode mirror
+  [ "${status}" -eq 0 ]
+  run mac::display::set-mode extend
+  [ "${status}" -eq 0 ]
+  [ "$(<"${OSASCRIPT_LOG}")" = 'mirror
+mirror
+extend' ]
+  OSASCRIPT_STATUS=1 run mac::display::set-mode extend
+  [ "${status}" -eq 1 ]
+
+  : >"${OSASCRIPT_LOG}"
+  run --separate-stderr mac::display::set-mode mirrored
+  [ "${status}" -eq 64 ]
+  [[ "${stderr}" == *'Unknown display mode: mirrored (use mirror or extend)'* ]]
+  run mac::display::set-mode Mirror
+  [ "${status}" -eq 64 ]
+  run mac::display::set-mode mirror extend
+  [ "${status}" -eq 64 ]
+  [ ! -s "${OSASCRIPT_LOG}" ]
+
+  command::require() { return 69; }
+  run mac::display::set-mode
+  [ "${status}" -eq 69 ]
+  use_platform ubuntu 24.04 noble
+  command::require() { return 0; }
+  run mac::display::set-mode extend
+  [ "${status}" -eq 69 ]
+  [ ! -s "${OSASCRIPT_LOG}" ]
 }
 
 @test "macOS cleanup functions remove bundled applications and ask before disabling Gatekeeper" {
