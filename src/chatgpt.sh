@@ -98,6 +98,27 @@ _chatgpt.configure-wayland-launchers() {
   done
 }
 
+# @description Configure ChatGPT desktop launchers to use native Wayland.
+#
+# Run this after updating ChatGPT Desktop to refresh BashStock-managed launcher
+# copies from the installed package and reapply the Wayland flag. This function
+# is a no-op outside a Wayland session. It preserves launcher arguments and
+# desktop actions, and updates an existing ChatGPT autostart entry.
+#
+# @noargs
+# @exitcode 0 The launchers were configured, or the current session is not Wayland.
+# @exitcode 64 An argument was given.
+# @exitcode 66 A ChatGPT launcher exists but is not a regular file.
+# @exitcode 69 Python 3 is unavailable.
+# @exitcode 74 A launcher could not be written.
+# @stderr A ChatGPT launcher could not be found or configured.
+# @example
+#   chatgpt.configure-wayland-launchers
+chatgpt.configure-wayland-launchers() {
+  [[ "$#" -eq 0 ]] || return 64
+  _chatgpt.configure-wayland-launchers
+}
+
 # @description Install the newest ChatGPT desktop app, which also runs Codex.
 #
 # macOS installs the Homebrew cask chatgpt. Ubuntu 24.04 or later and
@@ -132,7 +153,7 @@ chatgpt.install() {
     apt.deb.install-from-url \
       "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${architecture}.deb" "${architecture}" ||
       return "$?"
-    _chatgpt.configure-wayland-launchers
+    chatgpt.configure-wayland-launchers
     return "$?"
   fi
   command.require dnf || return "$?"
@@ -145,5 +166,5 @@ chatgpt.install() {
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"
-  _chatgpt.configure-wayland-launchers
+  chatgpt.configure-wayland-launchers
 }
