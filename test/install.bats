@@ -68,6 +68,10 @@ run_install() {
     print -r -- "$FOO|$BAR|$ANDROID_SERIAL|${GONE-unset}|${PWD:t}|$(string.upper out)"
     string.upper
     print -r -- "status=$?"
+    # Variables named like those of the wrapper do not reach it.
+    printf "_bashstock_changes=%s\n_bashstock_status=9\n" "$1/.env" >wrapper.env
+    env.dotenv.import wrapper.env
+    print -r -- "wrapper=$?|$(<"$1/.env")"
     # A background process that the function starts does not hold up the call.
     SECONDS=0
     _bashstock eval "sleep 5 >/dev/null 2>&1 &"
@@ -76,6 +80,8 @@ run_install() {
   [ "${status}" -eq 0 ]
   [ "${output}" = "from_env|two words|emulator-5554|unset|sub|OUT
 status=64
+wrapper=0|FOO=from_env
+BAR=\"two words\"
 waited=0" ]
   # The temporary file that carries the changes is removed after each call.
   [ -z "$(find "${BATS_TEST_TMPDIR}" -maxdepth 1 -name 'bashstock.*')" ]

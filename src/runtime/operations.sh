@@ -96,10 +96,11 @@ _bashstock.run-for-zsh() {
   __bashstock_after="$(compgen -e)"
   {
     # Names are read one per line, whatever IFS the command left. Only names
-    # that Bash itself maintains and this function's own are left out.
+    # that Bash itself maintains, this function's own, and those of the Zsh
+    # wrapper are left out.
     while IFS= read -r __bashstock_name; do
       case "${__bashstock_name}" in
-        '' | _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID | __bashstock_*) continue ;;
+        '' | _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID | _bashstock_* | __bashstock_*) continue ;;
       esac
       [[ $'\n'"${__bashstock_before}"$'\n' != *$'\n'"$(declare -p "${__bashstock_name}")"$'\n'* ]] ||
         continue
