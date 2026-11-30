@@ -5,7 +5,7 @@ set -euo pipefail
 # @description Install the latest release and register it for Bash and Zsh.
 # @arg $@ string Optional --version VERSION to install a specific release.
 main() (
-  local version=latest directory='' temporary='' login_file='' zsh_directory=''
+  local version=latest directory='' temporary='' login_file='' zsh_directory='' line=''
   local release_url='https://github.com/yuusakuri/bashstock/releases'
   case "$#:${1-}" in
     0:) ;;
@@ -62,15 +62,16 @@ ZSH
     login_file="${HOME}/.bash_login"
   else
     # A new .bash_profile hides .profile from Bash login shells, so it loads
-    # .profile, and .bashrc unless .profile already does, to keep the settings
-    # that BashStock and the user write there.
+    # .profile and then .bashrc, which keeps the settings that BashStock and
+    # the user write there. .bashrc loads the library, so a loaded library
+    # shows at login time that .profile has already loaded .bashrc.
     login_file="${HOME}/.bash_profile"
     if [[ -f "${HOME}/.profile" ]]; then
       register "${login_file}" "${HOME}/.profile"
     fi
-    if [[ ! -f "${HOME}/.profile" ]] || ! grep -Fqs -- '.bashrc' "${HOME}/.profile"; then
-      register "${login_file}" "${HOME}/.bashrc"
-    fi
+    # shellcheck disable=SC2016 # The variable expands when the profile runs.
+    printf -v line '[[ -n "${_BASHSTOCK_LOADED-}" ]] || source %q' "${HOME}/.bashrc"
+    register-line "${login_file}" "${line}"
   fi
   register "${login_file}" "${directory}/bashstock.sh"
   register "${zsh_directory}/.zshrc" "${directory}/bashstock.zsh"
@@ -83,8 +84,15 @@ ZSH
 register() {
   local line=''
   printf -v line 'source %q' "$2"
-  if [[ ! -f "$1" ]] || ! grep -Fqsx -- "${line}" "$1"; then
-    printf '\n# BashStock\n%s\n' "${line}" >>"$1"
+  register-line "$1" "${line}"
+}
+
+# @description Append one startup line unless the file already has it.
+# @arg $1 string Shell startup file.
+# @arg $2 string Line to append.
+register-line() {
+  if [[ ! -f "$1" ]] || ! grep -Fqsx -- "$2" "$1"; then
+    printf '\n# BashStock\n%s\n' "$2" >>"$1"
   fi
 }
 

@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh
 
 対話型BashではTab補完も有効になります。
 Bashの通常起動とログイン起動、Zshの起動に必要な読み込み行はインストーラーが登録します。
-ログイン用の `.bash_profile` を新しく作る場合は、`.profile` と `.bashrc` も読み込むようにします（`.profile` が `.bashrc` を読み込む場合は `.profile` だけ）。
+ログイン用の `.bash_profile` を新しく作る場合は、`.profile` と `.bashrc` も読み込むようにします。`.profile` がすでに `.bashrc` を読み込んでいれば、二度は読み込みません。
 Zshの関数は別プロセスのBashで動作するため、環境変数やカレントディレクトリの変更はZshへ反映されません。
 端末から管理者権限が必要な関数を呼び出すと、BashとZshのどちらでも必要に応じてsudoのパスワード入力を求めます。
 標準入力がパイプでも、制御端末があれば認証入力を利用できます。制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
