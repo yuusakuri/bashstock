@@ -51,6 +51,57 @@ run_install() {
   [[ "$(<"${INSTALL_CURL_LOG}")" == *'/releases/latest/download/bashstock.sh' ]]
 }
 
+@test "Zsh functions change exported variables and the directory as Bash functions do" {
+  command -v zsh >/dev/null || skip 'Zsh is unavailable.'
+  prepare_install
+  run_install
+  local work="${BATS_TEST_TMPDIR}/work"
+  mkdir -p "${work}/sub"
+  printf 'FOO=from_env\nBAR="two words"\n' >"${work}/.env"
+  run env HOME="${INSTALL_HOME}" ZDOTDIR="${INSTALL_HOME}/zsh" TMPDIR="${BATS_TEST_TMPDIR}" zsh -d -ic '
+    cd "$1" || exit
+    export GONE=1
+    env.dotenv.import .env || exit
+    adb.device.set-default emulator-5554 || exit
+    _bashstock unset GONE
+    _bashstock cd sub
+    print -r -- "$FOO|$BAR|$ANDROID_SERIAL|${GONE-unset}|${PWD:t}|$(string.upper out)"
+    string.upper
+    print -r -- "status=$?"
+    # A background process that the function starts does not hold up the call.
+    SECONDS=0
+    _bashstock eval "sleep 5 >/dev/null 2>&1 &"
+    print -r -- "waited=$(( SECONDS >= 4 ))"
+  ' zsh "${work}"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = "from_env|two words|emulator-5554|unset|sub|OUT
+status=64
+waited=0" ]
+  # The temporary file that carries the changes is removed after each call.
+  [ -z "$(find "${BATS_TEST_TMPDIR}" -maxdepth 1 -name 'bashstock.*')" ]
+}
+
+@test "the Zsh runner records changed, new, and removed exported variables and the directory" {
+  local changes="${BATS_TEST_TMPDIR}/changes"
+  mkdir "${BATS_TEST_TMPDIR}/sub dir"
+  export KEEP=same GONE=1
+  # @description Change the shell state in the ways that the Zsh wrapper applies.
+  change() {
+    export NEW=$'two\nlines' KEEP=same
+    unset GONE
+    cd "${BATS_TEST_TMPDIR}/sub dir" || return
+    return 3
+  }
+  run _bashstock.run-for-zsh "${changes}" change
+  [ "${status}" -eq 3 ]
+  ! grep -q KEEP "${changes}" || false
+  run bash -c 'export GONE=1; source "$1"; printf "%s|%s|%s" "${NEW}" "${GONE-unset}" "${PWD}"' _ "${changes}"
+  [ "${output}" = "two
+lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
+  run _bashstock.run-for-zsh "${changes}"
+  [ "${status}" -eq 64 ]
+}
+
 @test "reinstallation updates the library without duplicating startup lines and preserves existing settings" {
   prepare_install
   printf '# personal shell settings\n' >"${INSTALL_HOME}/.bashrc"

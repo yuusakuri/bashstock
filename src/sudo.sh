@@ -8,7 +8,9 @@
 # @description Keep the sudo credentials of the calling process fresh in the background.
 #
 # sudo is authenticated once, and a background process renews the
-# credentials every 60 seconds until the calling process exits.
+# credentials every 60 seconds until the calling process exits. From Zsh,
+# the calling process is the Zsh shell, not the Bash process that runs the
+# function.
 #
 # @noargs
 # @exitcode 0 The credentials are fresh and the renewal runs in the background.
@@ -20,7 +22,7 @@
 sudo.start-keep-alive() {
   [[ "$#" -eq 0 ]] || return 64
   command.require sudo || return "$?"
-  local parent="$$"
+  local parent="${BASHSTOCK_CALLER_PID:-$$}"
   command.run-as-root true || return "$?"
   (
     while kill -0 "${parent}" 2>/dev/null; do

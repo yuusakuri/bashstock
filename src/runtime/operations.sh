@@ -70,6 +70,48 @@ _bashstock.dispatch-root() {
   esac
 }
 
+# @description Run a command for the Zsh wrapper and record the shell changes it made.
+#
+# Zsh runs each public function in a separate Bash process, so this function
+# writes shell code to a file that applies the same changes to Zsh: the
+# exported variables that the command set, changed, or removed, and the
+# working directory. A file is used instead of a pipe so that a background
+# process the command starts cannot keep the Zsh wrapper waiting.
+#
+# @arg $1 string File that receives the shell code.
+# @arg $@ string Command and arguments after the file.
+# @exitcode 74 The file could not be written.
+# @exitcode other The status of the command.
+# @internal
+_bashstock.run-for-zsh() {
+  [[ "$#" -ge 2 ]] || return 64
+  local __bashstock_file="$1" __bashstock_before='' __bashstock_names='' __bashstock_after=''
+  local __bashstock_directory="${PWD}" __bashstock_status=0 __bashstock_name=''
+  shift
+  __bashstock_before="$(export -p)"
+  __bashstock_names="$(compgen -e)"
+  "$@"
+  __bashstock_status="$?"
+  __bashstock_after="$(compgen -e)"
+  {
+    # Only names that Bash itself maintains are left out.
+    for __bashstock_name in ${__bashstock_after}; do
+      case "${__bashstock_name}" in
+        _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID) continue ;;
+      esac
+      [[ $'\n'"${__bashstock_before}"$'\n' != *$'\n'"$(declare -p "${__bashstock_name}")"$'\n'* ]] ||
+        continue
+      printf 'export %s=%q\n' "${__bashstock_name}" "${!__bashstock_name}"
+    done
+    for __bashstock_name in ${__bashstock_names}; do
+      [[ $'\n'"${__bashstock_after}"$'\n' == *$'\n'"${__bashstock_name}"$'\n'* ]] ||
+        printf 'unset %s\n' "${__bashstock_name}"
+    done
+    [[ "${PWD}" == "${__bashstock_directory}" ]] || printf 'builtin cd -- %q\n' "${PWD}"
+  } >"${__bashstock_file}" || return 74
+  return "${__bashstock_status}"
+}
+
 # @description Accept only the internal execution mode and require root privileges.
 # @internal
 _bashstock.main() {
