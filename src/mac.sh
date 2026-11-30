@@ -128,6 +128,33 @@ mac.keyboard.set-repeat() {
   defaults write NSGlobalDomain KeyRepeat -int "${repeat}"
 }
 
+# @description Choose what pressing the Globe (fn) key alone does.
+#
+# A key that Karabiner-Elements turns into fn counts as the Globe key too.
+# The new value may apply only after logging in again.
+#
+# @arg $1 string Optional action: nothing, input-source, emoji, or dictation. Defaults to nothing.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the action is unknown.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.keyboard.set-globe-key
+#   mac.keyboard.set-globe-key input-source
+mac.keyboard.set-globe-key() {
+  [[ "$#" -le 1 ]] || return 64
+  local usage=''
+  case "${1:-nothing}" in
+    nothing) usage=0 ;;
+    input-source) usage=1 ;;
+    emoji) usage=2 ;;
+    dictation) usage=3 ;;
+    *) return 64 ;;
+  esac
+  _package.require-platform darwin || return "$?"
+  defaults write com.apple.HIToolbox AppleFnUsageType -int "${usage}"
+}
+
 # @description Require a non-negative decimal speed or threshold.
 # @internal
 _mac.pointer.require-non-negative-decimal() {
@@ -1001,6 +1028,7 @@ mac.setup() {
   _command.run-step mac.keyboard.use-function-keys || return "$?"
   _command.run-step mac.keyboard.disable-option-t || return "$?"
   _command.run-step mac.keyboard.set-repeat || return "$?"
+  _command.run-step mac.keyboard.set-globe-key || return "$?"
   _command.run-step mac.dock.set-autohide-instant || return "$?"
   _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
   _command.run-step mac.trackpad.enable-tap-to-click || return "$?"

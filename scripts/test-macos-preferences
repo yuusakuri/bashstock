@@ -60,6 +60,7 @@ apply_settings() {
   check mac.keyboard.use-function-keys
   check mac.keyboard.disable-option-t
   check mac.keyboard.set-repeat
+  check mac.keyboard.set-globe-key
   check mac.dock.set-autohide-instant
   check mac.trackpad.disable-smart-zoom
   check mac.trackpad.enable-tap-to-click
@@ -107,6 +108,7 @@ printf '== preferences\n'
 check output_is 1 defaults read NSGlobalDomain com.apple.keyboard.fnState
 check output_is 30 defaults read NSGlobalDomain InitialKeyRepeat
 check output_is 1 defaults read NSGlobalDomain KeyRepeat
+check output_is 0 defaults read com.apple.HIToolbox AppleFnUsageType
 check output_is 0 defaults read com.apple.dock autohide-time-modifier
 check output_is 0 defaults read com.apple.dock autohide-delay
 check output_is 0 defaults read com.apple.dock show-recents
