@@ -179,7 +179,8 @@ An existing Flutter repository retains its stash and ignored files.
 Limitation: Flutter builds Linux desktop applications on Ubuntu 20.04 and
 later only. Ubuntu 18.04 installs the SDK and runs Dart code and tests,
 but `flutter build linux` stops there because it needs CMake 3.13 and the
-release provides 3.10.
+release provides 3.10. On arm64, the Dart SDK of current releases needs
+glibc 2.34, so Ubuntu 18.04 and 20.04 and Fedora 34 need an older version.
 
 #### Example
 
@@ -197,7 +198,7 @@ flutter doctor
 
 * **0**: The SDK is at the version and its bin directory is on PATH.
 * **64**: The version is not major.minor.patch.
-* **69**: The platform is unsupported.
+* **69**: The platform is unsupported, or the Dart SDK of the version needs a newer glibc than the OS provides.
 * **73**: The directory is neither empty nor a Flutter SDK.
 * other The status of the dependency installation, git, or flutter.
 

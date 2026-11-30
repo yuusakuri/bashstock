@@ -13,6 +13,23 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require runner os=ubuntu sudo systemd
 integration.load-library
 
+# @description Show the resolver state after a failed step.
+#
+# Some arm64 runners of the same image start with a plain /etc/resolv.conf
+# and ignore the drop-in, so the state tells a runner change from a fault.
+show_dns_state() {
+  local status="$?"
+  set +x
+  printf '== DNS state after the failure\n' >&2
+  ls -l /etc/resolv.conf >&2 || true
+  sudo ls -la /etc/systemd/resolved.conf.d /run/systemd/resolved.conf.d >&2 || true
+  systemd-analyze cat-config systemd/resolved.conf 2>&1 | grep -v '^#' >&2 || true
+  resolvectl status >&2 || true
+  sudo journalctl -b -u systemd-resolved --no-pager 2>&1 | tail -n 30 >&2 || true
+  exit "$status"
+}
+trap show_dns_state ERR
+
 resolved_link=/run/systemd/resolve/stub-resolv.conf
 google_dropin=/etc/systemd/resolved.conf.d/90-bashstock-google.conf
 

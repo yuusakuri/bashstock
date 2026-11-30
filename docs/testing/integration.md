@@ -90,11 +90,12 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | F01 | Flutterを二度導入し、起動設定を読んだ新しいBashから`flutter`を探す | 導入先の`flutter`が見つかり、最新の安定版を表示し、Dartも起動する | `test/integration/flutter.sh` |
 | F02 | 一つ前の安定版へ`flutter.use-version`で切り替え、版を省略して`flutter.install`で戻す | 各段階の版が指定どおりになる | 同上 |
 | F03 | Linux向けアプリを作り、テストを実行し、リリースビルドして仮想ディスプレイで起動する | テストとビルドが成功し、アプリが終了せずに動き続ける。FlutterがLinuxデスクトップに対応しないUbuntu 18.04ではテストまで行う | 同上 |
+| F04 | arm64のUbuntu 18.04、20.04とFedora 34で導入する | 最新版のDart SDKがglibc 2.34を必要とするため、必要なglibcの版を表示して終了状態69を返し、PATHへ追加しない | 同上 |
 | T09 | QMK CLIを二度導入し、ファームウェアの作業ツリーを用意して小さなキーボードのファームウェアをビルドする | 導入と起動確認が成功し、HEXファイルが作られる | `test/integration/tools-host.sh` |
 | A01 | 専用のホームとSDKにAndroid CLI、Platform Tools、SDK Platform、Build Tools、Command-line Tools、Emulatorを導入する | 各実行ファイルが起動し、`android.jar`が存在する | `test/integration/android-macos.sh`、`test/integration/android-linux.sh`、`test/integration/android-container.sh` |
 | A02 | Platform ToolsとBuild Toolsの導入を繰り返す | 二度目も成功し、実行ファイルが使える | 同上 |
 | A03 | API 35のAVDを作り、同名でもう一度作る | 初回は成功し、二度目は既存のAVDを保持して失敗する | 同上 |
-| A04 | AVDを起動し、停止して削除する | Androidの起動完了を確認でき、削除後に一覧から消える | `test/integration/android-linux.sh`、`test/integration/android-container.sh`、Hypervisor.frameworkが使えるmacOS上の`test/integration/android-macos.sh` |
+| A04 | AVDを起動し、停止して削除する | Androidの起動完了を確認でき、削除後に一覧から消える | `test/integration/android-linux.sh`、`test/integration/android-container.sh`、Hypervisor.frameworkが使えるApple siliconのmacOS上の`test/integration/android-macos.sh`。GitHubのIntel macOS実行環境ではAndroid 35が5分以内に起動しないため、起動を省きます。 |
 | A05 | 起動したAVDへ空白を含む名前のファイルを送受信し、画面を保存して再起動する | 内容が一致し、画像が保存され、再起動後に端末が再接続する | `test/integration/android-linux.sh` |
 | A06 | arm64のLinuxで`android.sdk.install`を呼ぶ | 終了状態69を返し、Android CLIとSDKディレクトリを作らない | `test/integration/android-container.sh` |
 | A07 | 不正な引数、未対応CPU、異なるSDKパスを渡す | 対応するエラーを返し、既存の導入先を変更しない | `test/android-install.bats`など |

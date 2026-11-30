@@ -143,7 +143,7 @@ flutter.dependencies.install() {
         pkg-config libgtk-3-dev "${library}"
       ;;
     fedora)
-      _package.install curl git unzip xz zip mesa-libGLU clang cmake ninja-build \
+      _package.install curl findutils git unzip xz zip mesa-libGLU clang cmake ninja-build \
         pkgconf-pkg-config gtk3-devel libstdc++-devel
       ;;
   esac
@@ -156,14 +156,15 @@ flutter.dependencies.install() {
 # Limitation: Flutter builds Linux desktop applications on Ubuntu 20.04 and
 # later only. Ubuntu 18.04 installs the SDK and runs Dart code and tests,
 # but `flutter build linux` stops there because it needs CMake 3.13 and the
-# release provides 3.10.
+# release provides 3.10. On arm64, the Dart SDK of current releases needs
+# glibc 2.34, so Ubuntu 18.04 and 20.04 and Fedora 34 need an older version.
 #
 # @arg $1 string Optional stable Flutter version. Defaults to the newest stable release.
 # @arg $2 string Optional SDK directory. Defaults to $HOME/.local/flutter.
 # @stderr A message when the directory holds something other than a Flutter SDK.
 # @exitcode 0 The SDK is at the version and its bin directory is on PATH.
 # @exitcode 64 The version is not major.minor.patch.
-# @exitcode 69 The platform is unsupported.
+# @exitcode 69 The platform is unsupported, or the Dart SDK of the version needs a newer glibc than the OS provides.
 # @exitcode 73 The directory is neither empty nor a Flutter SDK.
 # @exitcode other The status of the dependency installation, git, or flutter.
 # @example
@@ -191,6 +192,30 @@ flutter.install() {
       return "$?"
   fi
   [[ -x "${directory}/bin/flutter" ]] || return 69
-  env.add-path "${directory}/bin" || return "$?"
-  "${directory}/bin/flutter" --version
+  local status=0
+  "${directory}/bin/flutter" --version || status="$?"
+  if [[ "${status}" -ne 0 ]]; then
+    _flutter.require-dart-glibc "${directory}" "${version}" || return "$?"
+    return "${status}"
+  fi
+  env.add-path "${directory}/bin"
+}
+
+# @description Explain a Dart SDK that needs a newer glibc than the OS provides.
+#
+# Flutter downloads the Dart SDK on its first run, so the requirement is known
+# only after the download.
+# @internal
+# @arg $1 string Flutter SDK directory.
+# @arg $2 string Flutter version.
+# @exitcode 0 The Dart SDK is missing or does not report a missing glibc version.
+# @exitcode 69 The Dart SDK needs a newer glibc.
+_flutter.require-dart-glibc() {
+  [[ "$#" -eq 2 ]] || return 64
+  local dart="$1/bin/cache/dart-sdk/bin/dart" needed=''
+  [[ -x "${dart}" ]] || return 0
+  needed="$("${dart}" --version 2>&1 | sed -n "s/.*version \`GLIBC_\([0-9.]*\)' not found.*/\1/p" | sort -t. -k1,1n -k2,2n | tail -n 1)"
+  [[ -n "${needed}" ]] || return 0
+  _console.write-error "Flutter $2 needs glibc ${needed} or later on this CPU, and this OS provides an older one. Choose an older Flutter version or a newer OS."
+  return 69
 }
