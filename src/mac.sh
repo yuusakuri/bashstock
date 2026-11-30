@@ -459,7 +459,7 @@ mac::gatekeeper::disable() {
 # status of the first failed step after every step has run.
 #
 # @noargs
-# @stderr Failed steps, System Settings steps, and the HHKB macOS layer key.
+# @stderr Failed steps, System Settings steps, and the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -530,7 +530,7 @@ mac::setup() {
   command::_run-step code --command workbench.view.extensions || status="${status/#0/$?}"
   command::_run-step vscode::set-default-app || status="${status/#0/$?}"
   command::_run-step iina::set-default-app || status="${status/#0/$?}"
-  console::_write-error 'On an HHKB with the yuusakuri/qmk_firmware keymap, press Fn + E to select the macOS layer.'
+  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
 }
 

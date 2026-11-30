@@ -154,5 +154,5 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The step that failed.
+* The step that failed, or the HHKB layer keys after every step succeeded.
 

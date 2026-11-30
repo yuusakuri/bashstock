@@ -504,7 +504,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* Failed steps, System Settings steps, and the HHKB macOS layer key.
+* Failed steps, System Settings steps, and the HHKB layer keys.
 
 ### mac::keyboard::disable-option-t
 
