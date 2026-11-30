@@ -2207,9 +2207,19 @@ write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
   run mac::applications::remove-bundled
   [ "${status}" -eq 0 ]
   grep -Fq '/Applications/GarageBand.app' "${ROOT_LOG}"
+  # Only bundles with the attribute are cleared, also inside a folder; the others are not walked.
+  APPLICATIONS="${BATS_TEST_TMPDIR}/Applications"
+  mkdir -p "${APPLICATIONS}/Downloaded App.app" "${APPLICATIONS}/Xcode.app" \
+    "${APPLICATIONS}/Vendor/Vendor App.app" "${APPLICATIONS}/Vendor/Bundled.app"
+  mac::quarantine::_applications-directory() { printf '%s\n' "${APPLICATIONS}"; }
+  xattr() { [ "$1" = -p ] && [ "$2" = com.apple.quarantine ] && [[ "$3" == *'/Downloaded App.app' || "$3" == *'/Vendor App.app' ]]; }
+  : >"${ROOT_LOG}"
   run mac::quarantine::remove-applications
   [ "${status}" -eq 0 ]
-  grep -Fqx 'xattr -r -d com.apple.quarantine /Applications' "${ROOT_LOG}"
+  [ "$(<"${ROOT_LOG}")" = "xattr -r -d com.apple.quarantine ${APPLICATIONS}/Downloaded App.app
+xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
+  run mac::quarantine::remove-applications now
+  [ "${status}" -eq 64 ]
 
   # spctl refuses until the user confirms in System Settings, which is then opened.
   command::run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; [[ "$1" != spctl ]]; }

@@ -55,13 +55,16 @@ jobs:
           bash --version
           just verify
 
-      - name: Verify with macOS system Bash
+      # The static checks do not depend on the Bash version, so Bash 3.2 runs
+      # only the syntax check and the tests.
+      - name: Test with macOS system Bash
         if: runner.os == 'macOS'
         run: |
           mkdir -p "$RUNNER_TEMP/bashstock-system-bash"
           ln -s /bin/bash "$RUNNER_TEMP/bashstock-system-bash/bash"
           /bin/bash --version
-          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" just verify
+          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" ./scripts/lint --syntax
+          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" just test
 
       - name: Upload the distribution
         if: matrix.os == 'ubuntu-latest'

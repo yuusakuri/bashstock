@@ -704,7 +704,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::finder::set-search-scope`](modules/mac.md#macfinderset-search-scope) | Choose where a Finder search looks first. |
 | [`mac::finder::set-view-style`](modules/mac.md#macfinderset-view-style) | Choose the view that new Finder windows use. |
 | [`mac::applications::remove-bundled`](modules/mac.md#macapplicationsremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
-| [`mac::quarantine::remove-applications`](modules/mac.md#macquarantineremove-applications) | Remove the quarantine attribute from everything below /Applications. |
+| [`mac::quarantine::remove-applications`](modules/mac.md#macquarantineremove-applications) | Remove the quarantine attribute from the applications below /Applications that carry it. |
 | [`mac::full-disk-access::target-paths`](modules/mac.md#macfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
 | [`mac::full-disk-access::show-hint`](modules/mac.md#macfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
 | [`mac::full-disk-access::open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |

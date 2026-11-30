@@ -1,9 +1,13 @@
 name: Installer integration
 
-# These jobs download vendor packages and take up to an hour, so they run only
-# when started by hand from the Actions tab or with the GitHub CLI.
+# These jobs download vendor packages and take up to an hour, so they run when
+# started by hand from the Actions tab or with the GitHub CLI, and once a month
+# to notice changes of the runners and the vendor packages.
 on:
   workflow_dispatch:
+  schedule:
+    # 03:00 UTC on the first day of each month.
+    - cron: "0 3 1 * *"
 
 permissions:
   contents: read

@@ -8,6 +8,8 @@ set -uo pipefail
 # applications, so this script never runs on a Mac in daily use.
 [[ "$(uname -s)" == Darwin ]] || exit 69
 [[ -n "${GITHUB_ACTIONS:-}" ]] || exit 64
+# The distribution is checked once by itself, so ShellCheck does not follow it here.
+# shellcheck source=/dev/null
 source ./dist/bashstock.sh
 
 failures=0
