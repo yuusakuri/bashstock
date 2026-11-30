@@ -36,6 +36,11 @@ android.sdk.directory() {
 }
 
 # @description Write the official Android CLI artifact path for this OS and CPU.
+#
+# Google publishes the CLI for macOS on Apple silicon and Intel and for Linux
+# on x86_64 and arm64. On arm64 Linux, though, Platform Tools and Build Tools
+# exist only as x86_64 programs and the Emulator not at all, so that system
+# is refused before anything is installed.
 # @internal
 _android.cli-artifact() {
   [[ "$#" -eq 0 ]] || return 64
@@ -44,8 +49,13 @@ _android.cli-artifact() {
   architecture="$(uname -m)" || return 74
   case "${platform}:${architecture}" in
     darwin:arm64 | darwin:aarch64) printf 'darwin_arm64\n' ;;
+    darwin:x86_64) printf 'darwin_x86_64\n' ;;
     ubuntu:x86_64 | fedora:x86_64) printf 'linux_x86_64\n' ;;
-    *) _console.write-error "Android CLI does not provide ${platform}/${architecture}."; return 69 ;;
+    ubuntu:aarch64 | ubuntu:arm64 | fedora:aarch64 | fedora:arm64)
+      _console.write-error 'The Android SDK tools run only on x86_64 Linux: Google publishes Platform Tools and Build Tools for arm64 Linux as x86_64 programs and no Emulator.'
+      return 69
+      ;;
+    *) _console.write-error "The Android SDK is not available for ${platform}/${architecture}."; return 69 ;;
   esac
 }
 
@@ -68,7 +78,7 @@ _android.cli-command() {
 # @arg $1 string Optional complete Android CLI version, such as 1.0.16500706. Defaults to the latest.
 # @exitcode 0 The CLI was installed and ~/.local/bin is on PATH.
 # @exitcode 64 The version is not three dot-separated numbers.
-# @exitcode 69 Google publishes no CLI for this OS and CPU, or the downloaded CLI does not start or has another version.
+# @exitcode 69 The Android SDK tools do not run on this OS and CPU (arm64 Linux), or the downloaded CLI does not start or has another version.
 # @exitcode 74 The download or installation failed.
 # @example
 #   android.cli.install
@@ -104,7 +114,7 @@ android.cli.install() {
 # @stderr A message when ANDROID_HOME or ANDROID_SDK_ROOT identifies a different SDK.
 # @exitcode 0 The SDK directory and CLI are ready.
 # @exitcode 64 The directory is not absolute or differs from ANDROID_HOME or ANDROID_SDK_ROOT.
-# @exitcode 69 The Android CLI is unavailable for this OS and CPU.
+# @exitcode 69 The Android SDK tools do not run on this OS and CPU, such as arm64 Linux.
 # @exitcode 74 The directory could not be created or the CLI could not be installed.
 # @example
 #   android.sdk.install "${HOME}/Android/Sdk"
@@ -222,7 +232,7 @@ android.build-tools.install() {
 # @stderr A message when the installed emulator does not start.
 # @exitcode 0 The emulator is installed and starts.
 # @exitcode 64 The revision is malformed.
-# @exitcode 69 The Android CLI is unavailable for this OS and CPU, or the emulator does not start.
+# @exitcode 69 The Android SDK tools do not run on this OS and CPU, such as arm64 Linux, or the emulator does not start.
 # @exitcode other The status of the package manager or the Android CLI.
 # @example
 #   android.emulator.install
