@@ -172,7 +172,7 @@ ubuntu::setup-external() {
 # sessions.
 #
 # @noargs
-# @stderr The step that failed.
+# @stderr The step that failed, or the HHKB layer keys after every step succeeded.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not Ubuntu.
@@ -189,5 +189,6 @@ ubuntu::setup-desktop() {
   command::_run-step gnome::keyboard-layout::set-us || return "$?"
   command::_run-step mozc::ibus::set-hiragana-as-default || return "$?"
   command::_run-step gnome::input-source::setup-ime-keys || return "$?"
-  command::_run-step gnome::window::set-button-layout
+  command::_run-step gnome::window::set-button-layout || return "$?"
+  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.'
 }

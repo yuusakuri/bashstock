@@ -1315,6 +1315,25 @@ gsettings_value() {
   [[ "${stderr}" == *'shell::editor::set-default'* ]]
 }
 
+@test "Ubuntu desktop setup shows the HHKB layer keys only after every step succeeds" {
+  use_platform ubuntu 24.04 noble
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  ubuntu::setup() { :; }
+  command::_run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    [[ "$1" != "${FAILED_STEP:-}" ]]
+  }
+  run --separate-stderr ubuntu::setup-desktop
+  [ "${status}" -eq 0 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = 'gnome::window::set-button-layout' ]
+  [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]
+
+  FAILED_STEP=gnome::window::set-button-layout
+  run --separate-stderr ubuntu::setup-desktop
+  [ "${status}" -eq 1 ]
+  [[ "${stderr}" != *'Fn + W'* ]]
+}
+
 @test "Ubuntu setup leaves external tools for the optional follow-up function" {
   use_platform ubuntu 24.04 noble
   HOME="${BATS_TEST_TMPDIR}/home"
@@ -1559,6 +1578,7 @@ gsettings_value() {
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
   grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
+  [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {
