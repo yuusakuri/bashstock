@@ -74,7 +74,8 @@ ubuntu.download-server-iso 24.04.3 amd64 "${HOME}/iso/ubuntu.iso"
 
 Apply the common Ubuntu user configuration, stopping at the first failure.
 
-Missing curl, Git, and Python 3 are installed first.
+sudo is first made passwordless for the current user and stays so after
+the setup. Missing curl, Git, and Python 3 are then installed.
 The steps then register ~/.env, set the editor of Bash and Zsh to
 code --wait, ignore case in completion, link English names to localized
 user directories, add the user to dialout, configure Git, and fix ~/.ssh

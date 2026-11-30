@@ -77,7 +77,7 @@ certificate.install-ca ./organization-root-ca.crt
 mac.setup
 ```
 
-`mac.setup`は、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。
+`mac.setup`は、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
 sudoの設定やHomebrewの導入に失敗すると、その時点で終了します。それ以外の設定は失敗しても残りを実行し、最初の失敗の終了状態を返します。
 Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。続ける場合はEnterを押します。
 証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。

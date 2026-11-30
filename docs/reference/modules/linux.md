@@ -14,8 +14,10 @@ The module defines the setup steps that Ubuntu and Fedora share.
 
 Apply the common Linux user configuration, stopping at the first failure.
 
-This function supports Ubuntu and Fedora. It ensures the setup tools are
-installed, then configures Wayland, the user's environment, shell, Git, and SSH.
+This function supports Ubuntu and Fedora. sudo is first made passwordless
+for the current user and stays so after the setup. It then ensures the
+setup tools are installed, and configures Wayland, the user's environment,
+shell, Git, and SSH.
 
 #### Example
 

@@ -1300,6 +1300,7 @@ gsettings_value() {
   use_platform ubuntu 24.04 noble
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
+  sudo.passwordless.enable() { :; }
   env.dotenv.register() { :; }
   shell.editor.set-default() { return 74; }
   shell.completion.enable-ignore-case() { printf 'unexpected\n'; }
@@ -1313,6 +1314,21 @@ gsettings_value() {
   esac
   [ -z "${output}" ]
   [[ "${stderr}" == *'shell.editor.set-default'* ]]
+}
+
+@test "Linux setup stops before installing anything when passwordless sudo fails" {
+  use_platform ubuntu 24.04 noble
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  sudo.passwordless.enable() { return 77; }
+  _linux.setup-prerequisites() { printf 'unexpected\n' >>"${STEP_LOG}"; }
+  run --separate-stderr ubuntu.setup
+  [ "${status}" -eq 77 ]
+  [[ "${stderr}" == *'sudo.passwordless.enable'* ]]
+  [ ! -e "${STEP_LOG}" ]
+  use_platform fedora 44
+  run --separate-stderr fedora.setup
+  [ "${status}" -eq 77 ]
+  [ ! -e "${STEP_LOG}" ]
 }
 
 @test "Ubuntu desktop setup shows the HHKB layer keys only after every step succeeds" {
@@ -1361,8 +1377,9 @@ gsettings_value() {
 
   run ubuntu.setup
   [ "${status}" -eq 0 ]
-  [ "$(sed -n '1p' "${STEP_LOG}")" = '_package.install curl git python3' ]
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
   [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
+  [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}"
   ! grep -Fq 'gh.install' "${STEP_LOG}"
@@ -1388,7 +1405,8 @@ gsettings_value() {
 
   run fedora.setup
   [ "${status}" -eq 0 ]
-  ! grep -Fq '_package.install python3' "${STEP_LOG}"
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
+  ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}"
   ! grep -Fq '_package.install gnupg2' "${STEP_LOG}"

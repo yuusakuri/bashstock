@@ -23,6 +23,11 @@ export GIT_EMAIL=tester@example.invalid GIT_USERNAME='Setup Tester'
 ubuntu.setup
 ubuntu.setup
 
+printf '== passwordless sudo\n'
+sudo test -f "$(_sudo.passwordless.file "$(id -un)")"
+sudo -k
+sudo -n true
+
 printf '== startup files\n'
 [[ "$(grep -c 'env.dotenv.import' "$HOME/.bashrc")" -eq 1 ]]
 [[ "$(grep -c '^export EDITOR=' "$HOME/.bashrc")" -eq 1 ]]
