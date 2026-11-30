@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   # Lint and unit tests. The unit tests must pass on every OS and CPU that a
-  # developer may use, so they run on x86_64 and arm64 Linux and arm64 macOS.
+  # developer may use, so they run on x86_64 and arm64 Linux here and on arm64
+  # macOS in the macos job.
   check:
     name: Check on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -25,7 +26,6 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - macos-latest
           - ubuntu-latest
           - ubuntu-24.04-arm
 
@@ -40,12 +40,7 @@ jobs:
         with:
           just-version: "1.58.0"
 
-      - name: Install dependencies on macOS
-        if: runner.os == 'macOS'
-        run: brew install bash gawk python sevenzip shellcheck xz zstd
-
-      - name: Install dependencies on Linux
-        if: runner.os == 'Linux'
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install --yes bzip2 gawk openssh-client p7zip-full python3 shellcheck xz-utils zsh zstd
@@ -58,17 +53,6 @@ jobs:
           bash --version
           just verify
 
-      # The static checks do not depend on the Bash version, so Bash 3.2 runs
-      # only the syntax check and the tests.
-      - name: Test with macOS system Bash
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p "$RUNNER_TEMP/bashstock-system-bash"
-          ln -s /bin/bash "$RUNNER_TEMP/bashstock-system-bash/bash"
-          /bin/bash --version
-          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" ./scripts/lint --syntax
-          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" just test
-
       - name: Upload the distribution
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v7.0.1
@@ -77,24 +61,51 @@ jobs:
           path: dist/bashstock.sh
           if-no-files-found: error
 
-  # System tests change the runner itself, so they run only on disposable
-  # runners and in the containers that they create.
-  macos-preferences:
-    name: macOS settings on macos-latest
+  # macOS runners are scarce and a job can wait long for one, so every macOS
+  # check shares one runner: the unit tests first, then the system tests that
+  # change the runner itself.
+  macos:
+    name: Check and system tests on macOS
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out the repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
         with:
           submodules: recursive
 
-      - name: Build the standalone library
-        run: ./scripts/build
+      - name: Set up just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.58.0"
+
+      - name: Install dependencies
+        run: brew install bash gawk python sevenzip shellcheck xz zstd
+
+      - name: Verify the time provider
+        run: python3 -c 'import time; time.clock_gettime(time.CLOCK_MONOTONIC)'
+
+      - name: Run all checks
+        run: |
+          bash --version
+          just verify
+
+      # The static checks do not depend on the Bash version, so Bash 3.2 runs
+      # only the syntax check and the tests.
+      - name: Test with macOS system Bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bashstock-system-bash"
+          ln -s /bin/bash "$RUNNER_TEMP/bashstock-system-bash/bash"
+          /bin/bash --version
+          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" ./scripts/lint --syntax
+          PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH" just test
+
+      # System tests change the runner itself, so they run after the unit tests.
+      - name: Set and verify the device names twice
+        run: bash test/integration/host-name.sh
 
       - name: Apply the mac.setup settings twice and read them back
-        shell: bash
-        run: bash ./test/integration/macos-preferences.sh
+        run: bash test/integration/macos-preferences.sh
 
   check-fedora:
     name: Check on Fedora 44
@@ -132,14 +143,12 @@ jobs:
           LC_ALL: en_US.UTF-8
         run: just verify
 
+  # System tests change the runner itself, so they run only on disposable
+  # runners and in the containers that they create.
   host-name:
-    name: Device names on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: Device names on ubuntu-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
       - name: Build the library
