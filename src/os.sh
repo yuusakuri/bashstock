@@ -58,6 +58,31 @@ platform::_os-release-value() {
   return 1
 }
 
+# @description Write the login shell of the user who ran sudo, or a default shell.
+#
+# The invoking user is SUDO_USER. Root, a missing user, and a shell that is not
+# an executable absolute path give the default.
+# @internal
+# @arg $1 string Default shell.
+platform::_invoking-user-shell() {
+  [[ "$#" -eq 1 ]] || return 64
+  local user="${SUDO_USER:-}" shell=''
+  if [[ -n "${user}" && "${user}" != 'root' ]]; then
+    case "$(system::operating-system)" in
+      darwin)
+        shell="$(dscl . -read "/Users/${user}" UserShell 2>/dev/null)" || shell=''
+        shell="${shell#UserShell: }"
+        ;;
+      linux)
+        shell="$(getent passwd "${user}" 2>/dev/null)" || shell=''
+        shell="${shell##*:}"
+        ;;
+    esac
+  fi
+  [[ "${shell}" == /* && -x "${shell}" ]] || shell="$1"
+  printf '%s\n' "${shell}"
+}
+
 # @description Return unavailable until an operating-system provider defines user creation.
 # @internal
 platform::_create-system-user() {
