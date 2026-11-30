@@ -46,3 +46,10 @@ SCRIPT
   run bash -c 'source "$1"; integration.require unknown-need' bash "${BATS_TEST_TMPDIR}/lib.bash"
   [ "${status}" -eq 64 ]
 }
+
+@test "CI uses one macOS runner for each run" {
+  # macOS runners are scarce, so each extra macOS job adds another long wait.
+  local count=0
+  count="$(grep -vE '^[[:space:]]*#' "${PROJECT_ROOT}/.github/workflows/ci.yml" | grep -cE '\bmacos-(latest|[0-9]+)')"
+  [ "${count}" -eq 1 ]
+}

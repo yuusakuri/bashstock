@@ -81,6 +81,10 @@ integration: languages.sh does not run on this machine. It needs:
 | `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR | 統合テスト |
 | `Release` | リリースPRのマージ | `just verify`と公開 |
 
+GitHubのmacOS実行環境は台数が少なく、空きを待つ間にジョブが取り消されることがあります。
+そのため`CI`は、macOSでの単体テストとシステムテストを1つのジョブにまとめ、1回の実行で使うmacOSの実行環境を1台にします。
+ジョブが「The job was not acquired by Runner」で取り消された場合は、テストの失敗ではないため、`gh run rerun RUN_ID --failed`で再実行します。
+
 リリースPRは`src/settings.sh`の版だけを変えるため、`Integration`はその変更と`release/`で始まるブランチ名でリリースPRを見分けます。
 統合テストの結果を確かめてから、リリースPRをマージします。
 導入処理を変えるPRでは、マージ前に`Integration`を手動で実行します。
