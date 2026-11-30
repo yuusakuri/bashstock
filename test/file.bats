@@ -43,6 +43,16 @@ load test_helper
   [ "$(tail -c 6 "${file}")" = 'last=1' ]
 }
 
+@test "replace-matches matches CRLF and CR lines without their line endings and keeps them" {
+  local file="${BATS_TEST_TMPDIR}/input"
+  printf '[Main]\r\nname=old\r\nlast=old\rend=old' >"${file}"
+
+  file::replace-matches "${file}" '^(\w+)=old$' '\1=new'
+  [ "$(od -An -c "${file}" | tr -d ' \n')" = "$(printf '[Main]\r\nname=new\r\nlast=new\rend=new' | od -An -c | tr -d ' \n')" ]
+  file::replace-matches "${file}" '^\[Main\]$' '[Main]\nadded=1'
+  [ "$(head -n 2 "${file}")" = $'[Main]\nadded=1\r' ]
+}
+
 @test "replace-matches rejects invalid input without changing the file" {
   local file="${BATS_TEST_TMPDIR}/input"
   printf 'alpha=1\n' >"${file}"

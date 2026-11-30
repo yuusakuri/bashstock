@@ -87,9 +87,9 @@ Replace Python regular-expression matches on each file line, with group referenc
 
 Every match on every line is replaced. The replacement follows Python's
 re.sub: \1 and \g<name> insert a group, and \n inserts a newline. Each line
-is matched without its newline. The file is rewritten through a temporary
-file only when a line matched, and root is used only when the current user
-cannot write it.
+is matched without its line ending, LF, CRLF, or CR, which is kept. The file
+is rewritten through a temporary file only when a line matched, and root is
+used only when the current user cannot write it.
 
 #### Example
 

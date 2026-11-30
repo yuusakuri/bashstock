@@ -412,9 +412,9 @@ sys.exit(1)
 #
 # Every match on every line is replaced. The replacement follows Python's
 # re.sub: \1 and \g<name> insert a group, and \n inserts a newline. Each line
-# is matched without its newline. The file is rewritten through a temporary
-# file only when a line matched, and root is used only when the current user
-# cannot write it.
+# is matched without its line ending, LF, CRLF, or CR, which is kept. The file
+# is rewritten through a temporary file only when a line matched, and root is
+# used only when the current user cannot write it.
 #
 # @arg $1 string Regular text file to update; a symbolic link is refused.
 # @arg $2 string Python regular expression without newlines.
@@ -460,7 +460,12 @@ lines = []
 try:
     with open(path, encoding="utf-8", errors="surrogateescape", newline="") as stream:
         for line in stream:
-            ending = "\n" if line.endswith("\n") else ""
+            if line.endswith("\r\n"):
+                ending = "\r\n"
+            elif line.endswith(("\n", "\r")):
+                ending = line[-1]
+            else:
+                ending = ""
             try:
                 line, replaced = pattern.subn(replacement, line[:len(line) - len(ending)])
             except (re.error, IndexError):
