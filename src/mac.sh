@@ -272,7 +272,6 @@ mac::natural-scrolling::_set() {
 # @description Turn on natural scrolling, where the content follows the fingers.
 #
 # macOS keeps one scroll direction for the mouse and the trackpad, so both change.
-# The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
 #
 # @noargs
 # @exitcode 0 Natural scrolling is enabled.
@@ -289,7 +288,6 @@ mac::natural-scrolling::enable() {
 # @description Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
 #
 # macOS keeps one scroll direction for the mouse and the trackpad, so both change.
-# The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
 #
 # @noargs
 # @exitcode 0 Natural scrolling is disabled.
@@ -704,12 +702,13 @@ mac::gatekeeper::disable() {
 #
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup removes bundled applications, removes quarantine
-# attributes below /Applications, and disables Gatekeeper. It also turns off
-# natural scrolling and mirrors connected displays. It returns the status of
-# the first failed step after every step has run.
+# attributes below /Applications, and disables Gatekeeper. It also mirrors
+# connected displays. Natural scrolling stays unchanged; the setup ends with a
+# hint to turn it off for an external mouse. It returns the status of the first
+# failed step after every step has run.
 #
 # @noargs
-# @stderr Failed steps, System Settings steps, and the HHKB layer keys.
+# @stderr Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -747,7 +746,6 @@ mac::setup() {
   command::_run-step mac::dock::set-autohide-instant || status="${status/#0/$?}"
   command::_run-step mac::trackpad::disable-smart-zoom || status="${status/#0/$?}"
   command::_run-step mac::trackpad::enable-tap-to-click || status="${status/#0/$?}"
-  command::_run-step mac::natural-scrolling::disable || status="${status/#0/$?}"
   command::_run-step mac::display::set-mode || status="${status/#0/$?}"
   command::_run-step mac::dock::hide-recent-applications || status="${status/#0/$?}"
   command::_run-step mac::dock::set-minimize-effect || status="${status/#0/$?}"
@@ -782,6 +780,7 @@ mac::setup() {
   command::_run-step code --command workbench.view.extensions || status="${status/#0/$?}"
   command::_run-step vscode::set-default-app || status="${status/#0/$?}"
   command::_run-step iina::set-default-app || status="${status/#0/$?}"
+  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
   console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
 }

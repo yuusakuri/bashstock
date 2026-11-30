@@ -57,7 +57,6 @@ apply_settings() {
   check mac::dock::set-autohide-instant
   check mac::trackpad::disable-smart-zoom
   check mac::trackpad::enable-tap-to-click
-  check mac::natural-scrolling::disable
   check mac::display::set-mode
   check mac::dock::hide-recent-applications
   check mac::dock::set-minimize-effect
@@ -102,7 +101,6 @@ check output_is 1 defaults read com.apple.AppleMultitouchTrackpad Clicking
 check output_is 1 defaults read com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking
 check output_is 1 defaults -currentHost read NSGlobalDomain com.apple.mouse.tapBehavior
 check output_is 1 defaults read NSGlobalDomain com.apple.mouse.tapBehavior
-check output_is 0 defaults read NSGlobalDomain com.apple.swipescrolldirection
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
 printf '== pointer\n'

@@ -1575,12 +1575,16 @@ gsettings_value() {
   grep -Fqx "shell::editor::set-default code --wait bash,zsh" "${STEP_LOG}"
   grep -Fqx 'mac::dock::set-position' "${STEP_LOG}"
   grep -Fqx 'mac::trackpad::enable-tap-to-click' "${STEP_LOG}"
-  grep -Fqx 'mac::natural-scrolling::disable' "${STEP_LOG}"
+  # Natural scrolling is only suggested at the end, not changed.
+  ! grep -Fq 'natural-scrolling' "${STEP_LOG}"
   grep -Fqx 'mac::display::set-mode' "${STEP_LOG}"
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
   grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
+  # The mouse hint comes right before the HHKB hint, the last line.
+  [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
+    'bashstock: With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.' ]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {
