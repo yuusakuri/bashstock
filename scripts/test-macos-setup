@@ -33,7 +33,7 @@ check() {
 
 # @description Write the bundle identifier that opens files with an extension.
 handler_of() {
-  duti -x "$1" | sed -n 3p
+  mac::default-app::get "$1"
 }
 
 # @description Compare a command's output with the expected text.
@@ -135,7 +135,7 @@ check output_is osxkeychain git config --global credential.helper
 
 printf '== packages\n'
 # The QMK CLI comes from its official installer, not Homebrew, and is checked below.
-for formula in duti sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python shellcheck shfmt \
+for formula in sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python shellcheck shfmt \
   pipx colima rbenv; do
   check brew list --formula "${formula}"
 done
@@ -161,7 +161,7 @@ spctl --status || true
 
 printf '== default applications\n'
 # For types that already had a default application, such as txt with TextEdit
-# or mp4 with QuickTime Player, duti succeeds on the runner but the handler
+# or mp4 with QuickTime Player, Launch Services accepts the change on the runner but the handler
 # stays unchanged without a person to confirm it, so only the other types are
 # checked. The current handlers are written for the record.
 for extension in txt py mp4 mov webm; do

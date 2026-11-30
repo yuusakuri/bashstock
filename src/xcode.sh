@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file xcode
-# @brief Xcode Command Line Tools.
-# @description The tools are installed and upgraded with softwareupdate.
+# @brief Xcode and the Xcode Command Line Tools.
+# @description The Command Line Tools are upgraded with softwareupdate, and Xcode comes from the App Store.
 
 # shellcheck disable=SC2119,SC2120
 
@@ -48,4 +48,31 @@ xcode::command-line-tools::upgrade() {
   command::run-as-root softwareupdate --install "${label}" || return "$?"
   xcode-select -p >/dev/null || return 74
   pkgutil --pkg-info=com.apple.pkg.CLTools_Executables
+}
+
+# @description Print the path where the App Store installs Xcode.
+# @internal
+xcode::_app-path() {
+  printf '%s\n' /Applications/Xcode.app
+}
+
+# @description Open the App Store page of Xcode when Xcode is not installed.
+#
+# Xcode comes only from the App Store, which needs the user's Apple Account,
+# so the download is left to the user. An installed Xcode is left unchanged.
+#
+# @noargs
+# @stderr What to do in the App Store.
+# @exitcode 0 Xcode is installed, or its App Store page opened.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of open.
+# @example
+#   xcode::install
+xcode::install() {
+  [[ "$#" -eq 0 ]] || return 64
+  package::_require-platform darwin || return "$?"
+  [[ ! -d "$(xcode::_app-path)" ]] || return 0
+  console::_write-error 'Click Get in the App Store to install Xcode.'
+  open 'macappstore://apps.apple.com/app/id497799835'
 }

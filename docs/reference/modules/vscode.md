@@ -11,6 +11,7 @@ VS Code is installed from Microsoft's package source.
 * [vscode::remove-user-data](#vscoderemove-user-data)
 * [vscode::set-default-app](#vscodeset-default-app)
 * [vscode::versions](#vscodeversions)
+* [vscode::show-extensions](#vscodeshow-extensions)
 * [vscode::install](#vscodeinstall)
 
 ### vscode::remove-user-data
@@ -40,6 +41,7 @@ vscode::remove-user-data
 
 Set VS Code as the default application for text and source file types on macOS.
 
+The types are set with mac::default-app::set, so duti is not needed.
 Extensions and UTIs that this macOS does not declare are reported and
 skipped; any other failure returns its status.
 
@@ -54,9 +56,10 @@ _Function has no arguments._
 #### Exit codes
 
 * **0**: VS Code opens the listed types.
+* **1**: Launch Services refused a type.
 * **64**: An argument was given.
-* **69**: The system is not macOS, or duti is unavailable.
-* other The status of duti.
+* **69**: The system is not macOS, or osascript is unavailable.
+* other The status of osascript.
 
 #### Output on stderr
 
@@ -84,6 +87,25 @@ _Function has no arguments._
 #### Output on stdout
 
 * VS Code versions, one per line; on Ubuntu only builds that the installed C library can run.
+
+### vscode::show-extensions
+
+Open the Extensions view in VS Code.
+
+#### Example
+
+```bash
+vscode::show-extensions
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: VS Code opened the Extensions view.
+* **64**: An argument was given.
+* **69**: The code command is unavailable.
+* other The status of code.
 
 ### vscode::install
 

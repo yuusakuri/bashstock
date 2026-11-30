@@ -706,11 +706,14 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::applications::remove-bundled`](modules/mac.md#macapplicationsremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac::quarantine::remove-applications`](modules/mac.md#macquarantineremove-applications) | Remove the quarantine attribute from everything below /Applications. |
 | [`mac::full-disk-access::target-paths`](modules/mac.md#macfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
+| [`mac::full-disk-access::show-hint`](modules/mac.md#macfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
 | [`mac::full-disk-access::open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac::full-disk-access::is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
 | [`mac::gatekeeper::disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
-| [`mac::setup`](modules/mac.md#macsetup) | Apply the macOS settings that need only the tools macOS provides, continuing after failed steps. |
-| [`mac::setup-external`](modules/mac.md#macsetup-external) | Install Homebrew and the external applications and tools on macOS, continuing after failed steps. |
+| [`mac::setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, continuing after failed steps. |
+| [`mac::setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, continuing after failed steps. |
+| [`mac::default-app::set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |
+| [`mac::default-app::get`](modules/mac.md#macdefault-appget) | Write the bundle identifier of the default application for a file type on macOS. |
 | [`mac::keyboard::disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 
 ## [`mem`](modules/mem.md)
@@ -1038,6 +1041,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`vscode::remove-user-data`](modules/vscode.md#vscoderemove-user-data) | Remove the VS Code user data directory. |
 | [`vscode::set-default-app`](modules/vscode.md#vscodeset-default-app) | Set VS Code as the default application for text and source file types on macOS. |
 | [`vscode::versions`](modules/vscode.md#vscodeversions) | Write VS Code versions available to the current platform. |
+| [`vscode::show-extensions`](modules/vscode.md#vscodeshow-extensions) | Open the Extensions view in VS Code. |
 | [`vscode::install`](modules/vscode.md#vscodeinstall) | Install VS Code from the Microsoft repository or Homebrew. |
 
 ## [`xcode`](modules/xcode.md)
@@ -1045,3 +1049,4 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`xcode::command-line-tools::upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
+| [`xcode::install`](modules/xcode.md#xcodeinstall) | Open the App Store page of Xcode when Xcode is not installed. |

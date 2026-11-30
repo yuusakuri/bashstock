@@ -14,7 +14,8 @@ IINA is installed with Homebrew on macOS.
 
 Set IINA as the default application for video file extensions on macOS.
 
-duti is installed with Homebrew when it is missing.
+The types are set with mac::default-app::set, so duti is not needed.
+Extensions that this macOS does not declare are reported and skipped.
 
 #### Example
 
@@ -27,7 +28,12 @@ _Function has no arguments._
 #### Exit codes
 
 * **0**: IINA opens the listed video types.
+* **1**: Launch Services refused a type.
 * **64**: An argument was given.
-* **69**: The system is not macOS.
-* other The status of brew or duti.
+* **69**: The system is not macOS, or osascript is unavailable.
+* other The status of osascript.
+
+#### Output on stderr
+
+* Each skipped extension.
 
