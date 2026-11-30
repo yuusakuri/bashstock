@@ -4,9 +4,10 @@
 set -euo pipefail
 
 # Run on a disposable GitHub Actions Ubuntu runner with systemd and Docker.
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=ubuntu sudo systemd command=docker
+integration.load-library
 
 printf '== OpenSSH server\n'
 ssh.server.install

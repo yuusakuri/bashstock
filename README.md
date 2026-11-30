@@ -8,23 +8,28 @@ BashStockは、macOS、Ubuntu、FedoraのBashスクリプトと対話型Bashか�
 
 ## インストール
 
-次の1行を端末で実行します。初回はインストール、2回目以降は最新の公開リリースへの更新になります。
+次の1行を端末で実行します。
+初回はインストール、2回目以降は最新の公開リリースへの更新になります。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh | bash
 ```
 
 新しく開いたBashとZshの端末から、すべての公開関数を使えます。
-特定の版を指定する場合は、末尾を `bash -s -- --version VERSION` とします。
+特定の版を指定する場合は、末尾を`bash -s -- --version VERSION`とします。
 インストーラーは公開リリースを取得します。
 
 対話型BashではTab補完も有効になります。
 Bashの通常起動とログイン起動、Zshの起動に必要な読み込み行はインストーラーが登録します。
-ログイン用の `.bash_profile` を新しく作る場合は、`.profile` と `.bashrc` も読み込むようにします。`.profile` がすでに `.bashrc` を読み込んでいれば、二度は読み込みません。
-Zshの関数は別プロセスのBashで動作します。関数が変更・追加・削除したエクスポート済みの環境変数とカレントディレクトリは、呼び出しの後にZshへ反映されるため、`env.dotenv.import`や`adb.device.set-default`もBashと同じ結果になります。エクスポートしないシェル変数やシェルのオプションは反映されません。
+ログイン用の`.bash_profile`を新しく作る場合は、`.profile`と`.bashrc`も読み込むようにします。
+`.profile`がすでに`.bashrc`を読み込んでいれば、二度は読み込みません。
+Zshの関数は別プロセスのBashで動作します。
+関数が変更・追加・削除したエクスポート済みの環境変数とカレントディレクトリは、呼び出しの後にZshへ反映されるため、`env.dotenv.import`や`adb.device.set-default`もBashと同じ結果になります。
+エクスポートしないシェル変数やシェルのオプションは反映されません。
 Zshから`sudo.start-keep-alive`を呼び出すと、そのZshが終了するまで認証を更新し続けます。
 端末から管理者権限が必要な関数を呼び出すと、BashとZshのどちらでも必要に応じてsudoのパスワード入力を求めます。
-標準入力がパイプでも、制御端末があれば認証入力を利用できます。制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
+標準入力がパイプでも、制御端末があれば認証入力を利用できます。
+制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
 
 `bashstock.sh`には全機能とMIT Licenseの本文が含まれ、単独で配置できます。
 自動化で使用するバージョンを固定する場合は、特定のリリースから取得した`bashstock.sh`をスクリプトと一緒に管理します。
@@ -64,11 +69,13 @@ system.set-host-name Workstation-01
 system.host-name
 ```
 
-表示用の名前は入力どおりの `Workstation-01` を保持します。macOSではComputerName、UbuntuとFedoraではprettyに設定します。
-ネットワーク用の名前は小文字の `workstation-01` にします。macOSではLocalHostNameとHostName、UbuntuとFedoraではstaticとtransientに設定し、`system.host-name` もこの小文字の名前を返します。
-Ubuntuの既存の `127.0.1.1` の名前も追従し、別名やコメントは保持します。
+表示用の名前は入力どおりの`Workstation-01`を保持します。
+macOSではComputerName、UbuntuとFedoraではprettyに設定します。
+ネットワーク用の名前は小文字の`workstation-01`にします。
+macOSではLocalHostNameとHostName、UbuntuとFedoraではstaticとtransientに設定し、`system.host-name`もこの小文字の名前を返します。
+Ubuntuの既存の`127.0.1.1`の名前も追従し、別名やコメントは保持します。
 
-## macOSの初期設定とユーザー作成
+## macOSの初期設定とアカウント作成
 
 組織のCA証明書が必要なネットワークでは、管理者から受け取った信頼できる証明書を登録してからセットアップを実行します。
 `certificate.install-ca`は必要に応じてsudoの認証を求め、macOSのシステムキーチェーンへ登録します。
@@ -78,21 +85,25 @@ certificate.install-ca ./organization-root-ca.crt
 mac.setup
 ```
 
-`mac.setup`は、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
-どの手順も失敗した時点で終了し、失敗した手順を表示します。原因を直してからもう一度実行すると、成功済みの設定は重複せずに最初から実行し直します。
-Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。続ける場合はEnterを押します。
+`mac.setup`は、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。
+Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
+どの手順も失敗した時点で終了し、失敗した手順を表示します。
+原因を直してからもう一度実行すると、成功済みの設定は重複せずに最初から実行し直します。
+Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。
+続ける場合はEnterを押します。
 証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。
 
-ログインできる管理者ユーザーは、ログイン名と表示名を指定して作成します。
+ログインできる管理者アカウントは、ログイン名と表示名を指定して作成します。
 引数を省略すると使い方を表示し、パスワードの入力を終えると作成結果を表示します。
 
 ```bash
 user.create-login alice 'Alice Example'
 ```
 
-作成するユーザーは、OSの初期設定で最初に作るユーザーと同様に、ホームディレクトリ、パスワード、sudoを使える管理者権限を持ちます。
-macOSでは、実行元の管理者がSecure Tokenを持つ場合、その管理者のパスワード入力によって新しいユーザーにもSecure Tokenを付与します。
-Secure TokenはFileVaultでディスクのロックを解除する際に必要な資格です。付与できなかった場合は、その旨を表示します。
+作成するアカウントは、OSの初期設定で最初に作るアカウントと同様に、ホームディレクトリ、パスワード、sudoを使える管理者権限を持ちます。
+macOSでは、実行元の管理者がSecure Tokenを持つ場合、その管理者のパスワード入力によって新しいアカウントにもSecure Tokenを付与します。
+Secure TokenはFileVaultでディスクのロックを解除する際に必要な資格です。
+付与できなかった場合は、その旨を表示します。
 
 ## 対応環境
 
@@ -113,8 +124,9 @@ Secure TokenはFileVaultでディスクのロックを解除する際に必要�
 | [ライブラリ仕様](docs/specifications/library.md) | 読み込み、名前空間、Docコメント、入出力、終了状態、シェル状態の契約です。 |
 | [名前付き引数とTab補完の仕様](docs/specifications/named-arguments.md) | 引数の表記と補完関数の契約です。 |
 | [アーキテクチャ](docs/explanation/architecture.md) | ソース、配布物、モジュール、OS別実装の関係です。 |
-| [導入関数のテスト](docs/testing/installers.md) | 導入関数を検査する環境、条件、期待結果です。 |
-| [HHKB の IME 設定](docs/how-to/qmk-ime-keys.md) | [yuusakuri/qmk_firmware](https://github.com/yuusakuri/qmk_firmware) の HHKB（`hhkb/ansi`）で、左右 Alt の単押しを英数入力と日本語入力に設定します。Windows／Linux 用と macOS 用のレイヤーの切り替え方法も説明します。 |
+| [テスト構成](docs/testing/strategy.md) | 単体テスト、システムテスト、統合テストの置き場所、実行環境、契機です。 |
+| [統合テストの条件と期待結果](docs/testing/integration.md) | 導入関数や設定関数を実際の環境で検査する条件と期待結果です。 |
+| [HHKBのIME設定](docs/how-to/qmk-ime-keys.md) | [yuusakuri/qmk_firmware](https://github.com/yuusakuri/qmk_firmware)のHHKB（`hhkb/ansi`）で、左右Altの単押しを英数入力と日本語入力に設定します。Windows／Linux用とmacOS用のレイヤーの切り替え方法も説明します。 |
 | [リリース手順](docs/how-to/release.md) | リリース用のPRからGitHub Releaseへ配布物を公開する手順です。 |
 
 関数の選定根拠は、[bash-commons](docs/explanation/function-selection/bash-commons.md)、[Lobash](docs/explanation/function-selection/lobash.md)、[Pure Bash Bible](docs/explanation/function-selection/pure-bash-bible.md)、[util-scripts](docs/explanation/function-selection/util-scripts.md)、[PSWinUtil](docs/explanation/function-selection/pswinutil.md)ごとに整理しています。

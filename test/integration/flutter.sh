@@ -4,34 +4,18 @@
 set -euo pipefail
 
 # Run inside a disposable Ubuntu or Fedora container.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux root
 if [[ -f /etc/fedora-release ]]; then
-  if [[ "$(rpm -E %fedora)" == 34 ]]; then
-    cat >/etc/yum.repos.d/bashstock-archive.repo <<'REPO'
-[bashstock-fedora-archive]
-name=Fedora 34 official archive
-baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/34/Everything/$basearch/os/
-enabled=1
-gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-34-$basearch
-[bashstock-fedora-updates-archive]
-name=Fedora 34 updates official archive
-baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/updates/34/Everything/$basearch/
-enabled=1
-gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-34-$basearch
-REPO
-    for repository in /etc/yum.repos.d/*.repo; do
-      [[ "$repository" == */bashstock-archive.repo ]] ||
-        sed -i 's/^enabled=1/enabled=0/' "$repository"
-    done
-  fi
+  integration.use-fedora-34-archive
   dnf install -y git curl ca-certificates python3 which xorg-x11-server-Xvfb
 else
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y git curl ca-certificates python3 xvfb xauth
 fi
 
-source /opt/bashstock.sh
+integration.load-library
 versions="$(flutter.versions)"
 latest="$(printf '%s\n' "$versions" | tail -n 1)"
 previous="$(printf '%s\n' "$versions" | tail -n 2 | head -n 1)"

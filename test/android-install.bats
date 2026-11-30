@@ -52,6 +52,8 @@ SCRIPT
   export ANDROID_TEST_LOG="$BATS_TEST_TMPDIR/android.log"
   mkdir -p "$HOME" "$ANDROID_HOME"
   write_android_stub
+  # The Android CLI exists only for some systems; this test is about the SDK and revision.
+  _android.cli-artifact() { printf 'linux_x86_64\n'; }
 
   run android.platform-tools.install
   [ "$status" -eq 0 ]

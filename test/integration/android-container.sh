@@ -6,6 +6,9 @@ set -euo pipefail
 # Run as root from the checkout in a disposable Ubuntu or Fedora container started with
 # --device /dev/kvm. Only a JDK for sdkmanager and avdmanager is added, so
 # android.emulator.install has to provide the emulator's system libraries.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux root
 source /etc/os-release
 case "${ID}" in
   ubuntu)
@@ -28,9 +31,7 @@ case "${ID}" in
     ;;
 esac
 
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+integration.load-library
 printf '%s %s %s\n' "${PRETTY_NAME}" "$(uname -m)" "$(getconf GNU_LIBC_VERSION)"
 java -version 2>&1 | head -n 1
 
@@ -67,4 +68,4 @@ if [[ "$(printf '%s\n' 2.30 "$(getconf GNU_LIBC_VERSION | awk '{print $2}')" | s
   exit 0
 fi
 
-bash ./scripts/test-android-linux
+bash "$(dirname -- "${BASH_SOURCE[0]}")/android-linux.sh"

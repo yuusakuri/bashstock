@@ -2,7 +2,13 @@
 
 set -euo pipefail
 
-project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# Run host-name.sh in Ubuntu 24.04 and Fedora 44 containers whose PID 1 is
+# systemd. The containers are created and removed here, so any machine with
+# Docker can run it.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require command=docker
+project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 container_name="bashstock-host-name-$$"
 image_name="bashstock-host-name-test:$$"
 
@@ -31,7 +37,7 @@ DOCKER
   done
   # Docker mounts these files separately. The test uses files in the container's
   # own filesystem so that systemd can replace them atomically, as on an installed OS.
-  docker exec -e BASHSTOCK_TEST_CONTAINER=1 "${container_name}" bash -c '
+  docker exec "${container_name}" bash -c '
     set -e
     systemctl stop systemd-hostnamed
     cp /etc/hostname /tmp/hostname.saved
@@ -42,7 +48,7 @@ DOCKER
     cp /tmp/hosts.saved /etc/hosts
     printf "127.0.1.1 previous-host alias # retained alias\n" >>/etc/hosts
     systemctl start systemd-hostnamed
-    bash /opt/bashstock/scripts/test-host-name
+    bash /opt/bashstock/test/integration/host-name.sh
   '
   docker rm -f "${container_name}" >/dev/null
   docker image rm "${image_name}" >/dev/null

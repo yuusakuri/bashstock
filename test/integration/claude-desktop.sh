@@ -4,10 +4,13 @@
 set -euo pipefail
 
 # Run inside a disposable Ubuntu container.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=ubuntu root
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates python3
 
-source /opt/bashstock.sh
+integration.load-library
 source /etc/os-release
 source_file=/etc/apt/sources.list.d/claude-desktop.list
 keyring=/usr/share/keyrings/claude-desktop-archive-keyring.asc

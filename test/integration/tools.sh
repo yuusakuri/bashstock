@@ -4,7 +4,10 @@
 set -euo pipefail
 
 # The Docker package suite has already installed curl, Python 3, Git, and a JDK.
-source /opt/bashstock.sh
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux root
+integration.load-library
 source /etc/os-release
 
 printf '== pass\n'
