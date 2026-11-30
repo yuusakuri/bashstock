@@ -73,12 +73,19 @@ certificate::_write-pem() {
   fi
 }
 
+# @description Succeed when a certificate file is already installed at a path.
+# @internal
+certificate::_is-installed() {
+  [[ "$#" -eq 1 ]] || return 64
+  [[ -e "$1" ]]
+}
+
 # @description Install a PEM certificate into a Linux trust directory and refresh the trust store.
 # @internal
 certificate::_install-linux() {
   [[ "$#" -eq 4 ]] || return 64
   local platform="$1" file="$2" directory="$3" name="$4"
-  local temporary='' status=0 entry=''
+  local temporary='' status=0 entry='' fresh=()
   if [[ "${platform}" == ubuntu ]]; then
     command::require update-ca-certificates || return "$?"
   else
@@ -86,6 +93,11 @@ certificate::_install-linux() {
   fi
   temporary="$(package::_temporary-directory)" || return "$?"
   certificate::_write-pem "${file}" "${temporary}/${name}" || status="$?"
+  # A replaced certificate keeps its file name, so update-ca-certificates finds
+  # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
+  if [[ "${status}" -eq 0 ]] && certificate::_is-installed "${directory}/${name}"; then
+    fresh=(--fresh)
+  fi
   if [[ "${status}" -eq 0 && ! -d "${directory}" ]]; then
     command::run-as-root install -d -m 0755 "${directory}" || status=74
   fi
@@ -105,7 +117,7 @@ certificate::_install-linux() {
     file::replace-or-append-text-as-root /etc/ca-certificates.conf \
       "^!?${entry//./\\.}$" "${entry}" || return "$?"
   fi
-  command::run-as-root update-ca-certificates >&2
+  command::run-as-root update-ca-certificates ${fresh[@]+"${fresh[@]}"} >&2
 }
 
 # @description Write the steps that import a certificate into Chrome and Firefox.
@@ -138,7 +150,9 @@ certificate::_write-browser-steps() {
 # keychain as a trusted root with security add-trusted-cert, which can ask
 # for confirmation in a dialog. NAME is the file name without its extension,
 # with characters other than letters, digits, dot, underscore, and hyphen
-# replaced by hyphens. Running it again replaces the installed copy.
+# replaced by hyphens. Running it again replaces the installed copy; on
+# Ubuntu, update-ca-certificates then runs with --fresh so that the hash links
+# follow the new certificate.
 #
 # Afterwards it writes the steps that import the certificate into Chrome and
 # Firefox, which can keep their own certificate stores.

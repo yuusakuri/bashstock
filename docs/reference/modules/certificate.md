@@ -22,7 +22,9 @@ a DER certificate to PEM with openssl. macOS adds the certificate to the
 keychain as a trusted root with security add-trusted-cert, which can ask
 for confirmation in a dialog. NAME is the file name without its extension,
 with characters other than letters, digits, dot, underscore, and hyphen
-replaced by hyphens. Running it again replaces the installed copy.
+replaced by hyphens. Running it again replaces the installed copy; on
+Ubuntu, update-ca-certificates then runs with --fresh so that the hash links
+follow the new certificate.
 
 Afterwards it writes the steps that import the certificate into Chrome and
 Firefox, which can keep their own certificate stores.

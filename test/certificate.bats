@@ -47,6 +47,16 @@ prepare_certificate() {
   [ "$status" -eq 0 ]
   [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA.crt' ]
 
+  # Replacing an installed certificate rebuilds every hash link, because the
+  # file name stays the same and update-ca-certificates would see no change.
+  : >"${ROOT_LOG}"
+  certificate::_is-installed() { [ "$1" = /usr/share/ca-certificates/organization/Organization-Root-CA.crt ]; }
+  run certificate::install-ca "${CERTIFICATE}"
+  [ "$status" -eq 0 ]
+  [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
+  [ "$(grep -c '^update-ca-certificates' "${ROOT_LOG}")" -eq 1 ]
+  certificate::_is-installed() { return 1; }
+
   # /usr/local/share/ca-certificates is read without a configuration entry.
   : >"${ROOT_LOG}"
   printf 'mozilla/Example.crt\n' >"${CONF}"
@@ -63,6 +73,13 @@ prepare_certificate() {
   [ "$status" -eq 0 ]
   [[ "$(<"${ROOT_LOG}")" == *' /etc/pki/ca-trust/source/anchors/Organization-Root-CA.crt'$'\n''update-ca-trust extract' ]]
   [ "$(<"${CONF}")" = 'mozilla/Example.crt' ]
+
+  # update-ca-trust extract rebuilds everything, so a replacement needs nothing more.
+  : >"${ROOT_LOG}"
+  certificate::_is-installed() { return 0; }
+  run certificate::install-ca "${CERTIFICATE}"
+  [ "$status" -eq 0 ]
+  [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-trust extract' ]
 }
 
 @test "CA installation on macOS trusts the certificate in the System keychain" {
