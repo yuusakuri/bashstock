@@ -115,3 +115,29 @@ run_install() {
   [ "${status}" -eq 0 ]
   [ "${output}" = 'retained|INSTALLED' ]
 }
+
+@test "a new Bash login profile loads the settings that BashStock writes to .bashrc" {
+  prepare_install
+  run run_install
+  [ "${status}" -eq 0 ]
+  run env HOME="${INSTALL_HOME}" bash -c 'source "$1" && env.set-variable SAVED_IN_BASHRC saved' \
+    _ "${INSTALL_HOME}/data/bashstock/bashstock.sh"
+  [ "${status}" -eq 0 ]
+  run env HOME="${INSTALL_HOME}" bash -lc 'printf "%s|" "${SAVED_IN_BASHRC-unset}"; string.upper login'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'saved|LOGIN' ]
+  run run_install
+  [ "$(grep -c '^source ' "${INSTALL_HOME}/.bash_profile")" -eq 2 ]
+}
+
+@test "a new Bash login profile does not load .bashrc twice when .profile already loads it" {
+  prepare_install
+  printf 'printf "bashrc|"\n' >"${INSTALL_HOME}/.bashrc"
+  printf '[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"\n' >"${INSTALL_HOME}/.profile"
+  run run_install
+  [ "${status}" -eq 0 ]
+  ! grep -Fq '.bashrc' "${INSTALL_HOME}/.bash_profile" || false
+  run env HOME="${INSTALL_HOME}" bash -lc 'string.upper login'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'bashrc|LOGIN' ]
+}

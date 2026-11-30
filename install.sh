@@ -61,9 +61,15 @@ ZSH
   elif [[ -f "${HOME}/.bash_login" ]]; then
     login_file="${HOME}/.bash_login"
   else
+    # A new .bash_profile hides .profile from Bash login shells, so it loads
+    # .profile, and .bashrc unless .profile already does, to keep the settings
+    # that BashStock and the user write there.
     login_file="${HOME}/.bash_profile"
     if [[ -f "${HOME}/.profile" ]]; then
       register "${login_file}" "${HOME}/.profile"
+    fi
+    if [[ ! -f "${HOME}/.profile" ]] || ! grep -Fqs -- '.bashrc' "${HOME}/.profile"; then
+      register "${login_file}" "${HOME}/.bashrc"
     fi
   fi
   register "${login_file}" "${directory}/bashstock.sh"
