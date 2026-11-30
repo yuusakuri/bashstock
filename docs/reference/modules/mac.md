@@ -15,6 +15,11 @@ Settings are written with defaults and take effect after the related process res
 * [mac::software-update::disable-automatic-install](#macsoftware-updatedisable-automatic-install)
 * [mac::keyboard::use-function-keys](#mackeyboarduse-function-keys)
 * [mac::keyboard::set-repeat](#mackeyboardset-repeat)
+* [mac::pointer::set-tracking-speed](#macpointerset-tracking-speed)
+* [mac::pointer::set-scrolling-speed](#macpointerset-scrolling-speed)
+* [mac::pointer::set-double-click-speed](#macpointerset-double-click-speed)
+* [mac::pointer::set-acceleration](#macpointerset-acceleration)
+* [mac::pointer::set-momentum-scrolling](#macpointerset-momentum-scrolling)
 * [mac::trackpad::disable-smart-zoom](#mactrackpaddisable-smart-zoom)
 * [mac::trackpad::enable-tap-to-click](#mactrackpadenable-tap-to-click)
 * [mac::trackpad::disable-tap-to-click](#mactrackpaddisable-tap-to-click)
@@ -174,6 +179,129 @@ mac::keyboard::set-repeat 15 2
 
 * **0**: The settings were written.
 * **64**: A value is not a non-negative integer.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::pointer::set-tracking-speed
+
+Set the pointer tracking speed of the mouse and the trackpad.
+
+Both devices get the same value. Without an argument, the macOS default value is written.
+
+#### Example
+
+```bash
+mac::pointer::set-tracking-speed
+mac::pointer::set-tracking-speed 1.5
+```
+
+#### Arguments
+
+* **$1** (number): Optional tracking scale. Defaults to 1.
+
+#### Exit codes
+
+* **0**: The settings were written.
+* **64**: The argument count is invalid or the value is not a non-negative decimal.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::pointer::set-scrolling-speed
+
+Set the scrolling speed.
+
+This is the scrolling speed of the mouse wheel, com.apple.scrollwheel.scaling.
+Without an argument, the macOS default value is written.
+
+#### Example
+
+```bash
+mac::pointer::set-scrolling-speed
+mac::pointer::set-scrolling-speed 0.5
+```
+
+#### Arguments
+
+* **$1** (number): Optional scrolling scale. Defaults to 0.3125.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not a non-negative decimal.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::pointer::set-double-click-speed
+
+Set the double-click speed of the mouse and the trackpad.
+
+macOS uses one threshold for both devices. Without an argument, the macOS default value is written.
+
+#### Example
+
+```bash
+mac::pointer::set-double-click-speed
+mac::pointer::set-double-click-speed 1.5
+```
+
+#### Arguments
+
+* **$1** (number): Optional double-click threshold in seconds. Defaults to 0.5.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not a non-negative decimal.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::pointer::set-acceleration
+
+Enable or disable pointer acceleration.
+
+System Settings offers this switch only for the mouse.
+Without an argument, the macOS default value is written.
+
+#### Example
+
+```bash
+mac::pointer::set-acceleration
+mac::pointer::set-acceleration false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac::pointer::set-momentum-scrolling
+
+Enable or disable momentum scrolling for the mouse and the trackpad.
+
+Built-in, USB, and Bluetooth devices get the same value.
+Without an argument, the macOS default value is written.
+
+#### Example
+
+```bash
+mac::pointer::set-momentum-scrolling
+mac::pointer::set-momentum-scrolling false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The settings were written.
+* **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
 * other The status of defaults.
 

@@ -677,6 +677,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::software-update::disable-automatic-install`](modules/mac.md#macsoftware-updatedisable-automatic-install) | Keep macOS updates downloading but stop their automatic installation. |
 | [`mac::keyboard::use-function-keys`](modules/mac.md#mackeyboarduse-function-keys) | Make F1 to F12 act as function keys without the fn key. |
 | [`mac::keyboard::set-repeat`](modules/mac.md#mackeyboardset-repeat) | Set the delay before key repeat starts and the repeat interval. |
+| [`mac::pointer::set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad. |
+| [`mac::pointer::set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed. |
+| [`mac::pointer::set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
+| [`mac::pointer::set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration. |
+| [`mac::pointer::set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad. |
 | [`mac::trackpad::disable-smart-zoom`](modules/mac.md#mactrackpaddisable-smart-zoom) | Turn off smart zoom, the two-finger double tap, on built-in and external trackpads. |
 | [`mac::trackpad::enable-tap-to-click`](modules/mac.md#mactrackpadenable-tap-to-click) | Let a tap on built-in and external trackpads act as a click. |
 | [`mac::trackpad::disable-tap-to-click`](modules/mac.md#mactrackpaddisable-tap-to-click) | Make built-in and external trackpads click only when pressed, not when tapped. |

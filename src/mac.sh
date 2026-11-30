@@ -128,6 +128,129 @@ mac::keyboard::set-repeat() {
   defaults write NSGlobalDomain KeyRepeat -int "${repeat}"
 }
 
+# @description Require a non-negative decimal speed or threshold.
+# @internal
+mac::pointer::_require-non-negative-decimal() {
+  [[ "$#" -eq 1 ]] || return 64
+  ( [[ "$1" =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ ]] )
+}
+
+# @description Require true or false.
+# @internal
+mac::pointer::_require-boolean() {
+  [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]]
+}
+
+# @description Set the pointer tracking speed of the mouse and the trackpad.
+#
+# Both devices get the same value. Without an argument, the macOS default value is written.
+#
+# @arg $1 number Optional tracking scale. Defaults to 1.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::pointer::set-tracking-speed
+#   mac::pointer::set-tracking-speed 1.5
+mac::pointer::set-tracking-speed() {
+  [[ "$#" -le 1 ]] || return 64
+  local speed="${1:-1}"
+  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
+  package::_require-platform darwin || return "$?"
+  defaults write NSGlobalDomain com.apple.mouse.scaling -float "${speed}" || return "$?"
+  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${speed}"
+}
+
+# @description Set the scrolling speed.
+#
+# This is the scrolling speed of the mouse wheel, com.apple.scrollwheel.scaling.
+# Without an argument, the macOS default value is written.
+#
+# @arg $1 number Optional scrolling scale. Defaults to 0.3125.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::pointer::set-scrolling-speed
+#   mac::pointer::set-scrolling-speed 0.5
+mac::pointer::set-scrolling-speed() {
+  [[ "$#" -le 1 ]] || return 64
+  local speed="${1:-0.3125}"
+  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
+  package::_require-platform darwin || return "$?"
+  defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}"
+}
+
+# @description Set the double-click speed of the mouse and the trackpad.
+#
+# macOS uses one threshold for both devices. Without an argument, the macOS default value is written.
+#
+# @arg $1 number Optional double-click threshold in seconds. Defaults to 0.5.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::pointer::set-double-click-speed
+#   mac::pointer::set-double-click-speed 1.5
+mac::pointer::set-double-click-speed() {
+  [[ "$#" -le 1 ]] || return 64
+  local speed="${1:-0.5}"
+  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
+  package::_require-platform darwin || return "$?"
+  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}"
+}
+
+# @description Enable or disable pointer acceleration.
+#
+# System Settings offers this switch only for the mouse.
+# Without an argument, the macOS default value is written.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::pointer::set-acceleration
+#   mac::pointer::set-acceleration false
+mac::pointer::set-acceleration() {
+  [[ "$#" -le 1 ]] || return 64
+  local enabled="${1:-true}" linear='true'
+  mac::pointer::_require-boolean "${enabled}" || return 64
+  [[ "${enabled}" == false ]] || linear='false'
+  package::_require-platform darwin || return "$?"
+  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}"
+}
+
+# @description Enable or disable momentum scrolling for the mouse and the trackpad.
+#
+# Built-in, USB, and Bluetooth devices get the same value.
+# Without an argument, the macOS default value is written.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::pointer::set-momentum-scrolling
+#   mac::pointer::set-momentum-scrolling false
+mac::pointer::set-momentum-scrolling() {
+  [[ "$#" -le 1 ]] || return 64
+  local enabled="${1:-true}"
+  mac::pointer::_require-boolean "${enabled}" || return 64
+  package::_require-platform darwin || return "$?"
+  defaults write com.apple.driver.AppleBluetoothMultitouch.mouse \
+    MouseMomentumScroll -bool "${enabled}" || return "$?"
+  defaults write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool "${enabled}" || return "$?"
+  defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad \
+    TrackpadMomentumScroll -bool "${enabled}" || return "$?"
+  defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}"
+}
+
 # @description Turn off smart zoom, the two-finger double tap, on built-in and external trackpads.
 #
 # @noargs
