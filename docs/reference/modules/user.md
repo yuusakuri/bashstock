@@ -13,7 +13,6 @@ Account creation runs through administrator execution and works on macOS, Ubuntu
 * [user.is-root](#useris-root)
 * [user.exists](#userexists)
 * [user.create-system-as-root](#usercreate-system-as-root)
-* [user.create-login-as-root](#usercreate-login-as-root)
 * [user.create-system](#usercreate-system)
 * [user.create-login](#usercreate-login)
 * [user.add-to-group](#useradd-to-group)
@@ -122,37 +121,6 @@ user.create-system-as-root _backup
 * **73**: The account already exists or cannot be created.
 * other The status of the root helper.
 
-### user.create-login-as-root
-
-Create a local login account in a separate root process.
-
-The new password is read from the controlling terminal; a failed password
-entry removes the new account again. Like the first account made when the
-system is set up, the account is an administrator that can use sudo: macOS
-adds it to admin, Ubuntu to sudo and the installer's other default groups,
-and Fedora to wheel. It takes the login shell of the user who ran sudo. On
-macOS it also gets a Secure Token when that user, an administrator with a
-Secure Token, enters their password.
-
-#### Example
-
-```bash
-user.create-login-as-root alice 'Alice Example'
-```
-
-#### Arguments
-
-* **$1** (string): Account name: a lowercase letter followed by lowercase letters, digits, - or _.
-* **$2** (string): Full name; it must not contain : or control characters.
-
-#### Exit codes
-
-* **0**: The account was created.
-* **64**: The name or full name is invalid.
-* **66**: No controlling terminal is available for the password.
-* **73**: The account already exists or cannot be created.
-* other The status of the root helper.
-
 ### user.create-system
 
 Create a non-login system account.
@@ -176,7 +144,7 @@ user.create-system _backup
 
 ### user.create-login
 
-Create a local login account.
+Create a local administrator account with a home directory and password.
 
 The new password is read from the controlling terminal; a failed password
 entry removes the new account again. Like the first account made when the
@@ -200,10 +168,14 @@ user.create-login alice 'Alice Example'
 #### Exit codes
 
 * **0**: The account was created.
-* **64**: The name or full name is invalid.
+* **64**: The argument count, name, or full name is invalid.
 * **66**: No controlling terminal is available for the password.
 * **73**: The account already exists or cannot be created.
 * other The status of the root helper.
+
+#### Output on stderr
+
+* Usage, validation errors, password entry guidance, and the creation result.
 
 ### user.add-to-group
 

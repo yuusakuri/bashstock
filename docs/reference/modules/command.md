@@ -63,8 +63,10 @@ command.require curl || return "$?"
 Run a command directly as root or through validated sudo access.
 
 The command runs as is when the process is already root. Otherwise sudo
-validates the credentials first; noninteractive shells never wait for sudo
-password input.
+validates the credentials first. When standard input is a terminal and a
+controlling terminal is available, sudo can ask for a password, including
+in a noninteractive Bash started from Zsh. Without terminal input, sudo
+never waits for a password.
 
 #### Example
 
@@ -82,10 +84,10 @@ command.run-as-root install -m 0644 ./rule /etc/udev/rules.d/90-device.rules
 * **0**: The command succeeded.
 * **64**: No command was given.
 * **69**: sudo is unavailable.
-* **77**: sudo refused the credentials or would need a password in a noninteractive shell.
+* **77**: sudo refused the credentials or would need a password without terminal input.
 * other The status of the command.
 
 #### Output on stderr
 
-* A message when sudo is missing.
+* A message when sudo is missing or authentication fails.
 

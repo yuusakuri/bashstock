@@ -2926,3 +2926,61 @@ use_fake_sudoers() {
   [ "${status}" -eq 0 ]
   grep -Fq 'thunderbird-1:140.0-1.fc44' "${ROOT_LOG}"
 }
+
+@test "macOS setups stop at denied sudo authentication before touching settings" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
+  run mac.setup
+  [ "${status}" -eq 77 ]
+  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+  [ ! -e "${HOME}" ]
+  : >"${STEP_LOG}"
+  run mac.setup-external
+  [ "${status}" -eq 77 ]
+  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+}
+
+@test "macOS setup stops at a Homebrew download or installer failure before running dependent steps" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  mkdir -p "${HOME}"
+  _command.run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    [[ "$1" != homebrew.install ]] || return 74
+  }
+  run mac.setup
+  [ "${status}" -eq 74 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = homebrew.install ]
+  ! grep -Eq '^(brew |git\.|mac\.)' "${STEP_LOG}"
+}
+
+@test "passwordless sudo preserves authentication failures instead of reporting a write failure" {
+  use_fake_sudoers
+  command.run-as-root() { return 77; }
+  run sudo.passwordless.enable alice
+  [ "${status}" -eq 77 ]
+  [ ! -d "${FAKE_ROOT}/etc/sudoers.d" ]
+}
+
+@test "TLS trust failures report CA installation without retrying or running a partial Homebrew installer" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  CURL_LOG="${BATS_TEST_TMPDIR}/curl.log"
+  brew() { :; }
+  # Hide the installed brew without changing the rest of PATH.
+  command() {
+    [[ "$*" != '-v brew' ]] || return 1
+    builtin command "$@"
+  }
+  curl() { printf '%s\n' "$*" >>"${CURL_LOG}"; return 60; }
+  sleep() { touch "${BATS_TEST_TMPDIR}/slept"; }
+  run homebrew.install
+  [ "${status}" -eq 74 ]
+  [[ "${output}" == *'Install your trusted CA with certificate.install-ca FILE'* ]]
+  [ "$(wc -l <"${CURL_LOG}" | tr -d ' ')" -eq 1 ]
+  [ ! -e "${BATS_TEST_TMPDIR}/slept" ]
+  [ ! -e "${HOME}" ]
+}

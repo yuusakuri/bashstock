@@ -55,7 +55,7 @@ load test_helper
 
   run _bashstock.dispatch-root create-login-user developer 'Bad:Name'
   [ "${status}" -eq 64 ]
-  [ "${output}" = '' ]
+  [[ "${output}" == *'The full name must be nonempty'* ]]
 
   run _bashstock.dispatch-root change-owner-recursively "${BATS_TEST_TMPDIR}/missing" developer
   [ "${status}" -eq 66 ]
@@ -127,10 +127,11 @@ load test_helper
   [[ "${EUID}" -ne 0 ]] || skip 'requires an unprivileged test process'
   sudo() { printf '<%s>' "$@" >>"${BATS_TEST_TMPDIR}/sudo-args"; }
 
-  command.run-as-root printf '%s' value
+  command.run-as-root printf '%s' value </dev/null
   [ "$(<"${BATS_TEST_TMPDIR}/sudo-args")" = '<-n><--><true><-n><--><printf><%s><value>' ]
 
   sudo() { return 1; }
-  run command.run-as-root printf '%s' value
+  run command.run-as-root printf '%s' value </dev/null
   [ "${status}" -eq 77 ]
+  [[ "${output}" == *'sudo authentication is required.'* ]]
 }

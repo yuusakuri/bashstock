@@ -716,7 +716,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.full-disk-access.open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac.full-disk-access.is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
 | [`mac.gatekeeper.disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
-| [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, continuing after failed steps. |
+| [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python. |
 | [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, continuing after failed steps. |
 | [`mac.default-app.set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |
 | [`mac.default-app.get`](modules/mac.md#macdefault-appget) | Write the bundle identifier of the default application for a file type on macOS. |
@@ -1020,9 +1020,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`user.is-root`](modules/user.md#useris-root) | Test whether the effective user is root. |
 | [`user.exists`](modules/user.md#userexists) | Test whether a local user account exists. |
 | [`user.create-system-as-root`](modules/user.md#usercreate-system-as-root) | Create a non-login system account in a separate root process. |
-| [`user.create-login-as-root`](modules/user.md#usercreate-login-as-root) | Create a local login account in a separate root process. |
 | [`user.create-system`](modules/user.md#usercreate-system) | Create a non-login system account. |
-| [`user.create-login`](modules/user.md#usercreate-login) | Create a local login account. |
+| [`user.create-login`](modules/user.md#usercreate-login) | Create a local administrator account with a home directory and password. |
 | [`user.add-to-group`](modules/user.md#useradd-to-group) | Add a user to a supplementary group through administrator execution. |
 | [`user.directory.create-english-links`](modules/user.md#userdirectorycreate-english-links) | Link the English XDG user directory names to the directories of the current locale. |
 

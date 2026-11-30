@@ -67,7 +67,8 @@ _sudo.passwordless.file() {
 # @stderr A message when the user does not exist or sudo does not apply the rule.
 # @exitcode 0 The user can run sudo without a password.
 # @exitcode 64 More than one argument was given or the user does not exist.
-# @exitcode 69 sudo still asks for a password; the file was removed.
+# @exitcode 69 sudo is unavailable, or still asks for a password and the file was removed.
+# @exitcode 77 sudo authentication failed.
 # @exitcode 74 The rule could not be written, checked, or installed.
 # @exitcode other The status of the user lookup.
 # @example
@@ -81,6 +82,7 @@ sudo.passwordless.enable() {
     return 64
   fi
   file="$(_sudo.passwordless.file "${user}")"
+  command.run-as-root true || return "$?"
   directory="$(mktemp -d "${TMPDIR:-/tmp}/bashstock-sudoers.XXXXXX")" || return 74
   printf '%s ALL=(ALL) NOPASSWD: ALL\n' "${user}" >"${directory}/rule" || status=74
   if [[ "${status}" -eq 0 ]] && ! command.run-as-root visudo -c -q -f "${directory}/rule"; then

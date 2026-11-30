@@ -72,6 +72,6 @@ for line in sys.stdin:
   declare -F file.replace-all-text-in-files-as-root >/dev/null
   ! declare -F file.replace-all-text-or-append >/dev/null
   declare -F user.create-system-as-root >/dev/null
-  declare -F user.create-login-as-root >/dev/null
+  ! declare -F user.create-login-as-root >/dev/null
   declare -F path.change-owner-recursively-as-root >/dev/null
 }

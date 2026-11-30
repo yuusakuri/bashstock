@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
 load test_helper
+bats_require_minimum_version 1.5.0
 
 @test "command existence handles commands functions and unknown names" {
   sample.command() {
@@ -79,9 +80,9 @@ load test_helper
 @test "user creation functions validate account types before escalation" {
   run user.create-system-as-root service
   [ "${status}" -eq 64 ]
-  run user.create-login-as-root _service 'Service Account'
+  run user.create-login _service 'Service Account'
   [ "${status}" -eq 64 ]
-  run user.create-login-as-root user 'Bad:Name'
+  run user.create-login user 'Bad:Name'
   [ "${status}" -eq 64 ]
 }
 
@@ -100,7 +101,7 @@ load test_helper
   [ "${status}" -eq 0 ]
   [[ "${output}" == *$'create-system-user\n_service' ]]
 
-  run user.create-login-as-root developer 'Developer Name'
+  run --separate-stderr user.create-login developer 'Developer Name'
   [ "${status}" -eq 0 ]
   [[ "${output}" == *$'create-login-user\ndeveloper\nDeveloper Name' ]]
 }
@@ -109,4 +110,49 @@ load test_helper
   run path.change-owner-recursively-as-root \
     "${BATS_TEST_TMPDIR}/missing" "$(id -un)"
   [ "${status}" -eq 66 ]
+}
+
+@test "login creation explains missing arguments invalid names and existing accounts before escalation" {
+  _bashstock.run-as-root() { touch "${BATS_TEST_TMPDIR}/escalated"; }
+  run user.create-login
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *"Usage: user.create-login NAME FULL_NAME"* ]]
+  run user.create-login alice
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *"Usage: user.create-login NAME FULL_NAME"* ]]
+  run user.create-login alice 'Alice Example' extra
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *"Usage: user.create-login NAME FULL_NAME"* ]]
+  run user.create-login Alice 'Alice Example'
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *'The login name must start with a lowercase letter'* ]]
+  run user.create-login alice 'Bad:Name'
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *'The full name must be nonempty'* ]]
+  user.exists() { return 0; }
+  run user.create-login alice 'Alice Example'
+  [ "${status}" -eq 73 ]
+  [[ "${output}" == *'The account already exists: alice'* ]]
+  [ ! -e "${BATS_TEST_TMPDIR}/escalated" ]
+}
+
+@test "login creation reports missing terminals success and root helper failures" {
+  user.exists() { return 1; }
+  terminal.is-available() { return 1; }
+  _bashstock.run-as-root() { touch "${BATS_TEST_TMPDIR}/escalated"; }
+  run user.create-login alice 'Alice Example'
+  [ "${status}" -eq 66 ]
+  [[ "${output}" == *'A controlling terminal is required'* ]]
+  [ ! -e "${BATS_TEST_TMPDIR}/escalated" ]
+
+  terminal.is-available() { return 0; }
+  run user.create-login alice 'Alice Example'
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *'Created administrator account: alice'* ]]
+
+  _bashstock.run-as-root() { return 77; }
+  run user.create-login alice 'Alice Example'
+  [ "${status}" -eq 77 ]
+  [[ "${output}" == *'Account creation failed with status 77: alice'* ]]
+  [[ "${output}" != *'Created administrator account:'* ]]
 }

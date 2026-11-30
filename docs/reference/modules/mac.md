@@ -985,7 +985,7 @@ _Function has no arguments._
 
 ### mac.setup
 
-Apply the macOS settings and install Homebrew and Python, continuing after failed steps.
+Apply the macOS settings and install Homebrew and Python.
 
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup registers ~/.env and writes the shell startup
@@ -997,7 +997,8 @@ attributes below /Applications are then removed, and Gatekeeper is disabled.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
 external mouse. It returns the status of the first failed step after every
-step has run.
+step has run, except that a failure to enable passwordless sudo or install
+Homebrew stops the setup before dependent steps run.
 
 #### Example
 
@@ -1030,7 +1031,8 @@ Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 each as its own step. The quarantine attributes of the applications are
 removed again, the VS Code Extensions view opens, and VS Code
 and IINA become the default applications. It returns the status of the
-first failed step after every step has run.
+first failed step after every step has run. A failure to enable passwordless
+sudo stops the setup before any application or setting is touched.
 
 #### Example
 

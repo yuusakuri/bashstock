@@ -51,6 +51,7 @@ _platform.login-user-options() {
 #
 # The account is an administrator, as the first account made in Setup
 # Assistant is, with the options from _platform.login-user-options.
+# Account existence and administrator membership are checked after creation.
 # sysadminctl asks for the new password and, for a Secure Token, the invoking
 # user's password. An account left without a Secure Token is reported.
 # @internal
@@ -70,7 +71,8 @@ _platform.create-login-user() {
   done <<<"${output}"
 
   if sysadminctl -addUser "$1" -fullName "$2" -home "/Users/$1" \
-    "${options[@]}" -password - </dev/tty >/dev/tty 2>/dev/tty; then
+    "${options[@]}" -password - </dev/tty >/dev/tty 2>/dev/tty &&
+    user.exists "$1" && dseditgroup -o checkmember -m "$1" admin >/dev/null 2>&1; then
     # sysadminctl can exit 0 without granting the token, so the status is read back.
     token_status="$(sysadminctl -secureTokenStatus "$1" 2>&1)" || token_status=''
     [[ "${token_status}" == *'ENABLED'* ]] ||
