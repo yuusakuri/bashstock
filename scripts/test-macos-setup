@@ -55,26 +55,30 @@ failed_steps() {
   sed -n 's/^.*Setup step failed with status [0-9]*: \(.*\)$/\1/p' "$1"
 }
 
-# @description Run mac.setup or mac.setup-external, keep its error output, and check its failed steps.
-#
-# Runners without Hypervisor.framework cannot start the Colima VM, so Colima
-# and the Docker CLI that waits for a running engine are the only steps of
-# mac.setup-external that may fail there; every step of mac.setup must
-# succeed. The returned status must be the first failed step's status.
+# @description Run mac.setup or mac.setup-external, keep its error output, and check that every step succeeded.
 run_setup() {
-  local setup="$1" log="$2" status=0 first='' unexpected=''
+  local setup="$1" log="$2" status=0
   "${setup}" 2> >(tee "${log}" >&2) || status="$?"
   sleep 1
   printf '== %s returned %s; failed steps:\n' "${setup}" "${status}"
   failed_steps "${log}"
-  first="$(sed -n 's/^.*Setup step failed with status \([0-9]*\): .*$/\1/p' "${log}" | head -n 1)"
-  unexpected="$(failed_steps "${log}" | grep -vx -e 'colima.install' -e 'docker.install' || true)"
-  if [[ "${setup}" == mac.setup || "$(sysctl -n kern.hv_support 2>/dev/null)" == 1 ]]; then
-    unexpected="$(failed_steps "${log}")"
-  fi
-  check test -z "${unexpected}"
-  check test "${status}" -eq "${first:-0}"
+  check test "${status}" -eq 0
+  check test -z "$(failed_steps "${log}")"
 }
+
+# Runners without Hypervisor.framework cannot start the Colima VM, and the
+# Docker CLI waits for a running engine. The setups stop at the first failed
+# step, so on such runners Colima and the Docker CLI are only installed, and
+# the rest of mac.setup-external still runs.
+if [[ "$(sysctl -n kern.hv_support 2>/dev/null)" != 1 ]]; then
+  # @description Install Colima and the Docker CLI without starting the VM.
+  colima.install() {
+    brew install colima docker || return "$?"
+    printf 'Colima is installed but not started: Hypervisor.framework is unavailable.\n' >&2
+  }
+  # @description Skip the Docker check, which needs a running engine.
+  docker.install() { printf 'Skipped docker.install: no Docker engine can run here.\n' >&2; }
+fi
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
 # /bin/bash -i otherwise warns on stderr that the default shell is now zsh.

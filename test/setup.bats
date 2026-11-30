@@ -1706,24 +1706,20 @@ gsettings_value() {
   [ "${status}" -eq 69 ]
 }
 
-@test "macOS setup runs every settings step in order and returns the first failed status" {
+@test "macOS setup runs every settings step in order and stops at the first failure" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   mkdir -p "${HOME}"
   _command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    case "$1" in
-      mac.keyboard.set-repeat) return 75 ;;
-      mac.gatekeeper.disable) return 69 ;;
-    esac
+    [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
   run --separate-stderr mac.setup
-  [ "${status}" -eq 75 ]
+  [ "${status}" -eq 0 ]
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
-  # Every step runs once, in this order, even after a failed one. Git follows
-  # Homebrew, which brings the Command Line Tools, and natural scrolling is
-  # only suggested at the end.
+  # Every step runs once, in this order. Git follows Homebrew, which brings
+  # the Command Line Tools, and natural scrolling is only suggested at the end.
   [ "$(<"${STEP_LOG}")" = "sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
@@ -1767,6 +1763,15 @@ mac.gatekeeper.disable" ]
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.' ]
 
+  # A failed step stops the setup, and the closing hints are not shown.
+  : >"${STEP_LOG}"
+  FAILED_STEP=mac.keyboard.set-repeat
+  run --separate-stderr mac.setup
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = mac.keyboard.set-repeat ]
+  ! grep -Fq mac.dock.set-autohide-instant "${STEP_LOG}" || false
+  [[ "${stderr}" != *'natural-scrolling'* ]]
+
   run mac.setup now
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
@@ -1774,18 +1779,15 @@ mac.gatekeeper.disable" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "macOS external setup installs each tool as its own step and returns the first failed status" {
+@test "macOS external setup installs each tool as its own step and stops at the first failure" {
   use_platform darwin
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   _command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    case "$1" in
-      colima.install) return 75 ;;
-      docker.install) return 69 ;;
-    esac
+    [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
   run --separate-stderr mac.setup-external
-  [ "${status}" -eq 75 ]
+  [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
   [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
@@ -1837,6 +1839,12 @@ mac.quarantine.remove-applications
 vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app' ]
+
+  : >"${STEP_LOG}"
+  FAILED_STEP=colima.install
+  run --separate-stderr mac.setup-external
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = colima.install ]
 
   run mac.setup-external now
   [ "${status}" -eq 64 ]

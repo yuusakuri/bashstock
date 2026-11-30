@@ -956,7 +956,7 @@ mac.gatekeeper.disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
-# @description Apply the macOS settings and install Homebrew and Python.
+# @description Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 #
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup registers ~/.env and writes the shell startup
@@ -967,12 +967,12 @@ mac.gatekeeper.disable() {
 # attributes below /Applications are then removed, and Gatekeeper is disabled.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
-# external mouse. It returns the status of the first failed step after every
-# step has run, except that a failure to enable passwordless sudo or install
-# Homebrew stops the setup before dependent steps run.
+# external mouse. The setup stops at the first failed step; after fixing the
+# cause, run it again, and the steps that already succeeded are repeated
+# without duplicating settings.
 #
 # @noargs
-# @stderr Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
+# @stderr The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -982,56 +982,52 @@ mac.gatekeeper.disable() {
 mac.setup() {
   [[ "$#" -eq 0 ]] || return 64
   _package.require-platform darwin || return "$?"
-  # Each failed step replaces status only while it is still 0.
-  local status=0
-
   _command.run-step sudo.passwordless.enable || return "$?"
-  file.ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
-  _command.run-step env.dotenv.register "${HOME}/.env" || status="${status/#0/$?}"
-  _command.run-step shell.zsh.enable-interactive-comments || status="${status/#0/$?}"
-  mkdir -p -- "${HOME}/.local/bin" || status="${status/#0/$?}"
-  _command.run-step env.add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
-  _command.run-step shell.completion.enable-ignore-case || status="${status/#0/$?}"
-  _command.run-step homebrew.cask.disable-quarantine || status="${status/#0/$?}"
-  _command.run-step homebrew.install || return "${status/#0/$?}"
-  _command.run-step brew update || status="${status/#0/$?}"
-  _command.run-step brew upgrade || status="${status/#0/$?}"
-  _command.run-step brew install python || status="${status/#0/$?}"
+  file.ensure-exists "${HOME}/.env" 0600 || return "$?"
+  _command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
+  _command.run-step shell.zsh.enable-interactive-comments || return "$?"
+  mkdir -p -- "${HOME}/.local/bin" || return "$?"
+  _command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
+  _command.run-step shell.completion.enable-ignore-case || return "$?"
+  _command.run-step homebrew.cask.disable-quarantine || return "$?"
+  _command.run-step homebrew.install || return "$?"
+  _command.run-step brew update || return "$?"
+  _command.run-step brew upgrade || return "$?"
+  _command.run-step brew install python || return "$?"
   # Git needs the Command Line Tools, which the Homebrew installer provides.
-  _command.run-step git.config.setup || status="${status/#0/$?}"
-  _command.run-step git.config.use-osx-keychain || status="${status/#0/$?}"
-  _command.run-step mac.wake-on-lan.enable || status="${status/#0/$?}"
-  _command.run-step mac.keyboard.use-function-keys || status="${status/#0/$?}"
-  _command.run-step mac.keyboard.disable-option-t || status="${status/#0/$?}"
-  _command.run-step mac.keyboard.set-repeat || status="${status/#0/$?}"
-  _command.run-step mac.dock.set-autohide-instant || status="${status/#0/$?}"
-  _command.run-step mac.trackpad.disable-smart-zoom || status="${status/#0/$?}"
-  _command.run-step mac.trackpad.enable-tap-to-click || status="${status/#0/$?}"
-  _command.run-step mac.display.set-mode || status="${status/#0/$?}"
-  _command.run-step mac.dock.hide-recent-applications || status="${status/#0/$?}"
-  _command.run-step mac.dock.set-minimize-effect || status="${status/#0/$?}"
-  _command.run-step mac.dock.set-position || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-show-hidden-files || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-show-extensions || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-show-path-in-title || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-show-path-bar || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-show-status-bar || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-folders-first || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-search-scope || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-view-style || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-network-ds-store || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-usb-ds-store || status="${status/#0/$?}"
-  _command.run-step mac.finder.set-extension-change-warning || status="${status/#0/$?}"
-  _command.run-step mac.applications.remove-bundled || status="${status/#0/$?}"
-  _command.run-step mac.quarantine.remove-applications || status="${status/#0/$?}"
-  _command.run-step mac.full-disk-access.show-hint || status="${status/#0/$?}"
-  _command.run-step mac.gatekeeper.disable || status="${status/#0/$?}"
+  _command.run-step git.config.setup || return "$?"
+  _command.run-step git.config.use-osx-keychain || return "$?"
+  _command.run-step mac.wake-on-lan.enable || return "$?"
+  _command.run-step mac.keyboard.use-function-keys || return "$?"
+  _command.run-step mac.keyboard.disable-option-t || return "$?"
+  _command.run-step mac.keyboard.set-repeat || return "$?"
+  _command.run-step mac.dock.set-autohide-instant || return "$?"
+  _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
+  _command.run-step mac.trackpad.enable-tap-to-click || return "$?"
+  _command.run-step mac.display.set-mode || return "$?"
+  _command.run-step mac.dock.hide-recent-applications || return "$?"
+  _command.run-step mac.dock.set-minimize-effect || return "$?"
+  _command.run-step mac.dock.set-position || return "$?"
+  _command.run-step mac.finder.set-show-hidden-files || return "$?"
+  _command.run-step mac.finder.set-show-extensions || return "$?"
+  _command.run-step mac.finder.set-show-path-in-title || return "$?"
+  _command.run-step mac.finder.set-show-path-bar || return "$?"
+  _command.run-step mac.finder.set-show-status-bar || return "$?"
+  _command.run-step mac.finder.set-folders-first || return "$?"
+  _command.run-step mac.finder.set-search-scope || return "$?"
+  _command.run-step mac.finder.set-view-style || return "$?"
+  _command.run-step mac.finder.set-network-ds-store || return "$?"
+  _command.run-step mac.finder.set-usb-ds-store || return "$?"
+  _command.run-step mac.finder.set-extension-change-warning || return "$?"
+  _command.run-step mac.applications.remove-bundled || return "$?"
+  _command.run-step mac.quarantine.remove-applications || return "$?"
+  _command.run-step mac.full-disk-access.show-hint || return "$?"
+  _command.run-step mac.gatekeeper.disable || return "$?"
   _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
-  return "${status}"
 }
 
-# @description Install Xcode and the external applications and tools on macOS, continuing after failed steps.
+# @description Install Xcode and the external applications and tools on macOS, stopping at the first failure.
 #
 # Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 # the current user and stays so after the setup, and the editor of Bash and
@@ -1040,12 +1036,11 @@ mac.setup() {
 # Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 # each as its own step. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code
-# and IINA become the default applications. It returns the status of the
-# first failed step after every step has run. A failure to enable passwordless
-# sudo stops the setup before any application or setting is touched.
+# and IINA become the default applications. The setup stops at the first
+# failed step; after fixing the cause, run it again.
 #
 # @noargs
-# @stderr Failed steps and what to do in the App Store.
+# @stderr The failed step and what to do in the App Store.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1055,62 +1050,58 @@ mac.setup() {
 mac.setup-external() {
   [[ "$#" -eq 0 ]] || return 64
   _package.require-platform darwin || return "$?"
-  # Each failed step replaces status only while it is still 0.
-  local status=0
-
   _command.run-step sudo.passwordless.enable || return "$?"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
-  _command.run-step shell.editor.set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
-  _command.run-step xcode.install || status="${status/#0/$?}"
-  _command.run-step brew install sqlite || status="${status/#0/$?}"
-  _command.run-step brew install postgresql || status="${status/#0/$?}"
-  _command.run-step brew install rustup || status="${status/#0/$?}"
-  _command.run-step brew install ffmpeg || status="${status/#0/$?}"
-  _command.run-step brew install pnpm || status="${status/#0/$?}"
-  _command.run-step brew install tree || status="${status/#0/$?}"
-  _command.run-step brew install ripgrep || status="${status/#0/$?}"
-  _command.run-step brew install fd || status="${status/#0/$?}"
-  _command.run-step brew install gh || status="${status/#0/$?}"
-  _command.run-step brew install shellcheck || status="${status/#0/$?}"
-  _command.run-step brew install shfmt || status="${status/#0/$?}"
-  _command.run-step brew install font-udev-gothic || status="${status/#0/$?}"
-  _command.run-step pipx.install || status="${status/#0/$?}"
-  _command.run-step node.install || status="${status/#0/$?}"
-  _command.run-step jdk.install || status="${status/#0/$?}"
-  _command.run-step ruby.install || status="${status/#0/$?}"
-  _command.run-step colima.install || status="${status/#0/$?}"
-  _command.run-step docker.install || status="${status/#0/$?}"
-  _command.run-step rancher-desktop.install || status="${status/#0/$?}"
-  _command.run-step brew install --cask google-chrome || status="${status/#0/$?}"
-  _command.run-step brew install --cask brave-browser || status="${status/#0/$?}"
-  _command.run-step brew install --cask obs || status="${status/#0/$?}"
-  _command.run-step brew install --cask zoom || status="${status/#0/$?}"
-  _command.run-step brew install --cask webex || status="${status/#0/$?}"
-  _command.run-step vscode.install || status="${status/#0/$?}"
-  _command.run-step brew install --cask android-studio || status="${status/#0/$?}"
-  _command.run-step brew install --cask thunderbird || status="${status/#0/$?}"
-  _command.run-step brew install --cask discord || status="${status/#0/$?}"
-  _command.run-step brew install --cask google-drive || status="${status/#0/$?}"
-  _command.run-step brew install --cask dropbox || status="${status/#0/$?}"
-  _command.run-step brew install --cask megasync || status="${status/#0/$?}"
-  _command.run-step brew install --cask onedrive || status="${status/#0/$?}"
-  _command.run-step brew install --cask gimp || status="${status/#0/$?}"
-  _command.run-step brew install --cask adobe-acrobat-reader || status="${status/#0/$?}"
-  _command.run-step brew install --cask iina || status="${status/#0/$?}"
-  _command.run-step brew install --cask karabiner-elements || status="${status/#0/$?}"
-  _command.run-step brew install --cask marta || status="${status/#0/$?}"
-  _command.run-step brew install --cask antigravity || status="${status/#0/$?}"
-  _command.run-step brew install --cask antigravity-ide || status="${status/#0/$?}"
-  _command.run-step opencode.install || status="${status/#0/$?}"
-  _command.run-step qmk.toolbox.install || status="${status/#0/$?}"
-  _command.run-step qmk.cli.install || status="${status/#0/$?}"
-  _command.run-step supabase.install || status="${status/#0/$?}"
+  _command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
+  _command.run-step xcode.install || return "$?"
+  _command.run-step brew install sqlite || return "$?"
+  _command.run-step brew install postgresql || return "$?"
+  _command.run-step brew install rustup || return "$?"
+  _command.run-step brew install ffmpeg || return "$?"
+  _command.run-step brew install pnpm || return "$?"
+  _command.run-step brew install tree || return "$?"
+  _command.run-step brew install ripgrep || return "$?"
+  _command.run-step brew install fd || return "$?"
+  _command.run-step brew install gh || return "$?"
+  _command.run-step brew install shellcheck || return "$?"
+  _command.run-step brew install shfmt || return "$?"
+  _command.run-step brew install font-udev-gothic || return "$?"
+  _command.run-step pipx.install || return "$?"
+  _command.run-step node.install || return "$?"
+  _command.run-step jdk.install || return "$?"
+  _command.run-step ruby.install || return "$?"
+  _command.run-step colima.install || return "$?"
+  _command.run-step docker.install || return "$?"
+  _command.run-step rancher-desktop.install || return "$?"
+  _command.run-step brew install --cask google-chrome || return "$?"
+  _command.run-step brew install --cask brave-browser || return "$?"
+  _command.run-step brew install --cask obs || return "$?"
+  _command.run-step brew install --cask zoom || return "$?"
+  _command.run-step brew install --cask webex || return "$?"
+  _command.run-step vscode.install || return "$?"
+  _command.run-step brew install --cask android-studio || return "$?"
+  _command.run-step brew install --cask thunderbird || return "$?"
+  _command.run-step brew install --cask discord || return "$?"
+  _command.run-step brew install --cask google-drive || return "$?"
+  _command.run-step brew install --cask dropbox || return "$?"
+  _command.run-step brew install --cask megasync || return "$?"
+  _command.run-step brew install --cask onedrive || return "$?"
+  _command.run-step brew install --cask gimp || return "$?"
+  _command.run-step brew install --cask adobe-acrobat-reader || return "$?"
+  _command.run-step brew install --cask iina || return "$?"
+  _command.run-step brew install --cask karabiner-elements || return "$?"
+  _command.run-step brew install --cask marta || return "$?"
+  _command.run-step brew install --cask antigravity || return "$?"
+  _command.run-step brew install --cask antigravity-ide || return "$?"
+  _command.run-step opencode.install || return "$?"
+  _command.run-step qmk.toolbox.install || return "$?"
+  _command.run-step qmk.cli.install || return "$?"
+  _command.run-step supabase.install || return "$?"
   # The applications installed above can carry the quarantine attribute.
-  _command.run-step mac.quarantine.remove-applications || status="${status/#0/$?}"
-  _command.run-step vscode.show-extensions || status="${status/#0/$?}"
-  _command.run-step vscode.set-default-app || status="${status/#0/$?}"
-  _command.run-step iina.set-default-app || status="${status/#0/$?}"
-  return "${status}"
+  _command.run-step mac.quarantine.remove-applications || return "$?"
+  _command.run-step vscode.show-extensions || return "$?"
+  _command.run-step vscode.set-default-app || return "$?"
+  _command.run-step iina.set-default-app
 }
 
 # @description Run the Launch Services script that reads or sets default applications.

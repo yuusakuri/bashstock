@@ -985,7 +985,7 @@ _Function has no arguments._
 
 ### mac.setup
 
-Apply the macOS settings and install Homebrew and Python.
+Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup registers ~/.env and writes the shell startup
@@ -996,9 +996,9 @@ Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed, and Gatekeeper is disabled.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
-external mouse. It returns the status of the first failed step after every
-step has run, except that a failure to enable passwordless sudo or install
-Homebrew stops the setup before dependent steps run.
+external mouse. The setup stops at the first failed step; after fixing the
+cause, run it again, and the steps that already succeeded are repeated
+without duplicating settings.
 
 #### Example
 
@@ -1017,11 +1017,11 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
+* The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 
 ### mac.setup-external
 
-Install Xcode and the external applications and tools on macOS, continuing after failed steps.
+Install Xcode and the external applications and tools on macOS, stopping at the first failure.
 
 Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 the current user and stays so after the setup, and the editor of Bash and
@@ -1030,9 +1030,8 @@ missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 each as its own step. The quarantine attributes of the applications are
 removed again, the VS Code Extensions view opens, and VS Code
-and IINA become the default applications. It returns the status of the
-first failed step after every step has run. A failure to enable passwordless
-sudo stops the setup before any application or setting is touched.
+and IINA become the default applications. The setup stops at the first
+failed step; after fixing the cause, run it again.
 
 #### Example
 
@@ -1051,7 +1050,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* Failed steps and what to do in the App Store.
+* The failed step and what to do in the App Store.
 
 ### mac.default-app.set
 
