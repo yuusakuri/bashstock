@@ -676,14 +676,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::software-update::disable-automatic-install`](modules/mac.md#macsoftware-updatedisable-automatic-install) | Keep macOS updates downloading but stop their automatic installation. |
 | [`mac::keyboard::use-function-keys`](modules/mac.md#mackeyboarduse-function-keys) | Make F1 to F12 act as function keys without the fn key. |
 | [`mac::keyboard::set-repeat`](modules/mac.md#mackeyboardset-repeat) | Set the delay before key repeat starts and the repeat interval. |
-| [`mac::mouse::set-tracking-speed`](modules/mac.md#macmouseset-tracking-speed) | Set the mouse pointer tracking speed. |
-| [`mac::mouse::set-scrolling-speed`](modules/mac.md#macmouseset-scrolling-speed) | Set the mouse scrolling speed. |
-| [`mac::mouse::set-double-click-speed`](modules/mac.md#macmouseset-double-click-speed) | Set the mouse double-click speed. |
-| [`mac::mouse::set-natural-scrolling`](modules/mac.md#macmouseset-natural-scrolling) | Enable or disable natural mouse scrolling. |
-| [`mac::mouse::set-pointer-acceleration`](modules/mac.md#macmouseset-pointer-acceleration) | Enable or disable pointer acceleration for the mouse. |
-| [`mac::mouse::set-momentum-scrolling`](modules/mac.md#macmouseset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse. |
-| [`mac::trackpad::set-tracking-speed`](modules/mac.md#mactrackpadset-tracking-speed) | Set the trackpad pointer tracking speed. |
-| [`mac::trackpad::set-momentum-scrolling`](modules/mac.md#mactrackpadset-momentum-scrolling) | Enable or disable momentum scrolling for the trackpad. |
+| [`mac::pointer::set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad. |
+| [`mac::pointer::set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed. |
+| [`mac::pointer::set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
+| [`mac::pointer::set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration. |
+| [`mac::pointer::set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad. |
 | [`mac::trackpad::disable-smart-zoom`](modules/mac.md#mactrackpaddisable-smart-zoom) | Turn off smart zoom, the two-finger double tap, on built-in and external trackpads. |
 | [`mac::dock::set-autohide-instant`](modules/mac.md#macdockset-autohide-instant) | Show and hide the Dock immediately, without a delay or an animation. |
 | [`mac::dock::hide-recent-applications`](modules/mac.md#macdockhide-recent-applications) | Hide recently used applications in the Dock. |

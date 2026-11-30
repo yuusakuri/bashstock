@@ -97,6 +97,21 @@ check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadTwoFin
 check output_is 0 defaults read NSGlobalDomain com.apple.trackpad.twoFingerDoubleTapGesture
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
+printf '== pointer\n'
+# These settings are not part of mac::setup; the runner is disposable, so write them and read back.
+check mac::pointer::set-tracking-speed 1.5
+check mac::pointer::set-scrolling-speed 0.5
+check mac::pointer::set-double-click-speed 1.5
+check mac::pointer::set-acceleration false
+check mac::pointer::set-momentum-scrolling false
+check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.scaling
+check output_is 1.5 defaults read NSGlobalDomain com.apple.trackpad.scaling
+check output_is 0.5 defaults read NSGlobalDomain com.apple.scrollwheel.scaling
+check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.doubleClickThreshold
+check output_is 1 defaults read NSGlobalDomain com.apple.mouse.linear
+check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScroll
+check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
+
 printf '== key binding\n'
 bindings="${HOME}/Library/KeyBindings/DefaultKeyBinding.dict"
 check plutil -lint "${bindings}"

@@ -15,14 +15,11 @@ Settings are written with defaults and take effect after the related process res
 * [mac::software-update::disable-automatic-install](#macsoftware-updatedisable-automatic-install)
 * [mac::keyboard::use-function-keys](#mackeyboarduse-function-keys)
 * [mac::keyboard::set-repeat](#mackeyboardset-repeat)
-* [mac::mouse::set-tracking-speed](#macmouseset-tracking-speed)
-* [mac::mouse::set-scrolling-speed](#macmouseset-scrolling-speed)
-* [mac::mouse::set-double-click-speed](#macmouseset-double-click-speed)
-* [mac::mouse::set-natural-scrolling](#macmouseset-natural-scrolling)
-* [mac::mouse::set-pointer-acceleration](#macmouseset-pointer-acceleration)
-* [mac::mouse::set-momentum-scrolling](#macmouseset-momentum-scrolling)
-* [mac::trackpad::set-tracking-speed](#mactrackpadset-tracking-speed)
-* [mac::trackpad::set-momentum-scrolling](#mactrackpadset-momentum-scrolling)
+* [mac::pointer::set-tracking-speed](#macpointerset-tracking-speed)
+* [mac::pointer::set-scrolling-speed](#macpointerset-scrolling-speed)
+* [mac::pointer::set-double-click-speed](#macpointerset-double-click-speed)
+* [mac::pointer::set-acceleration](#macpointerset-acceleration)
+* [mac::pointer::set-momentum-scrolling](#macpointerset-momentum-scrolling)
 * [mac::trackpad::disable-smart-zoom](#mactrackpaddisable-smart-zoom)
 * [mac::dock::set-autohide-instant](#macdockset-autohide-instant)
 * [mac::dock::hide-recent-applications](#macdockhide-recent-applications)
@@ -183,17 +180,17 @@ mac::keyboard::set-repeat 15 2
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::mouse::set-tracking-speed
+### mac::pointer::set-tracking-speed
 
-Set the mouse pointer tracking speed.
+Set the pointer tracking speed of the mouse and the trackpad.
 
-The default value matches the current Mac's setting.
+Both devices get the same value. Without an argument, the macOS default value is written.
 
 #### Example
 
 ```bash
-mac::mouse::set-tracking-speed
-mac::mouse::set-tracking-speed 1.5
+mac::pointer::set-tracking-speed
+mac::pointer::set-tracking-speed 1.5
 ```
 
 #### Arguments
@@ -202,22 +199,23 @@ mac::mouse::set-tracking-speed 1.5
 
 #### Exit codes
 
-* **0**: The setting was written.
+* **0**: The settings were written.
 * **64**: The argument count is invalid or the value is not a non-negative decimal.
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::mouse::set-scrolling-speed
+### mac::pointer::set-scrolling-speed
 
-Set the mouse scrolling speed.
+Set the scrolling speed.
 
-The default value matches the current Mac's setting.
+This is the scrolling speed of the mouse wheel, com.apple.scrollwheel.scaling.
+Without an argument, the macOS default value is written.
 
 #### Example
 
 ```bash
-mac::mouse::set-scrolling-speed
-mac::mouse::set-scrolling-speed 0.5
+mac::pointer::set-scrolling-speed
+mac::pointer::set-scrolling-speed 0.5
 ```
 
 #### Arguments
@@ -231,22 +229,22 @@ mac::mouse::set-scrolling-speed 0.5
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::mouse::set-double-click-speed
+### mac::pointer::set-double-click-speed
 
-Set the mouse double-click speed.
+Set the double-click speed of the mouse and the trackpad.
 
-The default value matches the current Mac's setting.
+macOS uses one threshold for both devices. Without an argument, the macOS default value is written.
 
 #### Example
 
 ```bash
-mac::mouse::set-double-click-speed
-mac::mouse::set-double-click-speed 1.5
+mac::pointer::set-double-click-speed
+mac::pointer::set-double-click-speed 1.5
 ```
 
 #### Arguments
 
-* **$1** (number): Optional double-click threshold. Defaults to 0.5.
+* **$1** (number): Optional double-click threshold in seconds. Defaults to 0.5.
 
 #### Exit codes
 
@@ -255,17 +253,18 @@ mac::mouse::set-double-click-speed 1.5
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::mouse::set-natural-scrolling
+### mac::pointer::set-acceleration
 
-Enable or disable natural mouse scrolling.
+Enable or disable pointer acceleration.
 
-The default value matches the current Mac's setting.
+System Settings offers this switch only for the mouse.
+Without an argument, the macOS default value is written.
 
 #### Example
 
 ```bash
-mac::mouse::set-natural-scrolling
-mac::mouse::set-natural-scrolling false
+mac::pointer::set-acceleration
+mac::pointer::set-acceleration false
 ```
 
 #### Arguments
@@ -279,17 +278,18 @@ mac::mouse::set-natural-scrolling false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::mouse::set-pointer-acceleration
+### mac::pointer::set-momentum-scrolling
 
-Enable or disable pointer acceleration for the mouse.
+Enable or disable momentum scrolling for the mouse and the trackpad.
 
-The default value matches the current Mac's setting.
+Built-in, USB, and Bluetooth devices get the same value.
+Without an argument, the macOS default value is written.
 
 #### Example
 
 ```bash
-mac::mouse::set-pointer-acceleration
-mac::mouse::set-pointer-acceleration false
+mac::pointer::set-momentum-scrolling
+mac::pointer::set-momentum-scrolling false
 ```
 
 #### Arguments
@@ -298,79 +298,7 @@ mac::mouse::set-pointer-acceleration false
 
 #### Exit codes
 
-* **0**: The setting was written.
-* **64**: The argument count is invalid or the value is not true or false.
-* **69**: The system is not macOS.
-* other The status of defaults.
-
-### mac::mouse::set-momentum-scrolling
-
-Enable or disable momentum scrolling for the mouse.
-
-The default value matches the current Mac's setting.
-
-#### Example
-
-```bash
-mac::mouse::set-momentum-scrolling
-mac::mouse::set-momentum-scrolling false
-```
-
-#### Arguments
-
-* **$1** (boolean): Optional value, true or false. Defaults to true.
-
-#### Exit codes
-
-* **0**: The setting was written.
-* **64**: The argument count is invalid or the value is not true or false.
-* **69**: The system is not macOS.
-* other The status of defaults.
-
-### mac::trackpad::set-tracking-speed
-
-Set the trackpad pointer tracking speed.
-
-The default value matches the current Mac's setting.
-
-#### Example
-
-```bash
-mac::trackpad::set-tracking-speed
-mac::trackpad::set-tracking-speed 1.5
-```
-
-#### Arguments
-
-* **$1** (number): Optional tracking scale. Defaults to 1.
-
-#### Exit codes
-
-* **0**: The setting was written.
-* **64**: The argument count is invalid or the value is not a non-negative decimal.
-* **69**: The system is not macOS.
-* other The status of defaults.
-
-### mac::trackpad::set-momentum-scrolling
-
-Enable or disable momentum scrolling for the trackpad.
-
-The default value matches the current Mac's setting.
-
-#### Example
-
-```bash
-mac::trackpad::set-momentum-scrolling
-mac::trackpad::set-momentum-scrolling false
-```
-
-#### Arguments
-
-* **$1** (boolean): Optional value, true or false. Defaults to true.
-
-#### Exit codes
-
-* **0**: The setting was written.
+* **0**: The settings were written.
 * **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
 * other The status of defaults.
