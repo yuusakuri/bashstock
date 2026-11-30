@@ -61,6 +61,17 @@ apply_settings() {
   check mac::dock::hide-recent-applications
   check mac::dock::set-minimize-effect
   check mac::dock::set-position
+  check mac::finder::set-show-hidden-files
+  check mac::finder::set-show-extensions
+  check mac::finder::set-show-path-in-title
+  check mac::finder::set-show-path-bar
+  check mac::finder::set-show-status-bar
+  check mac::finder::set-folders-first
+  check mac::finder::set-search-scope
+  check mac::finder::set-view-style
+  check mac::finder::set-network-ds-store
+  check mac::finder::set-usb-ds-store
+  check mac::finder::set-extension-change-warning
   check mac::applications::remove-bundled
   check mac::quarantine::remove-applications
   check mac::gatekeeper::disable
@@ -101,6 +112,17 @@ check output_is 1 defaults read com.apple.AppleMultitouchTrackpad Clicking
 check output_is 1 defaults read com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking
 check output_is 1 defaults -currentHost read NSGlobalDomain com.apple.mouse.tapBehavior
 check output_is 1 defaults read NSGlobalDomain com.apple.mouse.tapBehavior
+check output_is 1 defaults read com.apple.finder AppleShowAllFiles
+check output_is 1 defaults read NSGlobalDomain AppleShowAllExtensions
+check output_is 1 defaults read com.apple.finder _FXShowPosixPathInTitle
+check output_is 1 defaults read com.apple.finder ShowPathbar
+check output_is 1 defaults read com.apple.finder ShowStatusBar
+check output_is 1 defaults read com.apple.finder _FXSortFoldersFirst
+check output_is SCcf defaults read com.apple.finder FXDefaultSearchScope
+check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
+check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
+check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
+check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
 printf '== pointer\n'

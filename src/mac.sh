@@ -511,6 +511,240 @@ mac::dock::set-position() {
   mac::dock::_restart
 }
 
+# @description Restart Finder so that it reads changed preferences.
+# @internal
+mac::finder::_restart() {
+  [[ "$#" -eq 0 ]] || return 64
+  killall Finder >/dev/null 2>&1 || true
+}
+
+# @description Write a Boolean preference for Finder and restart Finder.
+# @internal
+mac::finder::_write-bool() {
+  [[ "$#" -eq 3 && ( "$3" == true || "$3" == false ) ]] || return 64
+  package::_require-platform darwin || return "$?"
+  defaults write "$1" "$2" -bool "$3" || return "$?"
+  mac::finder::_restart
+}
+
+# @description Show or hide hidden files in Finder.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-show-hidden-files
+#   mac::finder::set-show-hidden-files false
+mac::finder::set-show-hidden-files() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder AppleShowAllFiles "${1:-true}"
+}
+
+# @description Show or hide every file name extension.
+#
+# The setting applies to Finder and to open and save dialogs.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-show-extensions
+#   mac::finder::set-show-extensions false
+mac::finder::set-show-extensions() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool NSGlobalDomain AppleShowAllExtensions "${1:-true}"
+}
+
+# @description Show or hide the full POSIX path in the Finder window title.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-show-path-in-title
+#   mac::finder::set-show-path-in-title false
+mac::finder::set-show-path-in-title() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
+}
+
+# @description Show or hide the path bar at the bottom of Finder windows.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-show-path-bar
+#   mac::finder::set-show-path-bar false
+mac::finder::set-show-path-bar() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder ShowPathbar "${1:-true}"
+}
+
+# @description Show or hide the status bar at the bottom of Finder windows.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-show-status-bar
+#   mac::finder::set-show-status-bar false
+mac::finder::set-show-status-bar() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder ShowStatusBar "${1:-true}"
+}
+
+# @description Keep folders above files when Finder sorts by name.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-folders-first
+#   mac::finder::set-folders-first false
+mac::finder::set-folders-first() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder _FXSortFoldersFirst "${1:-true}"
+}
+
+# @description Turn the warning on or off that Finder shows before a file name extension changes.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to false.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-extension-change-warning
+#   mac::finder::set-extension-change-warning true
+mac::finder::set-extension-change-warning() {
+  [[ "$#" -le 1 ]] || return 64
+  mac::finder::_write-bool com.apple.finder FXEnableExtensionChangeWarning "${1:-false}"
+}
+
+# @description Let Finder write .DS_Store files on network volumes, or stop it.
+#
+# The value says whether .DS_Store files are written, so false stops them. Volumes that are already mounted keep the old behavior until they are mounted again.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to false.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-network-ds-store
+#   mac::finder::set-network-ds-store true
+mac::finder::set-network-ds-store() {
+  [[ "$#" -le 1 ]] || return 64
+  local write="${1:-false}" skip='true'
+  [[ "${write}" == true || "${write}" == false ]] || return 64
+  [[ "${write}" == false ]] || skip='false'
+  mac::finder::_write-bool com.apple.desktopservices DSDontWriteNetworkStores "${skip}"
+}
+
+# @description Let Finder write .DS_Store files on USB volumes, or stop it.
+#
+# The value says whether .DS_Store files are written, so false stops them. Volumes that are already mounted keep the old behavior until they are mounted again.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to false.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-usb-ds-store
+#   mac::finder::set-usb-ds-store true
+mac::finder::set-usb-ds-store() {
+  [[ "$#" -le 1 ]] || return 64
+  local write="${1:-false}" skip='true'
+  [[ "${write}" == true || "${write}" == false ]] || return 64
+  [[ "${write}" == false ]] || skip='false'
+  mac::finder::_write-bool com.apple.desktopservices DSDontWriteUSBStores "${skip}"
+}
+
+# @description Choose where a Finder search looks first.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 string Optional scope: current (the current folder), mac (this Mac), or previous (the scope used last). Defaults to current.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the scope is unknown.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-search-scope
+#   mac::finder::set-search-scope mac
+mac::finder::set-search-scope() {
+  [[ "$#" -le 1 ]] || return 64
+  local scope=''
+  case "${1:-current}" in
+    current) scope=SCcf ;;
+    mac) scope=SCev ;;
+    previous) scope=SCsp ;;
+    *) return 64 ;;
+  esac
+  package::_require-platform darwin || return "$?"
+  defaults write com.apple.finder FXDefaultSearchScope -string "${scope}" || return "$?"
+  mac::finder::_restart
+}
+
+# @description Choose the view that new Finder windows use.
+#
+# Folders whose view was already chosen keep it. Finder restarts to apply the change.
+#
+# @arg $1 string Optional view: list, icon, column, or gallery. Defaults to list.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the view is unknown.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac::finder::set-view-style
+#   mac::finder::set-view-style column
+mac::finder::set-view-style() {
+  [[ "$#" -le 1 ]] || return 64
+  local style=''
+  case "${1:-list}" in
+    list) style=Nlsv ;;
+    icon) style=icnv ;;
+    column) style=clmv ;;
+    gallery) style=glyv ;;
+    *) return 64 ;;
+  esac
+  package::_require-platform darwin || return "$?"
+  defaults write com.apple.finder FXPreferredViewStyle -string "${style}" || return "$?"
+  mac::finder::_restart
+}
+
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -703,7 +937,7 @@ mac::gatekeeper::disable() {
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup removes bundled applications, removes quarantine
 # attributes below /Applications, and disables Gatekeeper. It also mirrors
-# connected displays. Natural scrolling stays unchanged; the setup ends with a
+# connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
 # hint to turn it off for an external mouse. It returns the status of the first
 # failed step after every step has run.
 #
@@ -750,6 +984,17 @@ mac::setup() {
   command::_run-step mac::dock::hide-recent-applications || status="${status/#0/$?}"
   command::_run-step mac::dock::set-minimize-effect || status="${status/#0/$?}"
   command::_run-step mac::dock::set-position || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-show-hidden-files || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-show-extensions || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-show-path-in-title || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-show-path-bar || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-show-status-bar || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-folders-first || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-search-scope || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-view-style || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-network-ds-store || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-usb-ds-store || status="${status/#0/$?}"
+  command::_run-step mac::finder::set-extension-change-warning || status="${status/#0/$?}"
   command::_run-step mac::applications::remove-bundled || status="${status/#0/$?}"
   command::_run-step homebrew::install || status="${status/#0/$?}"
   command::_run-step brew update || status="${status/#0/$?}"
