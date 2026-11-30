@@ -44,7 +44,28 @@ main() (
     bashstock-install "${temporary}/bashstock.sh"
   cat >"${temporary}/bashstock.zsh" <<'ZSH'
 _bashstock_file="${${(%):-%x}:A:h}/bashstock.sh"
-_bashstock() { bash -c 'source "$1" && "${@:2}"' bashstock "${_bashstock_file}" "$@"; }
+# Run a function in Bash, then apply its exported variables and working
+# directory to this shell as Bash would. Bash writes those changes to a
+# temporary file, which is removed even when the call is interrupted.
+_bashstock() {
+  local _bashstock_changes='' _bashstock_status=0 _bashstock_report=''
+  _bashstock_changes="$(mktemp "${TMPDIR:-/tmp}/bashstock.XXXXXX")" || return 73
+  {
+    # A library installed with --version from an earlier release has no
+    # runner, so its functions run without applying changes, as before.
+    BASHSTOCK_CALLER_PID=$$ bash -c 'source "$1" || exit
+      if declare -F _bashstock.run-for-zsh >/dev/null; then _bashstock.run-for-zsh "${@:2}"; else "${@:3}"; fi' \
+      bashstock "${_bashstock_file}" "${_bashstock_changes}" "$@"
+    _bashstock_status=$?
+    _bashstock_report="$(<"${_bashstock_changes}")"
+  } always {
+    rm -f -- "${_bashstock_changes}"
+  }
+  # The report is applied only after the file is removed, and it never
+  # names the variables of this function.
+  eval "${_bashstock_report}"
+  return "${_bashstock_status}"
+}
 () {
   local name
   for name in $(_bashstock declare -F); do

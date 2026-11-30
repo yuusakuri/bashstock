@@ -70,6 +70,51 @@ _bashstock.dispatch-root() {
   esac
 }
 
+# @description Run a command for the Zsh wrapper and record the shell changes it made.
+#
+# Zsh runs each public function in a separate Bash process, so this function
+# writes shell code to a file that applies the same changes to Zsh: the
+# exported variables that the command set, changed, or removed, and the
+# working directory. A file is used instead of a pipe so that a background
+# process the command starts cannot keep the Zsh wrapper waiting.
+#
+# @arg $1 string File that receives the shell code.
+# @arg $@ string Command and arguments after the file.
+# @exitcode 74 The file could not be written.
+# @exitcode other The status of the command.
+# @internal
+_bashstock.run-for-zsh() {
+  [[ "$#" -ge 2 ]] || return 64
+  # The state taken before the command is readonly, so a variable the command
+  # sets, such as one from a dotenv file, cannot redirect or alter the report.
+  local -r __bashstock_file="$1" __bashstock_directory="${PWD}"
+  local -r __bashstock_before="$(export -p)" __bashstock_names="$(compgen -e)"
+  local __bashstock_after='' __bashstock_status=0 __bashstock_name=''
+  shift
+  "$@"
+  __bashstock_status="$?"
+  __bashstock_after="$(compgen -e)"
+  {
+    # Names are read one per line, whatever IFS the command left. Only names
+    # that Bash itself maintains, this function's own, and those of the Zsh
+    # wrapper are left out.
+    while IFS= read -r __bashstock_name; do
+      case "${__bashstock_name}" in
+        '' | _ | SHLVL | PWD | OLDPWD | SHELLOPTS | BASHOPTS | BASH_* | BASHSTOCK_CALLER_PID | _bashstock_* | __bashstock_*) continue ;;
+      esac
+      [[ $'\n'"${__bashstock_before}"$'\n' != *$'\n'"$(declare -p "${__bashstock_name}")"$'\n'* ]] ||
+        continue
+      printf 'export %s=%q\n' "${__bashstock_name}" "${!__bashstock_name}"
+    done <<<"${__bashstock_after}"
+    while IFS= read -r __bashstock_name; do
+      [[ -z "${__bashstock_name}" || $'\n'"${__bashstock_after}"$'\n' == *$'\n'"${__bashstock_name}"$'\n'* ]] ||
+        printf 'unset %s\n' "${__bashstock_name}"
+    done <<<"${__bashstock_names}"
+    [[ "${PWD}" == "${__bashstock_directory}" ]] || printf 'builtin cd -- %q\n' "${PWD}"
+  } >"${__bashstock_file}" || return 74
+  return "${__bashstock_status}"
+}
+
 # @description Accept only the internal execution mode and require root privileges.
 # @internal
 _bashstock.main() {

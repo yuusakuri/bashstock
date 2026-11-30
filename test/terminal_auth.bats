@@ -109,6 +109,20 @@ SH
   [ "$(grep -c '^<-v>$' "${SUDO_LOG}")" -eq 2 ]
 }
 
+@test "keep-alive renews credentials while the Zsh caller runs, not only its own Bash process" {
+  local log="${BATS_TEST_TMPDIR}/kill.log"
+  command.require() { return 0; }
+  command.run-as-root() { return 0; }
+  kill() { printf '%s\n' "$*" >>"${log}"; return 1; }
+  BASHSTOCK_CALLER_PID=4242 sudo.start-keep-alive
+  wait
+  [ "$(<"${log}")" = '-0 4242' ]
+  : >"${log}"
+  sudo.start-keep-alive
+  wait
+  [ "$(<"${log}")" = "-0 $$" ]
+}
+
 @test "administrator operations share the root runner and keep-alive propagates denied authentication" {
   command.require() { return 0; }
   command.run-as-root() { printf '<%s>' "$@"; return 77; }
