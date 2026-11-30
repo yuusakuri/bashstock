@@ -191,12 +191,15 @@ ${dir}/Organization-Root-CA-2.crt" ]
   [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt' ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = update-ca-certificates ]
 
-  # Overwriting the members rebuilds the hash links.
+  # Overwriting the members rebuilds the hash links, and a different certificate
+  # under the same name, such as one installed from NAME-1.pem, is reported.
   : >"${ROOT_LOG}"
   certificate::_is-installed() { [[ "$1" == "${dir}/Organization-Root-CA-1.crt" ]]; }
-  run certificate::install-ca "${CERTIFICATE}"
+  run --separate-stderr certificate::install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
+  [[ "$stderr" == *"Replacing ${dir}/Organization-Root-CA-1.crt, which holds a different certificate."* ]]
+  [[ "$stderr" != *'Organization-Root-CA-2.crt'* ]]
 
   # A single certificate of the same name is written next to the members, which stay.
   : >"${ROOT_LOG}"

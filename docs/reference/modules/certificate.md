@@ -27,8 +27,11 @@ intermediate CA, is installed as NAME-1.crt, NAME-2.crt, and so on, on Ubuntu,
 because update-ca-certificates links only files with one certificate.
 Running it again overwrites the installed files; on Ubuntu,
 update-ca-certificates then runs with --fresh so that the hash links follow
-the new certificates. Nothing else is removed: when a bundle shrinks, delete
-the files that are no longer wanted and run update-ca-certificates --fresh.
+the new certificates. Overwriting a file that holds a different certificate
+is reported; NAME-1.crt of a bundle is also the name of a certificate
+installed on its own from NAME-1.pem. Nothing else is removed: when a bundle
+shrinks, delete the files that are no longer wanted and run
+update-ca-certificates --fresh.
 
 Afterwards it writes the steps that import the certificate into Chrome and
 Firefox, which can keep their own certificate stores.
@@ -62,5 +65,5 @@ certificate::install-ca ./organization-root-ca.pem /usr/local/share/ca-certifica
 
 #### Output on stderr
 
-* A message when the destination or the certificate is invalid.
+* A message when the destination or the certificate is invalid, or when a different certificate is overwritten.
 

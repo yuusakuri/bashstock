@@ -153,9 +153,11 @@ certificate::_install-linux() {
   # An overwritten certificate keeps its file name, so update-ca-certificates finds
   # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
   for target in ${targets[@]+"${targets[@]}"}; do
-    if certificate::_is-installed "${directory}/${target}"; then
-      fresh=(--fresh)
-    fi
+    certificate::_is-installed "${directory}/${target}" || continue
+    fresh=(--fresh)
+    # The same name can hold another certificate, such as one installed from NAME-1.pem.
+    [[ "$(<"${directory}/${target}")" == "$(<"${temporary}/split/${target}")" ]] 2>/dev/null ||
+      console::_write-error "Replacing ${directory}/${target}, which holds a different certificate."
   done
   if [[ "${status}" -eq 0 && ! -d "${directory}" ]]; then
     command::run-as-root install -d -m 0755 "${directory}" || status=74
@@ -217,8 +219,11 @@ certificate::_write-browser-steps() {
 # because update-ca-certificates links only files with one certificate.
 # Running it again overwrites the installed files; on Ubuntu,
 # update-ca-certificates then runs with --fresh so that the hash links follow
-# the new certificates. Nothing else is removed: when a bundle shrinks, delete
-# the files that are no longer wanted and run update-ca-certificates --fresh.
+# the new certificates. Overwriting a file that holds a different certificate
+# is reported; NAME-1.crt of a bundle is also the name of a certificate
+# installed on its own from NAME-1.pem. Nothing else is removed: when a bundle
+# shrinks, delete the files that are no longer wanted and run
+# update-ca-certificates --fresh.
 #
 # Afterwards it writes the steps that import the certificate into Chrome and
 # Firefox, which can keep their own certificate stores.
@@ -226,7 +231,7 @@ certificate::_write-browser-steps() {
 # @arg $1 string PEM or DER certificate file.
 # @arg $2 string Optional destination. Defaults to /usr/share/ca-certificates/organization on Ubuntu, /etc/pki/ca-trust/source/anchors on Fedora, and the keychain /Library/Keychains/System.keychain on macOS.
 # @stdout The steps that import the certificate into Chrome and Firefox.
-# @stderr A message when the destination or the certificate is invalid.
+# @stderr A message when the destination or the certificate is invalid, or when a different certificate is overwritten.
 # @exitcode 0 The certificate was installed.
 # @exitcode 64 The arguments are invalid or the destination is not a trust location of the platform.
 # @exitcode 65 The file is not a PEM or DER certificate.
