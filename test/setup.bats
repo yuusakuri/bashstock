@@ -1559,6 +1559,7 @@ gsettings_value() {
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
   grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
+  [[ "${stderr}" == *'press Fn + E to select the macOS layer.' ]]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {
