@@ -38,11 +38,7 @@ if android.avd.create "${name}" 35; then
   printf 'Existing AVD was overwritten without --replace.\n' >&2
   exit 1
 fi
-if [[ "$(uname -m)" == x86_64 ]]; then
-  # GitHub's Intel macOS runners offer Hypervisor.framework, but Android 35
-  # does not finish a cold boot there within 5 minutes.
-  printf 'This Intel runner boots Android too slowly; AVD boot is verified on Apple silicon and Linux.\n'
-elif [[ "$(sysctl -n kern.hv_support)" == 1 ]]; then
+if [[ "$(sysctl -n kern.hv_support)" == 1 ]]; then
   serial="$(android.avd.start "${name}" '' 300 --headless)"
   test -n "${serial}"
   android.avd.stop "${name}"

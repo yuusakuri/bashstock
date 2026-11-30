@@ -43,7 +43,7 @@ SCRIPT
 
 @test "Android CLI selects the build for each supported OS and CPU" {
   local system='' expected=''
-  for system in darwin:arm64:darwin_arm64 darwin:x86_64:darwin_x86_64 ubuntu:x86_64:linux_x86_64 fedora:x86_64:linux_x86_64; do
+  for system in darwin:arm64:darwin_arm64 ubuntu:x86_64:linux_x86_64 fedora:x86_64:linux_x86_64; do
     ANDROID_TEST_PLATFORM="${system%%:*}"
     ANDROID_TEST_MACHINE="$(cut -d: -f2 <<<"$system")"
     expected="${system##*:}"
@@ -53,6 +53,14 @@ SCRIPT
     [ "$status" -eq 0 ]
     [ "$output" = "$expected" ]
   done
+}
+
+@test "Android CLI refuses Intel Macs" {
+  _package.platform() { printf 'darwin\n'; }
+  uname() { [[ "$1" == '-m' ]] && printf 'x86_64\n'; }
+  run --separate-stderr _android.cli-artifact
+  [ "$status" -eq 69 ]
+  [[ "$stderr" == *'not available for darwin/x86_64'* ]]
 }
 
 @test "Android Emulator rejects unsupported Linux ARM before installing dependencies" {

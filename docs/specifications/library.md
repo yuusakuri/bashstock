@@ -11,7 +11,7 @@
 | --- | --- |
 | シェル | Bash 3.2以上 |
 | Python | 3.6.9以上 |
-| OS | macOS、Ubuntu、Fedora |
+| OS | macOS（Apple silicon）、Ubuntu、Fedora |
 
 Linux向けの導入関数は、Fedora 34と、Ubuntu 18.04以降のすべてのLTSメジャー版で、実行中のOSに適合するソフトウェアを導入して動作させます。
 Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTSメジャー版です。

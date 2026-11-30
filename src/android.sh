@@ -37,10 +37,10 @@ android.sdk.directory() {
 
 # @description Write the official Android CLI artifact path for this OS and CPU.
 #
-# Google publishes the CLI for macOS on Apple silicon and Intel and for Linux
-# on x86_64 and arm64. On arm64 Linux, though, Platform Tools and Build Tools
-# exist only as x86_64 programs and the Emulator not at all, so that system
-# is refused before anything is installed.
+# BashStock supports macOS on Apple silicon only, so Intel Macs are refused.
+# Google publishes the CLI for Linux on x86_64 and arm64, but on arm64 Linux
+# Platform Tools and Build Tools exist only as x86_64 programs and the
+# Emulator not at all, so that system is refused before anything is installed.
 # @internal
 _android.cli-artifact() {
   [[ "$#" -eq 0 ]] || return 64
@@ -49,7 +49,6 @@ _android.cli-artifact() {
   architecture="$(uname -m)" || return 74
   case "${platform}:${architecture}" in
     darwin:arm64 | darwin:aarch64) printf 'darwin_arm64\n' ;;
-    darwin:x86_64) printf 'darwin_x86_64\n' ;;
     ubuntu:x86_64 | fedora:x86_64) printf 'linux_x86_64\n' ;;
     ubuntu:aarch64 | ubuntu:arm64 | fedora:aarch64 | fedora:arm64)
       _console.write-error 'The Android SDK tools run only on x86_64 Linux: Google publishes Platform Tools and Build Tools for arm64 Linux as x86_64 programs and no Emulator.'

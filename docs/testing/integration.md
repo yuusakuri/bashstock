@@ -22,7 +22,7 @@
 | Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64・arm64でsystemdをPID 1にした特権コンテナ | Dockerサービスの有効化・起動と一般利用者のコンテナ実行。Ubuntuでは`ubuntu.setup`と再ログイン後の設定 |
 | Ubuntu 22.04、24.04のamd64・arm64 GitHub Actions実行環境 | Dockerサービス、デーモン、コンテナ実行。DNS管理方式の切替とGoogle Public DNSの設定 |
 | macOSのGitHub Actions実行環境 | `mac.setup`と`mac.setup-external`の二度の実行、設定・既定アプリ・導入アプリの確認、Xcode Command Line ToolsとRosetta |
-| macOSのGitHub Actions実行環境（Apple siliconとIntel） | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
+| macOSのGitHub Actions実行環境 | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
 | Ubuntu 24.04のGitHub Actions実行環境 | Android SDK構成要素、KVMを使うAVDの作成・起動・停止・削除 |
 | Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64コンテナ（KVMを渡す） | 同上。Ubuntu 18.04ではEmulator以外の構成要素の導入と、Emulatorがglibc不足で終了状態69を返すこと。Ubuntu 24.04とFedora 44のarm64コンテナでは、Platform Tools、Build Tools、Emulatorがx86_64版しかないため非対応として終了状態69を返すこと |
 | macOS（arm64）、Ubuntu（x86_64・arm64）、Fedoraの単体テスト（Bats） | 引数境界、失敗時の状態、GitとAndroidの公開動作。OSとCPUは模擬する |
@@ -95,7 +95,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | A01 | 専用のホームとSDKにAndroid CLI、Platform Tools、SDK Platform、Build Tools、Command-line Tools、Emulatorを導入する | 各実行ファイルが起動し、`android.jar`が存在する | `test/integration/android-macos.sh`、`test/integration/android-linux.sh`、`test/integration/android-container.sh` |
 | A02 | Platform ToolsとBuild Toolsの導入を繰り返す | 二度目も成功し、実行ファイルが使える | 同上 |
 | A03 | API 35のAVDを作り、同名でもう一度作る | 初回は成功し、二度目は既存のAVDを保持して失敗する | 同上 |
-| A04 | AVDを起動し、停止して削除する | Androidの起動完了を確認でき、削除後に一覧から消える | `test/integration/android-linux.sh`、`test/integration/android-container.sh`、Hypervisor.frameworkが使えるApple siliconのmacOS上の`test/integration/android-macos.sh`。GitHubのIntel macOS実行環境ではAndroid 35が5分以内に起動しないため、起動を省きます。 |
+| A04 | AVDを起動し、停止して削除する | Androidの起動完了を確認でき、削除後に一覧から消える | `test/integration/android-linux.sh`、`test/integration/android-container.sh`、Hypervisor.frameworkが使えるmacOS上の`test/integration/android-macos.sh` |
 | A05 | 起動したAVDへ空白を含む名前のファイルを送受信し、画面を保存して再起動する | 内容が一致し、画像が保存され、再起動後に端末が再接続する | `test/integration/android-linux.sh` |
 | A06 | arm64のLinuxで`android.sdk.install`を呼ぶ | 終了状態69を返し、Android CLIとSDKディレクトリを作らない | `test/integration/android-container.sh` |
 | A07 | 不正な引数、未対応CPU、異なるSDKパスを渡す | 対応するエラーを返し、既存の導入先を変更しない | `test/android-install.bats`など |
