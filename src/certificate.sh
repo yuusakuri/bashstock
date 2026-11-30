@@ -86,24 +86,40 @@ certificate::_write-pem() {
   fi
 }
 
-# @description Write the installed certificate files of a name: NAME.crt and NAME-N.crt.
+# @description Write the first line of a bundle member, which names the bundle and the position.
+# @internal
+certificate::_bundle-marker() {
+  [[ "$#" -eq 2 ]] || return 64
+  printf '# BashStock bundle %s, certificate %s\n' "$1" "$2"
+}
+
+# @description Write the installed certificate files of a name: NAME.crt and the members NAME-N.crt.
+#
+# NAME-N.crt counts only when its first line is the marker that the split
+# wrote, so a certificate installed on its own from NAME-N.pem is kept.
 # @internal
 certificate::_installed-files() {
   [[ "$#" -eq 2 ]] || return 64
-  local path='' file=''
-  for path in "$1/$2.crt" "$1/$2"-*.crt; do
-    [[ -e "${path}" ]] || continue
+  local path='' file='' first='' index=''
+  [[ ! -e "$1/$2.crt" ]] || printf '%s\n' "$2.crt"
+  for path in "$1/$2"-*.crt; do
+    [[ -f "${path}" ]] || continue
     file="${path##*/}"
-    if [[ "${file}" == "$2.crt" ]] || ( [[ "${file#"$2"-}" =~ ^[1-9][0-9]*\.crt$ ]] ); then
-      printf '%s\n' "${file}"
-    fi
+    index="${file#"$2"-}"
+    index="${index%.crt}"
+    ( [[ "${index}" =~ ^[1-9][0-9]*$ ]] ) || continue
+    first=''
+    IFS= read -r first <"${path}" || [[ -n "${first}" ]] || continue
+    [[ "${first}" == "$(certificate::_bundle-marker "$2" "${index}")" ]] || continue
+    printf '%s\n' "${file}"
   done
 }
 
 # @description Split a PEM file into one file per certificate and write their names.
 #
 # One certificate becomes NAME.crt, and several become NAME-1.crt, NAME-2.crt,
-# and so on, in the order of the file.
+# and so on, in the order of the file. Each of several starts with the bundle
+# marker, a comment line that OpenSSL skips.
 # @internal
 certificate::_split-pem() {
   [[ "$#" -eq 3 ]] || return 64
@@ -114,13 +130,17 @@ certificate::_split-pem() {
     $0 == "-----END CERTIFICATE-----" { close(file) }
     END { print count + 0 }
   ' "${pem}")" || return 74
+  [[ "${count}" -gt 0 ]] || return 65
   if [[ "${count}" -eq 1 ]]; then
     mv -- "${directory}/part-1" "${directory}/${base}.crt" || return 74
     printf '%s\n' "${base}.crt"
     return 0
   fi
   while [[ "${index}" -le "${count}" ]]; do
-    mv -- "${directory}/part-${index}" "${directory}/${base}-${index}.crt" || return 74
+    {
+      certificate::_bundle-marker "${base}" "${index}"
+      cat -- "${directory}/part-${index}"
+    } >"${directory}/${base}-${index}.crt" || return 74
     printf '%s\n' "${base}-${index}.crt"
     index=$((index + 1))
   done
