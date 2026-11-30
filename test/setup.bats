@@ -1736,6 +1736,7 @@ mac.wake-on-lan.enable
 mac.keyboard.use-function-keys
 mac.keyboard.disable-option-t
 mac.keyboard.set-repeat
+mac.keyboard.set-globe-key
 mac.dock.set-autohide-instant
 mac.trackpad.disable-smart-zoom
 mac.trackpad.enable-tap-to-click
@@ -2143,6 +2144,39 @@ extend' ]
   run mac.display.set-mode extend
   [ "${status}" -eq 69 ]
   [ ! -s "${OSASCRIPT_LOG}" ]
+}
+
+@test "The Globe key setting maps named actions and does nothing by default" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  local action=''
+
+  run mac.keyboard.set-globe-key
+  [ "${status}" -eq 0 ]
+  for action in input-source emoji dictation nothing; do
+    run mac.keyboard.set-globe-key "${action}"
+    [ "${status}" -eq 0 ]
+  done
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.HIToolbox AppleFnUsageType -int 0
+write com.apple.HIToolbox AppleFnUsageType -int 1
+write com.apple.HIToolbox AppleFnUsageType -int 2
+write com.apple.HIToolbox AppleFnUsageType -int 3
+write com.apple.HIToolbox AppleFnUsageType -int 0' ]
+
+  rm -f "${DEFAULTS_LOG}"
+  for action in 0 Nothing do-nothing; do
+    run mac.keyboard.set-globe-key "${action}"
+    [ "${status}" -eq 64 ]
+  done
+  run mac.keyboard.set-globe-key nothing emoji
+  [ "${status}" -eq 64 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+
+  use_platform ubuntu 24.04 noble
+  run mac.keyboard.set-globe-key
+  [ "${status}" -eq 69 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
 }
 
 @test "Finder settings write their defaults, map named choices, and restart Finder" {

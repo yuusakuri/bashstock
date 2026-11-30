@@ -15,6 +15,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.software-update.disable-automatic-install](#macsoftware-updatedisable-automatic-install)
 * [mac.keyboard.use-function-keys](#mackeyboarduse-function-keys)
 * [mac.keyboard.set-repeat](#mackeyboardset-repeat)
+* [mac.keyboard.set-globe-key](#mackeyboardset-globe-key)
 * [mac.pointer.set-tracking-speed](#macpointerset-tracking-speed)
 * [mac.pointer.set-scrolling-speed](#macpointerset-scrolling-speed)
 * [mac.pointer.set-double-click-speed](#macpointerset-double-click-speed)
@@ -197,6 +198,31 @@ mac.keyboard.set-repeat 15 2
 
 * **0**: The settings were written.
 * **64**: A value is not a non-negative integer.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.keyboard.set-globe-key
+
+Choose what pressing the Globe (fn) key alone does.
+
+A key that Karabiner-Elements turns into fn counts as the Globe key too.
+The new value may apply only after logging in again.
+
+#### Example
+
+```bash
+mac.keyboard.set-globe-key
+mac.keyboard.set-globe-key input-source
+```
+
+#### Arguments
+
+* **$1** (string): Optional action: nothing, input-source, emoji, or dictation. Defaults to nothing.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the action is unknown.
 * **69**: The system is not macOS.
 * other The status of defaults.
 
