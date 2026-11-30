@@ -956,7 +956,7 @@ mac.gatekeeper.disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
-# @description Apply the macOS settings and install Homebrew and Python, continuing after failed steps.
+# @description Apply the macOS settings and install Homebrew and Python.
 #
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup registers ~/.env and writes the shell startup
@@ -968,7 +968,8 @@ mac.gatekeeper.disable() {
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
 # external mouse. It returns the status of the first failed step after every
-# step has run.
+# step has run, except that a failure to enable passwordless sudo or install
+# Homebrew stops the setup before dependent steps run.
 #
 # @noargs
 # @stderr Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
@@ -984,7 +985,7 @@ mac.setup() {
   # Each failed step replaces status only while it is still 0.
   local status=0
 
-  _command.run-step sudo.passwordless.enable || status="${status/#0/$?}"
+  _command.run-step sudo.passwordless.enable || return "$?"
   file.ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
   _command.run-step env.dotenv.register "${HOME}/.env" || status="${status/#0/$?}"
   _command.run-step shell.zsh.enable-interactive-comments || status="${status/#0/$?}"
@@ -992,7 +993,7 @@ mac.setup() {
   _command.run-step env.add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
   _command.run-step shell.completion.enable-ignore-case || status="${status/#0/$?}"
   _command.run-step homebrew.cask.disable-quarantine || status="${status/#0/$?}"
-  _command.run-step homebrew.install || status="${status/#0/$?}"
+  _command.run-step homebrew.install || return "${status/#0/$?}"
   _command.run-step brew update || status="${status/#0/$?}"
   _command.run-step brew upgrade || status="${status/#0/$?}"
   _command.run-step brew install python || status="${status/#0/$?}"
@@ -1040,7 +1041,8 @@ mac.setup() {
 # each as its own step. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code
 # and IINA become the default applications. It returns the status of the
-# first failed step after every step has run.
+# first failed step after every step has run. A failure to enable passwordless
+# sudo stops the setup before any application or setting is touched.
 #
 # @noargs
 # @stderr Failed steps and what to do in the App Store.
@@ -1056,7 +1058,7 @@ mac.setup-external() {
   # Each failed step replaces status only while it is still 0.
   local status=0
 
-  _command.run-step sudo.passwordless.enable || status="${status/#0/$?}"
+  _command.run-step sudo.passwordless.enable || return "$?"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _command.run-step shell.editor.set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
   _command.run-step xcode.install || status="${status/#0/$?}"

@@ -18,7 +18,8 @@ terminal.is-available() {
     return 64
   fi
 
-  [[ -c /dev/tty && -r /dev/tty && -w /dev/tty ]]
+  # Device permissions alone do not show whether this process has a terminal.
+  ( : </dev/tty >/dev/tty ) 2>/dev/null
 }
 
 # @description Open a new window of the desktop's default terminal application.

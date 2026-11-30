@@ -18,6 +18,7 @@ lint.visit-files() {
     "${command}" "${file}" || status='1'
   done 3< <(
     find \
+      "${project_root}/install.sh" \
       "${project_root}/scripts" \
       "${project_root}/src" \
       "${project_root}/test" \

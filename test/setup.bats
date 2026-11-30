@@ -1300,6 +1300,7 @@ gsettings_value() {
   use_platform ubuntu 24.04 noble
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
+  sudo.passwordless.enable() { :; }
   env.dotenv.register() { :; }
   shell.editor.set-default() { return 74; }
   shell.completion.enable-ignore-case() { printf 'unexpected\n'; }
@@ -1313,6 +1314,21 @@ gsettings_value() {
   esac
   [ -z "${output}" ]
   [[ "${stderr}" == *'shell.editor.set-default'* ]]
+}
+
+@test "Linux setup stops before installing anything when passwordless sudo fails" {
+  use_platform ubuntu 24.04 noble
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  sudo.passwordless.enable() { return 77; }
+  _linux.setup-prerequisites() { printf 'unexpected\n' >>"${STEP_LOG}"; }
+  run --separate-stderr ubuntu.setup
+  [ "${status}" -eq 77 ]
+  [[ "${stderr}" == *'sudo.passwordless.enable'* ]]
+  [ ! -e "${STEP_LOG}" ]
+  use_platform fedora 44
+  run --separate-stderr fedora.setup
+  [ "${status}" -eq 77 ]
+  [ ! -e "${STEP_LOG}" ]
 }
 
 @test "Ubuntu desktop setup shows the HHKB layer keys only after every step succeeds" {
@@ -1361,8 +1377,9 @@ gsettings_value() {
 
   run ubuntu.setup
   [ "${status}" -eq 0 ]
-  [ "$(sed -n '1p' "${STEP_LOG}")" = '_package.install curl git python3' ]
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
   [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
+  [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}"
   ! grep -Fq 'gh.install' "${STEP_LOG}"
@@ -1388,7 +1405,8 @@ gsettings_value() {
 
   run fedora.setup
   [ "${status}" -eq 0 ]
-  ! grep -Fq '_package.install python3' "${STEP_LOG}"
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
+  ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
   grep -Fqx 'git.config.setup' "${STEP_LOG}"
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}"
   ! grep -Fq '_package.install gnupg2' "${STEP_LOG}"
@@ -2925,4 +2943,62 @@ use_fake_sudoers() {
   run thunderbird.install 1:140.0-1.fc44
   [ "${status}" -eq 0 ]
   grep -Fq 'thunderbird-1:140.0-1.fc44' "${ROOT_LOG}"
+}
+
+@test "macOS setups stop at denied sudo authentication before touching settings" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
+  run mac.setup
+  [ "${status}" -eq 77 ]
+  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+  [ ! -e "${HOME}" ]
+  : >"${STEP_LOG}"
+  run mac.setup-external
+  [ "${status}" -eq 77 ]
+  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+}
+
+@test "macOS setup stops at a Homebrew download or installer failure before running dependent steps" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  mkdir -p "${HOME}"
+  _command.run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    [[ "$1" != homebrew.install ]] || return 74
+  }
+  run mac.setup
+  [ "${status}" -eq 74 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = homebrew.install ]
+  ! grep -Eq '^(brew |git\.|mac\.)' "${STEP_LOG}"
+}
+
+@test "passwordless sudo preserves authentication failures instead of reporting a write failure" {
+  use_fake_sudoers
+  command.run-as-root() { return 77; }
+  run sudo.passwordless.enable alice
+  [ "${status}" -eq 77 ]
+  [ ! -d "${FAKE_ROOT}/etc/sudoers.d" ]
+}
+
+@test "TLS trust failures report CA installation without retrying or running a partial Homebrew installer" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  CURL_LOG="${BATS_TEST_TMPDIR}/curl.log"
+  brew() { :; }
+  # Hide the installed brew without changing the rest of PATH.
+  command() {
+    [[ "$*" != '-v brew' ]] || return 1
+    builtin command "$@"
+  }
+  curl() { printf '%s\n' "$*" >>"${CURL_LOG}"; return 60; }
+  sleep() { touch "${BATS_TEST_TMPDIR}/slept"; }
+  run homebrew.install
+  [ "${status}" -eq 74 ]
+  [[ "${output}" == *'Install your trusted CA with certificate.install-ca FILE'* ]]
+  [ "$(wc -l <"${CURL_LOG}" | tr -d ' ')" -eq 1 ]
+  [ ! -e "${BATS_TEST_TMPDIR}/slept" ]
+  [ ! -e "${HOME}" ]
 }

@@ -60,7 +60,8 @@ sudo.passwordless.enable "$(id -un)"
 
 * **0**: The user can run sudo without a password.
 * **64**: More than one argument was given or the user does not exist.
-* **69**: sudo still asks for a password; the file was removed.
+* **69**: sudo is unavailable, or still asks for a password and the file was removed.
+* **77**: sudo authentication failed.
 * **74**: The rule could not be written, checked, or installed.
 * other The status of the user lookup.
 

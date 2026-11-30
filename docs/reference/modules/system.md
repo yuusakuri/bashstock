@@ -10,6 +10,7 @@ Values are normalized so that callers can branch on them without parsing uname o
 
 * [system.operating-system](#systemoperating-system)
 * [system.host-name](#systemhost-name)
+* [system.set-host-name](#systemset-host-name)
 * [system.kernel-name](#systemkernel-name)
 * [system.distribution-name](#systemdistribution-name)
 * [system.enable-sleep](#systemenable-sleep)
@@ -42,7 +43,9 @@ _Function has no arguments._
 
 Write the current host name.
 
-HOSTNAME is used when set; otherwise the hostname command is asked.
+The hostname command is asked first so that a renamed machine does not
+return the shell's stale HOSTNAME value. Linux can also use hostnamectl;
+HOSTNAME is a fallback when neither command is available.
 
 #### Example
 
@@ -61,6 +64,41 @@ _Function has no arguments._
 #### Output on stdout
 
 * The host name.
+
+### system.set-host-name
+
+Set the persistent device name and host name on macOS, Ubuntu, or Fedora.
+
+macOS preserves the input case in ComputerName and uses lowercase for
+LocalHostName and HostName. Ubuntu and Fedora preserve the input case in
+the pretty name and use lowercase for static and transient names.
+Existing Ubuntu 127.0.1.1 host entries follow the lowercase network name.
+The names are read back, and a failed operation restores the saved names.
+
+#### Example
+
+```bash
+system.set-host-name Workstation-01
+system.host-name
+# workstation-01
+```
+
+#### Arguments
+
+* **$1** (string): One DNS label of 1 to 63 ASCII letters, digits, or hyphens; the first and last characters must be letters or digits.
+
+#### Exit codes
+
+* **0**: Display names preserve the input case and network names match its lowercase form.
+* **64**: The name or argument count is invalid.
+* **69**: The platform or its naming command is unavailable.
+* **74**: A name could not be read, written, verified, or restored.
+* **77**: sudo authentication failed.
+* other The status of the root helper.
+
+#### Output on stderr
+
+* An invalid name, an unsupported platform, or a setting or restoration failure.
 
 ### system.kernel-name
 

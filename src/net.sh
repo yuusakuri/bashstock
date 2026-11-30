@@ -186,30 +186,22 @@ _net.install-static-ipv4() {
   local destination="$2"
   local host_name="$3"
   local backup="${candidate}.previous"
-  local write_status=74
   local status=0
-  local runner=()
 
-  if [[ ! -w "${destination}" ]]; then
-    command -v sudo >/dev/null 2>&1 || return 77
-    runner=(sudo)
-    write_status=77
-  fi
-  ${runner[@]+"${runner[@]}"} cp -p -- "${destination}" "${backup}" ||
-    return "${write_status}"
-  ${runner[@]+"${runner[@]}"} install -m 600 -- "${candidate}" "${destination}" ||
-    return "${write_status}"
-  ${runner[@]+"${runner[@]}"} netplan generate || status=65
+  command.run-as-root true || return "$?"
+  command.run-as-root cp -p -- "${destination}" "${backup}" || return 74
+  command.run-as-root install -m 600 -- "${candidate}" "${destination}" || return 74
+  command.run-as-root netplan generate || status=65
   if [[ "${status}" -eq 0 ]]; then
-    ${runner[@]+"${runner[@]}"} netplan apply || status=75
+    command.run-as-root netplan apply || status=75
   fi
   if [[ "${status}" -ne 0 ]]; then
-    ${runner[@]+"${runner[@]}"} cp -p -- "${backup}" "${destination}" &&
-      ${runner[@]+"${runner[@]}"} netplan generate &&
-      ${runner[@]+"${runner[@]}"} netplan apply
+    command.run-as-root cp -p -- "${backup}" "${destination}" &&
+      command.run-as-root netplan generate &&
+      command.run-as-root netplan apply
     return "${status}"
   fi
-  ${runner[@]+"${runner[@]}"} hostnamectl set-hostname "${host_name}" || return 75
+  command.run-as-root hostnamectl set-hostname "${host_name}" || return 75
 }
 
 # @description List the named arguments and value candidates for net.ip.set-static.
@@ -550,10 +542,11 @@ net.tcp.test() {
 # @exitcode 0 The capture ended successfully.
 # @exitcode 64 The argument count is not one or two.
 # @exitcode 69 The capture failed and sudo is unavailable.
+# @exitcode 77 sudo authentication failed.
 # @exitcode other The status of tcpdump.
 # @example
 #   net.capture-host 192.168.1.20 eth0
-net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command -v sudo >/dev/null 2>&1 || return 69; sudo tcpdump -i "$interface" host "$host"; }
+net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command.run-as-root tcpdump -i "$interface" host "$host"; }
 
 # @description Write a TCP port number the operating system reports as unused.
 #

@@ -101,7 +101,8 @@ load test_helper
   [ "${status}" -eq 0 ]
   [[ "${output}" = 'darwin' || "${output}" = 'linux' ]]
 
-  HOSTNAME='fixed-host'
+  HOSTNAME='stale-host'
+  hostname() { printf 'fixed-host\n'; }
   run system.host-name
   [ "${output}" = 'fixed-host' ]
 }

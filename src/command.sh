@@ -52,16 +52,17 @@ command.require() {
 # @description Run a command directly as root or through validated sudo access.
 #
 # The command runs as is when the process is already root. Otherwise sudo
-# validates the credentials first; noninteractive shells never wait for sudo
-# password input.
+# validates the credentials first. With a controlling terminal, sudo can ask
+# for a password, including in a noninteractive Bash started from Zsh or with
+# piped input. Without a terminal, sudo never waits for a password.
 #
 # @arg $1 string Command to run.
 # @arg $@ string Arguments of the command.
-# @stderr A message when sudo is missing.
+# @stderr A message when sudo is missing or authentication fails.
 # @exitcode 0 The command succeeded.
 # @exitcode 64 No command was given.
 # @exitcode 69 sudo is unavailable.
-# @exitcode 77 sudo refused the credentials or would need a password in a noninteractive shell.
+# @exitcode 77 sudo refused the credentials or would need a password without a controlling terminal.
 # @exitcode other The status of the command.
 # @example
 #   command.run-as-root install -m 0644 ./rule /etc/udev/rules.d/90-device.rules
@@ -80,11 +81,17 @@ command.run-as-root() {
     return 69
   fi
 
-  if [[ "$-" == *i* ]]; then
-    sudo -v || return 77
+  if terminal.is-available; then
+    if ! sudo -v; then
+      _console.write-error 'sudo authentication failed; check your password and administrator access.'
+      return 77
+    fi
     sudo -- "$@"
   else
-    sudo -n -- true || return 77
+    if ! sudo -n -- true; then
+      _console.write-error 'sudo authentication is required. Run this command in a terminal, or run sudo -v in that terminal before retrying.'
+      return 77
+    fi
     sudo -n -- "$@"
   fi
 }

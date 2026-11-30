@@ -33,7 +33,9 @@ system.operating-system() {
 
 # @description Write the current host name.
 #
-# HOSTNAME is used when set; otherwise the hostname command is asked.
+# The hostname command is asked first so that a renamed machine does not
+# return the shell's stale HOSTNAME value. Linux can also use hostnamectl;
+# HOSTNAME is a fallback when neither command is available.
 #
 # @noargs
 # @stdout The host name.
@@ -47,19 +49,107 @@ system.host-name() {
     return 64
   fi
 
-  if [[ -n "${HOSTNAME:-}" ]]; then
-    printf '%s\n' "${HOSTNAME}"
+  local value=''
+  if command -v hostname >/dev/null 2>&1 && value="$(hostname 2>/dev/null)" && [[ -n "${value}" ]]; then
+    printf '%s\n' "${value}"
     return 0
   fi
+  if command -v hostnamectl >/dev/null 2>&1 && value="$(hostnamectl --transient 2>/dev/null)" && [[ -n "${value}" ]]; then
+    printf '%s\n' "${value}"
+    return 0
+  fi
+  [[ -n "${HOSTNAME:-}" ]] || return 1
+  printf '%s\n' "${HOSTNAME}"
+}
 
-  local value=''
-  if ! command -v hostname >/dev/null 2>&1; then
-    return 1
+# @description Validate one portable device and host name.
+# @internal
+_system.validate-host-name() {
+  local LC_ALL=C
+  if [[ "$#" -ne 1 || "${#1}" -gt 63 ]] ||
+    ! ( [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$ ]] ); then
+    _console.write-error 'Use a host name of 1 to 63 ASCII letters, digits, or hyphens, beginning and ending with a letter or digit.'
+    return 64
   fi
-  if ! value="$(hostname 2>/dev/null)" || [[ -z "${value}" ]]; then
-    return 1
+}
+
+# @description Set the persistent device name and host name on macOS, Ubuntu, or Fedora.
+#
+# macOS preserves the input case in ComputerName and uses lowercase for
+# LocalHostName and HostName. Ubuntu and Fedora preserve the input case in
+# the pretty name and use lowercase for static and transient names.
+# Existing Ubuntu 127.0.1.1 host entries follow the lowercase network name.
+# The names are read back, and a failed operation restores the saved names.
+#
+# @arg $1 string One DNS label of 1 to 63 ASCII letters, digits, or hyphens; the first and last characters must be letters or digits.
+# @stderr An invalid name, an unsupported platform, or a setting or restoration failure.
+# @exitcode 0 Display names preserve the input case and network names match its lowercase form.
+# @exitcode 64 The name or argument count is invalid.
+# @exitcode 69 The platform or its naming command is unavailable.
+# @exitcode 74 A name could not be read, written, verified, or restored.
+# @exitcode 77 sudo authentication failed.
+# @exitcode other The status of the root helper.
+# @example
+#   system.set-host-name Workstation-01
+#   system.host-name
+#   # workstation-01
+system.set-host-name() {
+  _system.validate-host-name "$@" || return "$?"
+  case "$(_platform.identifier)" in
+    darwin | ubuntu | fedora) ;;
+    *) _console.write-error 'Device names are supported on macOS, Ubuntu, and Fedora.'; return 69 ;;
+  esac
+  _bashstock.run-as-root set-host-name "$@"
+}
+
+# @description Set and verify the Linux host names, restoring saved values after a failure.
+# @internal
+_system.set-linux-host-name() {
+  command.require hostnamectl || return "$?"
+  local name="$1" network_name='' expected_name='' kind='' value='' status=0 index=0 hosts='' update_hosts=false
+  local host_name_types=(static transient pretty) saved_host_names=()
+  network_name="$(string.lower "${name}")" || return "$?"
+  for kind in "${host_name_types[@]}"; do
+    value="$(hostnamectl "--${kind}")" || return 74
+    saved_host_names+=("${value}")
+  done
+  if [[ "$(_platform.identifier)" == ubuntu ]] && [[ -f /etc/hosts ]] &&
+    grep -Eq '^127\.0\.1\.1[[:space:]]+[^[:space:]#]+' /etc/hosts; then
+    hosts="$(cat /etc/hosts && printf '.')" || return 74
+    hosts="${hosts%.}"
+    update_hosts=true
   fi
-  printf '%s\n' "${value}"
+  # Setting all names at once can leave PrettyHostname empty when the input
+  # already looks like a DNS label. Set each name explicitly instead.
+  for kind in "${host_name_types[@]}"; do
+    expected_name="${network_name}"
+    [[ "${kind}" != pretty ]] || expected_name="${name}"
+    hostnamectl "--${kind}" set-hostname "${expected_name}" || { status=74; break; }
+  done
+  if [[ "${status}" -eq 0 && "${update_hosts}" == true ]]; then
+    file.replace-text /etc/hosts '^127\.0\.1\.1[[:space:]]+[^[:space:]#]+' "127.0.1.1 ${network_name}" || status=74
+  fi
+  for kind in "${host_name_types[@]}"; do
+    [[ "${status}" -eq 0 ]] || break
+    expected_name="${network_name}"
+    [[ "${kind}" != pretty ]] || expected_name="${name}"
+    value="$(hostnamectl "--${kind}")" || status=74
+    if [[ "${value}" != "${expected_name}" ]]; then
+      _console.write-error "The ${kind} host name is '${value}', expected '${expected_name}'."
+      status=74
+    fi
+  done
+  [[ "${status}" -ne 0 ]] || return 0
+  _console.write-error "Could not set and verify the device name: ${name}"
+  for kind in "${host_name_types[@]}"; do
+    hostnamectl "--${kind}" set-hostname "${saved_host_names[index]}" ||
+      _console.write-error "Could not restore the ${kind} host name."
+    index=$((index + 1))
+  done
+  if [[ "${update_hosts}" == true ]]; then
+    file.write-text /etc/hosts "${hosts}" || _console.write-error 'Could not restore /etc/hosts.'
+  fi
+  return 74
 }
 
 # @description Write the kernel name.

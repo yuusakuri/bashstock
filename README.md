@@ -8,49 +8,22 @@ BashStockは、macOS、Ubuntu、FedoraのBashスクリプトと対話型Bashか�
 
 ## インストール
 
-次のコードブロックを端末へ貼り付けて実行します。
-初回はインストール、2回目以降は[最新のリリース](https://github.com/yuusakuri/bashstock/releases/latest)への更新になります。
-新しく開いたBashとZshの端末から、すべての公開関数を使えます。
+次の1行を端末で実行します。初回はインストール、2回目以降は最新の公開リリースへの更新になります。
 
 ```bash
-bash <<'BASHSTOCK'
-set -eu
-directory="${XDG_DATA_HOME:-$HOME/.local/share}/bashstock"
-mkdir -p "${directory}"
-curl --fail --location \
-  --output "${directory}/bashstock.sh.download" \
-  https://github.com/yuusakuri/bashstock/releases/latest/download/bashstock.sh
-mv "${directory}/bashstock.sh.download" "${directory}/bashstock.sh"
-
-# ZshはBashのライブラリを直接読み込めないため、各関数をBashで実行するファイルを作る。
-cat >"${directory}/bashstock.zsh" <<'ZSH'
-_bashstock_file="${${(%):-%x}:A:h}/bashstock.sh"
-_bashstock() { bash -c 'source "$1" && "${@:2}"' bashstock "${_bashstock_file}" "$@"; }
-() {
-  local name
-  for name in $(_bashstock declare -F); do
-    [[ "${name}" != [a-z]*.* ]] || functions[$name]="_bashstock ${name} \"\$@\""
-  done
-}
-ZSH
-
-# .bashrcと.zshrcに次の行を追記する。追記済みの場合は何もしない。
-#   .bashrc: source ~/.local/share/bashstock/bashstock.sh
-#   .zshrc:  source ~/.local/share/bashstock/bashstock.zsh
-register() {
-  local line
-  printf -v line 'source %q' "$2"
-  grep -Fqsx -- "${line}" "$1" || printf '\n# BashStock\n%s\n' "${line}" >>"$1"
-}
-register "$HOME/.bashrc" "${directory}/bashstock.sh"
-register "$HOME/.zshrc" "${directory}/bashstock.zsh"
-BASHSTOCK
+curl -fsSL https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh | bash
 ```
 
+新しく開いたBashとZshの端末から、すべての公開関数を使えます。
+特定の版を指定する場合は、末尾を `bash -s -- --version VERSION` とします。
+インストーラーは公開リリースを取得します。
+
 対話型BashではTab補完も有効になります。
-macOSのターミナルなどでBashをログインシェルとして使う場合は、`.bash_profile`から`.bashrc`を読み込みます。
+Bashの通常起動とログイン起動、Zshの起動に必要な読み込み行はインストーラーが登録します。
+ログイン用の `.bash_profile` を新しく作る場合は、`.profile` と `.bashrc` も読み込むようにします。`.profile` がすでに `.bashrc` を読み込んでいれば、二度は読み込みません。
 Zshの関数は別プロセスのBashで動作するため、環境変数やカレントディレクトリの変更はZshへ反映されません。
-Zshから管理者権限が必要な関数を呼び出す場合は、先に`sudo -v`で認証します。
+端末から管理者権限が必要な関数を呼び出すと、BashとZshのどちらでも必要に応じてsudoのパスワード入力を求めます。
+標準入力がパイプでも、制御端末があれば認証入力を利用できます。制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
 
 `bashstock.sh`には全機能とMIT Licenseの本文が含まれ、単独で配置できます。
 自動化で使用するバージョンを固定する場合は、特定のリリースから取得した`bashstock.sh`をスクリプトと一緒に管理します。
@@ -79,6 +52,46 @@ archive.compress-tar-gzip --output backup.tar.gz Documents Pictures
 ```bash
 help.show string.trim
 ```
+
+## デバイス名
+
+macOS、Ubuntu、Fedoraのデバイス名は、次の関数で設定します。
+名前には1〜63文字の半角英字（大文字・小文字）・数字・ハイフンを使い、先頭と末尾は英字か数字にします。
+
+```bash
+system.set-host-name Workstation-01
+system.host-name
+```
+
+表示用の名前は入力どおりの `Workstation-01` を保持します。macOSではComputerName、UbuntuとFedoraではprettyに設定します。
+ネットワーク用の名前は小文字の `workstation-01` にします。macOSではLocalHostNameとHostName、UbuntuとFedoraではstaticとtransientに設定し、`system.host-name` もこの小文字の名前を返します。
+Ubuntuの既存の `127.0.1.1` の名前も追従し、別名やコメントは保持します。
+
+## macOSの初期設定とユーザー作成
+
+組織のCA証明書が必要なネットワークでは、管理者から受け取った信頼できる証明書を登録してからセットアップを実行します。
+`certificate.install-ca`は必要に応じてsudoの認証を求め、macOSのシステムキーチェーンへ登録します。
+
+```bash
+certificate.install-ca ./organization-root-ca.crt
+mac.setup
+```
+
+`mac.setup`は、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
+sudoの設定やHomebrewの導入に失敗すると、その時点で終了します。それ以外の設定は失敗しても残りを実行し、最初の失敗の終了状態を返します。
+Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。続ける場合はEnterを押します。
+証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。
+
+ログインできる管理者ユーザーは、ログイン名と表示名を指定して作成します。
+引数を省略すると使い方を表示し、パスワードの入力を終えると作成結果を表示します。
+
+```bash
+user.create-login alice 'Alice Example'
+```
+
+作成するユーザーは、OSの初期設定で最初に作るユーザーと同様に、ホームディレクトリ、パスワード、sudoを使える管理者権限を持ちます。
+macOSでは、実行元の管理者がSecure Tokenを持つ場合、その管理者のパスワード入力によって新しいユーザーにもSecure Tokenを付与します。
+Secure TokenはFileVaultでディスクのロックを解除する際に必要な資格です。付与できなかった場合は、その旨を表示します。
 
 ## 対応環境
 

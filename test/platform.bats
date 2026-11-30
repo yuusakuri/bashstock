@@ -103,3 +103,42 @@ load test_helper
   SUDO_USER=alice run _platform.create-login-user developer 'Developer Name'
   [ "$(<"${USERADD_LOG}")" = "--create-home --home-dir /home/developer --shell ${fake_shell} --comment Developer Name --groups wheel developer" ]
 }
+
+@test "macOS login creation verifies the account and administrator membership even when sysadminctl exits zero" {
+  local script="${BATS_TEST_TMPDIR}/create-user.sh"
+  cat >"${script}" <<'SH'
+source "$1"
+source "$2/src/os-darwin.sh"
+_platform.login-user-options() { printf '%s\n' -shell /bin/zsh -admin; }
+dscl() { :; }
+user.exists() { [[ "${ACCOUNT_EXISTS}" == 1 ]]; }
+id() { [[ "${ACCOUNT_EXISTS}" == 1 ]]; }
+dseditgroup() { [[ "${IS_ADMIN}" == 1 ]]; }
+sysadminctl() {
+  case "$1" in
+    -addUser) return 0 ;;
+    -secureTokenStatus) printf 'Secure token is ENABLED\n' >&2 ;;
+    -deleteUser) touch "${ROLLBACK_LOG}" ;;
+  esac
+}
+_platform.create-login-user developer 'Developer Name'
+SH
+  export ACCOUNT_EXISTS=0 IS_ADMIN=0 ROLLBACK_LOG="${BATS_TEST_TMPDIR}/rolled-back"
+  run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash "${script}" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" "${PROJECT_ROOT}"
+  [ "${status}" -eq 73 ]
+  [ ! -e "${ROLLBACK_LOG}" ]
+
+  export ACCOUNT_EXISTS=1
+  run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash "${script}" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" "${PROJECT_ROOT}"
+  [ "${status}" -eq 73 ]
+  [ -e "${ROLLBACK_LOG}" ]
+
+  rm "${ROLLBACK_LOG}"
+  export IS_ADMIN=1
+  run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash "${script}" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" "${PROJECT_ROOT}"
+  [ "${status}" -eq 0 ]
+  [ ! -e "${ROLLBACK_LOG}" ]
+}

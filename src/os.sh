@@ -95,6 +95,10 @@ _platform.create-login-user() {
   return 69
 }
 
+# @description Return unavailable until an operating-system provider defines device naming.
+# @internal
+_platform.set-host-name() { return 69; }
+
 # @description Return unavailable until an operating-system provider defines ownership changes.
 # @internal
 _platform.change-owner-recursively() {

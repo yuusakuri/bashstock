@@ -516,24 +516,6 @@ _path.validate-ownership() {
   if [[ "$#" -eq 3 ]]; then _string.require-non-empty-line "$3" || return "$?"; fi
 }
 
-# @description Change directory ownership recursively in a separate root process.
-#
-# Same as path.change-owner-recursively; the name states that root is used.
-#
-# @arg $1 string Existing directory; a symbolic link is refused.
-# @arg $2 string New owner name.
-# @arg $3 string Optional group. Defaults to the owner's primary group.
-# @exitcode 0 The ownership was changed.
-# @exitcode 64 An argument is invalid.
-# @exitcode 66 The directory does not exist or is a symbolic link.
-# @exitcode other The status of the root helper.
-# @example
-#   path.change-owner-recursively-as-root /srv/app deploy www-data
-path.change-owner-recursively-as-root() {
-  _path.validate-ownership "$@" || return "$?"
-  _bashstock.run-as-root change-owner-recursively "$@"
-}
-
 # @description Write the paths below a directory that match a case-insensitive Bash ERE, separated by NUL.
 #
 # @arg $1 string Extended regular expression evaluated by Bash on each path.

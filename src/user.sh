@@ -79,59 +79,29 @@ _user.validate-system-creation() {
   fi
 }
 
-# @description Create a non-login system account in a separate root process.
-#
-# @arg $1 string Account name that starts with an underscore, such as _backup.
-# @exitcode 0 The account was created.
-# @exitcode 64 The name is not an underscore-prefixed lowercase name.
-# @exitcode 73 The account already exists or cannot be created.
-# @exitcode other The status of the root helper.
-# @example
-#   user.create-system-as-root _backup
-user.create-system-as-root() {
-  _user.validate-system-creation "$@" || return "$?"
-  _bashstock.run-as-root create-system-user "$@"
-}
-
 # @description Validate login account arguments and require password input through a terminal.
 # @internal
 _user.validate-login-creation() {
-  if [[ "$#" -ne 2 ]] ||
-    ! ( [[ "$1" =~ ^[a-z][a-z0-9_-]*$ ]] ) ||
-    [[ -z "$2" || "$2" == *:* || "$2" == *[[:cntrl:]]* ]]; then
+  if [[ "$#" -ne 2 ]]; then
+    _console.write-error "Usage: user.create-login NAME FULL_NAME (example: user.create-login alice 'Alice Example')"
+    return 64
+  fi
+  if ! ( [[ "$1" =~ ^[a-z][a-z0-9_-]*$ ]] ); then
+    _console.write-error 'The login name must start with a lowercase letter and contain only lowercase letters, digits, - or _.'
+    return 64
+  fi
+  if [[ -z "$2" || "$2" == *:* || "$2" == *[[:cntrl:]]* ]]; then
+    _console.write-error 'The full name must be nonempty and must not contain a colon or control characters.'
     return 64
   fi
   if user.exists "$1"; then
+    _console.write-error "The account already exists: $1"
     return 73
   fi
   if ! terminal.is-available; then
     _console.write-error 'A controlling terminal is required to set the password.'
     return 66
   fi
-}
-
-# @description Create a local login account in a separate root process.
-#
-# The new password is read from the controlling terminal; a failed password
-# entry removes the new account again. Like the first account made when the
-# system is set up, the account is an administrator that can use sudo: macOS
-# adds it to admin, Ubuntu to sudo and the installer's other default groups,
-# and Fedora to wheel. It takes the login shell of the user who ran sudo. On
-# macOS it also gets a Secure Token when that user, an administrator with a
-# Secure Token, enters their password.
-#
-# @arg $1 string Account name: a lowercase letter followed by lowercase letters, digits, - or _.
-# @arg $2 string Full name; it must not contain : or control characters.
-# @exitcode 0 The account was created.
-# @exitcode 64 The name or full name is invalid.
-# @exitcode 66 No controlling terminal is available for the password.
-# @exitcode 73 The account already exists or cannot be created.
-# @exitcode other The status of the root helper.
-# @example
-#   user.create-login-as-root alice 'Alice Example'
-user.create-login-as-root() {
-  _user.validate-login-creation "$@" || return "$?"
-  _bashstock.run-as-root create-login-user "$@"
 }
 
 # @description Create a non-login system account.
@@ -148,7 +118,7 @@ user.create-system() {
   _bashstock.run-as-root create-system-user "$@"
 }
 
-# @description Create a local login account.
+# @description Create a local administrator account with a home directory and password.
 #
 # The new password is read from the controlling terminal; a failed password
 # entry removes the new account again. Like the first account made when the
@@ -160,8 +130,9 @@ user.create-system() {
 #
 # @arg $1 string Account name: a lowercase letter followed by lowercase letters, digits, - or _.
 # @arg $2 string Full name; it must not contain : or control characters.
+# @stderr Usage, validation errors, password entry guidance, and the creation result.
 # @exitcode 0 The account was created.
-# @exitcode 64 The name or full name is invalid.
+# @exitcode 64 The argument count, name, or full name is invalid.
 # @exitcode 66 No controlling terminal is available for the password.
 # @exitcode 73 The account already exists or cannot be created.
 # @exitcode other The status of the root helper.
@@ -169,7 +140,14 @@ user.create-system() {
 #   user.create-login alice 'Alice Example'
 user.create-login() {
   _user.validate-login-creation "$@" || return "$?"
-  _bashstock.run-as-root create-login-user "$@"
+  _console.write-error "Creating administrator account: $1. Follow the password prompts in the terminal."
+  local status=0
+  _bashstock.run-as-root create-login-user "$@" || status="$?"
+  if [[ "${status}" -ne 0 ]]; then
+    _console.write-error "Account creation failed with status ${status}: $1"
+    return "${status}"
+  fi
+  _console.write-error "Created administrator account: $1"
 }
 
 # @description Add a user to a supplementary group through administrator execution.

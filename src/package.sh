@@ -159,7 +159,8 @@ _package.temporary-directory() {
 # stalled connection does not hang the caller. curl retries timeouts and
 # transient HTTP statuses such as 502 and 429 up to three times. Other
 # transport errors are retried by this function up to three total attempts;
-# HTTP errors not retried by curl (curl exit 22) are final. Requests to
+# HTTP errors not retried by curl (curl exit 22) and certificate trust errors
+# (curl exit 60) are final. Requests to
 # api.github.com carry GITHUB_TOKEN when it is set, which raises GitHub's rate
 # limit for clients that share an address; the token goes to curl on standard
 # input, never in its arguments.
@@ -182,6 +183,10 @@ _package.curl() {
     if [[ "${status}" -eq 0 ]]; then
       [[ -z "${body}" ]] || printf '%s\n' "${body}"
       return 0
+    fi
+    if [[ "${status}" -eq 60 ]]; then
+      _console.write-error 'TLS certificate verification failed. Install your trusted CA with certificate.install-ca FILE, then retry.'
+      return 74
     fi
     # curl has already exhausted its own retry budget for timeouts (28) and
     # transient HTTP errors (22); retry only failures outside those classes.
