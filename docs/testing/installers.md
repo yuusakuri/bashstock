@@ -7,7 +7,7 @@
 | ワークフロー | 契機 | 内容 |
 | --- | --- | --- |
 | `CI` | 毎回のプッシュとプルリクエスト | Bats テスト、lint、macOS の設定関数の検査（`scripts/test-macos-preferences`）。外部からの取得を伴わず、数分で終わる |
-| `Installer integration` | 手動実行のみ（Actions タブまたは `gh workflow run installers.yml --ref BRANCH`） | 下表の導入・起動の検査。ベンダーの配布物やパッケージリポジトリに依存し、最長で 1 時間かかるため、導入処理を変えたときや定期的な確認のときに明示して実行する |
+| `Installer integration` | 手動実行（Actions タブまたは `gh workflow run installers.yml --ref BRANCH`）と、毎月1日 3:00 UTC の定期実行（main） | 下表の導入・起動の検査。ベンダーの配布物やパッケージリポジトリに依存し、最長で 1 時間かかるため、導入処理を変えたときや定期的な確認のときに明示して実行する |
 
 ## 実行環境
 

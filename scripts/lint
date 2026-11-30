@@ -151,9 +151,19 @@ lint::check-regex-isolation() {
   return "${status}"
 }
 
-# @description Run every static check.
-# @noargs
+# @description Run every static check, or with --syntax only the syntax check of the bash in PATH.
+# @arg $1 string Optional --syntax, which checks the project files and the built distribution with bash -n.
 main() {
+  if [[ "$#" -eq 1 && "$1" == --syntax ]]; then
+    lint::visit-files lint::check-syntax || return "$?"
+    "${project_root}/scripts/build"
+    lint::check-syntax "${project_root}/dist/bashstock.sh"
+    return
+  fi
+  if [[ "$#" -ne 0 ]]; then
+    printf 'usage: lint [--syntax]\n' >&2
+    return 64
+  fi
   if ! command -v shellcheck >/dev/null 2>&1; then
     printf 'lint: shellcheck is required.\n' >&2
     return 69

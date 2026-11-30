@@ -9,6 +9,7 @@ setup() {
   # CI runners preinstall an Android SDK; tests select their own SDK and devices.
   unset ANDROID_HOME ANDROID_SDK_ROOT ANDROID_USER_HOME ANDROID_AVD_HOME ANDROID_SERIAL
 
-  # shellcheck disable=SC1091 # The distribution is generated before the tests run.
+  # The distribution is checked once by itself, so ShellCheck does not follow it here.
+  # shellcheck source=/dev/null
   source "${PROJECT_ROOT}/dist/bashstock.sh"
 }

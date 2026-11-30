@@ -822,9 +822,14 @@ _Function has no arguments._
 
 ### mac::quarantine::remove-applications
 
-Remove the quarantine attribute from everything below /Applications.
+Remove the quarantine attribute from the applications below /Applications that carry it.
 
-Errors for files without the attribute are ignored.
+A downloaded application carries the attribute on its bundle, which is what
+Gatekeeper checks. Only the items directly below /Applications, and the
+applications in the folders there, are checked, and only a bundle with the
+attribute is cleared recursively. Large bundles without it, such as Xcode,
+are not walked. Errors for files inside a bundle without the attribute are
+ignored.
 
 #### Example
 

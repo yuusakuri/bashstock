@@ -765,9 +765,20 @@ mac::applications::remove-bundled() {
     /Applications/Numbers.app
 }
 
-# @description Remove the quarantine attribute from everything below /Applications.
+# @description Print the directory that holds the applications.
+# @internal
+mac::quarantine::_applications-directory() {
+  printf '%s\n' /Applications
+}
+
+# @description Remove the quarantine attribute from the applications below /Applications that carry it.
 #
-# Errors for files without the attribute are ignored.
+# A downloaded application carries the attribute on its bundle, which is what
+# Gatekeeper checks. Only the items directly below /Applications, and the
+# applications in the folders there, are checked, and only a bundle with the
+# attribute is cleared recursively. Large bundles without it, such as Xcode,
+# are not walked. Errors for files inside a bundle without the attribute are
+# ignored.
 #
 # @noargs
 # @exitcode 0 The attributes were removed.
@@ -778,8 +789,13 @@ mac::applications::remove-bundled() {
 mac::quarantine::remove-applications() {
   [[ "$#" -eq 0 ]] || return 64
   package::_require-platform darwin || return "$?"
-  # Files without the attribute make xattr report errors, which are not failures here.
-  command::run-as-root xattr -r -d com.apple.quarantine /Applications 2>/dev/null || true
+  local directory='' application=''
+  directory="$(mac::quarantine::_applications-directory)" || return "$?"
+  for application in "${directory}"/* "${directory}"/*/*.app; do
+    xattr -p com.apple.quarantine "${application}" >/dev/null 2>&1 || continue
+    # Files without the attribute make xattr report errors, which are not failures here.
+    command::run-as-root xattr -r -d com.apple.quarantine "${application}" 2>/dev/null || true
+  done
 }
 
 # @description Write the programs that Full Disk Access must list for a command, a path, or an application.

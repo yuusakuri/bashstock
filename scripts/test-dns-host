@@ -7,7 +7,8 @@ set -euo pipefail
 # through systemd-resolved. The script switches the DNS manager in both
 # directions and leaves the runner's uplink to systemd-networkd.
 
-# shellcheck disable=SC1091 # The distribution is generated before this script runs.
+# The distribution is checked once by itself, so ShellCheck does not follow it here.
+# shellcheck source=/dev/null
 source ./dist/bashstock.sh
 
 resolved_link=/run/systemd/resolve/stub-resolv.conf
