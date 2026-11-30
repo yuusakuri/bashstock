@@ -200,7 +200,7 @@ mac::keyboard::set-repeat 15 2
 
 Set the pointer tracking speed of the mouse and the trackpad.
 
-Both devices get the same value. Without an argument, the macOS default value is written.
+With an argument, both devices get that value.
 
 #### Example
 
@@ -211,7 +211,7 @@ mac::pointer::set-tracking-speed 1.5
 
 #### Arguments
 
-* **$1** (number): Optional tracking scale. Defaults to 1.
+* **$1** (number): Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
 
 #### Exit codes
 
@@ -223,9 +223,6 @@ mac::pointer::set-tracking-speed 1.5
 ### mac::pointer::set-scrolling-speed
 
 Set the scrolling speed.
-
-This is the scrolling speed of the mouse wheel, com.apple.scrollwheel.scaling.
-Without an argument, the macOS default value is written.
 
 #### Example
 
@@ -249,7 +246,7 @@ mac::pointer::set-scrolling-speed 0.5
 
 Set the double-click speed of the mouse and the trackpad.
 
-macOS uses one threshold for both devices. Without an argument, the macOS default value is written.
+macOS uses one threshold for both devices.
 
 #### Example
 
@@ -272,9 +269,6 @@ mac::pointer::set-double-click-speed 1.5
 ### mac::pointer::set-acceleration
 
 Enable or disable pointer acceleration.
-
-System Settings offers this switch only for the mouse.
-Without an argument, the macOS default value is written.
 
 #### Example
 
@@ -299,7 +293,6 @@ mac::pointer::set-acceleration false
 Enable or disable momentum scrolling for the mouse and the trackpad.
 
 Built-in, USB, and Bluetooth devices get the same value.
-Without an argument, the macOS default value is written.
 
 #### Example
 
