@@ -22,10 +22,10 @@
 # @exitcode 74 The setting could not be written.
 # @stderr How to force Wayland for an application that overrides the shared preference.
 # @example
-#   electron::wayland::enable
-electron::wayland::enable() {
+#   electron.wayland.enable
+electron.wayland.enable() {
   [[ "$#" -eq 0 ]] || return 64
-  [[ "$(system::operating-system)" == 'linux' ]] || return 69
+  [[ "$(system.operating-system)" == 'linux' ]] || return 69
   [[ "${XDG_SESSION_TYPE:-}" == 'wayland' && -n "${WAYLAND_DISPLAY:-}" ]] || return 0
   command -v mkdir >/dev/null 2>&1 || return 69
 
@@ -36,25 +36,25 @@ electron::wayland::enable() {
     systemd_version="${systemd_version%% *}"
   fi
   if [[ -z "${systemd_version}" ]]; then
-    console::_write-error \
+    _console.write-error \
       'systemd is not available, so a shared Electron Wayland setting cannot be persisted. Add --ozone-platform=wayland to the user-level .desktop Exec= line and autostart entry for each affected app, then fully restart it.'
     return 0
   fi
   if ! ( [[ "${systemd_version}" =~ ^[0-9]+$ ]] ) || ((systemd_version < 246)); then
-    console::_write-error \
+    _console.write-error \
       'This systemd version cannot persist a shared Electron Wayland setting. Add --ozone-platform=wayland to the user-level .desktop Exec= line and autostart entry for each affected app, then fully restart it.'
     return 0
   fi
 
   mkdir -p "${directory}" || return 74
-  file::write-text "${directory}/90-bashstock-electron-wayland.conf" \
+  file.write-text "${directory}/90-bashstock-electron-wayland.conf" \
     $'ELECTRON_OZONE_PLATFORM_HINT=wayland\n' || return "$?"
 
   if systemctl --user show-environment >/dev/null 2>&1; then
     systemctl --user set-environment ELECTRON_OZONE_PLATFORM_HINT=wayland \
       >/dev/null 2>&1 || :
   fi
-  console::_write-error \
+  _console.write-error \
     'Some Electron apps force XWayland and ignore the shared setting. For one that stays blurry, add --ozone-platform=wayland to its user-level .desktop Exec= line and matching autostart entry, then fully quit and restart it.'
 }
 
@@ -71,10 +71,10 @@ electron::wayland::enable() {
 # @exitcode 66 The setting path exists but is not a regular file or a symlink.
 # @exitcode 74 The setting could not be removed.
 # @example
-#   electron::wayland::disable
-electron::wayland::disable() {
+#   electron.wayland.disable
+electron.wayland.disable() {
   [[ "$#" -eq 0 ]] || return 64
-  [[ "$(system::operating-system)" == 'linux' ]] || return 69
+  [[ "$(system.operating-system)" == 'linux' ]] || return 69
 
   local file="${HOME}/.config/environment.d/90-bashstock-electron-wayland.conf"
   if [[ -e "${file}" || -L "${file}" ]]; then

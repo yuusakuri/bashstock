@@ -13,11 +13,11 @@
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of pmset.
 # @example
-#   mac::wake-on-lan::enable
-mac::wake-on-lan::enable() {
+#   mac.wake-on-lan.enable
+mac.wake-on-lan.enable() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::run-as-root pmset -a womp 1
+  _package.require-platform darwin || return "$?"
+  command.run-as-root pmset -a womp 1
 }
 
 # @description Disable automatic system sleep while preserving display sleep timers.
@@ -29,12 +29,12 @@ mac::wake-on-lan::enable() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of pmset.
 # @example
-#   mac::sleep::disable-automatic
-mac::sleep::disable-automatic() {
+#   mac.sleep.disable-automatic
+mac.sleep.disable-automatic() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::require pmset || return "$?"
-  command::run-as-root pmset -a sleep 0
+  _package.require-platform darwin || return "$?"
+  command.require pmset || return "$?"
+  command.run-as-root pmset -a sleep 0
 }
 
 # @description Enable automatic system sleep after ten minutes while preserving display sleep timers.
@@ -46,12 +46,12 @@ mac::sleep::disable-automatic() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of pmset.
 # @example
-#   mac::sleep::enable-automatic
-mac::sleep::enable-automatic() {
+#   mac.sleep.enable-automatic
+mac.sleep.enable-automatic() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::require pmset || return "$?"
-  command::run-as-root pmset -a sleep 10
+  _package.require-platform darwin || return "$?"
+  command.require pmset || return "$?"
+  command.run-as-root pmset -a sleep 10
 }
 
 # @description Let macOS updates install automatically.
@@ -65,11 +65,11 @@ mac::sleep::enable-automatic() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or the root command.
 # @example
-#   mac::software-update::enable-automatic-install
-mac::software-update::enable-automatic-install() {
+#   mac.software-update.enable-automatic-install
+mac.software-update.enable-automatic-install() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
+  _package.require-platform darwin || return "$?"
+  command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool true
 }
 
@@ -84,11 +84,11 @@ mac::software-update::enable-automatic-install() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or the root command.
 # @example
-#   mac::software-update::disable-automatic-install
-mac::software-update::disable-automatic-install() {
+#   mac.software-update.disable-automatic-install
+mac.software-update.disable-automatic-install() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
+  _package.require-platform darwin || return "$?"
+  command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool false
 }
 
@@ -100,10 +100,10 @@ mac::software-update::disable-automatic-install() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::keyboard::use-function-keys
-mac::keyboard::use-function-keys() {
+#   mac.keyboard.use-function-keys
+mac.keyboard.use-function-keys() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
 }
 
@@ -118,26 +118,26 @@ mac::keyboard::use-function-keys() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::keyboard::set-repeat 15 2
-mac::keyboard::set-repeat() {
+#   mac.keyboard.set-repeat 15 2
+mac.keyboard.set-repeat() {
   [[ "$#" -le 2 ]] || return 64
   local initial="${1:-30}" repeat="${2:-1}"
   ( [[ "${initial}" =~ ^[0-9]+$ && "${repeat}" =~ ^[0-9]+$ ]] ) || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain InitialKeyRepeat -int "${initial}" || return "$?"
   defaults write NSGlobalDomain KeyRepeat -int "${repeat}"
 }
 
 # @description Require a non-negative decimal speed or threshold.
 # @internal
-mac::pointer::_require-non-negative-decimal() {
+_mac.pointer.require-non-negative-decimal() {
   [[ "$#" -eq 1 ]] || return 64
   ( [[ "$1" =~ ^([0-9]+([.][0-9]*)?|[.][0-9]+)$ ]] )
 }
 
 # @description Require true or false.
 # @internal
-mac::pointer::_require-boolean() {
+_mac.pointer.require-boolean() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]]
 }
 
@@ -151,13 +151,13 @@ mac::pointer::_require-boolean() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::pointer::set-tracking-speed
-#   mac::pointer::set-tracking-speed 1.5
-mac::pointer::set-tracking-speed() {
+#   mac.pointer.set-tracking-speed
+#   mac.pointer.set-tracking-speed 1.5
+mac.pointer.set-tracking-speed() {
   [[ "$#" -le 1 ]] || return 64
   local mouse="${1:-0.6875}" trackpad="${1:-1}"
-  mac::pointer::_require-non-negative-decimal "${mouse}" || return 64
-  package::_require-platform darwin || return "$?"
+  _mac.pointer.require-non-negative-decimal "${mouse}" || return 64
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
   defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}"
 }
@@ -170,13 +170,13 @@ mac::pointer::set-tracking-speed() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::pointer::set-scrolling-speed
-#   mac::pointer::set-scrolling-speed 0.5
-mac::pointer::set-scrolling-speed() {
+#   mac.pointer.set-scrolling-speed
+#   mac.pointer.set-scrolling-speed 0.5
+mac.pointer.set-scrolling-speed() {
   [[ "$#" -le 1 ]] || return 64
   local speed="${1:-0.3125}"
-  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
-  package::_require-platform darwin || return "$?"
+  _mac.pointer.require-non-negative-decimal "${speed}" || return 64
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}"
 }
 
@@ -190,13 +190,13 @@ mac::pointer::set-scrolling-speed() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::pointer::set-double-click-speed
-#   mac::pointer::set-double-click-speed 1.5
-mac::pointer::set-double-click-speed() {
+#   mac.pointer.set-double-click-speed
+#   mac.pointer.set-double-click-speed 1.5
+mac.pointer.set-double-click-speed() {
   [[ "$#" -le 1 ]] || return 64
   local speed="${1:-0.5}"
-  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
-  package::_require-platform darwin || return "$?"
+  _mac.pointer.require-non-negative-decimal "${speed}" || return 64
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}"
 }
 
@@ -208,14 +208,14 @@ mac::pointer::set-double-click-speed() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::pointer::set-acceleration
-#   mac::pointer::set-acceleration false
-mac::pointer::set-acceleration() {
+#   mac.pointer.set-acceleration
+#   mac.pointer.set-acceleration false
+mac.pointer.set-acceleration() {
   [[ "$#" -le 1 ]] || return 64
   local enabled="${1:-true}" linear='true'
-  mac::pointer::_require-boolean "${enabled}" || return 64
+  _mac.pointer.require-boolean "${enabled}" || return 64
   [[ "${enabled}" == false ]] || linear='false'
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}"
 }
 
@@ -229,13 +229,13 @@ mac::pointer::set-acceleration() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::pointer::set-momentum-scrolling
-#   mac::pointer::set-momentum-scrolling false
-mac::pointer::set-momentum-scrolling() {
+#   mac.pointer.set-momentum-scrolling
+#   mac.pointer.set-momentum-scrolling false
+mac.pointer.set-momentum-scrolling() {
   [[ "$#" -le 1 ]] || return 64
   local enabled="${1:-true}"
-  mac::pointer::_require-boolean "${enabled}" || return 64
-  package::_require-platform darwin || return "$?"
+  _mac.pointer.require-boolean "${enabled}" || return 64
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.mouse \
     MouseMomentumScroll -bool "${enabled}" || return "$?"
   defaults write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool "${enabled}" || return "$?"
@@ -246,17 +246,17 @@ mac::pointer::set-momentum-scrolling() {
 
 # @description Print the path of the macOS tool that applies changed preferences to the current session.
 # @internal
-mac::natural-scrolling::_activate-settings() {
+_mac.natural-scrolling.activate-settings() {
   printf '%s\n' /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
 }
 
 # @description Write the natural scrolling setting and apply it to the current session.
 # @internal
-mac::natural-scrolling::_set() {
+_mac.natural-scrolling.set() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]] || return 64
   local activate=''
-  package::_require-platform darwin || return "$?"
-  activate="$(mac::natural-scrolling::_activate-settings)" || return "$?"
+  _package.require-platform darwin || return "$?"
+  activate="$(_mac.natural-scrolling.activate-settings)" || return "$?"
   defaults write NSGlobalDomain com.apple.swipescrolldirection -bool "$1" || return "$?"
   # Without this private macOS tool, the setting applies after logging in again.
   [[ ! -x "${activate}" ]] || "${activate}" -u
@@ -272,10 +272,10 @@ mac::natural-scrolling::_set() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or activateSettings.
 # @example
-#   mac::natural-scrolling::enable
-mac::natural-scrolling::enable() {
+#   mac.natural-scrolling.enable
+mac.natural-scrolling.enable() {
   [[ "$#" -eq 0 ]] || return 64
-  mac::natural-scrolling::_set true
+  _mac.natural-scrolling.set true
 }
 
 # @description Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
@@ -288,10 +288,10 @@ mac::natural-scrolling::enable() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or activateSettings.
 # @example
-#   mac::natural-scrolling::disable
-mac::natural-scrolling::disable() {
+#   mac.natural-scrolling.disable
+mac.natural-scrolling.disable() {
   [[ "$#" -eq 0 ]] || return 64
-  mac::natural-scrolling::_set false
+  _mac.natural-scrolling.set false
 }
 
 # @description Mirror all displays or extend the desktop across them.
@@ -307,17 +307,17 @@ mac::natural-scrolling::disable() {
 # @exitcode 69 The system is not macOS or osascript is unavailable.
 # @exitcode other The status of osascript, which reports the Core Graphics error.
 # @example
-#   mac::display::set-mode
-#   mac::display::set-mode extend
-mac::display::set-mode() {
+#   mac.display.set-mode
+#   mac.display.set-mode extend
+mac.display.set-mode() {
   [[ "$#" -le 1 ]] || return 64
   local mode="${1:-mirror}"
   if [[ "${mode}" != mirror && "${mode}" != extend ]]; then
-    console::_write-error "Unknown display mode: ${mode} (use mirror or extend)"
+    _console.write-error "Unknown display mode: ${mode} (use mirror or extend)"
     return 64
   fi
-  package::_require-platform darwin || return "$?"
-  command::require osascript || return "$?"
+  _package.require-platform darwin || return "$?"
+  command.require osascript || return "$?"
   # shellcheck disable=SC2016
   osascript -l JavaScript -e '
 // Read count little-endian 32-bit values from an NSData through Base64.
@@ -376,10 +376,10 @@ function run(argv) {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::trackpad::disable-smart-zoom
-mac::trackpad::disable-smart-zoom() {
+#   mac.trackpad.disable-smart-zoom
+mac.trackpad.disable-smart-zoom() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadTwoFingerDoubleTapGesture -int 0 ||
     return "$?"
   defaults write com.apple.AppleMultitouchTrackpad TrackpadTwoFingerDoubleTapGesture -int 0 || return "$?"
@@ -396,10 +396,10 @@ mac::trackpad::disable-smart-zoom() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::trackpad::enable-tap-to-click
-mac::trackpad::enable-tap-to-click() {
+#   mac.trackpad.enable-tap-to-click
+mac.trackpad.enable-tap-to-click() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true || return "$?"
   defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true || return "$?"
   defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1 || return "$?"
@@ -416,10 +416,10 @@ mac::trackpad::enable-tap-to-click() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::trackpad::disable-tap-to-click
-mac::trackpad::disable-tap-to-click() {
+#   mac.trackpad.disable-tap-to-click
+mac.trackpad.disable-tap-to-click() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool false || return "$?"
   defaults write com.apple.AppleMultitouchTrackpad Clicking -bool false || return "$?"
   defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 0 || return "$?"
@@ -428,7 +428,7 @@ mac::trackpad::disable-tap-to-click() {
 
 # @description Restart the Dock so that it reads changed preferences.
 # @internal
-mac::dock::_restart() {
+_mac.dock.restart() {
   [[ "$#" -eq 0 ]] || return 64
   killall Dock >/dev/null 2>&1 || true
 }
@@ -443,13 +443,13 @@ mac::dock::_restart() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::dock::set-autohide-instant
-mac::dock::set-autohide-instant() {
+#   mac.dock.set-autohide-instant
+mac.dock.set-autohide-instant() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.dock autohide-time-modifier -float 0 || return "$?"
   defaults write com.apple.dock autohide-delay -float 0 || return "$?"
-  mac::dock::_restart
+  _mac.dock.restart
 }
 
 # @description Hide recently used applications in the Dock.
@@ -460,12 +460,12 @@ mac::dock::set-autohide-instant() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::dock::hide-recent-applications
-mac::dock::hide-recent-applications() {
+#   mac.dock.hide-recent-applications
+mac.dock.hide-recent-applications() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.dock show-recents -bool false || return "$?"
-  mac::dock::_restart
+  _mac.dock.restart
 }
 
 # @description Set the effect used when a window is minimized into the Dock.
@@ -476,14 +476,14 @@ mac::dock::hide-recent-applications() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::dock::set-minimize-effect genie
-mac::dock::set-minimize-effect() {
+#   mac.dock.set-minimize-effect genie
+mac.dock.set-minimize-effect() {
   [[ "$#" -le 1 ]] || return 64
   local effect="${1:-scale}"
   [[ "${effect}" == genie || "${effect}" == scale || "${effect}" == suck ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.dock mineffect -string "${effect}" || return "$?"
-  mac::dock::_restart
+  _mac.dock.restart
 }
 
 # @description Place the Dock on one edge of the screen.
@@ -494,30 +494,30 @@ mac::dock::set-minimize-effect() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::dock::set-position bottom
-mac::dock::set-position() {
+#   mac.dock.set-position bottom
+mac.dock.set-position() {
   [[ "$#" -le 1 ]] || return 64
   local position="${1:-left}"
   [[ "${position}" == left || "${position}" == bottom || "${position}" == right ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.dock orientation -string "${position}" || return "$?"
-  mac::dock::_restart
+  _mac.dock.restart
 }
 
 # @description Restart Finder so that it reads changed preferences.
 # @internal
-mac::finder::_restart() {
+_mac.finder.restart() {
   [[ "$#" -eq 0 ]] || return 64
   killall Finder >/dev/null 2>&1 || true
 }
 
 # @description Write a Boolean preference for Finder and restart Finder.
 # @internal
-mac::finder::_write-bool() {
+_mac.finder.write-bool() {
   [[ "$#" -eq 3 && ( "$3" == true || "$3" == false ) ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write "$1" "$2" -bool "$3" || return "$?"
-  mac::finder::_restart
+  _mac.finder.restart
 }
 
 # @description Show or hide hidden files in Finder.
@@ -530,11 +530,11 @@ mac::finder::_write-bool() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-show-hidden-files
-#   mac::finder::set-show-hidden-files false
-mac::finder::set-show-hidden-files() {
+#   mac.finder.set-show-hidden-files
+#   mac.finder.set-show-hidden-files false
+mac.finder.set-show-hidden-files() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder AppleShowAllFiles "${1:-true}"
+  _mac.finder.write-bool com.apple.finder AppleShowAllFiles "${1:-true}"
 }
 
 # @description Show or hide every file name extension.
@@ -549,11 +549,11 @@ mac::finder::set-show-hidden-files() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-show-extensions
-#   mac::finder::set-show-extensions false
-mac::finder::set-show-extensions() {
+#   mac.finder.set-show-extensions
+#   mac.finder.set-show-extensions false
+mac.finder.set-show-extensions() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool NSGlobalDomain AppleShowAllExtensions "${1:-true}"
+  _mac.finder.write-bool NSGlobalDomain AppleShowAllExtensions "${1:-true}"
 }
 
 # @description Show or hide the full POSIX path in the Finder window title.
@@ -566,11 +566,11 @@ mac::finder::set-show-extensions() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-show-path-in-title
-#   mac::finder::set-show-path-in-title false
-mac::finder::set-show-path-in-title() {
+#   mac.finder.set-show-path-in-title
+#   mac.finder.set-show-path-in-title false
+mac.finder.set-show-path-in-title() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
+  _mac.finder.write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
 }
 
 # @description Show or hide the path bar at the bottom of Finder windows.
@@ -583,11 +583,11 @@ mac::finder::set-show-path-in-title() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-show-path-bar
-#   mac::finder::set-show-path-bar false
-mac::finder::set-show-path-bar() {
+#   mac.finder.set-show-path-bar
+#   mac.finder.set-show-path-bar false
+mac.finder.set-show-path-bar() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder ShowPathbar "${1:-true}"
+  _mac.finder.write-bool com.apple.finder ShowPathbar "${1:-true}"
 }
 
 # @description Show or hide the status bar at the bottom of Finder windows.
@@ -600,11 +600,11 @@ mac::finder::set-show-path-bar() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-show-status-bar
-#   mac::finder::set-show-status-bar false
-mac::finder::set-show-status-bar() {
+#   mac.finder.set-show-status-bar
+#   mac.finder.set-show-status-bar false
+mac.finder.set-show-status-bar() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder ShowStatusBar "${1:-true}"
+  _mac.finder.write-bool com.apple.finder ShowStatusBar "${1:-true}"
 }
 
 # @description Keep folders above files when Finder sorts by name.
@@ -617,11 +617,11 @@ mac::finder::set-show-status-bar() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-folders-first
-#   mac::finder::set-folders-first false
-mac::finder::set-folders-first() {
+#   mac.finder.set-folders-first
+#   mac.finder.set-folders-first false
+mac.finder.set-folders-first() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder _FXSortFoldersFirst "${1:-true}"
+  _mac.finder.write-bool com.apple.finder _FXSortFoldersFirst "${1:-true}"
 }
 
 # @description Turn the warning on or off that Finder shows before a file name extension changes.
@@ -634,11 +634,11 @@ mac::finder::set-folders-first() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-extension-change-warning
-#   mac::finder::set-extension-change-warning true
-mac::finder::set-extension-change-warning() {
+#   mac.finder.set-extension-change-warning
+#   mac.finder.set-extension-change-warning true
+mac.finder.set-extension-change-warning() {
   [[ "$#" -le 1 ]] || return 64
-  mac::finder::_write-bool com.apple.finder FXEnableExtensionChangeWarning "${1:-false}"
+  _mac.finder.write-bool com.apple.finder FXEnableExtensionChangeWarning "${1:-false}"
 }
 
 # @description Let Finder write .DS_Store files on network volumes, or stop it.
@@ -653,14 +653,14 @@ mac::finder::set-extension-change-warning() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-network-ds-store
-#   mac::finder::set-network-ds-store true
-mac::finder::set-network-ds-store() {
+#   mac.finder.set-network-ds-store
+#   mac.finder.set-network-ds-store true
+mac.finder.set-network-ds-store() {
   [[ "$#" -le 1 ]] || return 64
   local write="${1:-false}" skip='true'
   [[ "${write}" == true || "${write}" == false ]] || return 64
   [[ "${write}" == false ]] || skip='false'
-  mac::finder::_write-bool com.apple.desktopservices DSDontWriteNetworkStores "${skip}"
+  _mac.finder.write-bool com.apple.desktopservices DSDontWriteNetworkStores "${skip}"
 }
 
 # @description Let Finder write .DS_Store files on USB volumes, or stop it.
@@ -675,14 +675,14 @@ mac::finder::set-network-ds-store() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-usb-ds-store
-#   mac::finder::set-usb-ds-store true
-mac::finder::set-usb-ds-store() {
+#   mac.finder.set-usb-ds-store
+#   mac.finder.set-usb-ds-store true
+mac.finder.set-usb-ds-store() {
   [[ "$#" -le 1 ]] || return 64
   local write="${1:-false}" skip='true'
   [[ "${write}" == true || "${write}" == false ]] || return 64
   [[ "${write}" == false ]] || skip='false'
-  mac::finder::_write-bool com.apple.desktopservices DSDontWriteUSBStores "${skip}"
+  _mac.finder.write-bool com.apple.desktopservices DSDontWriteUSBStores "${skip}"
 }
 
 # @description Choose where a Finder search looks first.
@@ -695,9 +695,9 @@ mac::finder::set-usb-ds-store() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-search-scope
-#   mac::finder::set-search-scope mac
-mac::finder::set-search-scope() {
+#   mac.finder.set-search-scope
+#   mac.finder.set-search-scope mac
+mac.finder.set-search-scope() {
   [[ "$#" -le 1 ]] || return 64
   local scope=''
   case "${1:-current}" in
@@ -706,9 +706,9 @@ mac::finder::set-search-scope() {
     previous) scope=SCsp ;;
     *) return 64 ;;
   esac
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.finder FXDefaultSearchScope -string "${scope}" || return "$?"
-  mac::finder::_restart
+  _mac.finder.restart
 }
 
 # @description Choose the view that new Finder windows use.
@@ -721,9 +721,9 @@ mac::finder::set-search-scope() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac::finder::set-view-style
-#   mac::finder::set-view-style column
-mac::finder::set-view-style() {
+#   mac.finder.set-view-style
+#   mac.finder.set-view-style column
+mac.finder.set-view-style() {
   [[ "$#" -le 1 ]] || return 64
   local style=''
   case "${1:-list}" in
@@ -733,9 +733,9 @@ mac::finder::set-view-style() {
     gallery) style=glyv ;;
     *) return 64 ;;
   esac
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   defaults write com.apple.finder FXPreferredViewStyle -string "${style}" || return "$?"
-  mac::finder::_restart
+  _mac.finder.restart
 }
 
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -749,11 +749,11 @@ mac::finder::set-view-style() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of rm.
 # @example
-#   mac::applications::remove-bundled
-mac::applications::remove-bundled() {
+#   mac.applications.remove-bundled
+mac.applications.remove-bundled() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::run-as-root rm -rf -- \
+  _package.require-platform darwin || return "$?"
+  command.run-as-root rm -rf -- \
     /Applications/iMovie.app \
     /Applications/Pages.app \
     /Applications/GarageBand.app \
@@ -767,7 +767,7 @@ mac::applications::remove-bundled() {
 
 # @description Print the directory that holds the applications.
 # @internal
-mac::quarantine::_applications-directory() {
+_mac.quarantine.applications-directory() {
   printf '%s\n' /Applications
 }
 
@@ -785,16 +785,16 @@ mac::quarantine::_applications-directory() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac::quarantine::remove-applications
-mac::quarantine::remove-applications() {
+#   mac.quarantine.remove-applications
+mac.quarantine.remove-applications() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   local directory='' application=''
-  directory="$(mac::quarantine::_applications-directory)" || return "$?"
+  directory="$(_mac.quarantine.applications-directory)" || return "$?"
   for application in "${directory}"/* "${directory}"/*/*.app; do
     xattr -p com.apple.quarantine "${application}" >/dev/null 2>&1 || continue
     # Files without the attribute make xattr report errors, which are not failures here.
-    command::run-as-root xattr -r -d com.apple.quarantine "${application}" 2>/dev/null || true
+    command.run-as-root xattr -r -d com.apple.quarantine "${application}" 2>/dev/null || true
   done
 }
 
@@ -815,9 +815,9 @@ mac::quarantine::remove-applications() {
 # @exitcode 66 The path does not exist.
 # @exitcode 69 readlink is unavailable.
 # @example
-#   mac::full-disk-access::target-paths python3.12
-#   mac::full-disk-access::target-paths Terminal
-mac::full-disk-access::target-paths() {
+#   mac.full-disk-access.target-paths python3.12
+#   mac.full-disk-access.target-paths Terminal
+mac.full-disk-access.target-paths() {
   [[ "$#" -eq 1 && -n "$1" && "$1" != *$'\n'* ]] || return 64
   local target='' directory='' bundle=''
   if [[ "$1" == */* ]]; then
@@ -834,7 +834,7 @@ mac::full-disk-access::target-paths() {
     [[ -n "${target}" ]] || return 1
   fi
   [[ -e "${target}" ]] || return 66
-  command::require readlink || return "$?"
+  command.require readlink || return "$?"
   target="$(readlink -f -- "${target}")" || return 66
 
   case "${target}" in
@@ -852,7 +852,7 @@ mac::full-disk-access::target-paths() {
 
 # @description Test whether a program has an ad hoc code signature.
 # @internal
-mac::full-disk-access::_is-ad-hoc-signed() {
+_mac.full-disk-access.is-ad-hoc-signed() {
   [[ "$#" -eq 1 ]] || return 64
   command -v codesign >/dev/null 2>&1 || return 1
   local details=''
@@ -868,11 +868,11 @@ mac::full-disk-access::_is-ad-hoc-signed() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac::full-disk-access::show-hint
-mac::full-disk-access::show-hint() {
+#   mac.full-disk-access.show-hint
+mac.full-disk-access.show-hint() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  console::_write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
+  _package.require-platform darwin || return "$?"
+  _console.write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
 }
 
 # @description Open Full Disk Access in System Settings and show the programs to add in Finder.
@@ -891,13 +891,13 @@ mac::full-disk-access::show-hint() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
 # @example
-#   mac::full-disk-access::open python3.12 Terminal
-mac::full-disk-access::open() {
-  package::_require-platform darwin || return "$?"
+#   mac.full-disk-access.open python3.12 Terminal
+mac.full-disk-access.open() {
+  _package.require-platform darwin || return "$?"
   local name='' output='' path=''
   local paths=()
   for name in "$@"; do
-    output="$(mac::full-disk-access::target-paths "${name}")" || return "$?"
+    output="$(mac.full-disk-access.target-paths "${name}")" || return "$?"
     while IFS= read -r path; do
       paths+=("${path}")
     done <<<"${output}"
@@ -905,9 +905,9 @@ mac::full-disk-access::open() {
 
   open 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles' || return "$?"
   for path in ${paths[@]+"${paths[@]}"}; do
-    console::_write-error "Add to Full Disk Access: ${path}"
-    if mac::full-disk-access::_is-ad-hoc-signed "${path}"; then
-      console::_write-error "Ad hoc signed, so an update removes the access: ${path}"
+    _console.write-error "Add to Full Disk Access: ${path}"
+    if _mac.full-disk-access.is-ad-hoc-signed "${path}"; then
+      _console.write-error "Ad hoc signed, so an update removes the access: ${path}"
     fi
     open -R "${path}" || return "$?"
   done
@@ -925,10 +925,10 @@ mac::full-disk-access::open() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac::full-disk-access::is-granted || mac::full-disk-access::open Terminal
-mac::full-disk-access::is-granted() {
+#   mac.full-disk-access.is-granted || mac.full-disk-access.open Terminal
+mac.full-disk-access.is-granted() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
 }
 
@@ -945,12 +945,12 @@ mac::full-disk-access::is-granted() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
 # @example
-#   mac::gatekeeper::disable
-mac::gatekeeper::disable() {
+#   mac.gatekeeper.disable
+mac.gatekeeper.disable() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::run-as-root spctl --master-disable 2>/dev/null || true
-  console::_write-error 'Select "Allow applications from anywhere" in Privacy & Security.'
+  _package.require-platform darwin || return "$?"
+  command.run-as-root spctl --master-disable 2>/dev/null || true
+  _console.write-error 'Select "Allow applications from anywhere" in Privacy & Security.'
   killall 'System Settings' >/dev/null 2>&1 || true
   sleep 1
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
@@ -965,7 +965,7 @@ mac::gatekeeper::disable() {
 # Git is configured next, and the keyboard, Dock, trackpad, display, and
 # Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed, and Gatekeeper is disabled.
-# mac::setup-external installs the other applications and tools. Natural
+# mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
 # external mouse. It returns the status of the first failed step after every
 # step has run.
@@ -977,62 +977,62 @@ mac::gatekeeper::disable() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of the first step that failed.
 # @example
-#   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac::setup
-mac::setup() {
+#   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
+mac.setup() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   # Each failed step replaces status only while it is still 0.
   local status=0
 
-  command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
-  file::ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
-  command::_run-step env::dotenv::register "${HOME}/.env" || status="${status/#0/$?}"
-  command::_run-step shell::zsh::enable-interactive-comments || status="${status/#0/$?}"
+  _command.run-step sudo.passwordless.enable || status="${status/#0/$?}"
+  file.ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
+  _command.run-step env.dotenv.register "${HOME}/.env" || status="${status/#0/$?}"
+  _command.run-step shell.zsh.enable-interactive-comments || status="${status/#0/$?}"
   mkdir -p -- "${HOME}/.local/bin" || status="${status/#0/$?}"
-  command::_run-step env::add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
-  command::_run-step shell::completion::enable-ignore-case || status="${status/#0/$?}"
-  command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
-  command::_run-step homebrew::install || status="${status/#0/$?}"
-  command::_run-step brew update || status="${status/#0/$?}"
-  command::_run-step brew upgrade || status="${status/#0/$?}"
-  command::_run-step brew install python || status="${status/#0/$?}"
+  _command.run-step env.add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
+  _command.run-step shell.completion.enable-ignore-case || status="${status/#0/$?}"
+  _command.run-step homebrew.cask.disable-quarantine || status="${status/#0/$?}"
+  _command.run-step homebrew.install || status="${status/#0/$?}"
+  _command.run-step brew update || status="${status/#0/$?}"
+  _command.run-step brew upgrade || status="${status/#0/$?}"
+  _command.run-step brew install python || status="${status/#0/$?}"
   # Git needs the Command Line Tools, which the Homebrew installer provides.
-  command::_run-step git::config::setup || status="${status/#0/$?}"
-  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
-  command::_run-step mac::wake-on-lan::enable || status="${status/#0/$?}"
-  command::_run-step mac::keyboard::use-function-keys || status="${status/#0/$?}"
-  command::_run-step mac::keyboard::disable-option-t || status="${status/#0/$?}"
-  command::_run-step mac::keyboard::set-repeat || status="${status/#0/$?}"
-  command::_run-step mac::dock::set-autohide-instant || status="${status/#0/$?}"
-  command::_run-step mac::trackpad::disable-smart-zoom || status="${status/#0/$?}"
-  command::_run-step mac::trackpad::enable-tap-to-click || status="${status/#0/$?}"
-  command::_run-step mac::display::set-mode || status="${status/#0/$?}"
-  command::_run-step mac::dock::hide-recent-applications || status="${status/#0/$?}"
-  command::_run-step mac::dock::set-minimize-effect || status="${status/#0/$?}"
-  command::_run-step mac::dock::set-position || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-show-hidden-files || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-show-extensions || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-show-path-in-title || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-show-path-bar || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-show-status-bar || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-folders-first || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-search-scope || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-view-style || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-network-ds-store || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-usb-ds-store || status="${status/#0/$?}"
-  command::_run-step mac::finder::set-extension-change-warning || status="${status/#0/$?}"
-  command::_run-step mac::applications::remove-bundled || status="${status/#0/$?}"
-  command::_run-step mac::quarantine::remove-applications || status="${status/#0/$?}"
-  command::_run-step mac::full-disk-access::show-hint || status="${status/#0/$?}"
-  command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
-  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
-  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
+  _command.run-step git.config.setup || status="${status/#0/$?}"
+  _command.run-step git.config.use-osx-keychain || status="${status/#0/$?}"
+  _command.run-step mac.wake-on-lan.enable || status="${status/#0/$?}"
+  _command.run-step mac.keyboard.use-function-keys || status="${status/#0/$?}"
+  _command.run-step mac.keyboard.disable-option-t || status="${status/#0/$?}"
+  _command.run-step mac.keyboard.set-repeat || status="${status/#0/$?}"
+  _command.run-step mac.dock.set-autohide-instant || status="${status/#0/$?}"
+  _command.run-step mac.trackpad.disable-smart-zoom || status="${status/#0/$?}"
+  _command.run-step mac.trackpad.enable-tap-to-click || status="${status/#0/$?}"
+  _command.run-step mac.display.set-mode || status="${status/#0/$?}"
+  _command.run-step mac.dock.hide-recent-applications || status="${status/#0/$?}"
+  _command.run-step mac.dock.set-minimize-effect || status="${status/#0/$?}"
+  _command.run-step mac.dock.set-position || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-show-hidden-files || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-show-extensions || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-show-path-in-title || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-show-path-bar || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-show-status-bar || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-folders-first || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-search-scope || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-view-style || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-network-ds-store || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-usb-ds-store || status="${status/#0/$?}"
+  _command.run-step mac.finder.set-extension-change-warning || status="${status/#0/$?}"
+  _command.run-step mac.applications.remove-bundled || status="${status/#0/$?}"
+  _command.run-step mac.quarantine.remove-applications || status="${status/#0/$?}"
+  _command.run-step mac.full-disk-access.show-hint || status="${status/#0/$?}"
+  _command.run-step mac.gatekeeper.disable || status="${status/#0/$?}"
+  _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
+  _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
 }
 
 # @description Install Xcode and the external applications and tools on macOS, continuing after failed steps.
 #
-# Run mac::setup first, which installs Homebrew. sudo is made passwordless for
+# Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 # the current user and stays so after the setup, and the editor of Bash and
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 # missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
@@ -1049,65 +1049,65 @@ mac::setup() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of the first step that failed.
 # @example
-#   mac::setup-external
-mac::setup-external() {
+#   mac.setup-external
+mac.setup-external() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   # Each failed step replaces status only while it is still 0.
   local status=0
 
-  command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
+  _command.run-step sudo.passwordless.enable || status="${status/#0/$?}"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
-  command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
-  command::_run-step xcode::install || status="${status/#0/$?}"
-  command::_run-step brew install sqlite || status="${status/#0/$?}"
-  command::_run-step brew install postgresql || status="${status/#0/$?}"
-  command::_run-step brew install rustup || status="${status/#0/$?}"
-  command::_run-step brew install ffmpeg || status="${status/#0/$?}"
-  command::_run-step brew install pnpm || status="${status/#0/$?}"
-  command::_run-step brew install tree || status="${status/#0/$?}"
-  command::_run-step brew install ripgrep || status="${status/#0/$?}"
-  command::_run-step brew install fd || status="${status/#0/$?}"
-  command::_run-step brew install gh || status="${status/#0/$?}"
-  command::_run-step brew install shellcheck || status="${status/#0/$?}"
-  command::_run-step brew install shfmt || status="${status/#0/$?}"
-  command::_run-step brew install font-udev-gothic || status="${status/#0/$?}"
-  command::_run-step pipx::install || status="${status/#0/$?}"
-  command::_run-step node::install || status="${status/#0/$?}"
-  command::_run-step jdk::install || status="${status/#0/$?}"
-  command::_run-step ruby::install || status="${status/#0/$?}"
-  command::_run-step colima::install || status="${status/#0/$?}"
-  command::_run-step docker::install || status="${status/#0/$?}"
-  command::_run-step rancher-desktop::install || status="${status/#0/$?}"
-  command::_run-step brew install --cask google-chrome || status="${status/#0/$?}"
-  command::_run-step brew install --cask brave-browser || status="${status/#0/$?}"
-  command::_run-step brew install --cask obs || status="${status/#0/$?}"
-  command::_run-step brew install --cask zoom || status="${status/#0/$?}"
-  command::_run-step brew install --cask webex || status="${status/#0/$?}"
-  command::_run-step vscode::install || status="${status/#0/$?}"
-  command::_run-step brew install --cask android-studio || status="${status/#0/$?}"
-  command::_run-step brew install --cask thunderbird || status="${status/#0/$?}"
-  command::_run-step brew install --cask discord || status="${status/#0/$?}"
-  command::_run-step brew install --cask google-drive || status="${status/#0/$?}"
-  command::_run-step brew install --cask dropbox || status="${status/#0/$?}"
-  command::_run-step brew install --cask megasync || status="${status/#0/$?}"
-  command::_run-step brew install --cask onedrive || status="${status/#0/$?}"
-  command::_run-step brew install --cask gimp || status="${status/#0/$?}"
-  command::_run-step brew install --cask adobe-acrobat-reader || status="${status/#0/$?}"
-  command::_run-step brew install --cask iina || status="${status/#0/$?}"
-  command::_run-step brew install --cask karabiner-elements || status="${status/#0/$?}"
-  command::_run-step brew install --cask marta || status="${status/#0/$?}"
-  command::_run-step brew install --cask antigravity || status="${status/#0/$?}"
-  command::_run-step brew install --cask antigravity-ide || status="${status/#0/$?}"
-  command::_run-step opencode::install || status="${status/#0/$?}"
-  command::_run-step qmk::toolbox::install || status="${status/#0/$?}"
-  command::_run-step qmk::cli::install || status="${status/#0/$?}"
-  command::_run-step supabase::install || status="${status/#0/$?}"
+  _command.run-step shell.editor.set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
+  _command.run-step xcode.install || status="${status/#0/$?}"
+  _command.run-step brew install sqlite || status="${status/#0/$?}"
+  _command.run-step brew install postgresql || status="${status/#0/$?}"
+  _command.run-step brew install rustup || status="${status/#0/$?}"
+  _command.run-step brew install ffmpeg || status="${status/#0/$?}"
+  _command.run-step brew install pnpm || status="${status/#0/$?}"
+  _command.run-step brew install tree || status="${status/#0/$?}"
+  _command.run-step brew install ripgrep || status="${status/#0/$?}"
+  _command.run-step brew install fd || status="${status/#0/$?}"
+  _command.run-step brew install gh || status="${status/#0/$?}"
+  _command.run-step brew install shellcheck || status="${status/#0/$?}"
+  _command.run-step brew install shfmt || status="${status/#0/$?}"
+  _command.run-step brew install font-udev-gothic || status="${status/#0/$?}"
+  _command.run-step pipx.install || status="${status/#0/$?}"
+  _command.run-step node.install || status="${status/#0/$?}"
+  _command.run-step jdk.install || status="${status/#0/$?}"
+  _command.run-step ruby.install || status="${status/#0/$?}"
+  _command.run-step colima.install || status="${status/#0/$?}"
+  _command.run-step docker.install || status="${status/#0/$?}"
+  _command.run-step rancher-desktop.install || status="${status/#0/$?}"
+  _command.run-step brew install --cask google-chrome || status="${status/#0/$?}"
+  _command.run-step brew install --cask brave-browser || status="${status/#0/$?}"
+  _command.run-step brew install --cask obs || status="${status/#0/$?}"
+  _command.run-step brew install --cask zoom || status="${status/#0/$?}"
+  _command.run-step brew install --cask webex || status="${status/#0/$?}"
+  _command.run-step vscode.install || status="${status/#0/$?}"
+  _command.run-step brew install --cask android-studio || status="${status/#0/$?}"
+  _command.run-step brew install --cask thunderbird || status="${status/#0/$?}"
+  _command.run-step brew install --cask discord || status="${status/#0/$?}"
+  _command.run-step brew install --cask google-drive || status="${status/#0/$?}"
+  _command.run-step brew install --cask dropbox || status="${status/#0/$?}"
+  _command.run-step brew install --cask megasync || status="${status/#0/$?}"
+  _command.run-step brew install --cask onedrive || status="${status/#0/$?}"
+  _command.run-step brew install --cask gimp || status="${status/#0/$?}"
+  _command.run-step brew install --cask adobe-acrobat-reader || status="${status/#0/$?}"
+  _command.run-step brew install --cask iina || status="${status/#0/$?}"
+  _command.run-step brew install --cask karabiner-elements || status="${status/#0/$?}"
+  _command.run-step brew install --cask marta || status="${status/#0/$?}"
+  _command.run-step brew install --cask antigravity || status="${status/#0/$?}"
+  _command.run-step brew install --cask antigravity-ide || status="${status/#0/$?}"
+  _command.run-step opencode.install || status="${status/#0/$?}"
+  _command.run-step qmk.toolbox.install || status="${status/#0/$?}"
+  _command.run-step qmk.cli.install || status="${status/#0/$?}"
+  _command.run-step supabase.install || status="${status/#0/$?}"
   # The applications installed above can carry the quarantine attribute.
-  command::_run-step mac::quarantine::remove-applications || status="${status/#0/$?}"
-  command::_run-step vscode::show-extensions || status="${status/#0/$?}"
-  command::_run-step vscode::set-default-app || status="${status/#0/$?}"
-  command::_run-step iina::set-default-app || status="${status/#0/$?}"
+  _command.run-step mac.quarantine.remove-applications || status="${status/#0/$?}"
+  _command.run-step vscode.show-extensions || status="${status/#0/$?}"
+  _command.run-step vscode.set-default-app || status="${status/#0/$?}"
+  _command.run-step iina.set-default-app || status="${status/#0/$?}"
   return "${status}"
 }
 
@@ -1118,10 +1118,10 @@ mac::setup-external() {
 # their preferred identifier as duti does. The output has one line per
 # skipped or failed type, or the bundle identifier for get.
 # @internal
-mac::default-app::_launch-services() {
+_mac.default-app.launch-services() {
   [[ "$#" -ge 2 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  command::require osascript || return "$?"
+  _package.require-platform darwin || return "$?"
+  command.require osascript || return "$?"
   # shellcheck disable=SC2016
   osascript -l JavaScript -e '
 function object(ref) {
@@ -1180,19 +1180,19 @@ function run(argv) {
 # @exitcode 69 The system is not macOS or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   mac::default-app::set com.microsoft.VSCode .md public.json
-mac::default-app::set() {
+#   mac.default-app.set com.microsoft.VSCode .md public.json
+mac.default-app.set() {
   [[ "$#" -ge 2 ]] || return 64
   local argument='' output='' line='' status=0
   for argument in "$@"; do
     [[ -n "${argument}" ]] || return 64
   done
-  output="$(mac::default-app::_launch-services set "$@")" || return "$?"
+  output="$(_mac.default-app.launch-services set "$@")" || return "$?"
   while IFS=$'\t' read -r argument line status; do
     case "${argument}" in
-      skipped) console::_write-error "Skipped ${line}, which this macOS does not declare as a file type." ;;
+      skipped) _console.write-error "Skipped ${line}, which this macOS does not declare as a file type." ;;
       failed)
-        console::_write-error "Cannot make $1 the default for ${line}: Launch Services error ${status}."
+        _console.write-error "Cannot make $1 the default for ${line}: Launch Services error ${status}."
         return 1
         ;;
     esac
@@ -1201,7 +1201,7 @@ mac::default-app::set() {
 
 # @description Write the bundle identifier of the default application for a file type on macOS.
 #
-# The type is read like the types of mac::default-app::set.
+# The type is read like the types of mac.default-app.set.
 #
 # @arg $1 string A file name extension or a uniform type identifier.
 # @stdout The bundle identifier, such as com.microsoft.VSCode.
@@ -1211,11 +1211,11 @@ mac::default-app::set() {
 # @exitcode 69 The system is not macOS or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   mac::default-app::get md
-mac::default-app::get() {
+#   mac.default-app.get md
+mac.default-app.get() {
   [[ "$#" -eq 1 && -n "$1" ]] || return 64
   local bundle=''
-  bundle="$(mac::default-app::_launch-services get "$1")" || return "$?"
+  bundle="$(_mac.default-app.launch-services get "$1")" || return "$?"
   [[ -n "${bundle}" ]] || return 1
   printf '%s\n' "${bundle}"
 }
@@ -1229,9 +1229,9 @@ mac::default-app::get() {
 # @exitcode 69 The system is not macOS, or plutil is unavailable.
 # @exitcode 74 The property list could not be written.
 # @example
-#   mac::keyboard::disable-option-t
-mac::keyboard::disable-option-t() {
+#   mac.keyboard.disable-option-t
+mac.keyboard.disable-option-t() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
-  plist::set "${HOME}/Library/KeyBindings/DefaultKeyBinding.dict" '~t' 'noop:'
+  _package.require-platform darwin || return "$?"
+  plist.set "${HOME}/Library/KeyBindings/DefaultKeyBinding.dict" '~t' 'noop:'
 }

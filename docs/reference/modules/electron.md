@@ -8,10 +8,10 @@ Configure the rendering platform used by Electron applications.
 
 ## Index
 
-* [electron::wayland::enable](#electronwaylandenable)
-* [electron::wayland::disable](#electronwaylanddisable)
+* [electron.wayland.enable](#electronwaylandenable)
+* [electron.wayland.disable](#electronwaylanddisable)
 
-### electron::wayland::enable
+### electron.wayland.enable
 
 Prefer native Wayland rendering for Electron applications in a Wayland session.
 
@@ -26,7 +26,7 @@ function is a no-op outside a supported Linux Wayland session.
 #### Example
 
 ```bash
-electron::wayland::enable
+electron.wayland.enable
 ```
 
 _Function has no arguments._
@@ -42,7 +42,7 @@ _Function has no arguments._
 
 * How to force Wayland for an application that overrides the shared preference.
 
-### electron::wayland::disable
+### electron.wayland.disable
 
 Remove BashStock's native Wayland preference for Electron applications.
 
@@ -53,7 +53,7 @@ applications are unchanged; start them again to use their default backend.
 #### Example
 
 ```bash
-electron::wayland::disable
+electron.wayland.disable
 ```
 
 _Function has no arguments._

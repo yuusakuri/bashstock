@@ -10,10 +10,10 @@ set -euo pipefail
 # shellcheck source=/dev/null
 source ./dist/bashstock.sh
 
-claude-desktop::install
-claude-code::install
-codex::install
-chatgpt::install
+claude-desktop.install
+claude-code.install
+codex.install
+chatgpt.install
 
 [[ -d /Applications/Claude.app ]]
 [[ -d /Applications/ChatGPT.app ]]

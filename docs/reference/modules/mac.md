@@ -8,60 +8,60 @@ Settings are written with defaults and take effect after the related process res
 
 ## Index
 
-* [mac::wake-on-lan::enable](#macwake-on-lanenable)
-* [mac::sleep::disable-automatic](#macsleepdisable-automatic)
-* [mac::sleep::enable-automatic](#macsleepenable-automatic)
-* [mac::software-update::enable-automatic-install](#macsoftware-updateenable-automatic-install)
-* [mac::software-update::disable-automatic-install](#macsoftware-updatedisable-automatic-install)
-* [mac::keyboard::use-function-keys](#mackeyboarduse-function-keys)
-* [mac::keyboard::set-repeat](#mackeyboardset-repeat)
-* [mac::pointer::set-tracking-speed](#macpointerset-tracking-speed)
-* [mac::pointer::set-scrolling-speed](#macpointerset-scrolling-speed)
-* [mac::pointer::set-double-click-speed](#macpointerset-double-click-speed)
-* [mac::pointer::set-acceleration](#macpointerset-acceleration)
-* [mac::pointer::set-momentum-scrolling](#macpointerset-momentum-scrolling)
-* [mac::natural-scrolling::enable](#macnatural-scrollingenable)
-* [mac::natural-scrolling::disable](#macnatural-scrollingdisable)
-* [mac::display::set-mode](#macdisplayset-mode)
-* [mac::trackpad::disable-smart-zoom](#mactrackpaddisable-smart-zoom)
-* [mac::trackpad::enable-tap-to-click](#mactrackpadenable-tap-to-click)
-* [mac::trackpad::disable-tap-to-click](#mactrackpaddisable-tap-to-click)
-* [mac::dock::set-autohide-instant](#macdockset-autohide-instant)
-* [mac::dock::hide-recent-applications](#macdockhide-recent-applications)
-* [mac::dock::set-minimize-effect](#macdockset-minimize-effect)
-* [mac::dock::set-position](#macdockset-position)
-* [mac::finder::set-show-hidden-files](#macfinderset-show-hidden-files)
-* [mac::finder::set-show-extensions](#macfinderset-show-extensions)
-* [mac::finder::set-show-path-in-title](#macfinderset-show-path-in-title)
-* [mac::finder::set-show-path-bar](#macfinderset-show-path-bar)
-* [mac::finder::set-show-status-bar](#macfinderset-show-status-bar)
-* [mac::finder::set-folders-first](#macfinderset-folders-first)
-* [mac::finder::set-extension-change-warning](#macfinderset-extension-change-warning)
-* [mac::finder::set-network-ds-store](#macfinderset-network-ds-store)
-* [mac::finder::set-usb-ds-store](#macfinderset-usb-ds-store)
-* [mac::finder::set-search-scope](#macfinderset-search-scope)
-* [mac::finder::set-view-style](#macfinderset-view-style)
-* [mac::applications::remove-bundled](#macapplicationsremove-bundled)
-* [mac::quarantine::remove-applications](#macquarantineremove-applications)
-* [mac::full-disk-access::target-paths](#macfull-disk-accesstarget-paths)
-* [mac::full-disk-access::show-hint](#macfull-disk-accessshow-hint)
-* [mac::full-disk-access::open](#macfull-disk-accessopen)
-* [mac::full-disk-access::is-granted](#macfull-disk-accessis-granted)
-* [mac::gatekeeper::disable](#macgatekeeperdisable)
-* [mac::setup](#macsetup)
-* [mac::setup-external](#macsetup-external)
-* [mac::default-app::set](#macdefault-appset)
-* [mac::default-app::get](#macdefault-appget)
-* [mac::keyboard::disable-option-t](#mackeyboarddisable-option-t)
+* [mac.wake-on-lan.enable](#macwake-on-lanenable)
+* [mac.sleep.disable-automatic](#macsleepdisable-automatic)
+* [mac.sleep.enable-automatic](#macsleepenable-automatic)
+* [mac.software-update.enable-automatic-install](#macsoftware-updateenable-automatic-install)
+* [mac.software-update.disable-automatic-install](#macsoftware-updatedisable-automatic-install)
+* [mac.keyboard.use-function-keys](#mackeyboarduse-function-keys)
+* [mac.keyboard.set-repeat](#mackeyboardset-repeat)
+* [mac.pointer.set-tracking-speed](#macpointerset-tracking-speed)
+* [mac.pointer.set-scrolling-speed](#macpointerset-scrolling-speed)
+* [mac.pointer.set-double-click-speed](#macpointerset-double-click-speed)
+* [mac.pointer.set-acceleration](#macpointerset-acceleration)
+* [mac.pointer.set-momentum-scrolling](#macpointerset-momentum-scrolling)
+* [mac.natural-scrolling.enable](#macnatural-scrollingenable)
+* [mac.natural-scrolling.disable](#macnatural-scrollingdisable)
+* [mac.display.set-mode](#macdisplayset-mode)
+* [mac.trackpad.disable-smart-zoom](#mactrackpaddisable-smart-zoom)
+* [mac.trackpad.enable-tap-to-click](#mactrackpadenable-tap-to-click)
+* [mac.trackpad.disable-tap-to-click](#mactrackpaddisable-tap-to-click)
+* [mac.dock.set-autohide-instant](#macdockset-autohide-instant)
+* [mac.dock.hide-recent-applications](#macdockhide-recent-applications)
+* [mac.dock.set-minimize-effect](#macdockset-minimize-effect)
+* [mac.dock.set-position](#macdockset-position)
+* [mac.finder.set-show-hidden-files](#macfinderset-show-hidden-files)
+* [mac.finder.set-show-extensions](#macfinderset-show-extensions)
+* [mac.finder.set-show-path-in-title](#macfinderset-show-path-in-title)
+* [mac.finder.set-show-path-bar](#macfinderset-show-path-bar)
+* [mac.finder.set-show-status-bar](#macfinderset-show-status-bar)
+* [mac.finder.set-folders-first](#macfinderset-folders-first)
+* [mac.finder.set-extension-change-warning](#macfinderset-extension-change-warning)
+* [mac.finder.set-network-ds-store](#macfinderset-network-ds-store)
+* [mac.finder.set-usb-ds-store](#macfinderset-usb-ds-store)
+* [mac.finder.set-search-scope](#macfinderset-search-scope)
+* [mac.finder.set-view-style](#macfinderset-view-style)
+* [mac.applications.remove-bundled](#macapplicationsremove-bundled)
+* [mac.quarantine.remove-applications](#macquarantineremove-applications)
+* [mac.full-disk-access.target-paths](#macfull-disk-accesstarget-paths)
+* [mac.full-disk-access.show-hint](#macfull-disk-accessshow-hint)
+* [mac.full-disk-access.open](#macfull-disk-accessopen)
+* [mac.full-disk-access.is-granted](#macfull-disk-accessis-granted)
+* [mac.gatekeeper.disable](#macgatekeeperdisable)
+* [mac.setup](#macsetup)
+* [mac.setup-external](#macsetup-external)
+* [mac.default-app.set](#macdefault-appset)
+* [mac.default-app.get](#macdefault-appget)
+* [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 
-### mac::wake-on-lan::enable
+### mac.wake-on-lan.enable
 
 Let the Mac wake from sleep through the network (Wake on LAN).
 
 #### Example
 
 ```bash
-mac::wake-on-lan::enable
+mac.wake-on-lan.enable
 ```
 
 _Function has no arguments._
@@ -73,14 +73,14 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of pmset.
 
-### mac::sleep::disable-automatic
+### mac.sleep.disable-automatic
 
 Disable automatic system sleep while preserving display sleep timers.
 
 #### Example
 
 ```bash
-mac::sleep::disable-automatic
+mac.sleep.disable-automatic
 ```
 
 _Function has no arguments._
@@ -93,14 +93,14 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of pmset.
 
-### mac::sleep::enable-automatic
+### mac.sleep.enable-automatic
 
 Enable automatic system sleep after ten minutes while preserving display sleep timers.
 
 #### Example
 
 ```bash
-mac::sleep::enable-automatic
+mac.sleep.enable-automatic
 ```
 
 _Function has no arguments._
@@ -113,7 +113,7 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of pmset.
 
-### mac::software-update::enable-automatic-install
+### mac.software-update.enable-automatic-install
 
 Let macOS updates install automatically.
 
@@ -123,7 +123,7 @@ The automatic macOS installation preference is enabled for all users.
 #### Example
 
 ```bash
-mac::software-update::enable-automatic-install
+mac.software-update.enable-automatic-install
 ```
 
 _Function has no arguments._
@@ -135,7 +135,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or the root command.
 
-### mac::software-update::disable-automatic-install
+### mac.software-update.disable-automatic-install
 
 Keep macOS updates downloading but stop their automatic installation.
 
@@ -145,7 +145,7 @@ The automatic macOS installation preference is disabled for all users.
 #### Example
 
 ```bash
-mac::software-update::disable-automatic-install
+mac.software-update.disable-automatic-install
 ```
 
 _Function has no arguments._
@@ -157,14 +157,14 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or the root command.
 
-### mac::keyboard::use-function-keys
+### mac.keyboard.use-function-keys
 
 Make F1 to F12 act as function keys without the fn key.
 
 #### Example
 
 ```bash
-mac::keyboard::use-function-keys
+mac.keyboard.use-function-keys
 ```
 
 _Function has no arguments._
@@ -176,7 +176,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::keyboard::set-repeat
+### mac.keyboard.set-repeat
 
 Set the delay before key repeat starts and the repeat interval.
 
@@ -185,7 +185,7 @@ The new values apply after logging in again.
 #### Example
 
 ```bash
-mac::keyboard::set-repeat 15 2
+mac.keyboard.set-repeat 15 2
 ```
 
 #### Arguments
@@ -200,7 +200,7 @@ mac::keyboard::set-repeat 15 2
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::pointer::set-tracking-speed
+### mac.pointer.set-tracking-speed
 
 Set the pointer tracking speed of the mouse and the trackpad.
 
@@ -209,8 +209,8 @@ With an argument, both devices get that value.
 #### Example
 
 ```bash
-mac::pointer::set-tracking-speed
-mac::pointer::set-tracking-speed 1.5
+mac.pointer.set-tracking-speed
+mac.pointer.set-tracking-speed 1.5
 ```
 
 #### Arguments
@@ -224,15 +224,15 @@ mac::pointer::set-tracking-speed 1.5
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::pointer::set-scrolling-speed
+### mac.pointer.set-scrolling-speed
 
 Set the scrolling speed.
 
 #### Example
 
 ```bash
-mac::pointer::set-scrolling-speed
-mac::pointer::set-scrolling-speed 0.5
+mac.pointer.set-scrolling-speed
+mac.pointer.set-scrolling-speed 0.5
 ```
 
 #### Arguments
@@ -246,7 +246,7 @@ mac::pointer::set-scrolling-speed 0.5
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::pointer::set-double-click-speed
+### mac.pointer.set-double-click-speed
 
 Set the double-click speed of the mouse and the trackpad.
 
@@ -255,8 +255,8 @@ macOS uses one threshold for both devices.
 #### Example
 
 ```bash
-mac::pointer::set-double-click-speed
-mac::pointer::set-double-click-speed 1.5
+mac.pointer.set-double-click-speed
+mac.pointer.set-double-click-speed 1.5
 ```
 
 #### Arguments
@@ -270,15 +270,15 @@ mac::pointer::set-double-click-speed 1.5
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::pointer::set-acceleration
+### mac.pointer.set-acceleration
 
 Enable or disable pointer acceleration.
 
 #### Example
 
 ```bash
-mac::pointer::set-acceleration
-mac::pointer::set-acceleration false
+mac.pointer.set-acceleration
+mac.pointer.set-acceleration false
 ```
 
 #### Arguments
@@ -292,7 +292,7 @@ mac::pointer::set-acceleration false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::pointer::set-momentum-scrolling
+### mac.pointer.set-momentum-scrolling
 
 Enable or disable momentum scrolling for the mouse and the trackpad.
 
@@ -301,8 +301,8 @@ Built-in, USB, and Bluetooth devices get the same value.
 #### Example
 
 ```bash
-mac::pointer::set-momentum-scrolling
-mac::pointer::set-momentum-scrolling false
+mac.pointer.set-momentum-scrolling
+mac.pointer.set-momentum-scrolling false
 ```
 
 #### Arguments
@@ -316,7 +316,7 @@ mac::pointer::set-momentum-scrolling false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::natural-scrolling::enable
+### mac.natural-scrolling.enable
 
 Turn on natural scrolling, where the content follows the fingers.
 
@@ -325,7 +325,7 @@ macOS keeps one scroll direction for the mouse and the trackpad, so both change.
 #### Example
 
 ```bash
-mac::natural-scrolling::enable
+mac.natural-scrolling.enable
 ```
 
 _Function has no arguments._
@@ -337,7 +337,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 
-### mac::natural-scrolling::disable
+### mac.natural-scrolling.disable
 
 Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
 
@@ -346,7 +346,7 @@ macOS keeps one scroll direction for the mouse and the trackpad, so both change.
 #### Example
 
 ```bash
-mac::natural-scrolling::disable
+mac.natural-scrolling.disable
 ```
 
 _Function has no arguments._
@@ -358,7 +358,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 
-### mac::display::set-mode
+### mac.display.set-mode
 
 Mirror all displays or extend the desktop across them.
 
@@ -370,8 +370,8 @@ Displays already in the requested mode stay unchanged, so a single display alway
 #### Example
 
 ```bash
-mac::display::set-mode
-mac::display::set-mode extend
+mac.display.set-mode
+mac.display.set-mode extend
 ```
 
 #### Arguments
@@ -385,14 +385,14 @@ mac::display::set-mode extend
 * **69**: The system is not macOS or osascript is unavailable.
 * other The status of osascript, which reports the Core Graphics error.
 
-### mac::trackpad::disable-smart-zoom
+### mac.trackpad.disable-smart-zoom
 
 Turn off smart zoom, the two-finger double tap, on built-in and external trackpads.
 
 #### Example
 
 ```bash
-mac::trackpad::disable-smart-zoom
+mac.trackpad.disable-smart-zoom
 ```
 
 _Function has no arguments._
@@ -404,7 +404,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::trackpad::enable-tap-to-click
+### mac.trackpad.enable-tap-to-click
 
 Let a tap on built-in and external trackpads act as a click.
 
@@ -413,7 +413,7 @@ The setting applies after logging in again.
 #### Example
 
 ```bash
-mac::trackpad::enable-tap-to-click
+mac.trackpad.enable-tap-to-click
 ```
 
 _Function has no arguments._
@@ -425,7 +425,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::trackpad::disable-tap-to-click
+### mac.trackpad.disable-tap-to-click
 
 Make built-in and external trackpads click only when pressed, not when tapped.
 
@@ -434,7 +434,7 @@ The setting applies after logging in again.
 #### Example
 
 ```bash
-mac::trackpad::disable-tap-to-click
+mac.trackpad.disable-tap-to-click
 ```
 
 _Function has no arguments._
@@ -446,7 +446,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::dock::set-autohide-instant
+### mac.dock.set-autohide-instant
 
 Show and hide the Dock immediately, without a delay or an animation.
 
@@ -455,7 +455,7 @@ The Dock restarts to apply the change.
 #### Example
 
 ```bash
-mac::dock::set-autohide-instant
+mac.dock.set-autohide-instant
 ```
 
 _Function has no arguments._
@@ -467,14 +467,14 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::dock::hide-recent-applications
+### mac.dock.hide-recent-applications
 
 Hide recently used applications in the Dock.
 
 #### Example
 
 ```bash
-mac::dock::hide-recent-applications
+mac.dock.hide-recent-applications
 ```
 
 _Function has no arguments._
@@ -486,14 +486,14 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::dock::set-minimize-effect
+### mac.dock.set-minimize-effect
 
 Set the effect used when a window is minimized into the Dock.
 
 #### Example
 
 ```bash
-mac::dock::set-minimize-effect genie
+mac.dock.set-minimize-effect genie
 ```
 
 #### Arguments
@@ -507,14 +507,14 @@ mac::dock::set-minimize-effect genie
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::dock::set-position
+### mac.dock.set-position
 
 Place the Dock on one edge of the screen.
 
 #### Example
 
 ```bash
-mac::dock::set-position bottom
+mac.dock.set-position bottom
 ```
 
 #### Arguments
@@ -528,7 +528,7 @@ mac::dock::set-position bottom
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-show-hidden-files
+### mac.finder.set-show-hidden-files
 
 Show or hide hidden files in Finder.
 
@@ -537,8 +537,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-show-hidden-files
-mac::finder::set-show-hidden-files false
+mac.finder.set-show-hidden-files
+mac.finder.set-show-hidden-files false
 ```
 
 #### Arguments
@@ -552,7 +552,7 @@ mac::finder::set-show-hidden-files false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-show-extensions
+### mac.finder.set-show-extensions
 
 Show or hide every file name extension.
 
@@ -563,8 +563,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-show-extensions
-mac::finder::set-show-extensions false
+mac.finder.set-show-extensions
+mac.finder.set-show-extensions false
 ```
 
 #### Arguments
@@ -578,7 +578,7 @@ mac::finder::set-show-extensions false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-show-path-in-title
+### mac.finder.set-show-path-in-title
 
 Show or hide the full POSIX path in the Finder window title.
 
@@ -587,8 +587,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-show-path-in-title
-mac::finder::set-show-path-in-title false
+mac.finder.set-show-path-in-title
+mac.finder.set-show-path-in-title false
 ```
 
 #### Arguments
@@ -602,7 +602,7 @@ mac::finder::set-show-path-in-title false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-show-path-bar
+### mac.finder.set-show-path-bar
 
 Show or hide the path bar at the bottom of Finder windows.
 
@@ -611,8 +611,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-show-path-bar
-mac::finder::set-show-path-bar false
+mac.finder.set-show-path-bar
+mac.finder.set-show-path-bar false
 ```
 
 #### Arguments
@@ -626,7 +626,7 @@ mac::finder::set-show-path-bar false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-show-status-bar
+### mac.finder.set-show-status-bar
 
 Show or hide the status bar at the bottom of Finder windows.
 
@@ -635,8 +635,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-show-status-bar
-mac::finder::set-show-status-bar false
+mac.finder.set-show-status-bar
+mac.finder.set-show-status-bar false
 ```
 
 #### Arguments
@@ -650,7 +650,7 @@ mac::finder::set-show-status-bar false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-folders-first
+### mac.finder.set-folders-first
 
 Keep folders above files when Finder sorts by name.
 
@@ -659,8 +659,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-folders-first
-mac::finder::set-folders-first false
+mac.finder.set-folders-first
+mac.finder.set-folders-first false
 ```
 
 #### Arguments
@@ -674,7 +674,7 @@ mac::finder::set-folders-first false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-extension-change-warning
+### mac.finder.set-extension-change-warning
 
 Turn the warning on or off that Finder shows before a file name extension changes.
 
@@ -683,8 +683,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-extension-change-warning
-mac::finder::set-extension-change-warning true
+mac.finder.set-extension-change-warning
+mac.finder.set-extension-change-warning true
 ```
 
 #### Arguments
@@ -698,7 +698,7 @@ mac::finder::set-extension-change-warning true
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-network-ds-store
+### mac.finder.set-network-ds-store
 
 Let Finder write .DS_Store files on network volumes, or stop it.
 
@@ -709,8 +709,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-network-ds-store
-mac::finder::set-network-ds-store true
+mac.finder.set-network-ds-store
+mac.finder.set-network-ds-store true
 ```
 
 #### Arguments
@@ -724,7 +724,7 @@ mac::finder::set-network-ds-store true
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-usb-ds-store
+### mac.finder.set-usb-ds-store
 
 Let Finder write .DS_Store files on USB volumes, or stop it.
 
@@ -735,8 +735,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-usb-ds-store
-mac::finder::set-usb-ds-store true
+mac.finder.set-usb-ds-store
+mac.finder.set-usb-ds-store true
 ```
 
 #### Arguments
@@ -750,7 +750,7 @@ mac::finder::set-usb-ds-store true
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-search-scope
+### mac.finder.set-search-scope
 
 Choose where a Finder search looks first.
 
@@ -759,8 +759,8 @@ Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac::finder::set-search-scope
-mac::finder::set-search-scope mac
+mac.finder.set-search-scope
+mac.finder.set-search-scope mac
 ```
 
 #### Arguments
@@ -774,7 +774,7 @@ mac::finder::set-search-scope mac
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::finder::set-view-style
+### mac.finder.set-view-style
 
 Choose the view that new Finder windows use.
 
@@ -783,8 +783,8 @@ Folders whose view was already chosen keep it. Finder restarts to apply the chan
 #### Example
 
 ```bash
-mac::finder::set-view-style
-mac::finder::set-view-style column
+mac.finder.set-view-style
+mac.finder.set-view-style column
 ```
 
 #### Arguments
@@ -798,7 +798,7 @@ mac::finder::set-view-style column
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac::applications::remove-bundled
+### mac.applications.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 
@@ -807,7 +807,7 @@ GarageBand's sound library is removed with it. Missing applications are skipped.
 #### Example
 
 ```bash
-mac::applications::remove-bundled
+mac.applications.remove-bundled
 ```
 
 _Function has no arguments._
@@ -820,7 +820,7 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of rm.
 
-### mac::quarantine::remove-applications
+### mac.quarantine.remove-applications
 
 Remove the quarantine attribute from the applications below /Applications that carry it.
 
@@ -834,7 +834,7 @@ ignored.
 #### Example
 
 ```bash
-mac::quarantine::remove-applications
+mac.quarantine.remove-applications
 ```
 
 _Function has no arguments._
@@ -845,7 +845,7 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
-### mac::full-disk-access::target-paths
+### mac.full-disk-access.target-paths
 
 Write the programs that Full Disk Access must list for a command, a path, or an application.
 
@@ -859,8 +859,8 @@ in /Applications, /System/Applications, their Utilities folders, and
 #### Example
 
 ```bash
-mac::full-disk-access::target-paths python3.12
-mac::full-disk-access::target-paths Terminal
+mac.full-disk-access.target-paths python3.12
+mac.full-disk-access.target-paths Terminal
 ```
 
 #### Arguments
@@ -879,14 +879,14 @@ mac::full-disk-access::target-paths Terminal
 
 * The absolute paths to add to Full Disk Access, one per line.
 
-### mac::full-disk-access::show-hint
+### mac.full-disk-access.show-hint
 
 Tell which programs need Full Disk Access in System Settings.
 
 #### Example
 
 ```bash
-mac::full-disk-access::show-hint
+mac.full-disk-access.show-hint
 ```
 
 _Function has no arguments._
@@ -901,7 +901,7 @@ _Function has no arguments._
 
 * The programs to add in Privacy & Security.
 
-### mac::full-disk-access::open
+### mac.full-disk-access.open
 
 Open Full Disk Access in System Settings and show the programs to add in Finder.
 
@@ -913,7 +913,7 @@ update replaces it, which the function reports.
 #### Example
 
 ```bash
-mac::full-disk-access::open python3.12 Terminal
+mac.full-disk-access.open python3.12 Terminal
 ```
 
 #### Arguments
@@ -933,7 +933,7 @@ mac::full-disk-access::open python3.12 Terminal
 
 * Each program to add and a note for each ad hoc signed program.
 
-### mac::full-disk-access::is-granted
+### mac.full-disk-access.is-granted
 
 Test whether the application that runs the current shell has Full Disk Access.
 
@@ -944,7 +944,7 @@ test opens the user's privacy database, which only Full Disk Access permits.
 #### Example
 
 ```bash
-mac::full-disk-access::is-granted || mac::full-disk-access::open Terminal
+mac.full-disk-access.is-granted || mac.full-disk-access.open Terminal
 ```
 
 _Function has no arguments._
@@ -956,7 +956,7 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
-### mac::gatekeeper::disable
+### mac.gatekeeper.disable
 
 Ask macOS to allow applications from anywhere and open Privacy & Security.
 
@@ -967,7 +967,7 @@ from spctl is not a failure; the function opens the settings for that step.
 #### Example
 
 ```bash
-mac::gatekeeper::disable
+mac.gatekeeper.disable
 ```
 
 _Function has no arguments._
@@ -983,7 +983,7 @@ _Function has no arguments._
 
 * The step to take in System Settings.
 
-### mac::setup
+### mac.setup
 
 Apply the macOS settings and install Homebrew and Python, continuing after failed steps.
 
@@ -994,7 +994,7 @@ with the Command Line Tools, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, and
 Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed, and Gatekeeper is disabled.
-mac::setup-external installs the other applications and tools. Natural
+mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
 external mouse. It returns the status of the first failed step after every
 step has run.
@@ -1002,7 +1002,7 @@ step has run.
 #### Example
 
 ```bash
-GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac::setup
+GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
 ```
 
 _Function has no arguments._
@@ -1018,11 +1018,11 @@ _Function has no arguments._
 
 * Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
 
-### mac::setup-external
+### mac.setup-external
 
 Install Xcode and the external applications and tools on macOS, continuing after failed steps.
 
-Run mac::setup first, which installs Homebrew. sudo is made passwordless for
+Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
@@ -1035,7 +1035,7 @@ first failed step after every step has run.
 #### Example
 
 ```bash
-mac::setup-external
+mac.setup-external
 ```
 
 _Function has no arguments._
@@ -1051,7 +1051,7 @@ _Function has no arguments._
 
 * Failed steps and what to do in the App Store.
 
-### mac::default-app::set
+### mac.default-app.set
 
 Make an application the default for file types on macOS, without duti.
 
@@ -1066,7 +1066,7 @@ Launch Services refuses stops the call.
 #### Example
 
 ```bash
-mac::default-app::set com.microsoft.VSCode .md public.json
+mac.default-app.set com.microsoft.VSCode .md public.json
 ```
 
 #### Arguments
@@ -1086,16 +1086,16 @@ mac::default-app::set com.microsoft.VSCode .md public.json
 
 * Each skipped type, and the type that Launch Services refused.
 
-### mac::default-app::get
+### mac.default-app.get
 
 Write the bundle identifier of the default application for a file type on macOS.
 
-The type is read like the types of mac::default-app::set.
+The type is read like the types of mac.default-app.set.
 
 #### Example
 
 ```bash
-mac::default-app::get md
+mac.default-app.get md
 ```
 
 #### Arguments
@@ -1114,14 +1114,14 @@ mac::default-app::get md
 
 * The bundle identifier, such as com.microsoft.VSCode.
 
-### mac::keyboard::disable-option-t
+### mac.keyboard.disable-option-t
 
 Disable the Option+T key binding on macOS.
 
 #### Example
 
 ```bash
-mac::keyboard::disable-option-t
+mac.keyboard.disable-option-t
 ```
 
 _Function has no arguments._

@@ -7,7 +7,7 @@
 
 # @description Set IINA as the default application for video file extensions on macOS.
 #
-# The types are set with mac::default-app::set, so duti is not needed.
+# The types are set with mac.default-app.set, so duti is not needed.
 # Extensions that this macOS does not declare are reported and skipped.
 #
 # @noargs
@@ -18,13 +18,13 @@
 # @exitcode 69 The system is not macOS, or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   iina::set-default-app
-iina::set-default-app() {
+#   iina.set-default-app
+iina.set-default-app() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   local bundle='com.colliderli.iina'
   local extensions=(
     mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx
   )
-  mac::default-app::set "${bundle}" "${extensions[@]}"
+  mac.default-app.set "${bundle}" "${extensions[@]}"
 }

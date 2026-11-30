@@ -15,13 +15,13 @@
 # @exitcode 66 The directory does not exist, is /, or is a symbolic link.
 # @exitcode 74 The directory could not be removed.
 # @example
-#   vscode::remove-user-data
-vscode::remove-user-data() {
+#   vscode.remove-user-data
+vscode.remove-user-data() {
   [[ "$#" -le 1 ]] || return 64
   local directory=''
   if [[ "$#" -eq 1 ]]; then
     directory="$1"
-  elif [[ "$(system::operating-system)" == darwin ]]; then
+  elif [[ "$(system.operating-system)" == darwin ]]; then
     directory="${HOME}/Library/Application Support/Code"
   else
     directory="${HOME}/.config/Code"
@@ -32,7 +32,7 @@ vscode::remove-user-data() {
 
 # @description Set VS Code as the default application for text and source file types on macOS.
 #
-# The types are set with mac::default-app::set, so duti is not needed.
+# The types are set with mac.default-app.set, so duti is not needed.
 # Extensions and UTIs that this macOS does not declare are reported and
 # skipped; any other failure returns its status.
 #
@@ -44,10 +44,10 @@ vscode::remove-user-data() {
 # @exitcode 69 The system is not macOS, or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   vscode::set-default-app
-vscode::set-default-app() {
+#   vscode.set-default-app
+vscode.set-default-app() {
   [[ "$#" -eq 0 ]] || return 64
-  package::_require-platform darwin || return "$?"
+  _package.require-platform darwin || return "$?"
   local bundle='com.microsoft.VSCode'
   local extensions=(
     txt text md markdown mdown mkd json jsonc yaml yml toml ini conf config env log csv tsv
@@ -60,7 +60,7 @@ vscode::set-default-app() {
     public.html public.css public.javascript public.comma-separated-values-text
     public.tab-separated-values-text public.source-code
   )
-  mac::default-app::set "${bundle}" "${extensions[@]/#/.}" "${types[@]}" || return "$?"
+  mac.default-app.set "${bundle}" "${extensions[@]/#/.}" "${types[@]}" || return "$?"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -kill -r -domain local -domain system -domain user >/dev/null 2>&1
   killall Finder >/dev/null 2>&1 || true
@@ -68,23 +68,23 @@ vscode::set-default-app() {
 
 # @description Register the Microsoft VS Code repository for the current Linux platform.
 # @internal
-vscode::_register-repository() {
+_vscode.register-repository() {
   [[ "$#" -eq 1 ]] || return 64
   if [[ "$1" == 'ubuntu' ]]; then
     local architecture=''
-    architecture="$(package::_deb-architecture)" || return "$?"
+    architecture="$(_package.deb-architecture)" || return "$?"
     # The code package adds its own definition of this repository. Current
     # packages honor the debconf answer; older ones, such as the 1.85 series for
     # Ubuntu 18.04, keep an existing vscode.list. That file therefore holds only
     # comments, which also replaces an earlier entry that would duplicate ours.
     printf 'code code/add-microsoft-repo boolean false\n' |
-      command::run-as-root debconf-set-selections || return 74
-    file::write-text /etc/apt/sources.list.d/vscode.list \
+      command.run-as-root debconf-set-selections || return 74
+    file.write-text /etc/apt/sources.list.d/vscode.list \
       '# BashStock defines the VS Code repository in vscode.sources.'$'\n''# This file stops the code package from adding a second definition.'$'\n' || return "$?"
-    package::_apt-register-repository vscode https://packages.microsoft.com/keys/microsoft.asc \
+    _package.apt-register-repository vscode https://packages.microsoft.com/keys/microsoft.asc \
       https://packages.microsoft.com/repos/code stable main "${architecture}"
   else
-    package::_dnf-register-repository vscode "[code]
+    _package.dnf-register-repository vscode "[code]
 name=Visual Studio Code
 baseurl=https://packages.microsoft.com/yumrepos/vscode
 enabled=1
@@ -105,23 +105,23 @@ gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 # @exitcode 69 The platform is unsupported.
 # @exitcode 74 The repository index could not be downloaded.
 # @example
-#   vscode::versions | tail -n 1
-vscode::versions() {
+#   vscode.versions | tail -n 1
+vscode.versions() {
   [[ "$#" -eq 0 ]] || return 64
   local platform='' architecture=''
-  platform="$(package::_platform)" || return "$?"
+  platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     darwin)
-      package::_cask-versions visual-studio-code
+      _package.cask-versions visual-studio-code
       ;;
     ubuntu)
-      architecture="$(package::_deb-architecture)" || return "$?"
-      package::_deb-runnable-versions \
+      architecture="$(_package.deb-architecture)" || return "$?"
+      _package.deb-runnable-versions \
         "https://packages.microsoft.com/repos/code/dists/stable/main/binary-${architecture}/Packages.gz" \
         code
       ;;
     fedora)
-      package::_rpm-repository-versions https://packages.microsoft.com/yumrepos/vscode code
+      _package.rpm-repository-versions https://packages.microsoft.com/yumrepos/vscode code
       ;;
   esac
 }
@@ -134,10 +134,10 @@ vscode::versions() {
 # @exitcode 69 The code command is unavailable.
 # @exitcode other The status of code.
 # @example
-#   vscode::show-extensions
-vscode::show-extensions() {
+#   vscode.show-extensions
+vscode.show-extensions() {
   [[ "$#" -eq 0 ]] || return 64
-  command::require code || return "$?"
+  command.require code || return "$?"
   code --command workbench.view.extensions
 }
 
@@ -146,29 +146,29 @@ vscode::show-extensions() {
 # On Ubuntu, a version is accepted only when the installed C library can run it,
 # and an omitted version selects the newest such build.
 #
-# @arg $1 string Optional version from vscode::versions; on macOS only the current version. Defaults to the newest runnable one.
+# @arg $1 string Optional version from vscode.versions; on macOS only the current version. Defaults to the newest runnable one.
 # @exitcode 0 VS Code is installed.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable or cannot run here.
 # @exitcode 74 The repository or its key could not be downloaded.
 # @exitcode other The status of the package manager.
 # @example
-#   vscode::install
+#   vscode.install
 #   code --version
-vscode::install() {
+vscode.install() {
   [[ "$#" -le 1 ]] || return 64
   local platform=''
-  platform="$(package::_platform)" || return "$?"
+  platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
-    package::_install-cask visual-studio-code "${1:-}"
+    _package.install-cask visual-studio-code "${1:-}"
     return
   fi
   local version="${1:-}" versions=''
   if [[ "${platform}" == 'ubuntu' ]]; then
     # APT would pick the newest build even when the installed C library cannot run it.
-    versions="$(vscode::versions)" || return "$?"
-    version="$(package::_select-listed-version "${versions}" "${version}" 'VS Code')" || return "$?"
+    versions="$(vscode.versions)" || return "$?"
+    version="$(_package.select-listed-version "${versions}" "${version}" 'VS Code')" || return "$?"
   fi
-  vscode::_register-repository "${platform}" || return "$?"
-  package::_install-version code "${version}"
+  _vscode.register-repository "${platform}" || return "$?"
+  _package.install-version code "${version}"
 }

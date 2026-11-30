@@ -5,7 +5,7 @@
 
 # @description Create a non-login Ubuntu system account.
 # @internal
-platform::_create-system-user() {
+_platform.create-system-user() {
   if [[ "$#" -ne 1 ]]; then
     return 64
   fi
@@ -20,7 +20,7 @@ platform::_create-system-user() {
 # groups adm, cdrom, sudo, dip, plugdev, users, and lpadmin that exist, so it
 # can use sudo. It takes the login shell of the user who ran sudo, or /bin/bash.
 # @internal
-platform::_create-login-user() {
+_platform.create-login-user() {
   if [[ "$#" -ne 2 ]]; then
     return 64
   fi
@@ -29,7 +29,7 @@ platform::_create-login-user() {
   command -v getent >/dev/null 2>&1 || return 69
 
   local shell='' group='' groups=''
-  shell="$(platform::_invoking-user-shell /bin/bash)" || return 74
+  shell="$(_platform.invoking-user-shell /bin/bash)" || return 74
   for group in adm cdrom sudo dip plugdev users lpadmin; do
     if getent group "${group}" >/dev/null 2>&1; then
       groups="${groups:+${groups},}${group}"
@@ -43,7 +43,7 @@ platform::_create-login-user() {
   fi
 
   if ! userdel --remove "$1" >/dev/null 2>&1; then
-    console::_write-error \
+    _console.write-error \
       "Failed to restore the account after password setup: $1, /home/$1"
     return 74
   fi
@@ -52,7 +52,7 @@ platform::_create-login-user() {
 
 # @description Change ownership recursively without crossing Ubuntu mount points.
 # @internal
-platform::_change-owner-recursively() {
+_platform.change-owner-recursively() {
   if [[ "$#" -lt 2 || "$#" -gt 3 ]]; then
     return 64
   fi
@@ -68,7 +68,7 @@ platform::_change-owner-recursively() {
 
 # @description Write a path's permission mode with GNU stat.
 # @internal
-platform::_path-mode() {
+_platform.path-mode() {
   if [[ "$#" -ne 1 || -z "$1" ]]; then
     return 64
   fi

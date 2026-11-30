@@ -8,10 +8,10 @@ The Command Line Tools are upgraded with softwareupdate, and Xcode comes from th
 
 ## Index
 
-* [xcode::command-line-tools::upgrade](#xcodecommand-line-toolsupgrade)
-* [xcode::install](#xcodeinstall)
+* [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
+* [xcode.install](#xcodeinstall)
 
-### xcode::command-line-tools::upgrade
+### xcode.command-line-tools.upgrade
 
 Update Xcode Command Line Tools without removing the installed tools.
 
@@ -20,7 +20,7 @@ When softwareupdate offers no Command Line Tools update, nothing changes.
 #### Example
 
 ```bash
-xcode::command-line-tools::upgrade
+xcode.command-line-tools.upgrade
 clang --version
 ```
 
@@ -42,7 +42,7 @@ _Function has no arguments._
 
 * A message when no update is available.
 
-### xcode::install
+### xcode.install
 
 Open the App Store page of Xcode when Xcode is not installed.
 
@@ -52,7 +52,7 @@ so the download is left to the user. An installed Xcode is left unchanged.
 #### Example
 
 ```bash
-xcode::install
+xcode.install
 ```
 
 _Function has no arguments._

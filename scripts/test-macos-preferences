@@ -4,7 +4,7 @@
 set -uo pipefail
 
 # Run on a disposable GitHub Actions macOS runner. The settings functions that
-# mac::setup calls, and the editor setting of mac::setup-external, are applied
+# mac.setup calls, and the editor setting of mac.setup-external, are applied
 # twice and read back. The runner already has Homebrew, so the Homebrew and
 # Python steps and the slow quarantine removal are left to the full setup,
 # which runs only when the installer workflow is started by hand
@@ -45,44 +45,44 @@ output_is() {
   }
 }
 
-# @description Apply every step of mac::setup, and the steps of mac::setup-external that download nothing.
+# @description Apply every step of mac.setup, and the steps of mac.setup-external that download nothing.
 apply_settings() {
-  check sudo::passwordless::enable
-  check env::dotenv::register "${HOME}/.env"
-  check shell::zsh::enable-interactive-comments
-  check env::add-path "${HOME}/.local/bin"
-  check shell::completion::enable-ignore-case
-  check homebrew::cask::disable-quarantine
+  check sudo.passwordless.enable
+  check env.dotenv.register "${HOME}/.env"
+  check shell.zsh.enable-interactive-comments
+  check env.add-path "${HOME}/.local/bin"
+  check shell.completion.enable-ignore-case
+  check homebrew.cask.disable-quarantine
   # Git uses the runner's Command Line Tools.
-  check git::config::setup
-  check git::config::use-osx-keychain
-  check mac::wake-on-lan::enable
-  check mac::keyboard::use-function-keys
-  check mac::keyboard::disable-option-t
-  check mac::keyboard::set-repeat
-  check mac::dock::set-autohide-instant
-  check mac::trackpad::disable-smart-zoom
-  check mac::trackpad::enable-tap-to-click
-  check mac::display::set-mode
-  check mac::dock::hide-recent-applications
-  check mac::dock::set-minimize-effect
-  check mac::dock::set-position
-  check mac::finder::set-show-hidden-files
-  check mac::finder::set-show-extensions
-  check mac::finder::set-show-path-in-title
-  check mac::finder::set-show-path-bar
-  check mac::finder::set-show-status-bar
-  check mac::finder::set-folders-first
-  check mac::finder::set-search-scope
-  check mac::finder::set-view-style
-  check mac::finder::set-network-ds-store
-  check mac::finder::set-usb-ds-store
-  check mac::finder::set-extension-change-warning
-  check mac::applications::remove-bundled
-  check mac::full-disk-access::show-hint
-  check mac::gatekeeper::disable
-  # mac::setup-external writes this before it installs anything.
-  check shell::editor::set-default 'code --wait' bash,zsh
+  check git.config.setup
+  check git.config.use-osx-keychain
+  check mac.wake-on-lan.enable
+  check mac.keyboard.use-function-keys
+  check mac.keyboard.disable-option-t
+  check mac.keyboard.set-repeat
+  check mac.dock.set-autohide-instant
+  check mac.trackpad.disable-smart-zoom
+  check mac.trackpad.enable-tap-to-click
+  check mac.display.set-mode
+  check mac.dock.hide-recent-applications
+  check mac.dock.set-minimize-effect
+  check mac.dock.set-position
+  check mac.finder.set-show-hidden-files
+  check mac.finder.set-show-extensions
+  check mac.finder.set-show-path-in-title
+  check mac.finder.set-show-path-bar
+  check mac.finder.set-show-status-bar
+  check mac.finder.set-folders-first
+  check mac.finder.set-search-scope
+  check mac.finder.set-view-style
+  check mac.finder.set-network-ds-store
+  check mac.finder.set-usb-ds-store
+  check mac.finder.set-extension-change-warning
+  check mac.applications.remove-bundled
+  check mac.full-disk-access.show-hint
+  check mac.gatekeeper.disable
+  # mac.setup-external writes this before it installs anything.
+  check shell.editor.set-default 'code --wait' bash,zsh
 }
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
@@ -101,7 +101,7 @@ apply_settings
 
 printf '== sudo\n'
 check sudo -n true
-check test -f "$(sudo::passwordless::_file "$(id -un)")"
+check test -f "$(_sudo.passwordless.file "$(id -un)")"
 
 printf '== preferences\n'
 check output_is 1 defaults read NSGlobalDomain com.apple.keyboard.fnState
@@ -132,12 +132,12 @@ check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
 printf '== pointer\n'
-# These settings are not part of mac::setup; the runner is disposable, so write them and read back.
-check mac::pointer::set-tracking-speed 1.5
-check mac::pointer::set-scrolling-speed 0.5
-check mac::pointer::set-double-click-speed 1.5
-check mac::pointer::set-acceleration false
-check mac::pointer::set-momentum-scrolling false
+# These settings are not part of mac.setup; the runner is disposable, so write them and read back.
+check mac.pointer.set-tracking-speed 1.5
+check mac.pointer.set-scrolling-speed 0.5
+check mac.pointer.set-double-click-speed 1.5
+check mac.pointer.set-acceleration false
+check mac.pointer.set-momentum-scrolling false
 check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.scaling
 check output_is 1.5 defaults read NSGlobalDomain com.apple.trackpad.scaling
 check output_is 0.5 defaults read NSGlobalDomain com.apple.scrollwheel.scaling
@@ -147,13 +147,13 @@ check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScro
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
 
 printf '== natural scrolling and displays\n'
-check mac::natural-scrolling::enable
+check mac.natural-scrolling.enable
 check output_is 1 defaults read NSGlobalDomain com.apple.swipescrolldirection
-check mac::natural-scrolling::disable
+check mac.natural-scrolling.disable
 check output_is 0 defaults read NSGlobalDomain com.apple.swipescrolldirection
 # Each mode runs the Core Graphics script; a runner with one display stays unchanged.
-check mac::display::set-mode extend
-check mac::display::set-mode mirror
+check mac.display.set-mode extend
+check mac.display.set-mode mirror
 system_profiler SPDisplaysDataType | grep -E 'Resolution|Mirror|Main Display' || true
 
 printf '== key binding\n'
@@ -163,10 +163,10 @@ check output_is 'noop:' plutil -extract '~t' raw -o - "${bindings}"
 
 printf '== startup files\n'
 for pattern in '^setopt interactivecomments$' '^export HOMEBREW_CASK_OPTS=' '^export EDITOR=' \
-  'env::dotenv::_export-commands'; do
+  '_env.dotenv.export-commands'; do
   check output_is 1 grep -c -- "${pattern}" "${HOME}/.zshrc"
 done
-for pattern in '^export HOMEBREW_CASK_OPTS=' '^export EDITOR=' 'env::dotenv::import'; do
+for pattern in '^export HOMEBREW_CASK_OPTS=' '^export EDITOR=' 'env.dotenv.import'; do
   check output_is 1 grep -c -- "${pattern}" "${HOME}/.bashrc"
 done
 check output_is 1 grep -c '^set completion-ignore-case on$' "${HOME}/.inputrc"
