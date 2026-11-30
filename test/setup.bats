@@ -1803,6 +1803,8 @@ write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
     # The language, the inline script, and the mode as the only script argument.
     [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] && [ "$#" -eq 5 ] || return 99
     [[ "$4" == *CGConfigureDisplayMirrorOfDisplay* ]] || return 98
+    # The display IDs go into a buffer of a fixed size, not a one-value Ref().
+    [[ "$4" == *'NSMutableData.dataWithLength(max * 4)'* && "$4" != *'ids = Ref()'* ]] || return 97
     printf '%s\n' "$5" >>"${OSASCRIPT_LOG}"
     return "${OSASCRIPT_STATUS:-0}"
   }

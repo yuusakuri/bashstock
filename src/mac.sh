@@ -329,15 +329,38 @@ mac::display::set-mode() {
   command::require osascript || return "$?"
   # shellcheck disable=SC2016
   osascript -l JavaScript -e '
+// Read count little-endian 32-bit values from an NSData through Base64.
+function words(data, count) {
+  var text = data.base64EncodedStringWithOptions(0).js.replace(/=+$/, "");
+  var digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var bytes = [], values = [], buffer = 0, bits = 0, i = 0;
+  for (i = 0; i < text.length; i++) {
+    buffer = ((buffer << 6) | digits.indexOf(text[i])) & 0xffffff;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((buffer >> bits) & 255);
+    }
+  }
+  for (i = 0; i < count; i++) {
+    values.push((bytes[4 * i] | bytes[4 * i + 1] << 8 | bytes[4 * i + 2] << 16 | bytes[4 * i + 3] << 24) >>> 0);
+  }
+  return values;
+}
+
 function run(argv) {
   ObjC.import("CoreGraphics");
+  // Ref() holds one value, so Core Graphics writes the display IDs into buffers of a fixed size.
+  ObjC.bindFunction("CGGetOnlineDisplayList", ["int", ["unsigned int", "void *", "void *"]]);
+  var max = 32, buffer = $.NSMutableData.dataWithLength(max * 4), found = $.NSMutableData.dataWithLength(4);
   var mirror = argv[0] === "mirror", main = $.CGMainDisplayID();
-  var ids = Ref(), count = Ref(), config = Ref(), changes = 0, status = 0, i = 0;
-  status = $.CGGetOnlineDisplayList(32, ids, count);
+  var ids = [], config = Ref(), changes = 0, status = 0, i = 0;
+  status = $.CGGetOnlineDisplayList(max, buffer.mutableBytes, found.mutableBytes);
   if (status !== 0) throw new Error("Cannot list the displays: CGError " + status);
+  ids = words(buffer, Math.min(words(found, 1)[0], max));
   status = $.CGBeginDisplayConfiguration(config);
   if (status !== 0) throw new Error("Cannot configure the displays: CGError " + status);
-  for (i = 0; i < count[0]; i++) {
+  for (i = 0; i < ids.length; i++) {
     if (ids[i] === main || $.CGDisplayMirrorsDisplay(ids[i]) === (mirror ? main : 0)) continue;
     status = $.CGConfigureDisplayMirrorOfDisplay(config[0], ids[i], mirror ? main : 0);
     if (status !== 0) break;
