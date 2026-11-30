@@ -143,9 +143,9 @@ mac::pointer::_require-boolean() {
 
 # @description Set the pointer tracking speed of the mouse and the trackpad.
 #
-# Both devices get the same value. Without an argument, the macOS default value is written.
+# With an argument, both devices get that value.
 #
-# @arg $1 number Optional tracking scale. Defaults to 1.
+# @arg $1 number Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
 # @exitcode 0 The settings were written.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
@@ -155,17 +155,14 @@ mac::pointer::_require-boolean() {
 #   mac::pointer::set-tracking-speed 1.5
 mac::pointer::set-tracking-speed() {
   [[ "$#" -le 1 ]] || return 64
-  local speed="${1:-1}"
-  mac::pointer::_require-non-negative-decimal "${speed}" || return 64
+  local mouse="${1:-0.6875}" trackpad="${1:-1}"
+  mac::pointer::_require-non-negative-decimal "${mouse}" || return 64
   package::_require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.scaling -float "${speed}" || return "$?"
-  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${speed}"
+  defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
+  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}"
 }
 
 # @description Set the scrolling speed.
-#
-# This is the scrolling speed of the mouse wheel, com.apple.scrollwheel.scaling.
-# Without an argument, the macOS default value is written.
 #
 # @arg $1 number Optional scrolling scale. Defaults to 0.3125.
 # @exitcode 0 The setting was written.
@@ -185,7 +182,7 @@ mac::pointer::set-scrolling-speed() {
 
 # @description Set the double-click speed of the mouse and the trackpad.
 #
-# macOS uses one threshold for both devices. Without an argument, the macOS default value is written.
+# macOS uses one threshold for both devices.
 #
 # @arg $1 number Optional double-click threshold in seconds. Defaults to 0.5.
 # @exitcode 0 The setting was written.
@@ -204,9 +201,6 @@ mac::pointer::set-double-click-speed() {
 }
 
 # @description Enable or disable pointer acceleration.
-#
-# System Settings offers this switch only for the mouse.
-# Without an argument, the macOS default value is written.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
 # @exitcode 0 The setting was written.
@@ -228,7 +222,6 @@ mac::pointer::set-acceleration() {
 # @description Enable or disable momentum scrolling for the mouse and the trackpad.
 #
 # Built-in, USB, and Bluetooth devices get the same value.
-# Without an argument, the macOS default value is written.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
 # @exitcode 0 The settings were written.

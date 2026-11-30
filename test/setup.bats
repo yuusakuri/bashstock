@@ -1678,7 +1678,7 @@ write NSGlobalDomain InitialKeyRepeat -int 30
 write NSGlobalDomain KeyRepeat -int 1
 write NSGlobalDomain InitialKeyRepeat -int 15
 write NSGlobalDomain KeyRepeat -int 2
-write NSGlobalDomain com.apple.mouse.scaling -float 1
+write NSGlobalDomain com.apple.mouse.scaling -float 0.6875
 write NSGlobalDomain com.apple.trackpad.scaling -float 1
 write NSGlobalDomain com.apple.mouse.scaling -float 1.5
 write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
