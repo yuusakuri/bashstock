@@ -15,6 +15,10 @@ platform::_create-system-user() {
 }
 
 # @description Create an Ubuntu login account and roll it back after password failure.
+#
+# Like the first account made by the Ubuntu installer, the account joins the
+# groups adm, cdrom, sudo, dip, plugdev, users, and lpadmin that exist, so it
+# can use sudo. It takes the login shell of the user who ran sudo, or /bin/bash.
 # @internal
 platform::_create-login-user() {
   if [[ "$#" -ne 2 ]]; then
@@ -22,9 +26,18 @@ platform::_create-login-user() {
   fi
   command -v useradd >/dev/null 2>&1 || return 69
   command -v passwd >/dev/null 2>&1 || return 69
+  command -v getent >/dev/null 2>&1 || return 69
 
-  useradd --create-home --home-dir "/home/$1" --shell /bin/bash \
-    --comment "$2" "$1" || return 73
+  local shell='' group='' groups=''
+  shell="$(platform::_invoking-user-shell /bin/bash)" || return 74
+  for group in adm cdrom sudo dip plugdev users lpadmin; do
+    if getent group "${group}" >/dev/null 2>&1; then
+      groups="${groups:+${groups},}${group}"
+    fi
+  done
+  local options=(--create-home --home-dir "/home/$1" --shell "${shell}" --comment "$2")
+  [[ -z "${groups}" ]] || options+=(--groups "${groups}")
+  useradd "${options[@]}" "$1" || return 73
   if passwd "$1" </dev/tty >/dev/tty 2>/dev/tty; then
     return 0
   fi

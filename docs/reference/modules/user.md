@@ -127,7 +127,12 @@ user::create-system-as-root _backup
 Create a local login account in a separate root process.
 
 The new password is read from the controlling terminal; a failed password
-entry removes the new account again.
+entry removes the new account again. Like the first account made when the
+system is set up, the account is an administrator that can use sudo: macOS
+adds it to admin, Ubuntu to sudo and the installer's other default groups,
+and Fedora to wheel. It takes the login shell of the user who ran sudo. On
+macOS it also gets a Secure Token when that user, an administrator with a
+Secure Token, enters their password.
 
 #### Example
 
@@ -174,7 +179,12 @@ user::create-system _backup
 Create a local login account.
 
 The new password is read from the controlling terminal; a failed password
-entry removes the new account again.
+entry removes the new account again. Like the first account made when the
+system is set up, the account is an administrator that can use sudo: macOS
+adds it to admin, Ubuntu to sudo and the installer's other default groups,
+and Fedora to wheel. It takes the login shell of the user who ran sudo. On
+macOS it also gets a Secure Token when that user, an administrator with a
+Secure Token, enters their password.
 
 #### Example
 

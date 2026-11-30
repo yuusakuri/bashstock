@@ -3,7 +3,7 @@
 # @brief macOS implementations of the platform operations.
 # @description The module defines only internal functions called by the os module.
 
-# shellcheck disable=SC2234
+# shellcheck disable=SC2119,SC2120,SC2234
 
 # @description Create a non-login macOS role account.
 # @internal
@@ -27,16 +27,54 @@ platform::_create-system-user() {
   return 73
 }
 
+# @description Write the sysadminctl options for a login account like the first one made in Setup Assistant.
+#
+# The account is an administrator and takes the login shell of the user who
+# ran sudo (SUDO_USER), or /bin/zsh. When that user is an administrator with a
+# Secure Token, that user's credentials are requested so the account gets a
+# Secure Token as well.
+# @internal
+# @stdout One option per line.
+platform::_login-user-options() {
+  [[ "$#" -eq 0 ]] || return 64
+  local reference="${SUDO_USER:-}" shell='' token_status=''
+  shell="$(platform::_invoking-user-shell /bin/zsh)" || return 74
+  printf '%s\n' -shell "${shell}" -admin
+  [[ -n "${reference}" && "${reference}" != 'root' ]] || return 0
+  dseditgroup -o checkmember -m "${reference}" admin >/dev/null 2>&1 || return 0
+  token_status="$(sysadminctl -secureTokenStatus "${reference}" 2>&1)" || return 0
+  [[ "${token_status}" == *'ENABLED'* ]] || return 0
+  printf '%s\n' -adminUser "${reference}" -adminPassword -
+}
+
 # @description Create a macOS login account and roll it back after password failure.
+#
+# The account is an administrator, as the first account made in Setup
+# Assistant is, with the options from platform::_login-user-options.
+# sysadminctl asks for the new password and, for a Secure Token, the invoking
+# user's password. An account left without a Secure Token is reported.
 # @internal
 platform::_create-login-user() {
   if [[ "$#" -ne 2 ]]; then
     return 64
   fi
   command -v sysadminctl >/dev/null 2>&1 || return 69
+  command -v dscl >/dev/null 2>&1 || return 69
+  command -v dseditgroup >/dev/null 2>&1 || return 69
+
+  local option='' output='' token_status=''
+  local options=()
+  output="$(platform::_login-user-options)" || return 74
+  while IFS= read -r option; do
+    options+=("${option}")
+  done <<<"${output}"
 
   if sysadminctl -addUser "$1" -fullName "$2" -home "/Users/$1" \
-    -shell /bin/bash -password - </dev/tty >/dev/tty 2>/dev/tty; then
+    "${options[@]}" -password - </dev/tty >/dev/tty 2>/dev/tty; then
+    # sysadminctl can exit 0 without granting the token, so the status is read back.
+    token_status="$(sysadminctl -secureTokenStatus "$1" 2>&1)" || token_status=''
+    [[ "${token_status}" == *'ENABLED'* ]] ||
+      console::_write-error "The account was created without a Secure Token, so it cannot unlock FileVault: $1"
     return 0
   fi
 
