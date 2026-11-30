@@ -2,14 +2,14 @@ name: Integration
 
 # These jobs install vendor packages on disposable runners and containers and
 # take up to an hour. They run when started by hand from the Actions tab or
-# with the GitHub CLI, once a week to notice changes of the runners and the
+# with the GitHub CLI, once a month to notice changes of the runners and the
 # vendor packages, and on a release pull request, which changes only the
 # version in src/settings.sh, before the release is published.
 on:
   workflow_dispatch:
   schedule:
-    # 03:00 UTC every Monday.
-    - cron: "0 3 * * 1"
+    # 03:00 UTC on the first day of each month.
+    - cron: "0 3 1 * *"
   pull_request:
     branches:
       - main

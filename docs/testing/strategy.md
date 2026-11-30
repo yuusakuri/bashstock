@@ -7,7 +7,7 @@
 | --- | --- | --- | --- | --- |
 | 単体テスト | `test/*.bats` | 開発に使うどのマシンでも実行できます。OS、CPU、ネットワーク、root権限は模擬します。 | 毎回のプッシュとPR（`CI`）。ローカルでは`just test` | 数分 |
 | システムテスト | `test/integration/`のうち、`CI`から呼ぶもの | 使い捨てのGitHub Actions実行環境と、テストが作るコンテナ | 毎回のプッシュとPR（`CI`） | 数分 |
-| 統合テスト | `test/integration/` | 使い捨てのGitHub Actions実行環境とコンテナ | 手動実行、毎週月曜3:00 UTC、リリースPR（`Integration`） | 最長1時間 |
+| 統合テスト | `test/integration/` | 使い捨てのGitHub Actions実行環境とコンテナ | 手動実行、毎月1日3:00 UTC、リリースPR（`Integration`） | 最長1時間 |
 
 ## 単体テスト
 
@@ -78,7 +78,7 @@ integration: languages.sh does not run on this machine. It needs:
 | ワークフロー | 契機 | 内容 |
 | --- | --- | --- |
 | `CI` | 毎回のプッシュとPR | lint、単体テスト、システムテスト |
-| `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎週月曜3:00 UTC、リリースPR | 統合テスト |
+| `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR | 統合テスト |
 | `Release` | リリースPRのマージ | `just verify`と公開 |
 
 リリースPRは`src/settings.sh`の版だけを変えるため、`Integration`はその変更と`release/`で始まるブランチ名でリリースPRを見分けます。
