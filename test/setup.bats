@@ -1815,6 +1815,7 @@ opencode::install
 qmk::toolbox::install
 qmk::cli::install
 supabase::install
+mac::quarantine::remove-applications
 vscode::show-extensions
 vscode::set-default-app
 iina::set-default-app' ]

@@ -1027,7 +1027,8 @@ the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
-each as its own step. The VS Code Extensions view then opens, and VS Code
+each as its own step. The quarantine attributes of the applications are
+removed again, the VS Code Extensions view opens, and VS Code
 and IINA become the default applications. It returns the status of the
 first failed step after every step has run.
 
