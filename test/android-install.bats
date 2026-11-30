@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
 load test_helper
+bats_require_minimum_version 1.5.0
 
 write_android_stub() {
   local bin="$BATS_TEST_TMPDIR/bin"
@@ -33,8 +34,25 @@ SCRIPT
 @test "Android CLI rejects unsupported Linux ARM before downloading" {
   _platform.identifier() { printf 'ubuntu\n'; }
   uname() { [[ "$1" == '-m' ]] && printf 'aarch64\n'; }
-  run android.cli.install
+  _package.download() { printf 'downloaded\n' >"$BATS_TEST_TMPDIR/download.log"; }
+  run --separate-stderr android.cli.install
   [ "$status" -eq 69 ]
+  [[ "$stderr" == *'run only on x86_64 Linux'* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/download.log" ]
+}
+
+@test "Android CLI selects the build for each supported OS and CPU" {
+  local system='' expected=''
+  for system in darwin:arm64:darwin_arm64 darwin:x86_64:darwin_x86_64 ubuntu:x86_64:linux_x86_64 fedora:x86_64:linux_x86_64; do
+    ANDROID_TEST_PLATFORM="${system%%:*}"
+    ANDROID_TEST_MACHINE="$(cut -d: -f2 <<<"$system")"
+    expected="${system##*:}"
+    _package.platform() { printf '%s\n' "$ANDROID_TEST_PLATFORM"; }
+    uname() { [[ "$1" == '-m' ]] && printf '%s\n' "$ANDROID_TEST_MACHINE"; }
+    run _android.cli-artifact
+    [ "$status" -eq 0 ]
+    [ "$output" = "$expected" ]
+  done
 }
 
 @test "Android Emulator rejects unsupported Linux ARM before installing dependencies" {

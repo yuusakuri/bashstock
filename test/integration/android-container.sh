@@ -36,14 +36,14 @@ printf '%s %s %s\n' "${PRETTY_NAME}" "$(uname -m)" "$(getconf GNU_LIBC_VERSION)"
 java -version 2>&1 | head -n 1
 
 if [[ "$(uname -m)" != x86_64 ]]; then
-  # Google publishes the Android CLI only for x86_64 Linux.
+  # Platform Tools, Build Tools, and the Emulator run only on x86_64 Linux.
   export HOME="${RUNNER_TEMP}/bashstock-android-home"
   mkdir -p "${HOME}"
   status=0
   android.sdk.install 2>/dev/null || status="$?"
   [[ "${status}" -eq 69 ]]
   [[ ! -e "${HOME}/.local/bin/android" && ! -e "${HOME}/Android/Sdk" ]]
-  printf 'Android CLI reports this CPU as unsupported with status 69.\n'
+  printf 'The Android SDK reports this CPU as unsupported with status 69.\n'
   exit 0
 fi
 

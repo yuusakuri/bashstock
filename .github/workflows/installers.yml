@@ -358,6 +358,8 @@ jobs:
       matrix:
         os:
           - macos-latest
+          # Intel Macs use the separate x86_64 builds of the CLI and the Emulator.
+          - macos-15-intel
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
         with:
@@ -408,7 +410,7 @@ jobs:
           - fedora:43
           - fedora:44
         include:
-          # Google does not publish the Android CLI for arm64 Linux.
+          # Platform Tools, Build Tools, and the Emulator run only on x86_64 Linux.
           - arch: arm64
             image: ubuntu:24.04
           - arch: arm64

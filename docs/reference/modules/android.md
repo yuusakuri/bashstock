@@ -78,7 +78,7 @@ android --version
 
 * **0**: The CLI was installed and ~/.local/bin is on PATH.
 * **64**: The version is not three dot-separated numbers.
-* **69**: Google publishes no CLI for this OS and CPU, or the downloaded CLI does not start or has another version.
+* **69**: The Android SDK tools do not run on this OS and CPU (arm64 Linux), or the downloaded CLI does not start or has another version.
 * **74**: The download or installation failed.
 
 ### android.sdk.install
@@ -102,7 +102,7 @@ android.sdk.install "${HOME}/Android/Sdk"
 
 * **0**: The SDK directory and CLI are ready.
 * **64**: The directory is not absolute or differs from ANDROID_HOME or ANDROID_SDK_ROOT.
-* **69**: The Android CLI is unavailable for this OS and CPU.
+* **69**: The Android SDK tools do not run on this OS and CPU, such as arm64 Linux.
 * **74**: The directory could not be created or the CLI could not be installed.
 
 #### Output on stderr
@@ -200,7 +200,7 @@ android.emulator.install
 
 * **0**: The emulator is installed and starts.
 * **64**: The revision is malformed.
-* **69**: The Android CLI is unavailable for this OS and CPU, or the emulator does not start.
+* **69**: The Android SDK tools do not run on this OS and CPU, such as arm64 Linux, or the emulator does not start.
 * other The status of the package manager or the Android CLI.
 
 #### Output on stderr

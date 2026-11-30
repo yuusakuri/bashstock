@@ -22,9 +22,9 @@
 | Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64・arm64でsystemdをPID 1にした特権コンテナ | Dockerサービスの有効化・起動と一般利用者のコンテナ実行。Ubuntuでは`ubuntu.setup`と再ログイン後の設定 |
 | Ubuntu 22.04、24.04のamd64・arm64 GitHub Actions実行環境 | Dockerサービス、デーモン、コンテナ実行。DNS管理方式の切替とGoogle Public DNSの設定 |
 | macOSのGitHub Actions実行環境 | `mac.setup`と`mac.setup-external`の二度の実行、設定・既定アプリ・導入アプリの確認、Xcode Command Line ToolsとRosetta |
-| macOSのGitHub Actions実行環境 | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
+| macOSのGitHub Actions実行環境（Apple siliconとIntel） | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
 | Ubuntu 24.04のGitHub Actions実行環境 | Android SDK構成要素、KVMを使うAVDの作成・起動・停止・削除 |
-| Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64コンテナ（KVMを渡す） | 同上。Ubuntu 18.04ではEmulator以外の構成要素の導入と、Emulatorがglibc不足で終了状態69を返すこと。Ubuntu 24.04とFedora 44のarm64コンテナではAndroid CLIが非対応として終了状態69を返すこと |
+| Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64コンテナ（KVMを渡す） | 同上。Ubuntu 18.04ではEmulator以外の構成要素の導入と、Emulatorがglibc不足で終了状態69を返すこと。Ubuntu 24.04とFedora 44のarm64コンテナでは、Platform Tools、Build Tools、Emulatorがx86_64版しかないため非対応として終了状態69を返すこと |
 | macOS（arm64）、Ubuntu（x86_64・arm64）、Fedoraの単体テスト（Bats） | 引数境界、失敗時の状態、GitとAndroidの公開動作。OSとCPUは模擬する |
 
 コンテナではsystemdがPID 1ではないため、Dockerサービスの操作だけを検査用コマンドに置き換えます。
