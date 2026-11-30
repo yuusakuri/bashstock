@@ -709,7 +709,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac::full-disk-access::open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac::full-disk-access::is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
 | [`mac::gatekeeper::disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
-| [`mac::setup`](modules/mac.md#macsetup) | Apply the complete macOS setup, continuing after failed steps. |
+| [`mac::setup`](modules/mac.md#macsetup) | Apply the macOS settings that need only the tools macOS provides, continuing after failed steps. |
+| [`mac::setup-external`](modules/mac.md#macsetup-external) | Install Homebrew and the external applications and tools on macOS, continuing after failed steps. |
 | [`mac::keyboard::disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 
 ## [`mem`](modules/mem.md)

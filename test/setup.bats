@@ -1555,7 +1555,7 @@ gsettings_value() {
   [ "$(tail -n 1 "${DUTI_LOG}")" = '.json' ]
 }
 
-@test "macOS setup runs every step and returns the first failed status" {
+@test "macOS setup runs only steps that need the tools macOS provides and returns the first failed status" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
@@ -1563,8 +1563,8 @@ gsettings_value() {
   command::_run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     case "$1" in
-      colima::install) return 75 ;;
-      docker::install) return 69 ;;
+      mac::keyboard::set-repeat) return 75 ;;
+      mac::gatekeeper::disable) return 69 ;;
     esac
   }
   run --separate-stderr mac::setup
@@ -1572,11 +1572,12 @@ gsettings_value() {
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
   # sudo becomes passwordless before any step that needs it.
   [ "$(head -n 1 "${STEP_LOG}")" = 'sudo::passwordless::enable' ]
-  grep -Fqx "shell::editor::set-default code --wait bash,zsh" "${STEP_LOG}"
-  grep -Fqx 'mac::dock::set-position' "${STEP_LOG}"
+  # Every step is a settings function; nothing installs or needs an installed tool.
+  ! grep -Ev '^(sudo::passwordless::enable|env::(dotenv::register|add-path) |shell::(zsh::enable-interactive-comments|completion::enable-ignore-case)$|mac::|git::config::)' "${STEP_LOG}" || false
+  ! grep -Eq 'brew|install|quarantine|code|vscode|iina|shell::editor' "${STEP_LOG}" || false
   grep -Fqx 'mac::trackpad::enable-tap-to-click' "${STEP_LOG}"
   # Natural scrolling is only suggested at the end, not changed.
-  ! grep -Fq 'natural-scrolling' "${STEP_LOG}"
+  ! grep -Fq 'natural-scrolling' "${STEP_LOG}" || false
   grep -Fqx 'mac::display::set-mode' "${STEP_LOG}"
   # Every Finder setting runs with its default, right after the Dock settings.
   [ "$(grep -A 11 -Fx 'mac::dock::set-position' "${STEP_LOG}" | tail -n 11)" = 'mac::finder::set-show-hidden-files
@@ -1590,13 +1591,57 @@ mac::finder::set-view-style
 mac::finder::set-network-ds-store
 mac::finder::set-usb-ds-store
 mac::finder::set-extension-change-warning' ]
-  grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
-  grep -Fqx 'mac::gatekeeper::disable' "${STEP_LOG}"
-  [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
+  # The steps after the failed ones still ran.
+  [ "$(tail -n 4 "${STEP_LOG}")" = 'mac::applications::remove-bundled
+mac::gatekeeper::disable
+git::config::setup
+git::config::use-osx-keychain' ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.' ]
+
+  run mac::setup now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac::setup
+  [ "${status}" -eq 69 ]
+}
+
+@test "macOS external setup installs the tools and applications and returns the first failed status" {
+  use_platform darwin
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  command::_run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    case "$1" in
+      colima::install) return 75 ;;
+      docker::install) return 69 ;;
+    esac
+  }
+  run --separate-stderr mac::setup-external
+  [ "${status}" -eq 75 ]
+  [ "$(head -n 4 "${STEP_LOG}")" = 'sudo::passwordless::enable
+shell::editor::set-default code --wait bash,zsh
+homebrew::cask::disable-quarantine
+homebrew::install' ]
+  grep -Fqx 'brew install python' "${STEP_LOG}"
+  grep -Fqx 'brew install font-udev-gothic' "${STEP_LOG}"
+  grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
+  grep -Fqx 'supabase::install' "${STEP_LOG}"
+  # The quarantine attributes are removed after every application is installed.
+  [ "$(grep -n -Fx 'mac::quarantine::remove-applications' "${STEP_LOG}" | cut -d: -f1)" -gt \
+    "$(grep -n -Fx 'supabase::install' "${STEP_LOG}" | cut -d: -f1)" ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
+  # The macOS settings belong to mac::setup.
+  ! grep -E '^mac::' "${STEP_LOG}" | grep -vFx 'mac::quarantine::remove-applications' || false
+  ! grep -Eq '^git::|natural-scrolling' "${STEP_LOG}" || false
+  [[ "${stderr}" == *'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'* ]]
+
+  run mac::setup-external now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac::setup-external
+  [ "${status}" -eq 69 ]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {

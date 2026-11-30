@@ -925,14 +925,16 @@ mac::gatekeeper::disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
-# @description Apply the complete macOS setup, continuing after failed steps.
+# @description Apply the macOS settings that need only the tools macOS provides, continuing after failed steps.
 #
 # sudo is first made passwordless for the current user and stays so after
-# the setup. The setup removes bundled applications, removes quarantine
-# attributes below /Applications, and disables Gatekeeper. It also mirrors
-# connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
-# hint to turn it off for an external mouse. It returns the status of the first
-# failed step after every step has run.
+# the setup. The setup registers ~/.env, writes the shell startup settings,
+# and applies the keyboard, Dock, trackpad, display, and Finder settings. It
+# then removes the bundled applications, disables Gatekeeper, and configures
+# Git. Nothing is downloaded; mac::setup-external installs Homebrew and the
+# applications and tools. Natural scrolling stays unchanged; the setup ends
+# with a hint to turn it off for an external mouse. It returns the status of
+# the first failed step after every step has run.
 #
 # @noargs
 # @stderr Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
@@ -946,23 +948,12 @@ mac::setup() {
   [[ "$#" -eq 0 ]] || return 64
   package::_require-platform darwin || return "$?"
   # Each failed step replaces status only while it is still 0.
-  local status=0 formula='' cask=''
-  local formulae=(
-    duti sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh shellcheck shfmt font-udev-gothic
-  )
-  local casks=(
-    google-chrome brave-browser obs zoom webex visual-studio-code android-studio thunderbird discord
-    google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements marta
-    antigravity antigravity-ide
-  )
+  local status=0
 
   command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
   file::ensure-exists "${HOME}/.env" 0600 || status="${status/#0/$?}"
   command::_run-step env::dotenv::register "${HOME}/.env" || status="${status/#0/$?}"
-  # Zsh is the default macOS shell, so the editor also goes into .zshrc.
-  command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
   command::_run-step shell::zsh::enable-interactive-comments || status="${status/#0/$?}"
-  command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
   mkdir -p -- "${HOME}/.local/bin" || status="${status/#0/$?}"
   command::_run-step env::add-path "${HOME}/.local/bin" || status="${status/#0/$?}"
   command::_run-step shell::completion::enable-ignore-case || status="${status/#0/$?}"
@@ -989,6 +980,51 @@ mac::setup() {
   command::_run-step mac::finder::set-usb-ds-store || status="${status/#0/$?}"
   command::_run-step mac::finder::set-extension-change-warning || status="${status/#0/$?}"
   command::_run-step mac::applications::remove-bundled || status="${status/#0/$?}"
+  command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
+  command::_run-step git::config::setup || status="${status/#0/$?}"
+  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
+  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
+  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
+  return "${status}"
+}
+
+# @description Install Homebrew and the external applications and tools on macOS, continuing after failed steps.
+#
+# sudo is first made passwordless for the current user and stays so after
+# the setup. Homebrew is installed, updated, and told to install casks without
+# quarantine, and the editor of Bash and Zsh becomes code --wait. The formulae,
+# casks, Node.js, a JDK, Ruby, Colima, Docker, Rancher Desktop, OpenCode, QMK,
+# and the Supabase CLI follow. The quarantine attributes below /Applications
+# are then removed, and VS Code and IINA become the default applications. It
+# returns the status of the first failed step after every step has run. Run
+# mac::setup for the settings that need no download.
+#
+# @noargs
+# @stderr Failed steps and the System Settings steps.
+# @exitcode 0 Every step succeeded.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of the first step that failed.
+# @example
+#   mac::setup-external
+mac::setup-external() {
+  [[ "$#" -eq 0 ]] || return 64
+  package::_require-platform darwin || return "$?"
+  # Each failed step replaces status only while it is still 0.
+  local status=0 formula='' cask=''
+  local formulae=(
+    duti sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh shellcheck shfmt font-udev-gothic
+  )
+  local casks=(
+    google-chrome brave-browser obs zoom webex visual-studio-code android-studio thunderbird discord
+    google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements marta
+    antigravity antigravity-ide
+  )
+
+  command::_run-step sudo::passwordless::enable || status="${status/#0/$?}"
+  # Zsh is the default macOS shell, so the editor also goes into .zshrc.
+  command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
+  command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
   command::_run-step homebrew::install || status="${status/#0/$?}"
   command::_run-step brew update || status="${status/#0/$?}"
   command::_run-step brew upgrade || status="${status/#0/$?}"
@@ -1012,14 +1048,9 @@ mac::setup() {
   command::_run-step supabase::install || status="${status/#0/$?}"
   command::_run-step mac::quarantine::remove-applications || status="${status/#0/$?}"
   console::_write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
-  command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
-  command::_run-step git::config::setup || status="${status/#0/$?}"
-  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
   command::_run-step code --command workbench.view.extensions || status="${status/#0/$?}"
   command::_run-step vscode::set-default-app || status="${status/#0/$?}"
   command::_run-step iina::set-default-app || status="${status/#0/$?}"
-  console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
-  console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
 }
 

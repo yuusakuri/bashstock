@@ -48,6 +48,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac::full-disk-access::is-granted](#macfull-disk-accessis-granted)
 * [mac::gatekeeper::disable](#macgatekeeperdisable)
 * [mac::setup](#macsetup)
+* [mac::setup-external](#macsetup-external)
 * [mac::keyboard::disable-option-t](#mackeyboarddisable-option-t)
 
 ### mac::wake-on-lan::enable
@@ -954,14 +955,16 @@ _Function has no arguments._
 
 ### mac::setup
 
-Apply the complete macOS setup, continuing after failed steps.
+Apply the macOS settings that need only the tools macOS provides, continuing after failed steps.
 
 sudo is first made passwordless for the current user and stays so after
-the setup. The setup removes bundled applications, removes quarantine
-attributes below /Applications, and disables Gatekeeper. It also mirrors
-connected displays and applies the Finder settings with their defaults. Natural scrolling stays unchanged; the setup ends with a
-hint to turn it off for an external mouse. It returns the status of the first
-failed step after every step has run.
+the setup. The setup registers ~/.env, writes the shell startup settings,
+and applies the keyboard, Dock, trackpad, display, and Finder settings. It
+then removes the bundled applications, disables Gatekeeper, and configures
+Git. Nothing is downloaded; mac::setup-external installs Homebrew and the
+applications and tools. Natural scrolling stays unchanged; the setup ends
+with a hint to turn it off for an external mouse. It returns the status of
+the first failed step after every step has run.
 
 #### Example
 
@@ -981,6 +984,38 @@ _Function has no arguments._
 #### Output on stderr
 
 * Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
+
+### mac::setup-external
+
+Install Homebrew and the external applications and tools on macOS, continuing after failed steps.
+
+sudo is first made passwordless for the current user and stays so after
+the setup. Homebrew is installed, updated, and told to install casks without
+quarantine, and the editor of Bash and Zsh becomes code --wait. The formulae,
+casks, Node.js, a JDK, Ruby, Colima, Docker, Rancher Desktop, OpenCode, QMK,
+and the Supabase CLI follow. The quarantine attributes below /Applications
+are then removed, and VS Code and IINA become the default applications. It
+returns the status of the first failed step after every step has run. Run
+mac::setup for the settings that need no download.
+
+#### Example
+
+```bash
+mac::setup-external
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Every step succeeded.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of the first step that failed.
+
+#### Output on stderr
+
+* Failed steps and the System Settings steps.
 
 ### mac::keyboard::disable-option-t
 

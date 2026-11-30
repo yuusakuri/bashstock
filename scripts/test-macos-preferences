@@ -4,9 +4,10 @@
 set -uo pipefail
 
 # Run on a disposable GitHub Actions macOS runner. The settings functions that
-# mac::setup calls are applied twice and read back; nothing is downloaded, so
-# this runs on every push. The full mac::setup with its installers runs only
-# when the installer workflow is started by hand (scripts/test-macos-setup).
+# mac::setup calls, and the two startup-file settings of mac::setup-external,
+# are applied twice and read back; nothing is downloaded, so this runs on every
+# push. mac::setup and mac::setup-external with its installers run only when
+# the installer workflow is started by hand (scripts/test-macos-setup).
 [[ "$(uname -s)" == Darwin ]] || exit 69
 [[ -n "${GITHUB_ACTIONS:-}" ]] || exit 64
 source ./dist/bashstock.sh
@@ -41,13 +42,11 @@ output_is() {
   }
 }
 
-# @description Apply the settings that mac::setup applies before it installs anything.
+# @description Apply every step of mac::setup, and the steps of mac::setup-external that download nothing.
 apply_settings() {
   check sudo::passwordless::enable
   check env::dotenv::register "${HOME}/.env"
-  check shell::editor::set-default 'code --wait' bash,zsh
   check shell::zsh::enable-interactive-comments
-  check homebrew::cask::disable-quarantine
   check env::add-path "${HOME}/.local/bin"
   check shell::completion::enable-ignore-case
   check mac::wake-on-lan::enable
@@ -73,10 +72,12 @@ apply_settings() {
   check mac::finder::set-usb-ds-store
   check mac::finder::set-extension-change-warning
   check mac::applications::remove-bundled
-  check mac::quarantine::remove-applications
   check mac::gatekeeper::disable
   check git::config::setup
   check git::config::use-osx-keychain
+  # mac::setup-external writes these two before it installs anything.
+  check shell::editor::set-default 'code --wait' bash,zsh
+  check homebrew::cask::disable-quarantine
 }
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
