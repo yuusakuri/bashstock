@@ -343,6 +343,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
+| [`chatgpt.configure-wayland-launchers`](modules/chatgpt.md#chatgptconfigure-wayland-launchers) | Configure ChatGPT desktop launchers to use native Wayland. |
 | [`chatgpt.install`](modules/chatgpt.md#chatgptinstall) | Install the newest ChatGPT desktop app, which also runs Codex. |
 
 ## [`chrome`](modules/chrome.md)
