@@ -251,6 +251,132 @@ mac::pointer::set-momentum-scrolling() {
   defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}"
 }
 
+# @description Print the path of the macOS tool that applies changed preferences to the current session.
+# @internal
+mac::natural-scrolling::_activate-settings() {
+  printf '%s\n' /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+}
+
+# @description Write the natural scrolling setting and apply it to the current session.
+# @internal
+mac::natural-scrolling::_set() {
+  [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]] || return 64
+  local activate=''
+  package::_require-platform darwin || return "$?"
+  activate="$(mac::natural-scrolling::_activate-settings)" || return "$?"
+  defaults write NSGlobalDomain com.apple.swipescrolldirection -bool "$1" || return "$?"
+  # Without this private macOS tool, the setting applies after logging in again.
+  [[ ! -x "${activate}" ]] || "${activate}" -u
+}
+
+# @description Turn on natural scrolling, where the content follows the fingers.
+#
+# macOS keeps one scroll direction for the mouse and the trackpad, so both change.
+# The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
+#
+# @noargs
+# @exitcode 0 Natural scrolling is enabled.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults or activateSettings.
+# @example
+#   mac::natural-scrolling::enable
+mac::natural-scrolling::enable() {
+  [[ "$#" -eq 0 ]] || return 64
+  mac::natural-scrolling::_set true
+}
+
+# @description Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
+#
+# macOS keeps one scroll direction for the mouse and the trackpad, so both change.
+# The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
+#
+# @noargs
+# @exitcode 0 Natural scrolling is disabled.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults or activateSettings.
+# @example
+#   mac::natural-scrolling::disable
+mac::natural-scrolling::disable() {
+  [[ "$#" -eq 0 ]] || return 64
+  mac::natural-scrolling::_set false
+}
+
+# @description Mirror all displays or extend the desktop across them.
+#
+# The display configuration changes through Core Graphics with osascript, so no
+# accessibility permission or System Settings window is needed. With mirror, every
+# display shows the main display; with extend, each display shows its own area.
+# Displays already in the requested mode stay unchanged, so a single display always succeeds.
+#
+# @arg $1 string Optional mode, mirror or extend. Defaults to mirror.
+# @exitcode 0 The displays are in the requested mode.
+# @exitcode 64 The argument count is invalid or the mode is neither mirror nor extend.
+# @exitcode 69 The system is not macOS or osascript is unavailable.
+# @exitcode other The status of osascript, which reports the Core Graphics error.
+# @example
+#   mac::display::set-mode
+#   mac::display::set-mode extend
+mac::display::set-mode() {
+  [[ "$#" -le 1 ]] || return 64
+  local mode="${1:-mirror}"
+  if [[ "${mode}" != mirror && "${mode}" != extend ]]; then
+    console::_write-error "Unknown display mode: ${mode} (use mirror or extend)"
+    return 64
+  fi
+  package::_require-platform darwin || return "$?"
+  command::require osascript || return "$?"
+  # shellcheck disable=SC2016
+  osascript -l JavaScript -e '
+// Read count little-endian 32-bit values from an NSData through Base64.
+function words(data, count) {
+  var text = data.base64EncodedStringWithOptions(0).js.replace(/=+$/, "");
+  var digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var bytes = [], values = [], buffer = 0, bits = 0, i = 0;
+  for (i = 0; i < text.length; i++) {
+    buffer = ((buffer << 6) | digits.indexOf(text[i])) & 0xffffff;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((buffer >> bits) & 255);
+    }
+  }
+  for (i = 0; i < count; i++) {
+    values.push((bytes[4 * i] | bytes[4 * i + 1] << 8 | bytes[4 * i + 2] << 16 | bytes[4 * i + 3] << 24) >>> 0);
+  }
+  return values;
+}
+
+function run(argv) {
+  ObjC.import("CoreGraphics");
+  // Ref() holds one value, so Core Graphics writes the display IDs into buffers of a fixed size.
+  ObjC.bindFunction("CGGetOnlineDisplayList", ["int", ["unsigned int", "void *", "void *"]]);
+  var max = 32, buffer = $.NSMutableData.dataWithLength(max * 4), found = $.NSMutableData.dataWithLength(4);
+  var mirror = argv[0] === "mirror", main = $.CGMainDisplayID();
+  var ids = [], config = Ref(), changes = 0, status = 0, i = 0;
+  status = $.CGGetOnlineDisplayList(max, buffer.mutableBytes, found.mutableBytes);
+  if (status !== 0) throw new Error("Cannot list the displays: CGError " + status);
+  ids = words(buffer, Math.min(words(found, 1)[0], max));
+  status = $.CGBeginDisplayConfiguration(config);
+  if (status !== 0) throw new Error("Cannot configure the displays: CGError " + status);
+  for (i = 0; i < ids.length; i++) {
+    if (ids[i] === main || $.CGDisplayMirrorsDisplay(ids[i]) === (mirror ? main : 0)) continue;
+    status = $.CGConfigureDisplayMirrorOfDisplay(config[0], ids[i], mirror ? main : 0);
+    if (status !== 0) break;
+    changes++;
+  }
+  if (status !== 0 || changes === 0) {
+    $.CGCancelDisplayConfiguration(config[0]);
+    if (status !== 0) throw new Error("Cannot change display mirroring: CGError " + status);
+    return;
+  }
+  // 2 is kCGConfigurePermanently, the same scope as System Settings.
+  status = $.CGCompleteDisplayConfiguration(config[0], 2);
+  if (status !== 0) throw new Error("Cannot apply the display mode: CGError " + status);
+}' "${mode}" >/dev/null
+}
+
 # @description Turn off smart zoom, the two-finger double tap, on built-in and external trackpads.
 #
 # @noargs
@@ -578,8 +704,9 @@ mac::gatekeeper::disable() {
 #
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup removes bundled applications, removes quarantine
-# attributes below /Applications, and disables Gatekeeper. It returns the
-# status of the first failed step after every step has run.
+# attributes below /Applications, and disables Gatekeeper. It also turns off
+# natural scrolling and mirrors connected displays. It returns the status of
+# the first failed step after every step has run.
 #
 # @noargs
 # @stderr Failed steps, System Settings steps, and the HHKB layer keys.
@@ -620,6 +747,8 @@ mac::setup() {
   command::_run-step mac::dock::set-autohide-instant || status="${status/#0/$?}"
   command::_run-step mac::trackpad::disable-smart-zoom || status="${status/#0/$?}"
   command::_run-step mac::trackpad::enable-tap-to-click || status="${status/#0/$?}"
+  command::_run-step mac::natural-scrolling::disable || status="${status/#0/$?}"
+  command::_run-step mac::display::set-mode || status="${status/#0/$?}"
   command::_run-step mac::dock::hide-recent-applications || status="${status/#0/$?}"
   command::_run-step mac::dock::set-minimize-effect || status="${status/#0/$?}"
   command::_run-step mac::dock::set-position || status="${status/#0/$?}"

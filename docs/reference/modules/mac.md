@@ -20,6 +20,9 @@ Settings are written with defaults and take effect after the related process res
 * [mac::pointer::set-double-click-speed](#macpointerset-double-click-speed)
 * [mac::pointer::set-acceleration](#macpointerset-acceleration)
 * [mac::pointer::set-momentum-scrolling](#macpointerset-momentum-scrolling)
+* [mac::natural-scrolling::enable](#macnatural-scrollingenable)
+* [mac::natural-scrolling::disable](#macnatural-scrollingdisable)
+* [mac::display::set-mode](#macdisplayset-mode)
 * [mac::trackpad::disable-smart-zoom](#mactrackpaddisable-smart-zoom)
 * [mac::trackpad::enable-tap-to-click](#mactrackpadenable-tap-to-click)
 * [mac::trackpad::disable-tap-to-click](#mactrackpaddisable-tap-to-click)
@@ -304,6 +307,77 @@ mac::pointer::set-momentum-scrolling false
 * **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
 * other The status of defaults.
+
+### mac::natural-scrolling::enable
+
+Turn on natural scrolling, where the content follows the fingers.
+
+macOS keeps one scroll direction for the mouse and the trackpad, so both change.
+The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
+
+#### Example
+
+```bash
+mac::natural-scrolling::enable
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Natural scrolling is enabled.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults or activateSettings.
+
+### mac::natural-scrolling::disable
+
+Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
+
+macOS keeps one scroll direction for the mouse and the trackpad, so both change.
+The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
+
+#### Example
+
+```bash
+mac::natural-scrolling::disable
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Natural scrolling is disabled.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults or activateSettings.
+
+### mac::display::set-mode
+
+Mirror all displays or extend the desktop across them.
+
+The display configuration changes through Core Graphics with osascript, so no
+accessibility permission or System Settings window is needed. With mirror, every
+display shows the main display; with extend, each display shows its own area.
+Displays already in the requested mode stay unchanged, so a single display always succeeds.
+
+#### Example
+
+```bash
+mac::display::set-mode
+mac::display::set-mode extend
+```
+
+#### Arguments
+
+* **$1** (string): Optional mode, mirror or extend. Defaults to mirror.
+
+#### Exit codes
+
+* **0**: The displays are in the requested mode.
+* **64**: The argument count is invalid or the mode is neither mirror nor extend.
+* **69**: The system is not macOS or osascript is unavailable.
+* other The status of osascript, which reports the Core Graphics error.
 
 ### mac::trackpad::disable-smart-zoom
 
@@ -612,8 +686,9 @@ Apply the complete macOS setup, continuing after failed steps.
 
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup removes bundled applications, removes quarantine
-attributes below /Applications, and disables Gatekeeper. It returns the
-status of the first failed step after every step has run.
+attributes below /Applications, and disables Gatekeeper. It also turns off
+natural scrolling and mirrors connected displays. It returns the status of
+the first failed step after every step has run.
 
 #### Example
 
