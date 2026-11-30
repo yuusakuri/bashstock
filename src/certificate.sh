@@ -48,7 +48,10 @@ certificate::_validate-directory() {
   return 64
 }
 
-# @description Write a certificate file in PEM form, converting DER with openssl.
+# @description Write the certificates of a file in PEM form, converting DER with openssl.
+#
+# Only the CERTIFICATE blocks of a PEM file are written, so a private key in
+# the same file never reaches the trust directory, which everyone can read.
 # @internal
 certificate::_write-pem() {
   [[ "$#" -eq 2 ]] || return 64
@@ -60,7 +63,17 @@ certificate::_write-pem() {
     fi
   done <"$1"
   if [[ "${pem}" == true ]]; then
-    cp -- "$1" "$2" || return 74
+    # Complete blocks only; a CRLF file is written with LF line ends.
+    if ! awk '
+      { line = $0; sub(/\r$/, "", line) }
+      line == "-----BEGIN CERTIFICATE-----" { inside = 1; block = "" }
+      inside { block = block line "\n" }
+      inside && line == "-----END CERTIFICATE-----" { printf "%s", block; inside = 0; found = 1 }
+      END { exit found ? 0 : 1 }
+    ' "$1" >"$2"; then
+      console::_write-error "The PEM file has no complete certificate: $1"
+      return 65
+    fi
     return 0
   fi
   if ! command -v openssl >/dev/null 2>&1; then

@@ -128,3 +128,43 @@ prepare_certificate() {
   PATH="${saved_path}"
   [ "$status" -eq 69 ]
 }
+
+@test "CA installation installs only the certificates of a PEM file, never its private key" {
+  package::_platform() { printf 'ubuntu\n'; }
+  prepare_certificate
+  # Keep what install copies into the trust directory, which everyone can read.
+  # shellcheck disable=SC2317
+  command::run-as-root() {
+    printf '%s\n' "$*" >>"${ROOT_LOG}"
+    if [[ "$1" == install && "$2" == -m ]]; then cp -- "$4" "${BATS_TEST_TMPDIR}/installed.crt"; fi
+  }
+  local combined="${BATS_TEST_TMPDIR}/combined.pem"
+  printf '%s\r\n' 'Bag Attributes' '-----BEGIN PRIVATE KEY-----' 'MIIEsecret' '-----END PRIVATE KEY-----' \
+    '-----BEGIN CERTIFICATE-----' 'MIIBroot' '-----END CERTIFICATE-----' \
+    '-----BEGIN RSA PRIVATE KEY-----' 'MIIEsecret2' '-----END RSA PRIVATE KEY-----' \
+    '-----BEGIN CERTIFICATE-----' 'MIIBintermediate' '-----END CERTIFICATE-----' \
+    '-----BEGIN CERTIFICATE-----' 'MIIBunterminated' >"${combined}"
+  chmod 0600 "${combined}"
+
+  run certificate::install-ca "${combined}"
+  [ "$status" -eq 0 ]
+  grep -Fq 'install -m 0644 ' "${ROOT_LOG}"
+  # Both complete certificates, with LF line ends, and nothing else.
+  [ "$(<"${BATS_TEST_TMPDIR}/installed.crt")" = '-----BEGIN CERTIFICATE-----
+MIIBroot
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIBintermediate
+-----END CERTIFICATE-----' ]
+  ! grep -q 'PRIVATE\|secret\|Bag\|unterminated' "${BATS_TEST_TMPDIR}/installed.crt" || false
+  ! grep -q $'\r' "${BATS_TEST_TMPDIR}/installed.crt" || false
+
+  # A PEM file without a complete certificate changes nothing.
+  : >"${ROOT_LOG}"
+  printf '%s\n' '-----BEGIN PRIVATE KEY-----' 'MIIEsecret' '-----END PRIVATE KEY-----' \
+    '-----BEGIN CERTIFICATE-----' 'MIIBunterminated' >"${combined}"
+  run --separate-stderr certificate::install-ca "${combined}"
+  [ "$status" -eq 65 ]
+  [[ "$stderr" == *'The PEM file has no complete certificate: '* ]]
+  [ ! -s "${ROOT_LOG}" ]
+}
