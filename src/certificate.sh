@@ -86,37 +86,93 @@ certificate::_write-pem() {
   fi
 }
 
-# @description Succeed when a certificate file is already installed at a path.
+# @description Write the installed certificate files of a name: NAME.crt and NAME-N.crt.
 # @internal
-certificate::_is-installed() {
-  [[ "$#" -eq 1 ]] || return 64
-  [[ -e "$1" ]]
+certificate::_installed-files() {
+  [[ "$#" -eq 2 ]] || return 64
+  local path='' file=''
+  for path in "$1/$2.crt" "$1/$2"-*.crt; do
+    [[ -e "${path}" ]] || continue
+    file="${path##*/}"
+    if [[ "${file}" == "$2.crt" ]] || ( [[ "${file#"$2"-}" =~ ^[1-9][0-9]*\.crt$ ]] ); then
+      printf '%s\n' "${file}"
+    fi
+  done
+}
+
+# @description Split a PEM file into one file per certificate and write their names.
+#
+# One certificate becomes NAME.crt, and several become NAME-1.crt, NAME-2.crt,
+# and so on, in the order of the file.
+# @internal
+certificate::_split-pem() {
+  [[ "$#" -eq 3 ]] || return 64
+  local pem="$1" directory="$2" base="$3" count='' index=1
+  count="$(awk -v directory="${directory}" '
+    $0 == "-----BEGIN CERTIFICATE-----" { count++; file = directory "/part-" count }
+    { print > file }
+    $0 == "-----END CERTIFICATE-----" { close(file) }
+    END { print count + 0 }
+  ' "${pem}")" || return 74
+  if [[ "${count}" -eq 1 ]]; then
+    mv -- "${directory}/part-1" "${directory}/${base}.crt" || return 74
+    printf '%s\n' "${base}.crt"
+    return 0
+  fi
+  while [[ "${index}" -le "${count}" ]]; do
+    mv -- "${directory}/part-${index}" "${directory}/${base}-${index}.crt" || return 74
+    printf '%s\n' "${base}-${index}.crt"
+    index=$((index + 1))
+  done
 }
 
 # @description Install a PEM certificate into a Linux trust directory and refresh the trust store.
+#
+# update-ca-certificates links only files with exactly one certificate, so on
+# Ubuntu each certificate of the file gets its own file. Files of the same name
+# left from an earlier installation with more certificates are removed.
 # @internal
 certificate::_install-linux() {
   [[ "$#" -eq 4 ]] || return 64
   local platform="$1" file="$2" directory="$3" name="$4"
-  local temporary='' status=0 entry='' fresh=()
+  local temporary='' status=0 entry='' target='' installed='' fresh=()
+  local targets=() stale=()
   if [[ "${platform}" == ubuntu ]]; then
     command::require update-ca-certificates || return "$?"
   else
     command::require update-ca-trust || return "$?"
   fi
   temporary="$(package::_temporary-directory)" || return "$?"
-  certificate::_write-pem "${file}" "${temporary}/${name}" || status="$?"
-  # A replaced certificate keeps its file name, so update-ca-certificates finds
-  # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
-  if [[ "${status}" -eq 0 ]] && certificate::_is-installed "${directory}/${name}"; then
-    fresh=(--fresh)
+  mkdir -p -- "${temporary}/split" || status=74
+  [[ "${status}" -ne 0 ]] || certificate::_write-pem "${file}" "${temporary}/bundle.pem" || status="$?"
+  if [[ "${status}" -eq 0 && "${platform}" == ubuntu ]]; then
+    installed="$(certificate::_split-pem "${temporary}/bundle.pem" "${temporary}/split" "${name%.crt}")" || status="$?"
+    while IFS= read -r target; do
+      [[ -z "${target}" ]] || targets+=("${target}")
+    done <<<"${installed}"
+    installed="$(certificate::_installed-files "${directory}" "${name%.crt}")" || status="$?"
+    # A replaced certificate keeps its file name, so update-ca-certificates finds
+    # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
+    [[ -z "${installed}" ]] || fresh=(--fresh)
+    while IFS= read -r target; do
+      [[ -n "${target}" && " ${targets[*]} " != *" ${target} "* ]] && stale+=("${target}")
+    done <<<"${installed}"
+  elif [[ "${status}" -eq 0 ]]; then
+    # update-ca-trust reads every certificate of an anchor file.
+    mv -- "${temporary}/bundle.pem" "${temporary}/split/${name}" || status=74
+    targets=("${name}")
   fi
   if [[ "${status}" -eq 0 && ! -d "${directory}" ]]; then
     command::run-as-root install -d -m 0755 "${directory}" || status=74
   fi
-  if [[ "${status}" -eq 0 ]]; then
-    command::run-as-root install -m 0644 "${temporary}/${name}" "${directory}/${name}" || status=74
-  fi
+  for target in ${targets[@]+"${targets[@]}"}; do
+    [[ "${status}" -eq 0 ]] || break
+    command::run-as-root install -m 0644 "${temporary}/split/${target}" "${directory}/${target}" || status=74
+  done
+  for target in ${stale[@]+"${stale[@]}"}; do
+    [[ "${status}" -eq 0 ]] || break
+    command::run-as-root rm -f -- "${directory}/${target}" || status=74
+  done
   rm -rf -- "${temporary}"
   [[ "${status}" -eq 0 ]] || return "${status}"
 
@@ -125,10 +181,18 @@ certificate::_install-linux() {
     return
   fi
   if [[ "${directory}" == /usr/share/ca-certificates/* ]]; then
-    # One entry per certificate; a deselected entry (!path) is selected again.
-    entry="${directory#/usr/share/ca-certificates/}/${name}"
-    file::replace-or-append-text-as-root /etc/ca-certificates.conf \
-      "^!?${entry//./\\.}$" "${entry}" || return "$?"
+    # One entry per certificate; a deselected entry (!path) is selected again,
+    # and the entry of a removed file is deselected.
+    for target in "${targets[@]}"; do
+      entry="${directory#/usr/share/ca-certificates/}/${target}"
+      file::replace-or-append-text-as-root /etc/ca-certificates.conf \
+        "^!?${entry//./\\.}$" "${entry}" || return "$?"
+    done
+    for target in ${stale[@]+"${stale[@]}"}; do
+      entry="${directory#/usr/share/ca-certificates/}/${target}"
+      file::replace-or-append-text-as-root /etc/ca-certificates.conf \
+        "^!?${entry//./\\.}$" "!${entry}" || return "$?"
+    done
   fi
   command::run-as-root update-ca-certificates ${fresh[@]+"${fresh[@]}"} >&2
 }
@@ -163,9 +227,13 @@ certificate::_write-browser-steps() {
 # keychain as a trusted root with security add-trusted-cert, which can ask
 # for confirmation in a dialog. NAME is the file name without its extension,
 # with characters other than letters, digits, dot, underscore, and hyphen
-# replaced by hyphens. Running it again replaces the installed copy; on
-# Ubuntu, update-ca-certificates then runs with --fresh so that the hash links
-# follow the new certificate.
+# replaced by hyphens. A file with several certificates, such as a root and an
+# intermediate CA, is installed as NAME-1.crt, NAME-2.crt, and so on, on Ubuntu,
+# because update-ca-certificates links only files with one certificate.
+# Running it again replaces the installed copy; on Ubuntu, files left from an
+# earlier installation with more certificates are removed, and
+# update-ca-certificates runs with --fresh so that the hash links follow the
+# new certificates.
 #
 # Afterwards it writes the steps that import the certificate into Chrome and
 # Firefox, which can keep their own certificate stores.

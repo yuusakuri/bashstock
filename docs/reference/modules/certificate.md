@@ -22,9 +22,13 @@ a DER certificate to PEM with openssl. macOS adds the certificate to the
 keychain as a trusted root with security add-trusted-cert, which can ask
 for confirmation in a dialog. NAME is the file name without its extension,
 with characters other than letters, digits, dot, underscore, and hyphen
-replaced by hyphens. Running it again replaces the installed copy; on
-Ubuntu, update-ca-certificates then runs with --fresh so that the hash links
-follow the new certificate.
+replaced by hyphens. A file with several certificates, such as a root and an
+intermediate CA, is installed as NAME-1.crt, NAME-2.crt, and so on, on Ubuntu,
+because update-ca-certificates links only files with one certificate.
+Running it again replaces the installed copy; on Ubuntu, files left from an
+earlier installation with more certificates are removed, and
+update-ca-certificates runs with --fresh so that the hash links follow the
+new certificates.
 
 Afterwards it writes the steps that import the certificate into Chrome and
 Firefox, which can keep their own certificate stores.

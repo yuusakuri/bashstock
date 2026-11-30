@@ -50,12 +50,12 @@ prepare_certificate() {
   # Replacing an installed certificate rebuilds every hash link, because the
   # file name stays the same and update-ca-certificates would see no change.
   : >"${ROOT_LOG}"
-  certificate::_is-installed() { [ "$1" = /usr/share/ca-certificates/organization/Organization-Root-CA.crt ]; }
+  certificate::_installed-files() { printf 'Organization-Root-CA.crt\n'; }
   run certificate::install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
   [ "$(grep -c '^update-ca-certificates' "${ROOT_LOG}")" -eq 1 ]
-  certificate::_is-installed() { return 1; }
+  certificate::_installed-files() { :; }
 
   # /usr/local/share/ca-certificates is read without a configuration entry.
   : >"${ROOT_LOG}"
@@ -74,11 +74,12 @@ prepare_certificate() {
   [[ "$(<"${ROOT_LOG}")" == *' /etc/pki/ca-trust/source/anchors/Organization-Root-CA.crt'$'\n''update-ca-trust extract' ]]
   [ "$(<"${CONF}")" = 'mozilla/Example.crt' ]
 
-  # update-ca-trust extract rebuilds everything, so a replacement needs nothing more.
+  # update-ca-trust reads every certificate of one anchor file and rebuilds everything.
   : >"${ROOT_LOG}"
-  certificate::_is-installed() { return 0; }
+  printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
   run certificate::install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
+  [ "$(grep -c '^install -m 0644 ' "${ROOT_LOG}")" -eq 1 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-trust extract' ]
 }
 
@@ -136,7 +137,7 @@ prepare_certificate() {
   # shellcheck disable=SC2317
   command::run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
-    if [[ "$1" == install && "$2" == -m ]]; then cp -- "$4" "${BATS_TEST_TMPDIR}/installed.crt"; fi
+    if [[ "$1" == install && "$2" == -m ]]; then cp -- "$4" "${BATS_TEST_TMPDIR}/installed-${5##*/}"; fi
   }
   local combined="${BATS_TEST_TMPDIR}/combined.pem"
   printf '%s\r\n' 'Bag Attributes' '-----BEGIN PRIVATE KEY-----' 'MIIEsecret' '-----END PRIVATE KEY-----' \
@@ -149,15 +150,12 @@ prepare_certificate() {
   run certificate::install-ca "${combined}"
   [ "$status" -eq 0 ]
   grep -Fq 'install -m 0644 ' "${ROOT_LOG}"
-  # Both complete certificates, with LF line ends, and nothing else.
-  [ "$(<"${BATS_TEST_TMPDIR}/installed.crt")" = '-----BEGIN CERTIFICATE-----
-MIIBroot
------END CERTIFICATE-----
------BEGIN CERTIFICATE-----
-MIIBintermediate
------END CERTIFICATE-----' ]
-  ! grep -q 'PRIVATE\|secret\|Bag\|unterminated' "${BATS_TEST_TMPDIR}/installed.crt" || false
-  ! grep -q $'\r' "${BATS_TEST_TMPDIR}/installed.crt" || false
+  # Each complete certificate, with LF line ends, in its own file, and nothing else.
+  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-1.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----' ]
+  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-2.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----' ]
+  [ "$(find "${BATS_TEST_TMPDIR}" -name 'installed-*' | wc -l | tr -d ' ')" -eq 2 ]
+  ! cat "${BATS_TEST_TMPDIR}"/installed-* | grep -q 'PRIVATE\|secret\|Bag\|unterminated' || false
+  ! cat "${BATS_TEST_TMPDIR}"/installed-* | grep -q $'\r' || false
 
   # A PEM file without a complete certificate changes nothing.
   : >"${ROOT_LOG}"
@@ -167,4 +165,45 @@ MIIBintermediate
   [ "$status" -eq 65 ]
   [[ "$stderr" == *'The PEM file has no complete certificate: '* ]]
   [ ! -s "${ROOT_LOG}" ]
+}
+
+@test "CA installation on Ubuntu splits a bundle into one file per certificate and removes leftovers" {
+  package::_platform() { printf 'ubuntu\n'; }
+  prepare_certificate
+  printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
+  certificate::_installed-files() { :; }
+  run certificate::install-ca "${CERTIFICATE}"
+  [ "$status" -eq 0 ]
+  local dir=/usr/share/ca-certificates/organization
+  [ "$(grep '^install -m 0644 ' "${ROOT_LOG}" | sed 's/^.* //')" = "${dir}/Organization-Root-CA-1.crt
+${dir}/Organization-Root-CA-2.crt" ]
+  [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt' ]
+  [ "$(tail -n 1 "${ROOT_LOG}")" = update-ca-certificates ]
+
+  # An earlier installation left NAME.crt and a third certificate; both go, and
+  # --fresh rebuilds the links of the files that keep their names.
+  : >"${ROOT_LOG}"
+  printf 'organization/Organization-Root-CA.crt\norganization/Organization-Root-CA-3.crt\n' >>"${CONF}"
+  certificate::_installed-files() {
+    printf '%s\n' Organization-Root-CA.crt Organization-Root-CA-1.crt Organization-Root-CA-2.crt Organization-Root-CA-3.crt
+  }
+  run certificate::install-ca "${CERTIFICATE}"
+  [ "$status" -eq 0 ]
+  [ "$(grep '^rm ' "${ROOT_LOG}")" = "rm -f -- ${dir}/Organization-Root-CA.crt
+rm -f -- ${dir}/Organization-Root-CA-3.crt" ]
+  [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt\n!organization/Organization-Root-CA.crt\n!organization/Organization-Root-CA-3.crt' ]
+  [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
+}
+
+@test "installed certificate files are NAME.crt and NAME-N.crt only" {
+  local dir="${BATS_TEST_TMPDIR}/trust"
+  mkdir -p "${dir}"
+  touch "${dir}/org.crt" "${dir}/org-1.crt" "${dir}/org-12.crt" "${dir}/org-0.crt" \
+    "${dir}/org-old.crt" "${dir}/org-2.pem" "${dir}/organization.crt" "${dir}/other-1.crt"
+  run certificate::_installed-files "${dir}" org
+  [ "$status" -eq 0 ]
+  [ "$(sort <<<"${output}")" = $'org-1.crt\norg-12.crt\norg.crt' ]
+  run certificate::_installed-files "${dir}" missing
+  [ "$status" -eq 0 ]
+  [ -z "${output}" ]
 }
