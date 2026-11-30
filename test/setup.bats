@@ -1484,6 +1484,42 @@ gsettings_value() {
   [ "${status}" -eq 0 ]
   run mac::keyboard::set-repeat fast
   [ "${status}" -eq 64 ]
+  run mac::mouse::set-tracking-speed
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-tracking-speed 1.5
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-tracking-speed invalid
+  [ "${status}" -eq 64 ]
+  run mac::mouse::set-scrolling-speed
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-scrolling-speed 0.5
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-double-click-speed
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-double-click-speed 1.5
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-natural-scrolling
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-natural-scrolling false
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-natural-scrolling invalid
+  [ "${status}" -eq 64 ]
+  run mac::mouse::set-pointer-acceleration
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-pointer-acceleration false
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-momentum-scrolling
+  [ "${status}" -eq 0 ]
+  run mac::mouse::set-momentum-scrolling false
+  [ "${status}" -eq 0 ]
+  run mac::trackpad::set-tracking-speed
+  [ "${status}" -eq 0 ]
+  run mac::trackpad::set-tracking-speed 1.5
+  [ "${status}" -eq 0 ]
+  run mac::trackpad::set-momentum-scrolling
+  [ "${status}" -eq 0 ]
+  run mac::trackpad::set-momentum-scrolling false
+  [ "${status}" -eq 0 ]
   run mac::trackpad::disable-smart-zoom
   [ "${status}" -eq 0 ]
   run mac::dock::set-autohide-instant
@@ -1518,6 +1554,26 @@ write NSGlobalDomain InitialKeyRepeat -int 30
 write NSGlobalDomain KeyRepeat -int 1
 write NSGlobalDomain InitialKeyRepeat -int 15
 write NSGlobalDomain KeyRepeat -int 2
+write NSGlobalDomain com.apple.mouse.scaling -float 1
+write NSGlobalDomain com.apple.mouse.scaling -float 1.5
+write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.3125
+write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
+write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 0.5
+write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 1.5
+write NSGlobalDomain com.apple.swipescrolldirection -bool true
+write NSGlobalDomain com.apple.swipescrolldirection -bool false
+write NSGlobalDomain com.apple.mouse.linear -bool false
+write NSGlobalDomain com.apple.mouse.linear -bool true
+write com.apple.driver.AppleBluetoothMultitouch.mouse MouseMomentumScroll -bool true
+write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool true
+write com.apple.driver.AppleBluetoothMultitouch.mouse MouseMomentumScroll -bool false
+write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool false
+write NSGlobalDomain com.apple.trackpad.scaling -float 1
+write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
+write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadMomentumScroll -bool true
+write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool true
+write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadMomentumScroll -bool false
+write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool false
 write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadTwoFingerDoubleTapGesture -int 0
 write com.apple.AppleMultitouchTrackpad TrackpadTwoFingerDoubleTapGesture -int 0
 write NSGlobalDomain com.apple.trackpad.twoFingerDoubleTapGesture -int 0
