@@ -3,8 +3,9 @@
 
 set -euo pipefail
 
-# Run on a disposable GitHub Actions Ubuntu runner, which resolves names
-# through systemd-resolved. The script switches the DNS manager in both
+# Run on a disposable GitHub Actions Ubuntu runner. Most runner images link
+# /etc/resolv.conf to systemd-resolved, but some write it as a plain file, so
+# the script accepts either start. It switches the DNS manager in both
 # directions and leaves the runner's uplink to systemd-networkd.
 
 # shellcheck source=lib.bash
@@ -17,13 +18,20 @@ google_dropin=/etc/systemd/resolved.conf.d/90-bashstock-google.conf
 
 printf '== systemd-resolved\n'
 ls -l /etc/resolv.conf
+systemctl is-active systemd-resolved || true
 set -x
-[[ "$(net.dns.manager)" == systemd-resolved ]]
+start="$(net.dns.manager)"
+[[ "${start}" == systemd-resolved || ( "${start}" == unknown && ! -L /etc/resolv.conf ) ]]
 net.dns.use-systemd-resolved
 net.dns.use-systemd-resolved
 [[ "$(readlink /etc/resolv.conf)" == *"${resolved_link}" ]]
-# The link already pointed at systemd-resolved, so nothing needed a backup.
-[[ -z "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*')" ]]
+if [[ "${start}" == systemd-resolved ]]; then
+  # The link already pointed at systemd-resolved, so nothing needed a backup.
+  [[ -z "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*')" ]]
+else
+  # The plain file was kept once, and the second call found the link in place.
+  [[ "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' -type f | wc -l)" -eq 1 ]]
+fi
 
 net.dns.use-google
 net.dns.use-google
@@ -50,7 +58,7 @@ net.dns.use-network-manager
 [[ "$(net.dns.manager)" == network-manager ]]
 [[ "$(readlink /etc/resolv.conf)" == /run/NetworkManager/resolv.conf ]]
 # The systemd-resolved link was kept before it was replaced.
-[[ "$(readlink "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' | head -n 1)")" == *"${resolved_link}" ]]
+[[ "$(readlink "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' -type l | head -n 1)")" == *"${resolved_link}" ]]
 
 # A VPN connection keeps its own DNS server.
 sudo nmcli connection add type wireguard ifname bswg0 con-name bashstock-vpn \

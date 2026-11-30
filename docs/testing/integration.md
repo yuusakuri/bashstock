@@ -75,7 +75,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | I03 | Codexを二度導入する | 両方成功し、`$HOME/.local/bin/codex --version`が動き、`$HOME/.local/bin`がPATHの設定に入る | 同上 |
 | I04 | Ubuntu 24.04以降とFedora 43以降でChatGPTを二度導入する | 両方成功し、パッケージが導入され、`/usr/bin/chatgpt`が存在する。それより古いOSでは終了状態69を返し、パッケージを導入しない | 同上 |
 | I05 | macOSでClaude Desktop、Claude Code、Codex、ChatGPTを導入する | `Claude.app`と`ChatGPT.app`が入り、`claude --version`と`codex --version`が動く | `test/integration/ai-apps-macos.sh` |
-| N01 | systemd-resolvedの実行環境で`net.dns.use-systemd-resolved`と`net.dns.use-google`をそれぞれ二度実行し、systemd-resolvedを再起動する | `resolv.conf`がstubを指し、不要なバックアップを作らない。drop-inは0644でsystemd-resolve利用者が読め、再起動後も8.8.8.8・8.8.4.4が設定され、名前解決できる | `test/integration/dns-host.sh` |
+| N01 | Ubuntuの実行環境で`net.dns.use-systemd-resolved`と`net.dns.use-google`をそれぞれ二度実行し、systemd-resolvedを再起動する。実行環境の`resolv.conf`は、systemd-resolvedへのリンクの場合と通常のファイルの場合がある | `resolv.conf`がstubを指す。元がリンクならバックアップを作らず、通常のファイルなら一度だけバックアップする。drop-inは0644でsystemd-resolve利用者が読め、再起動後も8.8.8.8・8.8.4.4が設定され、名前解決できる | `test/integration/dns-host.sh` |
 | N02 | NetworkManagerを入れ、ダミー接続とWireGuard接続がある状態で`net.dns.use-network-manager`と`net.dns.use-google`を実行し、NetworkManagerを再起動する | `resolv.conf`がNetworkManagerの実行時ファイルを指し、元のリンクがバックアップされる。ダミー接続だけにGoogle Public DNSとignore-auto-dnsが設定され、WireGuard接続と、Dockerが管理するdocker0のDNSは変わらない。再起動後も設定が残る | 同上 |
 | N03 | `net.dns.use-systemd-resolved`で戻す | systemd-resolvedが管理し、Google Public DNSで名前解決できる | 同上 |
 | N04 | DNS管理方式を判別できないコンテナで`net.dns.use-google`を実行する | 終了状態69を返し、設定ファイルを作らない | `Integration / dns` |
