@@ -313,7 +313,6 @@ mac::pointer::set-momentum-scrolling false
 Turn on natural scrolling, where the content follows the fingers.
 
 macOS keeps one scroll direction for the mouse and the trackpad, so both change.
-The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
 
 #### Example
 
@@ -335,7 +334,6 @@ _Function has no arguments._
 Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
 
 macOS keeps one scroll direction for the mouse and the trackpad, so both change.
-The setting applies immediately when macOS provides activateSettings, and otherwise after logging in again.
 
 #### Example
 
@@ -686,9 +684,10 @@ Apply the complete macOS setup, continuing after failed steps.
 
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup removes bundled applications, removes quarantine
-attributes below /Applications, and disables Gatekeeper. It also turns off
-natural scrolling and mirrors connected displays. It returns the status of
-the first failed step after every step has run.
+attributes below /Applications, and disables Gatekeeper. It also mirrors
+connected displays. Natural scrolling stays unchanged; the setup ends with a
+hint to turn it off for an external mouse. It returns the status of the first
+failed step after every step has run.
 
 #### Example
 
@@ -707,7 +706,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* Failed steps, System Settings steps, and the HHKB layer keys.
+* Failed steps, System Settings steps, the natural scrolling hint, and the HHKB layer keys.
 
 ### mac::keyboard::disable-option-t
 
