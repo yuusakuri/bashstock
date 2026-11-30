@@ -46,7 +46,7 @@ SH
   [ ! -e "${BATS_TEST_TMPDIR}/protected" ]
 }
 
-@test "redirected input keeps sudo noninteractive even with a controlling terminal" {
+@test "redirected input still allows sudo authentication through the controlling terminal" {
   prepare_sudo
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     source "$1"
@@ -54,7 +54,7 @@ SH
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = value ]
-  [ "$(<"${SUDO_LOG}")" = $'<-n><--><true>\n<-n><--><printf><%s><value>' ]
+  [ "$(<"${SUDO_LOG}")" = $'<-v>\n<--><printf><%s><value>' ]
 }
 
 @test "terminal availability rejects a process without a controlling terminal" {
@@ -86,4 +86,40 @@ SH
   [ "${status}" -eq 0 ]
   [ "$(head -n 1 "${SUDO_LOG}")" = '<-v>' ]
   [ "$(<"${SUDO_LOG}.security")" = "add-trusted-cert -d -r trustRoot -k ${keychain} ${certificate}" ]
+}
+
+@test "parent-shell sudo authentication is not required by a child with its own authentication scope" {
+  prepare_sudo
+  cat >"${BATS_TEST_TMPDIR}/bin/sudo" <<'SH'
+#!/usr/bin/env bash
+printf '<%s>' "$@" >>"${SUDO_LOG}"
+printf '\n' >>"${SUDO_LOG}"
+if [[ "$1" == -v ]]; then touch "${SUDO_LOG}.${PPID}"; exit 0; fi
+[[ -f "${SUDO_LOG}.${PPID}" ]] || exit 1
+[[ "$1" != -n ]] || shift
+[[ "$1" != -- ]] || shift
+exec "$@"
+SH
+  run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
+    sudo -v
+    bash -c '\''source "$1"; command.run-as-root printf "%s" scoped'\'' _ "$1" </dev/null
+  ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = scoped ]
+  [ "$(grep -c '^<-v>$' "${SUDO_LOG}")" -eq 2 ]
+}
+
+@test "administrator operations share the root runner and keep-alive propagates denied authentication" {
+  command.require() { return 0; }
+  command.run-as-root() { printf '<%s>' "$@"; return 77; }
+  run system.enable-sleep
+  [ "${status}" -eq 77 ]
+  [[ "${output}" == *'<pmset>'* || "${output}" == *'<systemctl>'* ]]
+  run sudo.start-keep-alive
+  [ "${status}" -eq 77 ]
+  [ "${output}" = '<true>' ]
+  tcpdump() { return 1; }
+  run net.capture-host example.invalid
+  [ "${status}" -eq 77 ]
+  [[ "${output}" == '<tcpdump><-i><any><host><example.invalid>' ]]
 }

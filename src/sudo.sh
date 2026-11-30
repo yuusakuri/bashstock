@@ -21,7 +21,7 @@ sudo.start-keep-alive() {
   [[ "$#" -eq 0 ]] || return 64
   command.require sudo || return "$?"
   local parent="$$"
-  sudo -v || return 77
+  command.run-as-root true || return "$?"
   (
     while kill -0 "${parent}" 2>/dev/null; do
       sleep 60

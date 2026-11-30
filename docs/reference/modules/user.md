@@ -12,7 +12,6 @@ Account creation runs through administrator execution and works on macOS, Ubuntu
 * [user.primary-group](#userprimary-group)
 * [user.is-root](#useris-root)
 * [user.exists](#userexists)
-* [user.create-system-as-root](#usercreate-system-as-root)
 * [user.create-system](#usercreate-system)
 * [user.create-login](#usercreate-login)
 * [user.add-to-group](#useradd-to-group)
@@ -99,27 +98,6 @@ user.exists deploy || user.create-system _deploy
 * **0**: The account exists.
 * **1**: No account has that name.
 * **64**: The name is empty, starts with a dash, or contains a newline.
-
-### user.create-system-as-root
-
-Create a non-login system account in a separate root process.
-
-#### Example
-
-```bash
-user.create-system-as-root _backup
-```
-
-#### Arguments
-
-* **$1** (string): Account name that starts with an underscore, such as _backup.
-
-#### Exit codes
-
-* **0**: The account was created.
-* **64**: The name is not an underscore-prefixed lowercase name.
-* **73**: The account already exists or cannot be created.
-* other The status of the root helper.
 
 ### user.create-system
 

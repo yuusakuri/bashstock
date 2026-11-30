@@ -123,8 +123,9 @@ load test_helper
   [ "$(<"${target}")" = $'name=new\nother=updated' ]
 }
 
-@test "noninteractive privilege escalation never requests password input" {
+@test "privilege escalation without a controlling terminal never requests password input" {
   [[ "${EUID}" -ne 0 ]] || skip 'requires an unprivileged test process'
+  terminal.is-available() { return 1; }
   sudo() { printf '<%s>' "$@" >>"${BATS_TEST_TMPDIR}/sudo-args"; }
 
   command.run-as-root printf '%s' value </dev/null

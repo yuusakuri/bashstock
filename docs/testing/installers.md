@@ -98,3 +98,9 @@
 | A07 | 不正な引数、未対応 CPU、異なる SDK パスを渡す | 対応するエラーを返し、既存の導入先を変更しない | `test/android-install.bats` など |
 
 GitHub Actions の各ジョブは一つでも期待結果と異なれば失敗します。ジョブのログには選択した Docker の版と導入コマンドの結果が残ります。OS ごとの結果は `Installer integration` のジョブ名で区別します。
+
+デバイス名は `test/host_name.bats` でOSごとの設定、再実行、不正な名前、権限不足、書き込み失敗、確認結果の不一致と復元を検査します。
+`CI` のデバイス名ジョブは、使い捨てのmacOS・Ubuntuランナーとsystemdが動くUbuntu・Fedoraコンテナーで、大文字・小文字が混在する名前を二度設定し、表示用の表記保持とネットワーク用の小文字化を読み戻して確認します。
+Linuxではsystemd-hostnamedの再起動後にも永続名を読み戻します。`scripts/test-host-name` はこの専用環境で実行します。
+
+`test/install.bats` は、インストーラーをパイプ経由で実行し、Bash・Zshからの呼び出し、再実行、版の指定、取得失敗時の既存ファイル保持を検査します。

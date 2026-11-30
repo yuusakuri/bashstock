@@ -24,7 +24,6 @@ Lexical functions never touch the file system; tests follow the Bash test semant
 * [path.relative](#pathrelative)
 * [path.config-home](#pathconfig-home)
 * [path.change-owner-recursively](#pathchange-owner-recursively)
-* [path.change-owner-recursively-as-root](#pathchange-owner-recursively-as-root)
 * [path.find](#pathfind)
 
 ### path.directory-name
@@ -394,31 +393,6 @@ path.change-owner-recursively /srv/app deploy
 
 * **0**: The ownership was changed.
 * **64**: An owner or group is empty or contains a newline, or the argument count is wrong.
-* **66**: The directory does not exist or is a symbolic link.
-* other The status of the root helper.
-
-### path.change-owner-recursively-as-root
-
-Change directory ownership recursively in a separate root process.
-
-Same as path.change-owner-recursively; the name states that root is used.
-
-#### Example
-
-```bash
-path.change-owner-recursively-as-root /srv/app deploy www-data
-```
-
-#### Arguments
-
-* **$1** (string): Existing directory; a symbolic link is refused.
-* **$2** (string): New owner name.
-* **$3** (string): Optional group. Defaults to the owner's primary group.
-
-#### Exit codes
-
-* **0**: The ownership was changed.
-* **64**: An argument is invalid.
 * **66**: The directory does not exist or is a symbolic link.
 * other The status of the root helper.
 

@@ -1,0 +1,117 @@
+#!/usr/bin/env bats
+
+load test_helper
+
+# @description Supply the built distribution at the curl boundary and isolate all installation paths.
+prepare_install() {
+  export INSTALL_HOME="${BATS_TEST_TMPDIR}/home with spaces"
+  export INSTALL_SOURCE="${PROJECT_ROOT}/dist/bashstock.sh"
+  export INSTALL_CURL_LOG="${BATS_TEST_TMPDIR}/curl.log"
+  mkdir -p "${INSTALL_HOME}" "${BATS_TEST_TMPDIR}/bin"
+  cat >"${BATS_TEST_TMPDIR}/bin/curl" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"${INSTALL_CURL_LOG}"
+while [[ "$#" -gt 0 ]]; do
+  if [[ "$1" == --output ]]; then output="$2"; shift 2; else shift; fi
+ done
+if [[ "${INSTALL_FAIL:-0}" != 0 ]]; then
+  printf 'partial download\n' >"${output}"
+  exit "${INSTALL_FAIL}"
+fi
+cp "${INSTALL_SOURCE}" "${output}"
+SH
+  chmod +x "${BATS_TEST_TMPDIR}/bin/curl"
+  export PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
+}
+
+# @description Run the installer with an isolated home and no machine-wide writes.
+run_install() {
+  env HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh" \
+    bash "${PROJECT_ROOT}/install.sh" "$@"
+}
+
+@test "one-command installation works through a pipe and the installed Bash and Zsh libraries are callable" {
+  prepare_install
+  run bash -c 'cat "$1" | env HOME="$2" XDG_DATA_HOME="$2/data" ZDOTDIR="$2/zsh" bash' \
+    _ "${PROJECT_ROOT}/install.sh" "${INSTALL_HOME}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *'Open a new terminal'* ]]
+  run env HOME="${INSTALL_HOME}" bash --noprofile -ic 'string.upper installed'
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *INSTALLED ]]
+  run env HOME="${INSTALL_HOME}" bash -lc 'string.upper login'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = LOGIN ]
+  if command -v zsh >/dev/null; then
+    # Test the generated user startup file independently of global completion settings.
+    run env HOME="${INSTALL_HOME}" ZDOTDIR="${INSTALL_HOME}/zsh" zsh -d -ic 'string.upper installed'
+    [ "${status}" -eq 0 ]
+    [ "${output}" = INSTALLED ]
+  fi
+  [[ "$(<"${INSTALL_CURL_LOG}")" == *'/releases/latest/download/bashstock.sh' ]]
+}
+
+@test "reinstallation updates the library without duplicating startup lines and preserves existing settings" {
+  prepare_install
+  printf '# personal shell settings\n' >"${INSTALL_HOME}/.bashrc"
+  printf '# existing login settings\n' >"${INSTALL_HOME}/.bash_login"
+  run run_install
+  [ "${status}" -eq 0 ]
+  run run_install --version v0.3.0
+  [ "${status}" -eq 0 ]
+  [ "$(grep -c '^source ' "${INSTALL_HOME}/.bashrc")" -eq 1 ]
+  [ "$(grep -c '^source ' "${INSTALL_HOME}/.bash_login")" -eq 1 ]
+  [ "$(grep -c '^source ' "${INSTALL_HOME}/zsh/.zshrc")" -eq 1 ]
+  grep -Fqx '# personal shell settings' "${INSTALL_HOME}/.bashrc"
+  grep -Fqx '# existing login settings' "${INSTALL_HOME}/.bash_login"
+  [ ! -e "${INSTALL_HOME}/.bash_profile" ]
+  [[ "$(tail -n 1 "${INSTALL_CURL_LOG}")" == *'/releases/download/v0.3.0/bashstock.sh' ]]
+  cmp "${INSTALL_SOURCE}" "${INSTALL_HOME}/data/bashstock/bashstock.sh"
+}
+
+@test "failed empty and invalid downloads preserve the installed library and shell configuration" {
+  prepare_install
+  run_install
+  local directory="${INSTALL_HOME}/data/bashstock" broken="${BATS_TEST_TMPDIR}/broken.sh"
+  cp "${directory}/bashstock.sh" "${BATS_TEST_TMPDIR}/saved.sh"
+  cp "${INSTALL_HOME}/.bashrc" "${BATS_TEST_TMPDIR}/saved.bashrc"
+  export INSTALL_FAIL=60
+  run run_install
+  [ "${status}" -eq 60 ]
+  unset INSTALL_FAIL
+  : >"${broken}"
+  export INSTALL_SOURCE="${broken}"
+  run run_install
+  [ "${status}" -eq 65 ]
+  printf 'invalid syntax() {\n' >"${broken}"
+  run run_install
+  [ "${status}" -ne 0 ]
+  cmp "${BATS_TEST_TMPDIR}/saved.sh" "${directory}/bashstock.sh"
+  cmp "${BATS_TEST_TMPDIR}/saved.bashrc" "${INSTALL_HOME}/.bashrc"
+  [ -z "$(find "${directory}" -name '.install.*' -print)" ]
+}
+
+@test "installer validates options and paths before downloading" {
+  prepare_install
+  run run_install --version '../other'
+  [ "${status}" -eq 64 ]
+  run run_install --unknown
+  [ "${status}" -eq 64 ]
+  run run_install --version
+  [ "${status}" -eq 64 ]
+  run env HOME="${INSTALL_HOME}" XDG_DATA_HOME=relative bash "${PROJECT_ROOT}/install.sh"
+  [ "${status}" -eq 64 ]
+  [ ! -e "${INSTALL_CURL_LOG}" ]
+}
+
+@test "Bash login retains an existing POSIX profile without putting Bash code into it" {
+  prepare_install
+  printf 'export RETAINED_PROFILE_VALUE=retained\n' >"${INSTALL_HOME}/.profile"
+  cp "${INSTALL_HOME}/.profile" "${BATS_TEST_TMPDIR}/profile.saved"
+  run run_install
+  [ "${status}" -eq 0 ]
+  cmp "${INSTALL_HOME}/.profile" "${BATS_TEST_TMPDIR}/profile.saved"
+  run env HOME="${INSTALL_HOME}" bash -lc 'printf "%s|" "$RETAINED_PROFILE_VALUE"; string.upper installed'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'retained|INSTALLED' ]
+}

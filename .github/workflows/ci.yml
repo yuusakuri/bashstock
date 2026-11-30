@@ -45,7 +45,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes bzip2 gawk openssh-client p7zip-full python3 shellcheck xz-utils zstd
+          sudo apt-get install --yes bzip2 gawk openssh-client p7zip-full python3 shellcheck xz-utils zsh zstd
 
       - name: Verify the time provider
         run: python3 -c 'import time; time.clock_gettime(time.CLOCK_MONOTONIC)'
@@ -100,7 +100,7 @@ jobs:
 
     steps:
       - name: Install dependencies
-        run: dnf install --assumeyes 7zip bzip2 diffutils gawk git glibc-langpack-en openssh-clients python3 ShellCheck xz zstd
+        run: dnf install --assumeyes 7zip bzip2 diffutils gawk git glibc-langpack-en openssh-clients python3 ShellCheck xz zsh zstd
 
       - name: Check out the repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
@@ -126,3 +126,29 @@ jobs:
           LANG: en_US.UTF-8
           LC_ALL: en_US.UTF-8
         run: just verify
+
+  host-name:
+    name: Device names on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
+      - name: Build the library
+        run: bash scripts/build
+      - name: Set and verify the device names twice
+        run: bash scripts/test-host-name
+
+  linux-host-names:
+    name: Device names on Ubuntu and Fedora with systemd
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v7.0.1
+      - name: Build the library
+        run: bash scripts/build
+      - name: Set and verify names and restart the naming service
+        run: bash scripts/test-host-name-containers

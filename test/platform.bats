@@ -110,6 +110,7 @@ load test_helper
 source "$1"
 source "$2/src/os-darwin.sh"
 _platform.login-user-options() { printf '%s\n' -shell /bin/zsh -admin; }
+dscl() { :; }
 user.exists() { [[ "${ACCOUNT_EXISTS}" == 1 ]]; }
 id() { [[ "${ACCOUNT_EXISTS}" == 1 ]]; }
 dseditgroup() { [[ "${IS_ADMIN}" == 1 ]]; }

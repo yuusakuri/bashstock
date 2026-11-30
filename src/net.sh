@@ -188,13 +188,9 @@ _net.install-static-ipv4() {
   local backup="${candidate}.previous"
   local write_status=74
   local status=0
-  local runner=()
+  local runner=(command.run-as-root)
 
-  if [[ ! -w "${destination}" ]]; then
-    command -v sudo >/dev/null 2>&1 || return 77
-    runner=(sudo)
-    write_status=77
-  fi
+  command.run-as-root true || return "$?"
   ${runner[@]+"${runner[@]}"} cp -p -- "${destination}" "${backup}" ||
     return "${write_status}"
   ${runner[@]+"${runner[@]}"} install -m 600 -- "${candidate}" "${destination}" ||
@@ -550,10 +546,11 @@ net.tcp.test() {
 # @exitcode 0 The capture ended successfully.
 # @exitcode 64 The argument count is not one or two.
 # @exitcode 69 The capture failed and sudo is unavailable.
+# @exitcode 77 sudo authentication failed.
 # @exitcode other The status of tcpdump.
 # @example
 #   net.capture-host 192.168.1.20 eth0
-net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command -v sudo >/dev/null 2>&1 || return 69; sudo tcpdump -i "$interface" host "$host"; }
+net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || return 64; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command.run-as-root tcpdump -i "$interface" host "$host"; }
 
 # @description Write a TCP port number the operating system reports as unused.
 #

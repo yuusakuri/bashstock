@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# @description Install the latest release and register it for Bash and Zsh.
+# @arg $@ string Optional --version VERSION to install a specific release.
+main() (
+  local version=latest directory='' temporary='' login_file='' zsh_directory=''
+  local release_url='https://github.com/yuusakuri/bashstock/releases'
+  case "$#:${1-}" in
+    0:) ;;
+    2:--version)
+      version="$2"
+      [[ "${version}" != v* ]] || version="${version#v}"
+      if ! ( [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]] ); then
+        printf 'bashstock-install: Invalid version: %s\n' "$2" >&2
+        return 64
+      fi
+      ;;
+    *) printf 'Usage: install.sh [--version VERSION]\n' >&2; return 64 ;;
+  esac
+  [[ "${HOME:-}" == /* && "${XDG_DATA_HOME:-${HOME}/.local/share}" == /* && "${ZDOTDIR:-${HOME}}" == /* ]] || {
+    printf 'bashstock-install: HOME, XDG_DATA_HOME, and ZDOTDIR must be absolute paths.\n' >&2
+    return 64
+  }
+  directory="${XDG_DATA_HOME:-${HOME}/.local/share}/bashstock"
+  zsh_directory="${ZDOTDIR:-${HOME}}"
+  mkdir -p -- "${directory}" "${zsh_directory}"
+  temporary="$(mktemp -d "${directory}/.install.XXXXXX")"
+  trap 'rm -rf -- "${temporary}"' EXIT
+  if [[ "${version}" == latest ]]; then
+    release_url+='/latest/download/bashstock.sh'
+  else
+    release_url+="/download/v${version}/bashstock.sh"
+  fi
+  curl --fail --silent --show-error --location --output "${temporary}/bashstock.sh" "${release_url}"
+  [[ -s "${temporary}/bashstock.sh" ]] || {
+    printf 'bashstock-install: The downloaded library is empty.\n' >&2
+    return 65
+  }
+  bash -n "${temporary}/bashstock.sh"
+  # Validate the expected library interface before replacing an existing install.
+  bash -c 'source "$1" && declare -F command.run-as-root >/dev/null && declare -F help.show >/dev/null' \
+    bashstock-install "${temporary}/bashstock.sh"
+  cat >"${temporary}/bashstock.zsh" <<'ZSH'
+_bashstock_file="${${(%):-%x}:A:h}/bashstock.sh"
+_bashstock() { bash -c 'source "$1" && "${@:2}"' bashstock "${_bashstock_file}" "$@"; }
+() {
+  local name
+  for name in $(_bashstock declare -F); do
+    [[ "${name}" != [a-z]*.* ]] || functions[$name]="_bashstock ${name} \"\$@\""
+  done
+}
+ZSH
+  chmod 644 "${temporary}/bashstock.sh" "${temporary}/bashstock.zsh"
+  mv -f -- "${temporary}/bashstock.sh" "${directory}/bashstock.sh"
+  mv -f -- "${temporary}/bashstock.zsh" "${directory}/bashstock.zsh"
+  register "${HOME}/.bashrc" "${directory}/bashstock.sh"
+  if [[ -f "${HOME}/.bash_profile" ]]; then
+    login_file="${HOME}/.bash_profile"
+  elif [[ -f "${HOME}/.bash_login" ]]; then
+    login_file="${HOME}/.bash_login"
+  else
+    login_file="${HOME}/.bash_profile"
+    if [[ -f "${HOME}/.profile" ]]; then
+      register "${login_file}" "${HOME}/.profile"
+    fi
+  fi
+  register "${login_file}" "${directory}/bashstock.sh"
+  register "${zsh_directory}/.zshrc" "${directory}/bashstock.zsh"
+  printf 'BashStock installed in %s. Open a new terminal to use it.\n' "${directory}"
+)
+
+# @description Register one library source line without duplicating it.
+# @arg $1 string Shell startup file.
+# @arg $2 string Library file to source.
+register() {
+  local line=''
+  printf -v line 'source %q' "$2"
+  if [[ ! -f "$1" ]] || ! grep -Fqsx -- "${line}" "$1"; then
+    printf '\n# BashStock\n%s\n' "${line}" >>"$1"
+  fi
+}
+
+main "$@"

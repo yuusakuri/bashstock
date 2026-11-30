@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+container_name="bashstock-host-name-$$"
+image_name="bashstock-host-name-test:$$"
+
+# @description Remove only the disposable container and image created by this test.
+cleanup() {
+  docker rm -f "${container_name}" >/dev/null 2>&1 || true
+  docker image rm "${image_name}" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+for base_image in ubuntu:24.04 fedora:44; do
+  docker build --build-arg "BASE_IMAGE=${base_image}" -t "${image_name}" - <<'DOCKER'
+ARG BASE_IMAGE=ubuntu:24.04
+FROM ${BASE_IMAGE}
+ENV container=docker
+RUN if command -v apt-get >/dev/null; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus python3; else dnf --disablerepo=updates --disablerepo=fedora-cisco-openh264 --setopt=timeout=30 install -y systemd dbus python3; fi
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
+DOCKER
+  docker run -d --name "${container_name}" --privileged --cgroupns=private \
+    --tmpfs /run --tmpfs /run/lock \
+    -v "${project_root}:/opt/bashstock:ro" "${image_name}"
+  for _ in {1..30}; do
+    docker exec "${container_name}" hostnamectl --static >/dev/null 2>&1 && break
+    sleep 1
+  done
+  # Docker mounts these files separately. The test uses files in the container's
+  # own filesystem so that systemd can replace them atomically, as on an installed OS.
+  docker exec -e BASHSTOCK_TEST_CONTAINER=1 "${container_name}" bash -c '
+    set -e
+    systemctl stop systemd-hostnamed
+    cp /etc/hostname /tmp/hostname.saved
+    cp /etc/hosts /tmp/hosts.saved
+    umount /etc/hostname
+    umount /etc/hosts
+    cp /tmp/hostname.saved /etc/hostname
+    cp /tmp/hosts.saved /etc/hosts
+    printf "127.0.1.1 previous-host alias # retained alias\n" >>/etc/hosts
+    systemctl start systemd-hostnamed
+    bash /opt/bashstock/scripts/test-host-name
+  '
+  docker rm -f "${container_name}" >/dev/null
+  docker image rm "${image_name}" >/dev/null
+ done

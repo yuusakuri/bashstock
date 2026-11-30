@@ -79,20 +79,6 @@ _user.validate-system-creation() {
   fi
 }
 
-# @description Create a non-login system account in a separate root process.
-#
-# @arg $1 string Account name that starts with an underscore, such as _backup.
-# @exitcode 0 The account was created.
-# @exitcode 64 The name is not an underscore-prefixed lowercase name.
-# @exitcode 73 The account already exists or cannot be created.
-# @exitcode other The status of the root helper.
-# @example
-#   user.create-system-as-root _backup
-user.create-system-as-root() {
-  _user.validate-system-creation "$@" || return "$?"
-  _bashstock.run-as-root create-system-user "$@"
-}
-
 # @description Validate login account arguments and require password input through a terminal.
 # @internal
 _user.validate-login-creation() {

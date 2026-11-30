@@ -136,6 +136,7 @@ EOF
 }
 
 @test "static IPv4 installation restores the previous file when apply fails" {
+  command.run-as-root() { "$@"; }
   local destination="${BATS_TEST_TMPDIR}/50-bashstock.yaml"
   local candidate="${BATS_TEST_TMPDIR}/candidate.yaml"
   printf 'previous\n' >"${destination}"
@@ -152,4 +153,15 @@ EOF
   [ "${status}" -eq 75 ]
   [ "$(cat "${destination}")" = 'previous' ]
   [ "$(cat "${BATS_TEST_TMPDIR}/netplan.log")" = $'generate new\napply new\ngenerate previous\napply previous' ]
+}
+
+@test "static IPv4 setup obtains administrator access before writing any network files" {
+  local destination="${BATS_TEST_TMPDIR}/50-bashstock.yaml" candidate="${BATS_TEST_TMPDIR}/candidate.yaml"
+  printf 'previous\n' >"${destination}"
+  printf 'new\n' >"${candidate}"
+  command.run-as-root() { return 77; }
+  run _net.install-static-ipv4 "${candidate}" "${destination}" server-1
+  [ "${status}" -eq 77 ]
+  [ "$(<"${destination}")" = previous ]
+  [ ! -e "${candidate}.previous" ]
 }

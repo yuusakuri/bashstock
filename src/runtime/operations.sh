@@ -56,6 +56,10 @@ _bashstock.dispatch-root() {
       _user.validate-login-creation "$@" || return "$?"
       _platform.create-login-user "$@"
       ;;
+    set-host-name)
+      _system.validate-host-name "$@" || return "$?"
+      _platform.set-host-name "$@"
+      ;;
     change-owner-recursively)
       _path.validate-ownership "$@" || return "$?"
       _platform.change-owner-recursively "$@"
@@ -80,7 +84,7 @@ _bashstock.main() {
   case "$2" in
     append-text | write-text | replace-text | replace-all-text | \
       replace-text-in-files | replace-all-text-in-files | replace-or-append-text | replace-matches | \
-      create-system-user | create-login-user | change-owner-recursively) ;;
+      create-system-user | create-login-user | set-host-name | change-owner-recursively) ;;
     *) return 64 ;;
   esac
   if [[ "${EUID}" -ne 0 ]]; then

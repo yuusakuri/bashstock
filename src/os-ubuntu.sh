@@ -75,3 +75,9 @@ _platform.path-mode() {
   command -v stat >/dev/null 2>&1 || return 69
   stat -c '%a' -- "$1" 2>/dev/null || return 74
 }
+
+# @description Set the persistent and current Linux device names.
+# @internal
+_platform.set-host-name() {
+  _system.set-linux-host-name "$@"
+}

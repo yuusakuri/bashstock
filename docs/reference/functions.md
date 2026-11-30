@@ -94,6 +94,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`system.operating-system`](modules/system.md#systemoperating-system) | Write the normalized operating-system family. |
 | [`system.host-name`](modules/system.md#systemhost-name) | Write the current host name. |
+| [`system.set-host-name`](modules/system.md#systemset-host-name) | Set the persistent device name and host name on macOS, Ubuntu, or Fedora. |
 | [`system.kernel-name`](modules/system.md#systemkernel-name) | Write the kernel name. |
 | [`system.distribution-name`](modules/system.md#systemdistribution-name) | Write the distribution name. |
 | [`system.enable-sleep`](modules/system.md#systemenable-sleep) | Enable system sleep. |
@@ -150,7 +151,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`path.relative`](modules/path.md#pathrelative) | Write the lexical relative path from one path to another. |
 | [`path.config-home`](modules/path.md#pathconfig-home) | Write the absolute configuration-home directory. |
 | [`path.change-owner-recursively`](modules/path.md#pathchange-owner-recursively) | Change directory ownership recursively through the root helper. |
-| [`path.change-owner-recursively-as-root`](modules/path.md#pathchange-owner-recursively-as-root) | Change directory ownership recursively in a separate root process. |
 | [`path.find`](modules/path.md#pathfind) | Write the paths below a directory that match a case-insensitive Bash ERE, separated by NUL. |
 
 ## [`time`](modules/time.md)
@@ -1019,7 +1019,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`user.primary-group`](modules/user.md#userprimary-group) | Write the effective user's primary group name. |
 | [`user.is-root`](modules/user.md#useris-root) | Test whether the effective user is root. |
 | [`user.exists`](modules/user.md#userexists) | Test whether a local user account exists. |
-| [`user.create-system-as-root`](modules/user.md#usercreate-system-as-root) | Create a non-login system account in a separate root process. |
 | [`user.create-system`](modules/user.md#usercreate-system) | Create a non-login system account. |
 | [`user.create-login`](modules/user.md#usercreate-login) | Create a local administrator account with a home directory and password. |
 | [`user.add-to-group`](modules/user.md#useradd-to-group) | Add a user to a supplementary group through administrator execution. |

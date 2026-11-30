@@ -78,7 +78,7 @@ bats_require_minimum_version 1.5.0
 }
 
 @test "user creation functions validate account types before escalation" {
-  run user.create-system-as-root service
+  run user.create-system service
   [ "${status}" -eq 64 ]
   run user.create-login _service 'Service Account'
   [ "${status}" -eq 64 ]
@@ -97,7 +97,7 @@ bats_require_minimum_version 1.5.0
     printf '%s\n' "$@"
   }
 
-  run user.create-system-as-root _service
+  run user.create-system _service
   [ "${status}" -eq 0 ]
   [[ "${output}" == *$'create-system-user\n_service' ]]
 
@@ -107,7 +107,7 @@ bats_require_minimum_version 1.5.0
 }
 
 @test "recursive ownership validates the path before escalation" {
-  run path.change-owner-recursively-as-root \
+  run path.change-owner-recursively \
     "${BATS_TEST_TMPDIR}/missing" "$(id -un)"
   [ "${status}" -eq 66 ]
 }

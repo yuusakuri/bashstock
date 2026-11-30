@@ -115,3 +115,42 @@ _platform.path-mode() {
   command -v stat >/dev/null 2>&1 || return 69
   stat -f '%Lp' -- "$1" 2>/dev/null || return 74
 }
+
+# @description Set and verify all three macOS device names and restore them after a failure.
+# @internal
+_platform.set-host-name() {
+  command.require scutil || return "$?"
+  local name="$1" network_name='' expected_name='' key='' value='' index=0 status=0
+  local host_name_keys=(ComputerName LocalHostName HostName) saved_host_names=()
+  network_name="$(string.lower "${name}")" || return "$?"
+  for key in "${host_name_keys[@]}"; do
+    if ! value="$(scutil --get "${key}" 2>/dev/null)"; then
+      if [[ "${key}" != HostName ]]; then
+        _console.write-error "Could not read ${key} before setting the device name."
+        return 74
+      fi
+      value=''
+    fi
+    saved_host_names+=("${value}")
+  done
+  for key in "${host_name_keys[@]}"; do
+    expected_name="${network_name}"
+    [[ "${key}" != ComputerName ]] || expected_name="${name}"
+    scutil --set "${key}" "${expected_name}" || { status=74; break; }
+  done
+  for key in "${host_name_keys[@]}"; do
+    [[ "${status}" -eq 0 ]] || break
+    expected_name="${network_name}"
+    [[ "${key}" != ComputerName ]] || expected_name="${name}"
+    value="$(scutil --get "${key}")" || status=74
+    [[ "${value}" == "${expected_name}" ]] || status=74
+  done
+  [[ "${status}" -ne 0 ]] || return 0
+  _console.write-error "Could not set and verify the device name: ${name}"
+  for key in "${host_name_keys[@]}"; do
+    scutil --set "${key}" "${saved_host_names[index]}" ||
+      _console.write-error "Could not restore ${key}."
+    index=$((index + 1))
+  done
+  return 74
+}

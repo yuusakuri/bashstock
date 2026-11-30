@@ -307,6 +307,7 @@ net.capture-host 192.168.1.20 eth0
 * **0**: The capture ended successfully.
 * **64**: The argument count is not one or two.
 * **69**: The capture failed and sudo is unavailable.
+* **77**: sudo authentication failed.
 * other The status of tcpdump.
 
 #### Output on stdout

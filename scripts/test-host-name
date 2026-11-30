@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1091
+
+set -euo pipefail
+
+# This test changes the machine name and is only run on disposable CI runners or containers.
+[[ "${GITHUB_ACTIONS:-}" == true || "${BASHSTOCK_TEST_CONTAINER:-}" == 1 ]] || exit 64
+project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# shellcheck source=/dev/null
+source "${project_root}/dist/bashstock.sh"
+
+platform="$(_platform.identifier)"
+keys=()
+previous=()
+hosts_backup=''
+case "${platform}" in
+  darwin) keys=(ComputerName LocalHostName HostName) ;;
+  ubuntu | fedora) keys=(static transient pretty) ;;
+  *) exit 69 ;;
+esac
+for key in "${keys[@]}"; do
+  if [[ "${platform}" == darwin ]]; then
+    value="$(scutil --get "${key}" 2>/dev/null)" || value=''
+  else
+    value="$(hostnamectl "--${key}")"
+  fi
+  previous+=("${value}")
+done
+if [[ "${platform}" == ubuntu ]]; then
+  hosts_backup="$(mktemp)"
+  cat /etc/hosts >"${hosts_backup}"
+fi
+
+# @description Restore the saved names and Ubuntu local host entries even after a failed check.
+restore_names() {
+  local index=0 key=''
+  for key in "${keys[@]}"; do
+    if [[ "${platform}" == darwin ]]; then
+      command.run-as-root scutil --set "${key}" "${previous[index]}"
+    else
+      command.run-as-root hostnamectl "--${key}" set-hostname "${previous[index]}"
+    fi
+    index=$((index + 1))
+  done
+  if [[ -n "${hosts_backup}" ]]; then
+    command.run-as-root cp "${hosts_backup}" /etc/hosts
+    rm -f -- "${hosts_backup}"
+  fi
+}
+trap restore_names EXIT
+
+for attempt in 1 2; do
+  system.set-host-name BashStock-Test-01
+  [[ "$(system.host-name)" == bashstock-test-01 ]]
+  for key in "${keys[@]}"; do
+    expected_name=bashstock-test-01
+    case "${key}" in
+      ComputerName | pretty) expected_name=BashStock-Test-01 ;;
+    esac
+    if [[ "${platform}" == darwin ]]; then
+      [[ "$(scutil --get "${key}")" == "${expected_name}" ]]
+    else
+      [[ "$(hostnamectl "--${key}")" == "${expected_name}" ]]
+    fi
+  done
+  printf 'PASS: device names on %s, attempt %s\n' "${platform}" "${attempt}"
+done
+if [[ "${platform}" != darwin ]]; then
+  command.run-as-root systemctl restart systemd-hostnamed
+  [[ "$(hostnamectl --static)" == bashstock-test-01 ]]
+  [[ "$(hostnamectl --pretty)" == BashStock-Test-01 ]]
+  [[ "$(cat /etc/hostname)" == bashstock-test-01 ]]
+  printf 'PASS: persistent name after restarting systemd-hostnamed\n'
+fi
