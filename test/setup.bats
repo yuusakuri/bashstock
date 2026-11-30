@@ -1786,6 +1786,7 @@ mac.gatekeeper.disable" ]
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
+  _mac.hypervisor.is-available() { return 0; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
@@ -1845,6 +1846,19 @@ iina.set-default-app' ]
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 75 ]
   [ "$(tail -n 1 "${STEP_LOG}")" = colima.install ]
+
+  # Without Hypervisor.framework, Colima and the Docker CLI are only installed,
+  # and the setup continues.
+  : >"${STEP_LOG}"
+  FAILED_STEP=''
+  _mac.hypervisor.is-available() { return 1; }
+  run --separate-stderr mac.setup-external
+  [ "${status}" -eq 0 ]
+  [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
+brew install colima docker" ]
+  ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
+  [ "$(tail -n 1 "${STEP_LOG}")" = iina.set-default-app ]
+  [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
 
   run mac.setup-external now
   [ "${status}" -eq 64 ]

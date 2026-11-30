@@ -1028,7 +1028,9 @@ the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
-each as its own step. The quarantine attributes of the applications are
+each as its own step. Without Hypervisor.framework, as in a virtual machine
+without nested virtualization, Colima and the Docker CLI are installed but
+not started, and the setup continues. The quarantine attributes of the applications are
 removed again, the VS Code Extensions view opens, and VS Code
 and IINA become the default applications. The setup stops at the first
 failed step; after fixing the cause, run it again.
@@ -1050,7 +1052,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step and what to do in the App Store.
+* The failed step, what to do in the App Store, and a note when Colima cannot start.
 
 ### mac.default-app.set
 

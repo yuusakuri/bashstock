@@ -66,19 +66,8 @@ run_setup() {
   check test -z "$(failed_steps "${log}")"
 }
 
-# Runners without Hypervisor.framework cannot start the Colima VM, and the
-# Docker CLI waits for a running engine. The setups stop at the first failed
-# step, so on such runners Colima and the Docker CLI are only installed, and
-# the rest of mac.setup-external still runs.
-if [[ "$(sysctl -n kern.hv_support 2>/dev/null)" != 1 ]]; then
-  # @description Install Colima and the Docker CLI without starting the VM.
-  colima.install() {
-    brew install colima docker || return "$?"
-    printf 'Colima is installed but not started: Hypervisor.framework is unavailable.\n' >&2
-  }
-  # @description Skip the Docker check, which needs a running engine.
-  docker.install() { printf 'Skipped docker.install: no Docker engine can run here.\n' >&2; }
-fi
+# On runners without Hypervisor.framework, mac.setup-external itself installs
+# Colima and the Docker CLI without starting them, and the setup continues.
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
 # /bin/bash -i otherwise warns on stderr that the default shell is now zsh.

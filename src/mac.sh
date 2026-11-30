@@ -1034,13 +1034,15 @@ mac.setup() {
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 # missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 # Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
-# each as its own step. The quarantine attributes of the applications are
+# each as its own step. Without Hypervisor.framework, as in a virtual machine
+# without nested virtualization, Colima and the Docker CLI are installed but
+# not started, and the setup continues. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code
 # and IINA become the default applications. The setup stops at the first
 # failed step; after fixing the cause, run it again.
 #
 # @noargs
-# @stderr The failed step and what to do in the App Store.
+# @stderr The failed step, what to do in the App Store, and a note when Colima cannot start.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1070,8 +1072,15 @@ mac.setup-external() {
   _command.run-step node.install || return "$?"
   _command.run-step jdk.install || return "$?"
   _command.run-step ruby.install || return "$?"
-  _command.run-step colima.install || return "$?"
-  _command.run-step docker.install || return "$?"
+  if _mac.hypervisor.is-available; then
+    _command.run-step colima.install || return "$?"
+    _command.run-step docker.install || return "$?"
+  else
+    # The Colima VM cannot boot without Hypervisor.framework, and docker.install
+    # needs a running engine, so both are only installed here.
+    _command.run-step brew install colima docker || return "$?"
+    _console.write-error 'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'
+  fi
   _command.run-step rancher-desktop.install || return "$?"
   _command.run-step brew install --cask google-chrome || return "$?"
   _command.run-step brew install --cask brave-browser || return "$?"
@@ -1102,6 +1111,13 @@ mac.setup-external() {
   _command.run-step vscode.show-extensions || return "$?"
   _command.run-step vscode.set-default-app || return "$?"
   _command.run-step iina.set-default-app
+}
+
+# @description Test whether this Mac provides Hypervisor.framework for virtual machines.
+# @internal
+_mac.hypervisor.is-available() {
+  [[ "$#" -eq 0 ]] || return 64
+  [[ "$(sysctl -n kern.hv_support 2>/dev/null)" == 1 ]]
 }
 
 # @description Run the Launch Services script that reads or sets default applications.
