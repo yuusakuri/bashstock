@@ -3,17 +3,17 @@
 
 set -euo pipefail
 
-# Run on a disposable Ubuntu VM with KVM available to the emulator.
-[[ "$(uname -s)" == Linux && -n "${RUNNER_TEMP:-}" ]] || exit 69
-[[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]] || exit 69
+# Run on a disposable Ubuntu runner, or from android-container.sh in a container,
+# with KVM available to the emulator.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require disposable os=linux kvm variable=RUNNER_TEMP
 export HOME="${RUNNER_TEMP}/bashstock-android-home"
 export ANDROID_HOME="${HOME}/Android/Sdk"
 export ANDROID_SDK_ROOT="${ANDROID_HOME}"
 export ANDROID_USER_HOME="${HOME}/.android"
 mkdir -p "${HOME}"
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+integration.load-library
 
 android.sdk.install
 android.platform-tools.install

@@ -1301,6 +1301,8 @@ gsettings_value() {
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
   sudo.passwordless.enable() { :; }
+  # The test machine may lack curl, Git, or Python 3; installing them is not under test.
+  _linux.setup-prerequisites() { :; }
   env.dotenv.register() { :; }
   shell.editor.set-default() { return 74; }
   shell.completion.enable-ignore-case() { printf 'unexpected\n'; }

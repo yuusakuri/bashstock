@@ -4,16 +4,15 @@
 set -euo pipefail
 
 # This suite uses a disposable home, SDK, and AVD directory on a macOS runner.
-[[ "$(uname -s)" == Darwin ]] || exit 69
-[[ -n "${RUNNER_TEMP:-}" ]] || exit 64
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=darwin variable=RUNNER_TEMP
 export HOME="${RUNNER_TEMP}/bashstock-android-home"
 export ANDROID_HOME="${HOME}/Library/Android/sdk"
 export ANDROID_SDK_ROOT="${ANDROID_HOME}"
 export ANDROID_USER_HOME="${HOME}/.android"
 mkdir -p "${HOME}"
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+integration.load-library
 
 android.sdk.install
 android.platform-tools.install

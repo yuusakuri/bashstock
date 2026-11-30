@@ -4,11 +4,10 @@
 set -euo pipefail
 
 # Run on a disposable GitHub Actions macOS runner.
-[[ "$(uname -s)" == Darwin ]] || exit 69
-[[ -n "${GITHUB_ACTIONS:-}" ]] || exit 64
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=darwin
+integration.load-library
 
 claude-desktop.install
 claude-code.install

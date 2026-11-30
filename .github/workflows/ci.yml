@@ -15,6 +15,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Lint and unit tests. The unit tests must pass on every OS and CPU that a
+  # developer may use, so they run on x86_64 and arm64 Linux and arm64 macOS.
   check:
     name: Check on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -25,6 +27,7 @@ jobs:
         os:
           - macos-latest
           - ubuntu-latest
+          - ubuntu-24.04-arm
 
     steps:
       - name: Check out the repository
@@ -74,6 +77,8 @@ jobs:
           path: dist/bashstock.sh
           if-no-files-found: error
 
+  # System tests change the runner itself, so they run only on disposable
+  # runners and in the containers that they create.
   macos-preferences:
     name: macOS settings on macos-latest
     runs-on: macos-latest
@@ -89,7 +94,7 @@ jobs:
 
       - name: Apply the mac.setup settings twice and read them back
         shell: bash
-        run: bash ./scripts/test-macos-preferences
+        run: bash ./test/integration/macos-preferences.sh
 
   check-fedora:
     name: Check on Fedora 44
@@ -140,7 +145,7 @@ jobs:
       - name: Build the library
         run: bash scripts/build
       - name: Set and verify the device names twice
-        run: bash scripts/test-host-name
+        run: bash test/integration/host-name.sh
 
   linux-host-names:
     name: Device names on Ubuntu and Fedora with systemd
@@ -151,4 +156,4 @@ jobs:
       - name: Build the library
         run: bash scripts/build
       - name: Set and verify names and restart the naming service
-        run: bash scripts/test-host-name-containers
+        run: bash test/integration/host-name-containers.sh

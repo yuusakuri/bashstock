@@ -5,27 +5,11 @@ set -euo pipefail
 
 # Run inside a disposable Ubuntu or Fedora container. Service behavior is
 # exercised separately on a runner whose PID 1 is systemd.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux root
 if [[ -f /etc/fedora-release ]]; then
-  if [[ "$(rpm -E %fedora)" == 34 ]]; then
-    cat >/etc/yum.repos.d/bashstock-archive.repo <<'REPO'
-[bashstock-fedora-archive]
-name=Fedora 34 official archive
-baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/34/Everything/$basearch/os/
-enabled=1
-gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-34-$basearch
-[bashstock-fedora-updates-archive]
-name=Fedora 34 updates official archive
-baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/updates/34/Everything/$basearch/
-enabled=1
-gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-34-$basearch
-REPO
-    for repository in /etc/yum.repos.d/*.repo; do
-      [[ "$repository" == */bashstock-archive.repo ]] ||
-        sed -i 's/^enabled=1/enabled=0/' "$repository"
-    done
-  fi
+  integration.use-fedora-34-archive
   dnf install -y git curl ca-certificates python3 procps-ng sudo
 else
   apt-get update
@@ -41,7 +25,7 @@ SYSTEMCTL
 chmod +x /tmp/bashstock-test-bin/systemctl
 export PATH="/tmp/bashstock-test-bin:$PATH"
 touch /root/.bashrc /root/.zshrc
-source /opt/bashstock.sh
+integration.load-library
 
 versions="$(docker.versions)"
 [[ -n "$versions" ]]

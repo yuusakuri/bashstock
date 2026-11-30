@@ -4,8 +4,11 @@
 set -euo pipefail
 
 # Run as the sudo user tester inside a container whose PID 1 is systemd,
-# started by scripts/boot-systemd-container.
-source /opt/bashstock.sh
+# started by boot-systemd-container.sh.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux sudo systemd
+integration.load-library
 
 version="$(docker.versions | tail -n 1)"
 [[ -n "$version" ]]

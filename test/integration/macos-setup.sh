@@ -6,11 +6,10 @@ set -uo pipefail
 # Run on a disposable GitHub Actions macOS runner. mac.setup removes bundled
 # applications and disables Gatekeeper, and mac.setup-external installs many
 # applications, so this script never runs on a Mac in daily use.
-[[ "$(uname -s)" == Darwin ]] || exit 69
-[[ -n "${GITHUB_ACTIONS:-}" ]] || exit 64
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=darwin
+integration.load-library
 
 failures=0
 failed_checks=''

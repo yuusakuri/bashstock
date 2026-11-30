@@ -4,6 +4,9 @@
 set -euo pipefail
 
 # Run inside a disposable Ubuntu or Fedora container as root.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require container os=linux root
 source /etc/os-release
 if [[ "${ID}" == fedora ]]; then
   dnf install -y curl ca-certificates python3 findutils tar gzip
@@ -11,7 +14,7 @@ else
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates python3
 fi
-source /opt/bashstock.sh
+integration.load-library
 major="${VERSION_ID%%.*}"
 
 # @description Write the installed version of a system package.

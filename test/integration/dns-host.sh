@@ -7,9 +7,10 @@ set -euo pipefail
 # through systemd-resolved. The script switches the DNS manager in both
 # directions and leaves the runner's uplink to systemd-networkd.
 
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=ubuntu sudo systemd
+integration.load-library
 
 resolved_link=/run/systemd/resolve/stub-resolv.conf
 google_dropin=/etc/systemd/resolved.conf.d/90-bashstock-google.conf

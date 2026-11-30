@@ -3,11 +3,12 @@
 
 set -euo pipefail
 
-# This test changes the machine name and is only run on disposable CI runners or containers.
-[[ "${GITHUB_ACTIONS:-}" == true || "${BASHSTOCK_TEST_CONTAINER:-}" == 1 ]] || exit 64
-project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-# shellcheck source=/dev/null
-source "${project_root}/dist/bashstock.sh"
+# Set the device names twice and read them back. This changes the machine
+# name, so it runs only on a disposable runner or container.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require disposable
+integration.load-library
 
 platform="$(_platform.identifier)"
 keys=()
@@ -16,7 +17,10 @@ hosts_backup=''
 case "${platform}" in
   darwin) keys=(ComputerName LocalHostName HostName) ;;
   ubuntu | fedora) keys=(static transient pretty) ;;
-  *) exit 69 ;;
+  *)
+    printf 'integration: Device names are tested on macOS, Ubuntu, and Fedora, not %s.\n' "${platform}" >&2
+    exit 69
+    ;;
 esac
 for key in "${keys[@]}"; do
   if [[ "${platform}" == darwin ]]; then

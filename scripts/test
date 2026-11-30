@@ -4,13 +4,49 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
+# Run the unit tests in test/. They mock the operating system, CPU, network,
+# and root access, so they pass on any machine that a developer uses. Tests
+# that change the machine are in test/integration and run in CI; see
+# docs/testing/strategy.md.
+
 project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd -P)"
 readonly project_root
 readonly bats_command="${project_root}/vendor/bats-core/bin/bats"
+# Commands that the unit tests need, and commands without which some tests are skipped.
+readonly required_commands=(awk find git grep gzip mktemp python3 tar)
+readonly optional_commands=(bzip2 file ssh ssh-keygen unzip xz zip zsh zstd)
 
-if [[ ! -x "${bats_command}" ]]; then
-  printf 'test: Run git submodule update --init --recursive first.\n' >&2
-  exit 69
-fi
+# @description Write the machine and stop before any test when a required command is missing.
+# @noargs
+test.preflight() {
+  local name='' missing=() skipped=()
+  for name in "${required_commands[@]}"; do
+    command -v "${name}" >/dev/null 2>&1 || missing+=("${name}")
+  done
+  for name in "${optional_commands[@]}"; do
+    command -v "${name}" >/dev/null 2>&1 || skipped+=("${name}")
+  done
 
+  printf 'test: Bash %s on %s %s\n' "${BASH_VERSION}" "$(uname -s)" "$(uname -m)"
+  if [[ ! -x "${bats_command}" ]]; then
+    printf 'test: Run git submodule update --init --recursive first.\n' >&2
+    exit 69
+  fi
+  if [[ ! -f "${project_root}/dist/bashstock.sh" ]]; then
+    printf 'test: Build the library with scripts/build or run just test.\n' >&2
+    exit 69
+  fi
+  if [[ "${#missing[@]}" -gt 0 ]]; then
+    printf 'test: Install these commands before running the tests: %s\n' "${missing[*]}" >&2
+    exit 69
+  fi
+  if [[ "${#skipped[@]}" -gt 0 ]]; then
+    printf 'test: Tests that need these commands are skipped: %s\n' "${skipped[*]}"
+  fi
+  if [[ "${EUID}" -eq 0 ]]; then
+    printf 'test: Running as root, so tests that need an unprivileged user are skipped.\n'
+  fi
+}
+
+test.preflight
 exec "${bats_command}" --print-output-on-failure "${project_root}/test"

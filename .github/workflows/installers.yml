@@ -1,13 +1,20 @@
-name: Installer integration
+name: Integration
 
-# These jobs download vendor packages and take up to an hour, so they run when
-# started by hand from the Actions tab or with the GitHub CLI, and once a month
-# to notice changes of the runners and the vendor packages.
+# These jobs install vendor packages on disposable runners and containers and
+# take up to an hour. They run when started by hand from the Actions tab or
+# with the GitHub CLI, once a week to notice changes of the runners and the
+# vendor packages, and on a release pull request, which changes only the
+# version in src/settings.sh, before the release is published.
 on:
   workflow_dispatch:
   schedule:
-    # 03:00 UTC on the first day of each month.
-    - cron: "0 3 1 * *"
+    # 03:00 UTC every Monday.
+    - cron: "0 3 * * 1"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - src/settings.sh
 
 permissions:
   contents: read
@@ -23,6 +30,7 @@ env:
 
 jobs:
   docker-packages:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Docker, languages, editors, browsers, and tools on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 60
@@ -51,19 +59,12 @@ jobs:
         run: |
           docker run --rm --platform linux/${{ matrix.arch }} -e GITHUB_TOKEN \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/test-docker-package-container:/opt/test-docker-package-container:ro" \
-            -v "$PWD/scripts/test-node-container:/opt/test-node-container:ro" \
-            -v "$PWD/scripts/test-jdk-go-container:/opt/test-jdk-go-container:ro" \
-            -v "$PWD/scripts/test-rust-container:/opt/test-rust-container:ro" \
-            -v "$PWD/scripts/test-ruby-container:/opt/test-ruby-container:ro" \
-            -v "$PWD/scripts/test-pipx-container:/opt/test-pipx-container:ro" \
-            -v "$PWD/scripts/test-vscode-container:/opt/test-vscode-container:ro" \
-            -v "$PWD/scripts/test-tools-container:/opt/test-tools-container:ro" \
-            -v "$PWD/scripts/test-browsers-container:/opt/test-browsers-container:ro" \
+            -v "$PWD/test/integration:/opt/integration:ro" \
             "${{ matrix.image }}" bash -c \
-            'bash /opt/test-docker-package-container && bash /opt/test-node-container && bash /opt/test-jdk-go-container && bash /opt/test-rust-container && bash /opt/test-ruby-container && bash /opt/test-pipx-container && bash /opt/test-vscode-container && bash /opt/test-browsers-container && bash /opt/test-tools-container'
+            'cd /opt/integration && bash docker-package.sh && bash languages.sh && bash desktop-apps.sh && bash tools.sh'
 
   flutter:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Flutter on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 60
@@ -92,10 +93,11 @@ jobs:
         run: |
           docker run --rm --platform linux/${{ matrix.arch }} -e GITHUB_TOKEN \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/test-flutter-container:/opt/test-flutter-container:ro" \
-            "${{ matrix.image }}" bash /opt/test-flutter-container
+            -v "$PWD/test/integration:/opt/integration:ro" \
+            "${{ matrix.image }}" bash /opt/integration/flutter.sh
 
   claude-desktop:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Claude Desktop on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 40
@@ -120,10 +122,11 @@ jobs:
         run: |
           docker run --rm --platform linux/${{ matrix.arch }} -e GITHUB_TOKEN \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/test-claude-desktop-container:/opt/test-claude-desktop-container:ro" \
-            "${{ matrix.image }}" bash /opt/test-claude-desktop-container
+            -v "$PWD/test/integration:/opt/integration:ro" \
+            "${{ matrix.image }}" bash /opt/integration/claude-desktop.sh
 
   ai-apps-linux:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Claude Code, Codex, and ChatGPT on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 40
@@ -151,10 +154,11 @@ jobs:
         run: |
           docker run --rm --platform linux/${{ matrix.arch }} -e GITHUB_TOKEN \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/test-ai-apps-container:/opt/test-ai-apps-container:ro" \
-            "${{ matrix.image }}" bash /opt/test-ai-apps-container
+            -v "$PWD/test/integration:/opt/integration:ro" \
+            "${{ matrix.image }}" bash /opt/integration/ai-apps-linux.sh
 
   ai-apps-macos:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Claude, Claude Code, Codex, and ChatGPT on macos-latest
     runs-on: macos-latest
     timeout-minutes: 30
@@ -166,9 +170,10 @@ jobs:
         run: ./scripts/build
       - name: Install the apps from Homebrew casks
         shell: bash
-        run: bash ./scripts/test-ai-apps-macos
+        run: bash ./test/integration/ai-apps-macos.sh
 
   dns:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: DNS switching on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -198,9 +203,10 @@ jobs:
             [[ ! -e /etc/systemd/resolved.conf.d/90-bashstock-google.conf ]]'
       - name: Switch between systemd-resolved and NetworkManager and use Google Public DNS
         shell: bash
-        run: bash ./scripts/test-dns-host
+        run: bash ./test/integration/dns-host.sh
 
   tools-host:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: OpenSSH, Supabase, Ubuntu ISO, and QMK on ubuntu-24.04
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -212,9 +218,10 @@ jobs:
         run: ./scripts/build
       - name: Verify the SSH server, the Supabase local stack, and the ISO checksum
         shell: bash
-        run: bash ./scripts/test-tools-host
+        run: bash ./test/integration/tools-host.sh
 
   docker-service:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Docker service on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -234,9 +241,10 @@ jobs:
         run: ./scripts/build
       - name: Verify Docker installation, service, and a container
         shell: bash
-        run: bash ./scripts/test-docker-host
+        run: bash ./test/integration/docker-host.sh
 
   docker-service-container:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Docker service with systemd on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 40
@@ -271,9 +279,8 @@ jobs:
             -v bashstock-docker:/var/lib/docker \
             -v bashstock-containerd:/var/lib/containerd \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/boot-systemd-container:/opt/boot-systemd-container:ro" \
-            -v "$PWD/scripts/test-docker-service-container:/opt/test-docker-service-container:ro" \
-            "${{ matrix.image }}" bash /opt/boot-systemd-container
+            -v "$PWD/test/integration:/opt/integration:ro" \
+            "${{ matrix.image }}" bash /opt/integration/boot-systemd-container.sh
           for _ in $(seq 1 300); do
             [[ "$(docker inspect -f '{{.State.Running}}' bashstock)" == true ]] || { docker logs bashstock; exit 1; }
             state="$(docker exec bashstock systemctl is-system-running 2>/dev/null || true)"
@@ -287,7 +294,7 @@ jobs:
       - name: Install Docker, start the service, and run a container as a regular user
         run: |
           docker exec -u tester -w /home/tester -e GITHUB_TOKEN bashstock \
-            bash /opt/test-docker-service-container
+            bash /opt/integration/docker-service.sh
       - name: Show the container log
         if: failure()
         run: |
@@ -296,6 +303,7 @@ jobs:
           docker exec bashstock journalctl -u docker --no-pager -n 100 || true
 
   ubuntu-setup:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Ubuntu user and desktop setup on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 30
@@ -324,10 +332,8 @@ jobs:
             --tmpfs /run --tmpfs /run/lock \
             -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
             -v "$PWD/dist/bashstock.sh:/opt/bashstock.sh:ro" \
-            -v "$PWD/scripts/boot-systemd-container:/opt/boot-systemd-container:ro" \
-            -v "$PWD/scripts/test-ubuntu-setup-container:/opt/test-ubuntu-setup-container:ro" \
-            -v "$PWD/scripts/test-ubuntu-desktop-container:/opt/test-ubuntu-desktop-container:ro" \
-            "${{ matrix.image }}" bash /opt/boot-systemd-container
+            -v "$PWD/test/integration:/opt/integration:ro" \
+            "${{ matrix.image }}" bash /opt/integration/boot-systemd-container.sh
           for _ in $(seq 1 300); do
             [[ "$(docker inspect -f '{{.State.Running}}' bashstock)" == true ]] || { docker logs bashstock; exit 1; }
             state="$(docker exec bashstock systemctl is-system-running 2>/dev/null || true)"
@@ -338,14 +344,12 @@ jobs:
           done
           printf 'systemd state: %s\n' "$state"
           [[ "$state" == running || "$state" == degraded ]]
-      - name: Apply ubuntu.setup twice and check a new login session
+      - name: Apply ubuntu.setup twice and the desktop setup, and read them back in new sessions
         run: |
-          docker exec -u tester -w /home/tester bashstock bash /opt/test-ubuntu-setup-container
-      - name: Apply the desktop setup and read the settings back in a new D-Bus session
-        run: |
-          docker exec -u tester -w /home/tester bashstock bash /opt/test-ubuntu-desktop-container
+          docker exec -u tester -w /home/tester bashstock bash /opt/integration/ubuntu-setup.sh
 
   android-macos:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Android SDK and AVD on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -362,9 +366,10 @@ jobs:
         run: ./scripts/build
       - name: Verify SDK components and AVD lifecycle
         shell: bash
-        run: bash ./scripts/test-android-macos
+        run: bash ./test/integration/android-macos.sh
 
   macos-setup:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: macOS setup on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
@@ -381,9 +386,10 @@ jobs:
         run: ./scripts/build
       - name: Run mac.setup and mac.setup-external twice and check the settings, applications, and tools
         shell: bash
-        run: bash ./scripts/test-macos-setup
+        run: bash ./test/integration/macos-setup.sh
 
   android-container:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Android SDK and AVD on ${{ matrix.image }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 60
@@ -422,9 +428,10 @@ jobs:
           [[ ! -e /dev/kvm ]] || device=(--device /dev/kvm)
           docker run --rm "${device[@]}" -e GITHUB_TOKEN -e GITHUB_RUN_ID -e RUNNER_TEMP=/tmp/runner \
             -v "$PWD:/work:ro" -w /work "${{ matrix.image }}" \
-            bash -c 'mkdir -p "$RUNNER_TEMP" && bash ./scripts/test-android-container'
+            bash -c 'mkdir -p "$RUNNER_TEMP" && bash ./test/integration/android-container.sh'
 
   android-linux:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Android SDK and AVD on Ubuntu 24.04
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -438,4 +445,4 @@ jobs:
         run: sudo chmod a+rw /dev/kvm
       - name: Verify SDK components and AVD lifecycle
         shell: bash
-        run: bash ./scripts/test-android-linux
+        run: bash ./test/integration/android-linux.sh

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Markdown code spans use backticks inside printf formats.
 
 set -o errexit
 set -o nounset

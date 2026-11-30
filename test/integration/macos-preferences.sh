@@ -8,12 +8,11 @@ set -uo pipefail
 # twice and read back. The runner already has Homebrew, so the Homebrew and
 # Python steps and the slow quarantine removal are left to the full setup,
 # which runs only when the installer workflow is started by hand
-# (scripts/test-macos-setup). Nothing is downloaded, so this runs on every push.
-[[ "$(uname -s)" == Darwin ]] || exit 69
-[[ -n "${GITHUB_ACTIONS:-}" ]] || exit 64
-# The distribution is checked once by itself, so ShellCheck does not follow it here.
-# shellcheck source=/dev/null
-source ./dist/bashstock.sh
+# (macos-setup.sh). Nothing is downloaded, so this runs on every push.
+# shellcheck source=lib.bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
+integration.require runner os=darwin
+integration.load-library
 
 failures=0
 failed_checks=''
