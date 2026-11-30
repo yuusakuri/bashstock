@@ -50,12 +50,12 @@ prepare_certificate() {
   # Replacing an installed certificate rebuilds every hash link, because the
   # file name stays the same and update-ca-certificates would see no change.
   : >"${ROOT_LOG}"
-  certificate::_installed-files() { printf 'Organization-Root-CA.crt\n'; }
+  certificate::_is-installed() { [ "$1" = /usr/share/ca-certificates/organization/Organization-Root-CA.crt ]; }
   run certificate::install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
   [ "$(grep -c '^update-ca-certificates' "${ROOT_LOG}")" -eq 1 ]
-  certificate::_installed-files() { :; }
+  certificate::_is-installed() { return 1; }
 
   # /usr/local/share/ca-certificates is read without a configuration entry.
   : >"${ROOT_LOG}"
@@ -155,8 +155,8 @@ prepare_certificate() {
   [ "$status" -eq 0 ]
   grep -Fq 'install -m 0644 ' "${ROOT_LOG}"
   # Each complete certificate, with LF line ends, in its own file, and nothing else.
-  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-1.crt")" = $'# BashStock bundle combined, certificate 1\n-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----' ]
-  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-2.crt")" = $'# BashStock bundle combined, certificate 2\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----' ]
+  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-1.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----' ]
+  [ "$(<"${BATS_TEST_TMPDIR}/installed-combined-2.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----' ]
   [ "$(find "${BATS_TEST_TMPDIR}" -name 'installed-*' | wc -l | tr -d ' ')" -eq 2 ]
   ! cat "${BATS_TEST_TMPDIR}"/installed-* | grep -q 'PRIVATE\|secret\|Bag\|unterminated' || false
   ! cat "${BATS_TEST_TMPDIR}"/installed-* | grep -q $'\r' || false
@@ -171,11 +171,11 @@ prepare_certificate() {
   [ ! -s "${ROOT_LOG}" ]
 }
 
-@test "CA installation on Ubuntu splits a bundle into one file per certificate and removes leftovers" {
+@test "CA installation on Ubuntu splits a bundle into one file per certificate and removes nothing" {
   package::_platform() { printf 'ubuntu\n'; }
   prepare_certificate
   printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
-  certificate::_installed-files() { :; }
+  certificate::_is-installed() { return 1; }
   # shellcheck disable=SC2317
   command::run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
@@ -186,43 +186,46 @@ prepare_certificate() {
   local dir=/usr/share/ca-certificates/organization
   [ "$(grep '^install -m 0644 ' "${ROOT_LOG}" | sed 's/^.* //')" = "${dir}/Organization-Root-CA-1.crt
 ${dir}/Organization-Root-CA-2.crt" ]
-  # Each member starts with the marker that tells it apart from a certificate installed on its own.
-  [ "$(<"${BATS_TEST_TMPDIR}/member-2.crt")" = $'# BashStock bundle Organization-Root-CA, certificate 2\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----' ]
+  # Each file holds one certificate exactly as it was in the bundle.
+  [ "$(<"${BATS_TEST_TMPDIR}/member-2.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----' ]
   [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt' ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = update-ca-certificates ]
 
-  # An earlier installation left NAME.crt and a third certificate; both go, and
-  # --fresh rebuilds the links of the files that keep their names.
+  # Overwriting the members rebuilds the hash links.
   : >"${ROOT_LOG}"
-  printf 'organization/Organization-Root-CA.crt\norganization/Organization-Root-CA-3.crt\n' >>"${CONF}"
-  certificate::_installed-files() {
-    printf '%s\n' Organization-Root-CA.crt Organization-Root-CA-1.crt Organization-Root-CA-2.crt Organization-Root-CA-3.crt
-  }
+  certificate::_is-installed() { [[ "$1" == "${dir}/Organization-Root-CA-1.crt" ]]; }
   run certificate::install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
-  [ "$(grep '^rm ' "${ROOT_LOG}")" = "rm -f -- ${dir}/Organization-Root-CA.crt
-rm -f -- ${dir}/Organization-Root-CA-3.crt" ]
-  [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt\n!organization/Organization-Root-CA.crt\n!organization/Organization-Root-CA-3.crt' ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
+
+  # A single certificate of the same name is written next to the members, which stay.
+  : >"${ROOT_LOG}"
+  printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
+  certificate::_is-installed() { return 1; }
+  run certificate::install-ca "${CERTIFICATE}"
+  [ "$status" -eq 0 ]
+  [ "$(grep '^install -m 0644 ' "${ROOT_LOG}" | sed 's/^.* //')" = "${dir}/Organization-Root-CA.crt" ]
+  ! grep -q '^rm ' "${ROOT_LOG}" || false
+  [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA-1.crt\norganization/Organization-Root-CA-2.crt\norganization/Organization-Root-CA.crt' ]
+  [ "$(tail -n 1 "${ROOT_LOG}")" = update-ca-certificates ]
 }
 
-@test "installed certificate files are NAME.crt and the marked members of the NAME bundle" {
-  local dir="${BATS_TEST_TMPDIR}/trust" file=''
+@test "a PEM file is split into NAME.crt or numbered files, one certificate each" {
+  local dir="${BATS_TEST_TMPDIR}/split" pem="${BATS_TEST_TMPDIR}/in.pem"
   mkdir -p "${dir}"
-  certificate::_bundle-marker org 1 >"${dir}/org-1.crt"
-  certificate::_bundle-marker org 12 >"${dir}/org-12.crt"
-  # A certificate installed on its own from org-3.pem, and members of other bundles, are not members.
-  printf -- '-----BEGIN CERTIFICATE-----\n' >"${dir}/org-3.crt"
-  certificate::_bundle-marker org-4 1 >"${dir}/org-4-1.crt"
-  certificate::_bundle-marker org 1 >"${dir}/org-5.crt"
-  for file in org.crt org-0.crt org-old.crt org-2.pem organization.crt other-1.crt; do
-    certificate::_bundle-marker org 1 >"${dir}/${file}"
-  done
-  run certificate::_installed-files "${dir}" org
+  printf -- '-----BEGIN CERTIFICATE-----\nMIIBone\n-----END CERTIFICATE-----\n' >"${pem}"
+  run certificate::_split-pem "${pem}" "${dir}" org
   [ "$status" -eq 0 ]
-  [ "$(LC_ALL=C sort <<<"${output}")" = $'org-1.crt\norg-12.crt\norg.crt' ]
-  [ "$(certificate::_bundle-marker org 2)" = '# BashStock bundle org, certificate 2' ]
-  run certificate::_installed-files "${dir}" missing
+  [ "$output" = org.crt ]
+  [ "$(<"${dir}/org.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBone\n-----END CERTIFICATE-----' ]
+
+  printf -- '-----BEGIN CERTIFICATE-----\nMIIB%s\n-----END CERTIFICATE-----\n' a b c >"${pem}"
+  run certificate::_split-pem "${pem}" "${dir}" org
   [ "$status" -eq 0 ]
-  [ -z "${output}" ]
+  [ "$output" = $'org-1.crt\norg-2.crt\norg-3.crt' ]
+  [ "$(<"${dir}/org-3.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBc\n-----END CERTIFICATE-----' ]
+
+  : >"${pem}"
+  run certificate::_split-pem "${pem}" "${dir}" org
+  [ "$status" -eq 65 ]
 }

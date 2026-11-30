@@ -25,10 +25,10 @@ with characters other than letters, digits, dot, underscore, and hyphen
 replaced by hyphens. A file with several certificates, such as a root and an
 intermediate CA, is installed as NAME-1.crt, NAME-2.crt, and so on, on Ubuntu,
 because update-ca-certificates links only files with one certificate.
-Running it again replaces the installed copy; on Ubuntu, files left from an
-earlier installation with more certificates are removed, and
-update-ca-certificates runs with --fresh so that the hash links follow the
-new certificates.
+Running it again overwrites the installed files; on Ubuntu,
+update-ca-certificates then runs with --fresh so that the hash links follow
+the new certificates. Nothing else is removed: when a bundle shrinks, delete
+the files that are no longer wanted and run update-ca-certificates --fresh.
 
 Afterwards it writes the steps that import the certificate into Chrome and
 Firefox, which can keep their own certificate stores.

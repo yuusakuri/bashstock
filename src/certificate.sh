@@ -86,40 +86,17 @@ certificate::_write-pem() {
   fi
 }
 
-# @description Write the first line of a bundle member, which names the bundle and the position.
+# @description Succeed when a certificate file is already installed at a path.
 # @internal
-certificate::_bundle-marker() {
-  [[ "$#" -eq 2 ]] || return 64
-  printf '# BashStock bundle %s, certificate %s\n' "$1" "$2"
-}
-
-# @description Write the installed certificate files of a name: NAME.crt and the members NAME-N.crt.
-#
-# NAME-N.crt counts only when its first line is the marker that the split
-# wrote, so a certificate installed on its own from NAME-N.pem is kept.
-# @internal
-certificate::_installed-files() {
-  [[ "$#" -eq 2 ]] || return 64
-  local path='' file='' first='' index=''
-  [[ ! -e "$1/$2.crt" ]] || printf '%s\n' "$2.crt"
-  for path in "$1/$2"-*.crt; do
-    [[ -f "${path}" ]] || continue
-    file="${path##*/}"
-    index="${file#"$2"-}"
-    index="${index%.crt}"
-    ( [[ "${index}" =~ ^[1-9][0-9]*$ ]] ) || continue
-    first=''
-    IFS= read -r first <"${path}" || [[ -n "${first}" ]] || continue
-    [[ "${first}" == "$(certificate::_bundle-marker "$2" "${index}")" ]] || continue
-    printf '%s\n' "${file}"
-  done
+certificate::_is-installed() {
+  [[ "$#" -eq 1 ]] || return 64
+  [[ -e "$1" ]]
 }
 
 # @description Split a PEM file into one file per certificate and write their names.
 #
 # One certificate becomes NAME.crt, and several become NAME-1.crt, NAME-2.crt,
-# and so on, in the order of the file. Each of several starts with the bundle
-# marker, a comment line that OpenSSL skips.
+# and so on, in the order of the file.
 # @internal
 certificate::_split-pem() {
   [[ "$#" -eq 3 ]] || return 64
@@ -137,10 +114,7 @@ certificate::_split-pem() {
     return 0
   fi
   while [[ "${index}" -le "${count}" ]]; do
-    {
-      certificate::_bundle-marker "${base}" "${index}"
-      cat -- "${directory}/part-${index}"
-    } >"${directory}/${base}-${index}.crt" || return 74
+    mv -- "${directory}/part-${index}" "${directory}/${base}-${index}.crt" || return 74
     printf '%s\n' "${base}-${index}.crt"
     index=$((index + 1))
   done
@@ -149,14 +123,14 @@ certificate::_split-pem() {
 # @description Install a PEM certificate into a Linux trust directory and refresh the trust store.
 #
 # update-ca-certificates links only files with exactly one certificate, so on
-# Ubuntu each certificate of the file gets its own file. Files of the same name
-# left from an earlier installation with more certificates are removed.
+# Ubuntu each certificate of the file gets its own file. Files are only written
+# or overwritten; nothing else in the directory is removed.
 # @internal
 certificate::_install-linux() {
   [[ "$#" -eq 4 ]] || return 64
   local platform="$1" file="$2" directory="$3" name="$4"
-  local temporary='' status=0 entry='' target='' installed='' fresh=()
-  local targets=() stale=()
+  local temporary='' status=0 entry='' target='' written='' fresh=()
+  local targets=()
   if [[ "${platform}" == ubuntu ]]; then
     command::require update-ca-certificates || return "$?"
   else
@@ -166,32 +140,29 @@ certificate::_install-linux() {
   mkdir -p -- "${temporary}/split" || status=74
   [[ "${status}" -ne 0 ]] || certificate::_write-pem "${file}" "${temporary}/bundle.pem" || status="$?"
   if [[ "${status}" -eq 0 && "${platform}" == ubuntu ]]; then
-    installed="$(certificate::_split-pem "${temporary}/bundle.pem" "${temporary}/split" "${name%.crt}")" || status="$?"
+    written="$(certificate::_split-pem "${temporary}/bundle.pem" "${temporary}/split" "${name%.crt}")" ||
+      status="$?"
     while IFS= read -r target; do
       [[ -z "${target}" ]] || targets+=("${target}")
-    done <<<"${installed}"
-    installed="$(certificate::_installed-files "${directory}" "${name%.crt}")" || status="$?"
-    # A replaced certificate keeps its file name, so update-ca-certificates finds
-    # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
-    [[ -z "${installed}" ]] || fresh=(--fresh)
-    while IFS= read -r target; do
-      [[ -n "${target}" && " ${targets[*]} " != *" ${target} "* ]] && stale+=("${target}")
-    done <<<"${installed}"
+    done <<<"${written}"
   elif [[ "${status}" -eq 0 ]]; then
     # update-ca-trust reads every certificate of an anchor file.
     mv -- "${temporary}/bundle.pem" "${temporary}/split/${name}" || status=74
     targets=("${name}")
   fi
+  # An overwritten certificate keeps its file name, so update-ca-certificates finds
+  # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
+  for target in ${targets[@]+"${targets[@]}"}; do
+    if certificate::_is-installed "${directory}/${target}"; then
+      fresh=(--fresh)
+    fi
+  done
   if [[ "${status}" -eq 0 && ! -d "${directory}" ]]; then
     command::run-as-root install -d -m 0755 "${directory}" || status=74
   fi
   for target in ${targets[@]+"${targets[@]}"}; do
     [[ "${status}" -eq 0 ]] || break
     command::run-as-root install -m 0644 "${temporary}/split/${target}" "${directory}/${target}" || status=74
-  done
-  for target in ${stale[@]+"${stale[@]}"}; do
-    [[ "${status}" -eq 0 ]] || break
-    command::run-as-root rm -f -- "${directory}/${target}" || status=74
   done
   rm -rf -- "${temporary}"
   [[ "${status}" -eq 0 ]] || return "${status}"
@@ -201,17 +172,11 @@ certificate::_install-linux() {
     return
   fi
   if [[ "${directory}" == /usr/share/ca-certificates/* ]]; then
-    # One entry per certificate; a deselected entry (!path) is selected again,
-    # and the entry of a removed file is deselected.
+    # One entry per certificate; a deselected entry (!path) is selected again.
     for target in "${targets[@]}"; do
       entry="${directory#/usr/share/ca-certificates/}/${target}"
       file::replace-or-append-text-as-root /etc/ca-certificates.conf \
         "^!?${entry//./\\.}$" "${entry}" || return "$?"
-    done
-    for target in ${stale[@]+"${stale[@]}"}; do
-      entry="${directory#/usr/share/ca-certificates/}/${target}"
-      file::replace-or-append-text-as-root /etc/ca-certificates.conf \
-        "^!?${entry//./\\.}$" "!${entry}" || return "$?"
     done
   fi
   command::run-as-root update-ca-certificates ${fresh[@]+"${fresh[@]}"} >&2
@@ -250,10 +215,10 @@ certificate::_write-browser-steps() {
 # replaced by hyphens. A file with several certificates, such as a root and an
 # intermediate CA, is installed as NAME-1.crt, NAME-2.crt, and so on, on Ubuntu,
 # because update-ca-certificates links only files with one certificate.
-# Running it again replaces the installed copy; on Ubuntu, files left from an
-# earlier installation with more certificates are removed, and
-# update-ca-certificates runs with --fresh so that the hash links follow the
-# new certificates.
+# Running it again overwrites the installed files; on Ubuntu,
+# update-ca-certificates then runs with --fresh so that the hash links follow
+# the new certificates. Nothing else is removed: when a bundle shrinks, delete
+# the files that are no longer wanted and run update-ca-certificates --fresh.
 #
 # Afterwards it writes the steps that import the certificate into Chrome and
 # Firefox, which can keep their own certificate stores.
