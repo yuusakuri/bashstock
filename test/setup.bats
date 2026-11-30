@@ -407,6 +407,7 @@ chmod +x "${HOME}/.local/bin/codex"'
 }
 
 @test "ChatGPT launchers get native Wayland while keeping their arguments and actions" {
+  unset XDG_DATA_HOME XDG_CONFIG_HOME
   local applications="${BATS_TEST_TMPDIR}/applications"
   local user_entry="${HOME}/.local/share/applications/chatgpt.desktop"
   local autostart="${HOME}/.config/autostart/chatgpt.desktop"
@@ -452,6 +453,15 @@ chmod +x "${HOME}/.local/bin/codex"'
   run --separate-stderr chatgpt::_configure-wayland-launchers "${applications}"
   [ "${status}" -eq 0 ]
   [[ "${stderr}" == *'The ChatGPT launcher was not found'* ]]
+
+  # Custom XDG directories hold the launcher and autostart entry the desktop uses.
+  printf '%s\n' '[Desktop Entry]' 'Exec=/usr/bin/chatgpt %U' >"${applications}/chatgpt.desktop"
+  export XDG_DATA_HOME="${BATS_TEST_TMPDIR}/data" XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config"
+  mkdir -p "${XDG_CONFIG_HOME}/autostart"
+  printf '%s\n' '[Desktop Entry]' 'Exec=chatgpt --hidden' >"${XDG_CONFIG_HOME}/autostart/chatgpt.desktop"
+  chatgpt::_configure-wayland-launchers "${applications}"
+  grep -Fxq 'Exec=/usr/bin/chatgpt --ozone-platform=wayland %U' "${XDG_DATA_HOME}/applications/chatgpt.desktop"
+  grep -Fxq 'Exec=chatgpt --ozone-platform=wayland --hidden' "${XDG_CONFIG_HOME}/autostart/chatgpt.desktop"
 }
 
 @test "Electron Wayland preference stores only the legacy hint and never the session type" {

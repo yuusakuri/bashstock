@@ -51,9 +51,11 @@ chatgpt::_add-wayland-flag() {
 
 # @description Configure the ChatGPT desktop launchers to use native Wayland in the current Wayland session.
 #
-# The package's launcher is copied to the user's applications directory and
+# The package's launcher is copied to the user's applications directory,
+# $XDG_DATA_HOME/applications or ~/.local/share/applications, and
 # marked as BashStock's, so each install refreshes the copy from the package.
-# A user's own launcher there and existing autostart entries are edited in
+# A user's own launcher there and existing autostart entries, in
+# $XDG_CONFIG_HOME/autostart or ~/.config/autostart, are edited in
 # place. A missing package launcher is reported and does not fail the install.
 # @internal
 # @arg $1 string Optional directory of the package's launchers. Defaults to /usr/share/applications.
@@ -62,7 +64,7 @@ chatgpt::_configure-wayland-launchers() {
   [[ "${XDG_SESSION_TYPE:-}" == 'wayland' && -n "${WAYLAND_DISPLAY:-}" ]] || return 0
 
   local applications="${1:-/usr/share/applications}"
-  local system_entry='' candidate='' name='' user_entry='' entry='' status=0
+  local system_entry='' candidate='' name='' user_entry='' autostart='' entry='' status=0
   for candidate in "${applications}/chatgpt.desktop" "${applications}/"*[Cc]hat[Gg][Pp][Tt]*.desktop; do
     if [[ -f "${candidate}" ]]; then
       system_entry="${candidate}"
@@ -76,7 +78,7 @@ chatgpt::_configure-wayland-launchers() {
   fi
 
   name="${system_entry##*/}"
-  user_entry="${HOME}/.local/share/applications/${name}"
+  user_entry="${XDG_DATA_HOME:-${HOME}/.local/share}/applications/${name}"
   if [[ -e "${user_entry}" || -L "${user_entry}" ]]; then
     [[ -f "${user_entry}" && ! -L "${user_entry}" ]] || return 66
   fi
@@ -88,7 +90,8 @@ chatgpt::_configure-wayland-launchers() {
     [[ "${status}" -eq 0 || "${status}" -eq 1 ]] || return "${status}"
   fi
 
-  for entry in "${user_entry}" "${HOME}/.config/autostart/chatgpt.desktop" "${HOME}/.config/autostart/${name}"; do
+  autostart="${XDG_CONFIG_HOME:-${HOME}/.config}/autostart"
+  for entry in "${user_entry}" "${autostart}/chatgpt.desktop" "${autostart}/${name}"; do
     [[ -e "${entry}" || -L "${entry}" ]] || continue
     [[ -f "${entry}" && ! -L "${entry}" ]] || return 66
     chatgpt::_add-wayland-flag "${entry}" || return "$?"
