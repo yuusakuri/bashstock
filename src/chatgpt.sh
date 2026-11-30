@@ -7,25 +7,25 @@
 
 # @description Write the package architecture for the ChatGPT desktop app on Linux after checking the release.
 # @internal
-chatgpt::_architecture() {
+_chatgpt.architecture() {
   [[ "$#" -eq 0 ]] || return 64
   local platform='' architecture=''
-  platform="$(package::_platform)" || return "$?"
+  platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu)
-      package::_require-release ubuntu 24 'The ChatGPT desktop app' || return "$?"
-      architecture="$(package::_deb-architecture)" || return "$?"
+      _package.require-release ubuntu 24 'The ChatGPT desktop app' || return "$?"
+      architecture="$(_package.deb-architecture)" || return "$?"
       [[ "${architecture}" == amd64 || "${architecture}" == arm64 ]] || architecture=''
       ;;
     fedora)
-      package::_require-release fedora 43 'The ChatGPT desktop app' || return "$?"
-      architecture="$(package::_rpm-architecture)" || return "$?"
+      _package.require-release fedora 43 'The ChatGPT desktop app' || return "$?"
+      architecture="$(_package.rpm-architecture)" || return "$?"
       [[ "${architecture}" == x86_64 || "${architecture}" == aarch64 ]] || architecture=''
       ;;
     *) return 64 ;;
   esac
   if [[ -z "${architecture}" ]]; then
-    console::_write-error 'The ChatGPT desktop app provides Linux packages only for x86_64 and arm64.'
+    _console.write-error 'The ChatGPT desktop app provides Linux packages only for x86_64 and arm64.'
     return 69
   fi
   printf '%s\n' "${architecture}"
@@ -37,15 +37,15 @@ chatgpt::_architecture() {
 # flags such as --hidden keep working. A line that already has
 # --ozone-platform is left alone.
 # @internal
-chatgpt::_add-wayland-flag() {
+_chatgpt.add-wayland-flag() {
   [[ "$#" -eq 1 ]] || return 64
   local status=0
-  file::replace-matches "$1" \
+  file.replace-matches "$1" \
     '^(Exec=\S*[Cc]hat[Gg][Pp][Tt]"?)(?=\s|$)(?!.*\s--ozone-platform=)(.*)$' \
     '\1 --ozone-platform=wayland\2' || status="$?"
   [[ "${status}" -eq 1 ]] || return "${status}"
-  file::contains-match "$1" '^Exec=\S*[Cc]hat[Gg][Pp][Tt]"?\s.*--ozone-platform=' && return 0
-  console::_write-error \
+  file.contains-match "$1" '^Exec=\S*[Cc]hat[Gg][Pp][Tt]"?\s.*--ozone-platform=' && return 0
+  _console.write-error \
     "No ChatGPT Exec= line was found in ${1}. Add --ozone-platform=wayland to its command to start it with native Wayland."
 }
 
@@ -59,7 +59,7 @@ chatgpt::_add-wayland-flag() {
 # place. A missing package launcher is reported and does not fail the install.
 # @internal
 # @arg $1 string Optional directory of the package's launchers. Defaults to /usr/share/applications.
-chatgpt::_configure-wayland-launchers() {
+_chatgpt.configure-wayland-launchers() {
   [[ "$#" -le 1 ]] || return 64
   [[ "${XDG_SESSION_TYPE:-}" == 'wayland' && -n "${WAYLAND_DISPLAY:-}" ]] || return 0
 
@@ -72,7 +72,7 @@ chatgpt::_configure-wayland-launchers() {
     fi
   done
   if [[ -z "${system_entry}" ]]; then
-    console::_write-error \
+    _console.write-error \
       "The ChatGPT launcher was not found in ${applications}, so ChatGPT still starts with XWayland. Add --ozone-platform=wayland to its Exec= line."
     return 0
   fi
@@ -82,10 +82,10 @@ chatgpt::_configure-wayland-launchers() {
   if [[ -e "${user_entry}" || -L "${user_entry}" ]]; then
     [[ -f "${user_entry}" && ! -L "${user_entry}" ]] || return 66
   fi
-  if [[ ! -e "${user_entry}" ]] || file::contains-match "${user_entry}" '^X-BashStock-Managed=true$'; then
+  if [[ ! -e "${user_entry}" ]] || file.contains-match "${user_entry}" '^X-BashStock-Managed=true$'; then
     mkdir -p "${user_entry%/*}" || return 74
     cp -- "${system_entry}" "${user_entry}" || return 74
-    file::replace-matches "${user_entry}" '^\[Desktop Entry\]$' '[Desktop Entry]\nX-BashStock-Managed=true' ||
+    file.replace-matches "${user_entry}" '^\[Desktop Entry\]$' '[Desktop Entry]\nX-BashStock-Managed=true' ||
       status="$?"
     [[ "${status}" -eq 0 || "${status}" -eq 1 ]] || return "${status}"
   fi
@@ -94,7 +94,7 @@ chatgpt::_configure-wayland-launchers() {
   for entry in "${user_entry}" "${autostart}/chatgpt.desktop" "${autostart}/${name}"; do
     [[ -e "${entry}" || -L "${entry}" ]] || continue
     [[ -f "${entry}" && ! -L "${entry}" ]] || return 66
-    chatgpt::_add-wayland-flag "${entry}" || return "$?"
+    _chatgpt.add-wayland-flag "${entry}" || return "$?"
   done
 }
 
@@ -118,32 +118,32 @@ chatgpt::_configure-wayland-launchers() {
 # @stderr Each ChatGPT launcher that could not be set to native Wayland.
 # @exitcode other The status of the package manager.
 # @example
-#   chatgpt::install
-chatgpt::install() {
+#   chatgpt.install
+chatgpt.install() {
   [[ "$#" -eq 0 ]] || return 64
   local platform='' architecture='' directory='' file='' status=0
-  platform="$(package::_platform)" || return "$?"
+  platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" == 'darwin' ]]; then
-    package::_install-cask chatgpt
+    _package.install-cask chatgpt
     return
   fi
-  architecture="$(chatgpt::_architecture)" || return "$?"
+  architecture="$(_chatgpt.architecture)" || return "$?"
   if [[ "${platform}" == 'ubuntu' ]]; then
-    apt::deb::install-from-url \
+    apt.deb.install-from-url \
       "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${architecture}.deb" "${architecture}" ||
       return "$?"
-    chatgpt::_configure-wayland-launchers
+    _chatgpt.configure-wayland-launchers
     return "$?"
   fi
-  command::require dnf || return "$?"
-  directory="$(package::_temporary-directory)" || return "$?"
+  command.require dnf || return "$?"
+  directory="$(_package.temporary-directory)" || return "$?"
   file="${directory}/chatgpt.${architecture}.rpm"
-  package::_download "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.${architecture}.rpm" \
+  _package.download "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.${architecture}.rpm" \
     "${file}" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command::run-as-root dnf install -y "${file}" || status="$?"
+    command.run-as-root dnf install -y "${file}" || status="$?"
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"
-  chatgpt::_configure-wayland-launchers
+  _chatgpt.configure-wayland-launchers
 }

@@ -7,7 +7,7 @@
 
 # @description Create a non-login macOS role account.
 # @internal
-platform::_create-system-user() {
+_platform.create-system-user() {
   if [[ "$#" -ne 1 ]]; then
     return 64
   fi
@@ -35,10 +35,10 @@ platform::_create-system-user() {
 # Secure Token as well.
 # @internal
 # @stdout One option per line.
-platform::_login-user-options() {
+_platform.login-user-options() {
   [[ "$#" -eq 0 ]] || return 64
   local reference="${SUDO_USER:-}" shell='' token_status=''
-  shell="$(platform::_invoking-user-shell /bin/zsh)" || return 74
+  shell="$(_platform.invoking-user-shell /bin/zsh)" || return 74
   printf '%s\n' -shell "${shell}" -admin
   [[ -n "${reference}" && "${reference}" != 'root' ]] || return 0
   dseditgroup -o checkmember -m "${reference}" admin >/dev/null 2>&1 || return 0
@@ -50,11 +50,11 @@ platform::_login-user-options() {
 # @description Create a macOS login account and roll it back after password failure.
 #
 # The account is an administrator, as the first account made in Setup
-# Assistant is, with the options from platform::_login-user-options.
+# Assistant is, with the options from _platform.login-user-options.
 # sysadminctl asks for the new password and, for a Secure Token, the invoking
 # user's password. An account left without a Secure Token is reported.
 # @internal
-platform::_create-login-user() {
+_platform.create-login-user() {
   if [[ "$#" -ne 2 ]]; then
     return 64
   fi
@@ -64,7 +64,7 @@ platform::_create-login-user() {
 
   local option='' output='' token_status=''
   local options=()
-  output="$(platform::_login-user-options)" || return 74
+  output="$(_platform.login-user-options)" || return 74
   while IFS= read -r option; do
     options+=("${option}")
   done <<<"${output}"
@@ -74,13 +74,13 @@ platform::_create-login-user() {
     # sysadminctl can exit 0 without granting the token, so the status is read back.
     token_status="$(sysadminctl -secureTokenStatus "$1" 2>&1)" || token_status=''
     [[ "${token_status}" == *'ENABLED'* ]] ||
-      console::_write-error "The account was created without a Secure Token, so it cannot unlock FileVault: $1"
+      _console.write-error "The account was created without a Secure Token, so it cannot unlock FileVault: $1"
     return 0
   fi
 
   if id -u "$1" >/dev/null 2>&1; then
     if ! sysadminctl -deleteUser "$1" -secure </dev/tty >/dev/tty 2>/dev/tty; then
-      console::_write-error \
+      _console.write-error \
         "Failed to restore the account after password setup: $1, /Users/$1"
       return 74
     fi
@@ -90,7 +90,7 @@ platform::_create-login-user() {
 
 # @description Change ownership recursively without crossing macOS mount points.
 # @internal
-platform::_change-owner-recursively() {
+_platform.change-owner-recursively() {
   if [[ "$#" -lt 2 || "$#" -gt 3 ]]; then
     return 64
   fi
@@ -106,7 +106,7 @@ platform::_change-owner-recursively() {
 
 # @description Write a path's permission mode with BSD stat.
 # @internal
-platform::_path-mode() {
+_platform.path-mode() {
   if [[ "$#" -ne 1 || -z "$1" ]]; then
     return 64
   fi

@@ -11,11 +11,11 @@ bats_require_minimum_version 1.5.0
       return 1
     fi
   }
-  run android::avd::port::available 5555
+  run android.avd.port.available 5555
   [ "$status" -eq 64 ]
-  run android::avd::port::available 5554
+  run android.avd.port.available 5554
   [ "$status" -eq 1 ]
-  run android::avd::port::first
+  run android.avd.port.first
   [ "$status" -eq 0 ]
   [ "$output" = 5556 ]
 }
@@ -64,26 +64,26 @@ SCRIPT
   export PATH
   uname() { [[ "$1" == '-m' ]] && printf 'aarch64\n'; }
 
-  run android::avd::create test_avd 35
+  run android.avd.create test_avd 35
   [ "$status" -eq 0 ]
   [ -f "$ANDROID_AVD_HOME/test_avd.ini" ]
-  run android::avd::create test_avd 35
+  run android.avd.create test_avd 35
   [ "$status" -eq 73 ]
-  run android::avd::create test_avd 35 --replace
+  run android.avd.create test_avd 35 --replace
   [ "$status" -eq 0 ]
   [ -f "$ANDROID_AVD_HOME/test_avd.ini" ]
   local properties="$ANDROID_HOME/system-images/android-35/google_apis/arm64-v8a/source.properties"
   # Revision 9 is offered after 8 was installed: other AVDs may use 8, so it stays.
   printf 'Pkg.Revision=8\n' >"$properties"
-  run android::avd::create default_avd 35
+  run android.avd.create default_avd 35
   [ "$status" -eq 0 ]
   [ "$(<"$properties")" = 'Pkg.Revision=8' ]
   [ -f "$ANDROID_AVD_HOME/default_avd.ini" ]
-  run android::avd::create explicit_avd 35 medium_phone google_apis arm64-v8a 9
+  run android.avd.create explicit_avd 35 medium_phone google_apis arm64-v8a 9
   [ "$status" -eq 69 ]
   [ "$(<"$properties")" = 'Pkg.Revision=8' ]
   [ ! -e "$ANDROID_AVD_HOME/explicit_avd.ini" ]
-  run android::avd::create same_avd 35 medium_phone google_apis arm64-v8a 8.0
+  run android.avd.create same_avd 35 medium_phone google_apis arm64-v8a 8.0
   [ "$status" -eq 0 ]
 }
 
@@ -111,7 +111,7 @@ case "$*" in
 esac
 SCRIPT
   chmod +x "$ANDROID_HOME/platform-tools/adb"
-  run android::avd::stop wanted
+  run android.avd.stop wanted
   [ "$status" -eq 0 ]
   grep -Fqx -- '-s emulator-5556 emu kill' "$ANDROID_TEST_LOG"
   ! grep -Fqx -- '-s emulator-5554 emu kill' "$ANDROID_TEST_LOG"

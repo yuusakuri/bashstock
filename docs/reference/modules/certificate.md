@@ -8,9 +8,9 @@ Ubuntu uses update-ca-certificates, Fedora uses update-ca-trust, and macOS uses 
 
 ## Index
 
-* [certificate::install-ca](#certificateinstall-ca)
+* [certificate.install-ca](#certificateinstall-ca)
 
-### certificate::install-ca
+### certificate.install-ca
 
 Install a CA certificate into the operating system's trust store.
 
@@ -39,8 +39,8 @@ Firefox, which can keep their own certificate stores.
 #### Example
 
 ```bash
-certificate::install-ca ./organization-root-ca.crt
-certificate::install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
+certificate.install-ca ./organization-root-ca.crt
+certificate.install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
 ```
 
 #### Arguments

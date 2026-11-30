@@ -5,7 +5,7 @@
 
 # @description Write the default trust destination of a platform.
 # @internal
-certificate::_default-destination() {
+_certificate.default-destination() {
   [[ "$#" -eq 1 ]] || return 64
   case "$1" in
     darwin) printf '/Library/Keychains/System.keychain\n' ;;
@@ -21,11 +21,11 @@ certificate::_default-destination() {
 # every file under /usr/local/share/ca-certificates. Fedora reads the anchors
 # directories of its ca-trust sources.
 # @internal
-certificate::_validate-directory() {
+_certificate.validate-directory() {
   [[ "$#" -eq 2 ]] || return 64
   local platform="$1" directory="$2"
   if [[ "/${directory}/" == */../* || "/${directory}/" == */./* ]]; then
-    console::_write-error "The destination must not contain . or .. components: ${directory}"
+    _console.write-error "The destination must not contain . or .. components: ${directory}"
     return 64
   fi
   case "${platform}" in
@@ -34,13 +34,13 @@ certificate::_validate-directory() {
         ( [[ "${directory}" =~ ^/usr/(local/)?share/ca-certificates(/[A-Za-z0-9._-]+)+$ ]] ); then
         return 0
       fi
-      console::_write-error \
+      _console.write-error \
         "The destination must be a directory under /usr/share/ca-certificates or /usr/local/share/ca-certificates: ${directory}"
       ;;
     fedora)
       [[ "${directory}" == /etc/pki/ca-trust/source/anchors ||
         "${directory}" == /usr/share/pki/ca-trust-source/anchors ]] && return 0
-      console::_write-error \
+      _console.write-error \
         "The destination must be /etc/pki/ca-trust/source/anchors or /usr/share/pki/ca-trust-source/anchors: ${directory}"
       ;;
     *) ;;
@@ -53,7 +53,7 @@ certificate::_validate-directory() {
 # Only the CERTIFICATE blocks of a PEM file are written, so a private key in
 # the same file never reaches the trust directory, which everyone can read.
 # @internal
-certificate::_write-pem() {
+_certificate.write-pem() {
   [[ "$#" -eq 2 ]] || return 64
   local line='' pem='false'
   while IFS= read -r line || [[ -n "${line}" ]]; do
@@ -71,24 +71,24 @@ certificate::_write-pem() {
       inside && line == "-----END CERTIFICATE-----" { printf "%s", block; inside = 0; found = 1 }
       END { exit found ? 0 : 1 }
     ' "$1" >"$2"; then
-      console::_write-error "The PEM file has no complete certificate: $1"
+      _console.write-error "The PEM file has no complete certificate: $1"
       return 65
     fi
     return 0
   fi
   if ! command -v openssl >/dev/null 2>&1; then
-    console::_write-error "The certificate is not PEM, and openssl is required to convert it: $1"
+    _console.write-error "The certificate is not PEM, and openssl is required to convert it: $1"
     return 65
   fi
   if ! openssl x509 -inform DER -in "$1" -outform PEM -out "$2" >/dev/null 2>&1; then
-    console::_write-error "The file is not a PEM or DER certificate: $1"
+    _console.write-error "The file is not a PEM or DER certificate: $1"
     return 65
   fi
 }
 
 # @description Succeed when a certificate file is already installed at a path.
 # @internal
-certificate::_is-installed() {
+_certificate.is-installed() {
   [[ "$#" -eq 1 ]] || return 64
   [[ -e "$1" ]]
 }
@@ -98,7 +98,7 @@ certificate::_is-installed() {
 # One certificate becomes NAME.crt, and several become NAME-1.crt, NAME-2.crt,
 # and so on, in the order of the file.
 # @internal
-certificate::_split-pem() {
+_certificate.split-pem() {
   [[ "$#" -eq 3 ]] || return 64
   local pem="$1" directory="$2" base="$3" count='' index=1
   count="$(awk -v directory="${directory}" '
@@ -126,21 +126,21 @@ certificate::_split-pem() {
 # Ubuntu each certificate of the file gets its own file. Files are only written
 # or overwritten; nothing else in the directory is removed.
 # @internal
-certificate::_install-linux() {
+_certificate.install-linux() {
   [[ "$#" -eq 4 ]] || return 64
   local platform="$1" file="$2" directory="$3" name="$4"
   local temporary='' status=0 entry='' target='' written='' fresh=()
   local targets=()
   if [[ "${platform}" == ubuntu ]]; then
-    command::require update-ca-certificates || return "$?"
+    command.require update-ca-certificates || return "$?"
   else
-    command::require update-ca-trust || return "$?"
+    command.require update-ca-trust || return "$?"
   fi
-  temporary="$(package::_temporary-directory)" || return "$?"
+  temporary="$(_package.temporary-directory)" || return "$?"
   mkdir -p -- "${temporary}/split" || status=74
-  [[ "${status}" -ne 0 ]] || certificate::_write-pem "${file}" "${temporary}/bundle.pem" || status="$?"
+  [[ "${status}" -ne 0 ]] || _certificate.write-pem "${file}" "${temporary}/bundle.pem" || status="$?"
   if [[ "${status}" -eq 0 && "${platform}" == ubuntu ]]; then
-    written="$(certificate::_split-pem "${temporary}/bundle.pem" "${temporary}/split" "${name%.crt}")" ||
+    written="$(_certificate.split-pem "${temporary}/bundle.pem" "${temporary}/split" "${name%.crt}")" ||
       status="$?"
     while IFS= read -r target; do
       [[ -z "${target}" ]] || targets+=("${target}")
@@ -153,40 +153,40 @@ certificate::_install-linux() {
   # An overwritten certificate keeps its file name, so update-ca-certificates finds
   # nothing new and keeps the hash links of the old certificate; --fresh rebuilds them.
   for target in ${targets[@]+"${targets[@]}"}; do
-    certificate::_is-installed "${directory}/${target}" || continue
+    _certificate.is-installed "${directory}/${target}" || continue
     fresh=(--fresh)
     # The same name can hold another certificate, such as one installed from NAME-1.pem.
     [[ "$(<"${directory}/${target}")" == "$(<"${temporary}/split/${target}")" ]] 2>/dev/null ||
-      console::_write-error "Replacing ${directory}/${target}, which holds a different certificate."
+      _console.write-error "Replacing ${directory}/${target}, which holds a different certificate."
   done
   if [[ "${status}" -eq 0 && ! -d "${directory}" ]]; then
-    command::run-as-root install -d -m 0755 "${directory}" || status=74
+    command.run-as-root install -d -m 0755 "${directory}" || status=74
   fi
   for target in ${targets[@]+"${targets[@]}"}; do
     [[ "${status}" -eq 0 ]] || break
-    command::run-as-root install -m 0644 "${temporary}/split/${target}" "${directory}/${target}" || status=74
+    command.run-as-root install -m 0644 "${temporary}/split/${target}" "${directory}/${target}" || status=74
   done
   rm -rf -- "${temporary}"
   [[ "${status}" -eq 0 ]] || return "${status}"
 
   if [[ "${platform}" == fedora ]]; then
-    command::run-as-root update-ca-trust extract >&2
+    command.run-as-root update-ca-trust extract >&2
     return
   fi
   if [[ "${directory}" == /usr/share/ca-certificates/* ]]; then
     # One entry per certificate; a deselected entry (!path) is selected again.
     for target in "${targets[@]}"; do
       entry="${directory#/usr/share/ca-certificates/}/${target}"
-      file::replace-or-append-text-as-root /etc/ca-certificates.conf \
+      file.replace-or-append-text-as-root /etc/ca-certificates.conf \
         "^!?${entry//./\\.}$" "${entry}" || return "$?"
     done
   fi
-  command::run-as-root update-ca-certificates ${fresh[@]+"${fresh[@]}"} >&2
+  command.run-as-root update-ca-certificates ${fresh[@]+"${fresh[@]}"} >&2
 }
 
 # @description Write the steps that import a certificate into Chrome and Firefox.
 # @internal
-certificate::_write-browser-steps() {
+_certificate.write-browser-steps() {
   [[ "$#" -eq 1 ]] || return 64
   printf '%s\n' \
     'Chrome and Firefox can keep their own certificate stores. Import the certificate in each browser:' \
@@ -241,36 +241,36 @@ certificate::_write-browser-steps() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of update-ca-certificates, update-ca-trust, or security.
 # @example
-#   certificate::install-ca ./organization-root-ca.crt
-#   certificate::install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
-certificate::install-ca() {
+#   certificate.install-ca ./organization-root-ca.crt
+#   certificate.install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
+certificate.install-ca() {
   [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || return 64
   local file="$1" destination="${2-}" platform='' name=''
   [[ "${file}" == /* ]] || file="${PWD%/}/${file}"
   if [[ ! -f "${file}" || ! -r "${file}" ]]; then
-    console::_write-error "The certificate file is not readable: $1"
+    _console.write-error "The certificate file is not readable: $1"
     return 66
   fi
-  platform="$(package::_platform)" || return "$?"
+  platform="$(_package.platform)" || return "$?"
   if [[ -z "${destination}" ]]; then
-    destination="$(certificate::_default-destination "${platform}")" || return "$?"
+    destination="$(_certificate.default-destination "${platform}")" || return "$?"
   fi
 
   if [[ "${platform}" == darwin ]]; then
     if [[ ! -f "${destination}" || ! -r "${destination}" ]]; then
-      console::_write-error "The keychain is not readable: ${destination}"
+      _console.write-error "The keychain is not readable: ${destination}"
       return 66
     fi
-    command::require security || return "$?"
-    command::run-as-root security add-trusted-cert -d -r trustRoot -k "${destination}" "${file}" ||
+    command.require security || return "$?"
+    command.run-as-root security add-trusted-cert -d -r trustRoot -k "${destination}" "${file}" ||
       return "$?"
   else
     destination="${destination%/}"
-    certificate::_validate-directory "${platform}" "${destination}" || return "$?"
+    _certificate.validate-directory "${platform}" "${destination}" || return "$?"
     name="${file##*/}"
     [[ "${name}" != ?*.* ]] || name="${name%.*}"
     name="${name//[^A-Za-z0-9._-]/-}.crt"
-    certificate::_install-linux "${platform}" "${file}" "${destination}" "${name}" || return "$?"
+    _certificate.install-linux "${platform}" "${file}" "${destination}" "${name}" || return "$?"
   fi
-  certificate::_write-browser-steps "${file}"
+  _certificate.write-browser-steps "${file}"
 }
