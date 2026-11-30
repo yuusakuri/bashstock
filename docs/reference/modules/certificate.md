@@ -1,0 +1,60 @@
+# certificate
+
+CA certificate installation into the operating system's trust store.
+
+## Overview
+
+Ubuntu uses update-ca-certificates, Fedora uses update-ca-trust, and macOS uses a keychain.
+
+## Index
+
+* [certificate::install-ca](#certificateinstall-ca)
+
+### certificate::install-ca
+
+Install a CA certificate into the operating system's trust store.
+
+Ubuntu copies the certificate as NAME.crt into the destination directory,
+selects it in /etc/ca-certificates.conf once when the directory is under
+/usr/share/ca-certificates, and runs update-ca-certificates. Fedora copies
+it into an anchors directory and runs update-ca-trust extract. Both convert
+a DER certificate to PEM with openssl. macOS adds the certificate to the
+keychain as a trusted root with security add-trusted-cert, which can ask
+for confirmation in a dialog. NAME is the file name without its extension,
+with characters other than letters, digits, dot, underscore, and hyphen
+replaced by hyphens. Running it again replaces the installed copy.
+
+Afterwards it writes the steps that import the certificate into Chrome and
+Firefox, which can keep their own certificate stores.
+
+#### Example
+
+```bash
+certificate::install-ca ./organization-root-ca.crt
+certificate::install-ca ./organization-root-ca.pem /usr/local/share/ca-certificates
+```
+
+#### Arguments
+
+* **$1** (string): PEM or DER certificate file.
+* **$2** (string): Optional destination. Defaults to /usr/share/ca-certificates/organization on Ubuntu, /etc/pki/ca-trust/source/anchors on Fedora, and the keychain /Library/Keychains/System.keychain on macOS.
+
+#### Exit codes
+
+* **0**: The certificate was installed.
+* **64**: The arguments are invalid or the destination is not a trust location of the platform.
+* **65**: The file is not a PEM or DER certificate.
+* **66**: The certificate file or the keychain is not readable.
+* **69**: The platform or its trust store update command is unavailable.
+* **74**: The certificate could not be copied.
+* **77**: sudo refused the credentials.
+* other The status of update-ca-certificates, update-ca-trust, or security.
+
+#### Output on stdout
+
+* The steps that import the certificate into Chrome and Firefox.
+
+#### Output on stderr
+
+* A message when the destination or the certificate is invalid.
+

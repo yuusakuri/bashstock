@@ -333,6 +333,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`brave::versions`](modules/brave.md#braveversions) | Write Brave versions available to the current platform. |
 | [`brave::install`](modules/brave.md#braveinstall) | Install Brave from its official repository or Homebrew. |
 
+## [`certificate`](modules/certificate.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`certificate::install-ca`](modules/certificate.md#certificateinstall-ca) | Install a CA certificate into the operating system's trust store. |
+
 ## [`chatgpt`](modules/chatgpt.md)
 
 | 関数 | 説明 |
