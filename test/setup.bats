@@ -1573,8 +1573,9 @@ gsettings_value() {
   # sudo becomes passwordless before any step that needs it.
   [ "$(head -n 1 "${STEP_LOG}")" = 'sudo::passwordless::enable' ]
   # Every step is a settings function; nothing installs or needs an installed tool.
-  ! grep -Ev '^(sudo::passwordless::enable|env::(dotenv::register|add-path) |shell::(zsh::enable-interactive-comments|completion::enable-ignore-case)$|mac::|git::config::)' "${STEP_LOG}" || false
-  ! grep -Eq 'brew|install|quarantine|code|vscode|iina|shell::editor' "${STEP_LOG}" || false
+  ! grep -Ev '^(sudo::passwordless::enable|env::(dotenv::register|add-path) |shell::(zsh::enable-interactive-comments|completion::enable-ignore-case)$|mac::)' "${STEP_LOG}" || false
+  # Git needs the Command Line Tools, so it is configured in mac::setup-external.
+  ! grep -Eq 'brew|install|quarantine|code|vscode|iina|shell::editor|git' "${STEP_LOG}" || false
   grep -Fqx 'mac::trackpad::enable-tap-to-click' "${STEP_LOG}"
   # Natural scrolling is only suggested at the end, not changed.
   ! grep -Fq 'natural-scrolling' "${STEP_LOG}" || false
@@ -1592,10 +1593,8 @@ mac::finder::set-network-ds-store
 mac::finder::set-usb-ds-store
 mac::finder::set-extension-change-warning' ]
   # The steps after the failed ones still ran.
-  [ "$(tail -n 4 "${STEP_LOG}")" = 'mac::applications::remove-bundled
-mac::gatekeeper::disable
-git::config::setup
-git::config::use-osx-keychain' ]
+  [ "$(tail -n 2 "${STEP_LOG}")" = 'mac::applications::remove-bundled
+mac::gatekeeper::disable' ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
@@ -1620,10 +1619,14 @@ git::config::use-osx-keychain' ]
   }
   run --separate-stderr mac::setup-external
   [ "${status}" -eq 75 ]
-  [ "$(head -n 4 "${STEP_LOG}")" = 'sudo::passwordless::enable
+  # Git is configured right after Homebrew brings the Command Line Tools.
+  [ "$(head -n 7 "${STEP_LOG}")" = 'sudo::passwordless::enable
 shell::editor::set-default code --wait bash,zsh
 homebrew::cask::disable-quarantine
-homebrew::install' ]
+homebrew::install
+git::config::setup
+git::config::use-osx-keychain
+brew update' ]
   grep -Fqx 'brew install python' "${STEP_LOG}"
   grep -Fqx 'brew install font-udev-gothic' "${STEP_LOG}"
   grep -Fqx 'brew install --cask antigravity-ide' "${STEP_LOG}"
@@ -1634,7 +1637,7 @@ homebrew::install' ]
   [ "$(tail -n 1 "${STEP_LOG}")" = 'iina::set-default-app' ]
   # The macOS settings belong to mac::setup.
   ! grep -E '^mac::' "${STEP_LOG}" | grep -vFx 'mac::quarantine::remove-applications' || false
-  ! grep -Eq '^git::|natural-scrolling' "${STEP_LOG}" || false
+  ! grep -Fq 'natural-scrolling' "${STEP_LOG}" || false
   [[ "${stderr}" == *'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'* ]]
 
   run mac::setup-external now

@@ -960,9 +960,9 @@ Apply the macOS settings that need only the tools macOS provides, continuing aft
 sudo is first made passwordless for the current user and stays so after
 the setup. The setup registers ~/.env, writes the shell startup settings,
 and applies the keyboard, Dock, trackpad, display, and Finder settings. It
-then removes the bundled applications, disables Gatekeeper, and configures
-Git. Nothing is downloaded; mac::setup-external installs Homebrew and the
-applications and tools. Natural scrolling stays unchanged; the setup ends
+then removes the bundled applications and disables Gatekeeper. Nothing is
+downloaded; mac::setup-external installs Homebrew, configures Git, and
+installs the applications and tools. Natural scrolling stays unchanged; the setup ends
 with a hint to turn it off for an external mouse. It returns the status of
 the first failed step after every step has run.
 
@@ -990,8 +990,9 @@ _Function has no arguments._
 Install Homebrew and the external applications and tools on macOS, continuing after failed steps.
 
 sudo is first made passwordless for the current user and stays so after
-the setup. Homebrew is installed, updated, and told to install casks without
-quarantine, and the editor of Bash and Zsh becomes code --wait. The formulae,
+the setup. The editor of Bash and Zsh becomes code --wait, and Homebrew is
+told to install casks without quarantine and is installed with the Command
+Line Tools. Git is then configured, and Homebrew is updated. The formulae,
 casks, Node.js, a JDK, Ruby, Colima, Docker, Rancher Desktop, OpenCode, QMK,
 and the Supabase CLI follow. The quarantine attributes below /Applications
 are then removed, and VS Code and IINA become the default applications. It

@@ -4,8 +4,8 @@
 set -uo pipefail
 
 # Run on a disposable GitHub Actions macOS runner. The settings functions that
-# mac::setup calls, and the two startup-file settings of mac::setup-external,
-# are applied twice and read back; nothing is downloaded, so this runs on every
+# mac::setup calls, and the settings of mac::setup-external that download
+# nothing, are applied twice and read back; nothing is downloaded, so this runs on every
 # push. mac::setup and mac::setup-external with its installers run only when
 # the installer workflow is started by hand (scripts/test-macos-setup).
 [[ "$(uname -s)" == Darwin ]] || exit 69
@@ -73,11 +73,11 @@ apply_settings() {
   check mac::finder::set-extension-change-warning
   check mac::applications::remove-bundled
   check mac::gatekeeper::disable
-  check git::config::setup
-  check git::config::use-osx-keychain
-  # mac::setup-external writes these two before it installs anything.
+  # mac::setup-external runs these without downloading; Git uses the runner's Command Line Tools.
   check shell::editor::set-default 'code --wait' bash,zsh
   check homebrew::cask::disable-quarantine
+  check git::config::setup
+  check git::config::use-osx-keychain
 }
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"

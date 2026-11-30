@@ -930,9 +930,9 @@ mac::gatekeeper::disable() {
 # sudo is first made passwordless for the current user and stays so after
 # the setup. The setup registers ~/.env, writes the shell startup settings,
 # and applies the keyboard, Dock, trackpad, display, and Finder settings. It
-# then removes the bundled applications, disables Gatekeeper, and configures
-# Git. Nothing is downloaded; mac::setup-external installs Homebrew and the
-# applications and tools. Natural scrolling stays unchanged; the setup ends
+# then removes the bundled applications and disables Gatekeeper. Nothing is
+# downloaded; mac::setup-external installs Homebrew, configures Git, and
+# installs the applications and tools. Natural scrolling stays unchanged; the setup ends
 # with a hint to turn it off for an external mouse. It returns the status of
 # the first failed step after every step has run.
 #
@@ -981,8 +981,6 @@ mac::setup() {
   command::_run-step mac::finder::set-extension-change-warning || status="${status/#0/$?}"
   command::_run-step mac::applications::remove-bundled || status="${status/#0/$?}"
   command::_run-step mac::gatekeeper::disable || status="${status/#0/$?}"
-  command::_run-step git::config::setup || status="${status/#0/$?}"
-  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
   console::_write-error 'With an external mouse, run mac::natural-scrolling::disable to turn off natural scrolling.'
   console::_write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
   return "${status}"
@@ -991,8 +989,9 @@ mac::setup() {
 # @description Install Homebrew and the external applications and tools on macOS, continuing after failed steps.
 #
 # sudo is first made passwordless for the current user and stays so after
-# the setup. Homebrew is installed, updated, and told to install casks without
-# quarantine, and the editor of Bash and Zsh becomes code --wait. The formulae,
+# the setup. The editor of Bash and Zsh becomes code --wait, and Homebrew is
+# told to install casks without quarantine and is installed with the Command
+# Line Tools. Git is then configured, and Homebrew is updated. The formulae,
 # casks, Node.js, a JDK, Ruby, Colima, Docker, Rancher Desktop, OpenCode, QMK,
 # and the Supabase CLI follow. The quarantine attributes below /Applications
 # are then removed, and VS Code and IINA become the default applications. It
@@ -1026,6 +1025,9 @@ mac::setup-external() {
   command::_run-step shell::editor::set-default 'code --wait' bash,zsh || status="${status/#0/$?}"
   command::_run-step homebrew::cask::disable-quarantine || status="${status/#0/$?}"
   command::_run-step homebrew::install || status="${status/#0/$?}"
+  # Git needs the Command Line Tools, which the Homebrew installer provides.
+  command::_run-step git::config::setup || status="${status/#0/$?}"
+  command::_run-step git::config::use-osx-keychain || status="${status/#0/$?}"
   command::_run-step brew update || status="${status/#0/$?}"
   command::_run-step brew upgrade || status="${status/#0/$?}"
   command::_run-step brew install python || status="${status/#0/$?}"
