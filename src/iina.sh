@@ -7,26 +7,24 @@
 
 # @description Set IINA as the default application for video file extensions on macOS.
 #
-# duti is installed with Homebrew when it is missing.
+# The types are set with mac::default-app::set, so duti is not needed.
+# Extensions that this macOS does not declare are reported and skipped.
 #
 # @noargs
+# @stderr Each skipped extension.
 # @exitcode 0 IINA opens the listed video types.
+# @exitcode 1 Launch Services refused a type.
 # @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The status of brew or duti.
+# @exitcode 69 The system is not macOS, or osascript is unavailable.
+# @exitcode other The status of osascript.
 # @example
 #   iina::set-default-app
 iina::set-default-app() {
   [[ "$#" -eq 0 ]] || return 64
   package::_require-platform darwin || return "$?"
-  local bundle='com.colliderli.iina' extension=''
+  local bundle='com.colliderli.iina'
   local extensions=(
     mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx
   )
-  if ! command -v duti >/dev/null 2>&1; then
-    package::_install duti || return "$?"
-  fi
-  for extension in "${extensions[@]}"; do
-    duti -s "${bundle}" "${extension}" all || return "$?"
-  done
+  mac::default-app::set "${bundle}" "${extensions[@]}"
 }

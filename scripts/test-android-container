@@ -28,6 +28,8 @@ case "${ID}" in
     ;;
 esac
 
+# The distribution is checked once by itself, so ShellCheck does not follow it here.
+# shellcheck source=/dev/null
 source ./dist/bashstock.sh
 printf '%s %s %s\n' "${PRETTY_NAME}" "$(uname -m)" "$(getconf GNU_LIBC_VERSION)"
 java -version 2>&1 | head -n 1

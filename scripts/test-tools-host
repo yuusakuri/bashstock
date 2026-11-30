@@ -4,7 +4,8 @@
 set -euo pipefail
 
 # Run on a disposable GitHub Actions Ubuntu runner with systemd and Docker.
-# shellcheck disable=SC1091 # The distribution is generated before this script runs.
+# The distribution is checked once by itself, so ShellCheck does not follow it here.
+# shellcheck source=/dev/null
 source ./dist/bashstock.sh
 
 printf '== OpenSSH server\n'

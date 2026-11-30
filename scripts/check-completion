@@ -42,7 +42,8 @@ completion::accepted-options() {
 #
 # @noargs
 main() {
-  # shellcheck disable=SC1091
+  # The distribution is checked once by itself, so ShellCheck does not follow it here.
+  # shellcheck source=/dev/null
   source "${project_root}/dist/bashstock.sh"
   local name='' helper='' options='' listed='' option='' status=0
   while IFS= read -r name; do
