@@ -1345,7 +1345,9 @@ mac.mail.set-animations() {
 # asks to update macOS. sudo is then made passwordless for the current user
 # and stays so after the setup. The setup registers ~/.env and writes the
 # shell startup settings. Homebrew is told to install casks without
-# quarantine, installed, updated, and upgraded, and Python is installed.
+# quarantine and without asking for confirmation, installed, updated, and
+# upgraded, and Python is installed. Neither the Homebrew installer nor brew
+# waits for Return or y.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
@@ -1380,6 +1382,7 @@ mac.setup() {
   _command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
   _command.run-step shell.completion.enable-ignore-case || return "$?"
   _command.run-step homebrew.cask.disable-quarantine || return "$?"
+  _command.run-step homebrew.disable-ask || return "$?"
   _command.run-step homebrew.install || return "$?"
   _command.run-step brew update || return "$?"
   _command.run-step brew upgrade || return "$?"

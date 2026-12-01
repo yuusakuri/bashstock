@@ -52,6 +52,7 @@ apply_settings() {
   check env.add-path "${HOME}/.local/bin"
   check shell.completion.enable-ignore-case
   check homebrew.cask.disable-quarantine
+  check homebrew.disable-ask
   # Git uses the runner's Command Line Tools.
   check git.config.setup
   check git.config.use-osx-keychain
@@ -203,11 +204,11 @@ check plutil -lint "${bindings}"
 check output_is 'noop:' plutil -extract '~t' raw -o - "${bindings}"
 
 printf '== startup files\n'
-for pattern in '^setopt interactivecomments$' '^export HOMEBREW_CASK_OPTS=' '^export EDITOR=' \
-  '_env.dotenv.export-commands'; do
+for pattern in '^setopt interactivecomments$' '^export HOMEBREW_CASK_OPTS=' '^export HOMEBREW_NO_ASK=' \
+  '^export EDITOR=' '_env.dotenv.export-commands'; do
   check output_is 1 grep -c -- "${pattern}" "${HOME}/.zshrc"
 done
-for pattern in '^export HOMEBREW_CASK_OPTS=' '^export EDITOR=' 'env.dotenv.import'; do
+for pattern in '^export HOMEBREW_CASK_OPTS=' '^export HOMEBREW_NO_ASK=' '^export EDITOR=' 'env.dotenv.import'; do
   check output_is 1 grep -c -- "${pattern}" "${HOME}/.bashrc"
 done
 check output_is 1 grep -c '^set completion-ignore-case on$' "${HOME}/.inputrc"

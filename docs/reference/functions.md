@@ -617,6 +617,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`homebrew.install`](modules/homebrew.md#homebrewinstall) | Install Homebrew with the official installer when it is missing. |
 | [`homebrew.cask.disable-quarantine`](modules/homebrew.md#homebrewcaskdisable-quarantine) | Install Homebrew casks without the quarantine attribute from now on. |
+| [`homebrew.disable-ask`](modules/homebrew.md#homebrewdisable-ask) | Let Homebrew install and upgrade without asking for confirmation from now on. |
 
 ## [`i2c`](modules/i2c.md)
 

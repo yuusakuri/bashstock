@@ -7,8 +7,8 @@
 
 # @description Set a string value for one top-level key in a macOS property list.
 #
-# The file is created as an empty dictionary when it does not exist and is
-# validated with plutil before and after the change.
+# The file is created as an empty dictionary when it does not exist or is
+# empty, and is validated with plutil before and after the change.
 #
 # @arg $1 string Property list file. A symbolic link is refused.
 # @arg $2 string Top-level key without a dot.
@@ -24,7 +24,8 @@
 plist.set() {
   [[ "$#" -eq 3 && -n "$1" && -n "$2" && "$2" != *.* && ! -L "$1" ]] || { _arg.invalid; return 64; }
   command.require plutil || return "$?"
-  if [[ ! -e "$1" ]]; then
+  # An empty file holds no settings, so it is treated like a missing one.
+  if [[ ! -e "$1" || ( -f "$1" && ! -s "$1" ) ]]; then
     mkdir -p -- "$(path.directory-name "$1")" || return 74
     file.write-text "$1" '<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

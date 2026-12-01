@@ -1806,6 +1806,7 @@ shell.zsh.enable-interactive-comments
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
 homebrew.cask.disable-quarantine
+homebrew.disable-ask
 homebrew.install
 brew update
 brew upgrade
@@ -2494,6 +2495,29 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
+@test "property list setting starts an empty file as an empty dictionary and still refuses broken ones" {
+  local file="${BATS_TEST_TMPDIR}/KeyBindings/DefaultKeyBinding.dict"
+  PLUTIL_LOG="${BATS_TEST_TMPDIR}/plutil.log"
+  # The mock accepts only files that contain a dictionary.
+  plutil() {
+    printf '%s\n' "$*" >>"${PLUTIL_LOG}"
+    [[ "$1" != -lint ]] || grep -q '<dict' "${@: -1}"
+  }
+  mkdir -p "$(dirname "${file}")"
+  : >"${file}"
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 0 ]
+  grep -q '<dict/>' "${file}"
+  grep -qx -- "-replace ~t -string noop: ${file}" "${PLUTIL_LOG}"
+
+  printf 'not a property list\n' >"${file}"
+  : >"${PLUTIL_LOG}"
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 65 ]
+  [ "$(<"${file}")" = 'not a property list' ]
+  if grep -q -- -replace "${PLUTIL_LOG}"; then return 1; fi
+}
+
 @test "keyboard shortcut guide opens Shortcuts and lists each shortcut with its action and key" {
   use_platform darwin
   OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
@@ -2541,10 +2565,15 @@ bashstock:   Next: action Next Action, key Control + N' ]
   shell.zsh.enable-interactive-comments
   homebrew.cask.disable-quarantine
   homebrew.cask.disable-quarantine
+  homebrew.disable-ask
+  homebrew.disable-ask
   [ "$(grep -c '^setopt interactivecomments$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.bashrc")" -eq 1 ]
   [ "${HOMEBREW_CASK_OPTS}" = '--no-quarantine' ]
+  [ "$(grep -c '^export HOMEBREW_NO_ASK=1$' "${HOME}/.zshrc")" -eq 1 ]
+  [ "$(grep -c '^export HOMEBREW_NO_ASK=1$' "${HOME}/.bashrc")" -eq 1 ]
+  [ "${HOMEBREW_NO_ASK}" = 1 ]
 }
 
 @test "the default ADB device applies to later calls in the same shell" {
@@ -3195,6 +3224,35 @@ sudo.passwordless.enable" ]
   run sudo.passwordless.enable alice
   [ "${status}" -eq 77 ]
   [ ! -d "${FAKE_ROOT}/etc/sudoers.d" ]
+}
+
+@test "Homebrew installer runs without prompts after sudo is validated" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  LOG="${BATS_TEST_TMPDIR}/install.log"
+  mkdir -p "${HOME}"
+  # Hide the installed brew without changing the rest of PATH.
+  command() {
+    [[ "$*" != '-v brew' ]] || return 1
+    builtin command "$@"
+  }
+  _package.download() {
+    printf '%s\n' 'printf "installer NONINTERACTIVE=%s INTERACTIVE=%s\n" "${NONINTERACTIVE-}" "${INTERACTIVE-unset}" >>"${LOG}"' >"$2"
+  }
+  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; }
+  export LOG INTERACTIVE=1
+  run homebrew.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = "sudo true
+installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
+  grep -q 'brew shellenv' "${HOME}/.zshrc"
+
+  # A refused password stops before the installer runs.
+  : >"${LOG}"
+  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; return 77; }
+  run homebrew.install
+  [ "${status}" -eq 77 ]
+  [ "$(<"${LOG}")" = 'sudo true' ]
 }
 
 @test "TLS trust failures report CA installation without retrying or running a partial Homebrew installer" {

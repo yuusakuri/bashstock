@@ -55,7 +55,8 @@ command.require() {
 # @description Run a command directly as root or through validated sudo access.
 #
 # The command runs as is when the process is already root. Otherwise sudo
-# validates the credentials first. With a controlling terminal, sudo can ask
+# validates the credentials first, and asks for none when a NOPASSWD rule
+# already lets the user through. With a controlling terminal, sudo can ask
 # for a password, including in a noninteractive Bash started from Zsh or with
 # piped input. Without a terminal, sudo never waits for a password.
 #
@@ -86,7 +87,9 @@ command.run-as-root() {
   fi
 
   if terminal.is-available; then
-    if ! sudo -v; then
+    # sudo -v asks for a password unless every sudoers rule of the user has
+    # NOPASSWD, as on macOS with the %admin rule, so a passwordless rule is tried first.
+    if ! sudo -n -- true 2>/dev/null && ! sudo -v; then
       _console.write-error 'sudo authentication failed; check your password and administrator access.'
       return 77
     fi

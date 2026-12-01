@@ -12,7 +12,8 @@ prepare_sudo() {
 printf '<%s>' "$@" >>"${SUDO_LOG}"
 printf '\n' >>"${SUDO_LOG}"
 if [[ "$1" == -v ]]; then exit "${SUDO_VALIDATION_STATUS:-0}"; fi
-[[ "$1" != -n ]] || shift
+# Without SUDO_NOPASSWD=1, sudo -n fails as if a password were needed.
+if [[ "$1" == -n ]]; then [[ "${SUDO_NOPASSWD:-0}" == 1 ]] || exit 1; shift; fi
 [[ "$1" != -- ]] || shift
 exec "$@"
 SH
@@ -30,7 +31,7 @@ SH
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = '<literal value>' ]
-  [ "$(<"${SUDO_LOG}")" = $'<-v>\n<--><printf><<%s>><literal value>' ]
+  [ "$(<"${SUDO_LOG}")" = $'<-n><--><true>\n<-v>\n<--><printf><<%s>><literal value>' ]
 }
 
 @test "failed terminal authentication does not execute the protected command" {
@@ -42,7 +43,7 @@ SH
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh" "${BATS_TEST_TMPDIR}/protected"
   [ "${status}" -eq 77 ]
   [[ "${output}" == *'sudo authentication failed'* ]]
-  [ "$(<"${SUDO_LOG}")" = '<-v>' ]
+  [ "$(<"${SUDO_LOG}")" = $'<-n><--><true>\n<-v>' ]
   [ ! -e "${BATS_TEST_TMPDIR}/protected" ]
 }
 
@@ -54,7 +55,19 @@ SH
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = value ]
-  [ "$(<"${SUDO_LOG}")" = $'<-v>\n<--><printf><%s><value>' ]
+  [ "$(<"${SUDO_LOG}")" = $'<-n><--><true>\n<-v>\n<--><printf><%s><value>' ]
+}
+
+@test "a passwordless sudo rule skips sudo -v, which would still ask for a password" {
+  prepare_sudo
+  export SUDO_NOPASSWD=1
+  run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
+    source "$1"
+    command.run-as-root printf "%s" value
+  ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = value ]
+  [ "$(<"${SUDO_LOG}")" = $'<-n><--><true>\n<--><printf><%s><value>' ]
 }
 
 @test "terminal availability rejects a process without a controlling terminal" {
@@ -84,7 +97,7 @@ SH
     certificate.install-ca "$2" "$3"
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh" "${certificate}" "${keychain}"
   [ "${status}" -eq 0 ]
-  [ "$(head -n 1 "${SUDO_LOG}")" = '<-v>' ]
+  [ "$(sed -n 2p "${SUDO_LOG}")" = '<-v>' ]
   [ "$(<"${SUDO_LOG}.security")" = "add-trusted-cert -d -r trustRoot -k ${keychain} ${certificate}" ]
 }
 
