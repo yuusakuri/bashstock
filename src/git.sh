@@ -741,7 +741,7 @@ git.config.enable-rebase-on-pull() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 
 
 # @description Set the global Git email address.
 #
-# @arg $1 string Optional email address. Defaults to GIT_EMAIL, then to input from the controlling terminal.
+# @arg $1 string Optional email address. Defaults to GIT_EMAIL, then to input from the controlling terminal, where Enter keeps the current address.
 # @exitcode 0 The address was set, or an existing one was kept.
 # @exitcode 64 More than one argument was given or the value has several lines.
 # @exitcode 66 No address is available and none is configured.
@@ -754,17 +754,35 @@ git.config.set-email() {
   _git.config.set-identity user.email "${1:-}" GIT_EMAIL 'email address'
 }
 
+# @description Read a Git identity value from the controlling terminal, showing the current one.
+# @internal
+# @arg $1 string What is asked for, such as "user name".
+# @arg $2 string The current value, or empty when none is set.
+# @stdout The line that was read, which is empty to keep the current value.
+_git.read-identity() {
+  [[ "$#" -eq 2 ]] || return 64
+  local value=''
+  if [[ -n "$2" ]]; then
+    printf 'Git %s (Enter keeps %s): ' "$1" "$2" >/dev/tty
+  else
+    printf 'Git %s: ' "$1" >/dev/tty
+  fi
+  IFS= read -r value </dev/tty || return 74
+  printf '%s\n' "${value}"
+}
+
 # @description Read a Git identity value from an argument, an environment variable, or the terminal.
 #
-# The current global value is kept when none of these sources is available.
+# The current global value is kept when none of these sources gives one; the
+# terminal prompt shows it, and Enter keeps it.
 # @internal
 _git.config.set-identity() {
   [[ "$#" -eq 4 ]] || return 64
-  local key="$1" value="$2" variable="$3" label="$4"
+  local key="$1" value="$2" variable="$3" label="$4" current
   [[ -n "${value}" ]] || value="${!variable:-}"
   if [[ -z "${value}" ]] && terminal.is-available; then
-    printf 'Git %s: ' "${label}" >/dev/tty
-    IFS= read -r value </dev/tty || return 74
+    current="$(git config --global --get "${key}" 2>/dev/null)" || current=''
+    value="$(_git.read-identity "${label}" "${current}")" || return "$?"
   fi
   if [[ -z "${value}" ]]; then
     git config --global --get "${key}" >/dev/null && return 0
@@ -777,7 +795,7 @@ _git.config.set-identity() {
 
 # @description Set the global Git user name.
 #
-# @arg $1 string Optional display name. Defaults to GIT_USERNAME, then to input from the controlling terminal.
+# @arg $1 string Optional display name. Defaults to GIT_USERNAME, then to input from the controlling terminal, where Enter keeps the current name.
 # @exitcode 0 The name was set, or an existing one was kept.
 # @exitcode 64 More than one argument was given or the value has several lines.
 # @exitcode 66 No name is available and none is configured.
