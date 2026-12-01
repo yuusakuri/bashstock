@@ -8,7 +8,8 @@
 # @description Set a string value for one top-level key in a macOS property list.
 #
 # The file is created as an empty dictionary when it does not exist or is
-# empty, and is validated with plutil before and after the change.
+# empty, and is validated with plutil before and after the change. A file in
+# the OpenStep format, which plutil can read but not write, is rewritten as XML.
 #
 # @arg $1 string Property list file. A symbolic link is refused.
 # @arg $2 string Top-level key without a dot.
@@ -36,6 +37,9 @@ plist.set() {
   fi
   [[ -f "$1" ]] || return 66
   plutil -lint -s "$1" || return 65
-  plutil -replace "$2" -string "$3" "$1" || return 74
+  if ! plutil -replace "$2" -string "$3" "$1" 2>/dev/null; then
+    # Old DefaultKeyBinding.dict files use the OpenStep format, which plutil cannot write.
+    plutil -convert xml1 "$1" && plutil -replace "$2" -string "$3" "$1" || return 74
+  fi
   plutil -lint -s "$1" || return 65
 }
