@@ -7,6 +7,7 @@ set -euo pipefail
 # shellcheck source=lib.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require container os=linux root
+integration.prepare-apt
 source /etc/os-release
 if [[ "${ID}" == fedora ]]; then
   dnf install -y curl ca-certificates python3 findutils tar gzip

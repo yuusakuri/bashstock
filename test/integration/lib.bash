@@ -94,6 +94,32 @@ integration.require() {
   exit 69
 }
 
+# @description Make apt in a disposable Ubuntu container survive an unreachable Ubuntu archive.
+#
+# apt retries each download and gives up on a stalled connection sooner. On
+# amd64, the Azure mirror of the archive, which GitHub's own Ubuntu runners
+# use, is added next to archive.ubuntu.com and security.ubuntu.com, so either
+# one can serve the indexes and packages. arm64 keeps ports.ubuntu.com, which
+# has no Azure mirror. Running it again rewrites the same files. A system
+# without apt is left unchanged.
+# @noargs
+integration.prepare-apt() {
+  command -v apt-get >/dev/null 2>&1 || return 0
+  printf '%s\n' 'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+    >/etc/apt/apt.conf.d/80-bashstock-integration
+  [[ "$(dpkg --print-architecture)" == amd64 ]] || return 0
+  local pattern='http://(archive|security)\.ubuntu\.com/ubuntu/?' mirror='http://azure.archive.ubuntu.com/ubuntu/'
+  # Ubuntu 24.04 and later describe the sources in deb822 form.
+  if [[ -f /etc/apt/sources.list.d/ubuntu.sources ]]; then
+    sed -E "s#${pattern}#${mirror}#g" /etc/apt/sources.list.d/ubuntu.sources \
+      >/etc/apt/sources.list.d/bashstock-azure.sources
+  fi
+  if [[ -f /etc/apt/sources.list ]] && grep -Eq "^deb .*${pattern}" /etc/apt/sources.list; then
+    sed -nE "s#^(deb(-src)? .*)${pattern}#\\1${mirror}#p" /etc/apt/sources.list \
+      >/etc/apt/sources.list.d/bashstock-azure.list
+  fi
+}
+
 # @description Load the built library from /opt/bashstock.sh in a container or from dist/ in a checkout.
 # @stderr How to build the library when it is missing.
 integration.load-library() {
