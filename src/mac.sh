@@ -1041,7 +1041,8 @@ mac.full-disk-access.require() {
 # from spctl is not a failure. spctl then opens System Settings itself, so the
 # function opens Privacy & Security only when spctl did not, which would
 # otherwise show a second window. When System Settings was already running,
-# the function opens Privacy & Security in it.
+# the function opens Privacy & Security in it. The settings URL needs the
+# .extension suffix; without it, System Settings opens General in a new window.
 #
 # @noargs
 # @stderr The step to take in System Settings.
@@ -1067,7 +1068,7 @@ mac.gatekeeper.disable() {
       attempt=$((attempt + 1))
     done
   fi
-  open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
+  open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension'
 }
 
 # @description Test whether System Settings is running.
