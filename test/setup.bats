@@ -2561,7 +2561,7 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
   [ "${status}" -eq 0 ]
   grep -Fqx 'spctl --master-disable' "${ROOT_LOG}"
   [[ "${stderr}" == *'Allow applications from anywhere'* ]]
-  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity' ]
+  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension' ]
 
   # spctl opened System Settings itself, so a second window is not opened.
   SETTINGS_CHECKS="${BATS_TEST_TMPDIR}/settings-checks"
@@ -2579,7 +2579,7 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
   _mac.system-settings.is-running() { return 0; }
   run --separate-stderr mac.gatekeeper.disable
   [ "${status}" -eq 0 ]
-  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity' ]
+  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension' ]
 }
 
 @test "Full Disk Access targets resolve commands, bundles, and Python frameworks" {

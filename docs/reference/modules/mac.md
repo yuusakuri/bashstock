@@ -1110,7 +1110,8 @@ selects "Allow applications from anywhere" in System Settings, so a refusal
 from spctl is not a failure. spctl then opens System Settings itself, so the
 function opens Privacy & Security only when spctl did not, which would
 otherwise show a second window. When System Settings was already running,
-the function opens Privacy & Security in it.
+the function opens Privacy & Security in it. The settings URL needs the
+.extension suffix; without it, System Settings opens General in a new window.
 
 #### Example
 
