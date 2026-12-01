@@ -7,6 +7,7 @@ set -euo pipefail
 # shellcheck source=lib.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require container os=linux root
+integration.prepare-apt
 if [[ -f /etc/fedora-release ]]; then
   integration.use-fedora-34-archive
   dnf install -y git curl ca-certificates python3 which xorg-x11-server-Xvfb

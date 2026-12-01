@@ -15,6 +15,21 @@ bats_require_minimum_version 1.5.0
   [ -z "${failures}" ]
 }
 
+@test "every container test that runs apt prepares it for an unreachable Ubuntu archive" {
+  local file='' missing=''
+  for file in "${PROJECT_ROOT}"/test/integration/*.sh; do
+    # Runner tests use the runner's own mirror; container tests reach the Ubuntu archive.
+    # Tests that run as the sudo user use a container that boot-systemd-container.sh prepared as root.
+    grep -Eq '^integration\.require .*\bcontainer\b.*\broot\b' "${file}" || continue
+    grep -q 'apt-get' "${file}" || continue
+    grep -q '^integration\.prepare-apt$' "${file}" || missing+="${file##*/}"$'\n'
+  done
+  # The device-name test builds its Ubuntu image with apt as well.
+  grep -q 'integration.prepare-apt' "${PROJECT_ROOT}/test/integration/host-name-containers.sh" ||
+    missing+=host-name-containers.sh$'\n'
+  [ -z "${missing}" ]
+}
+
 @test "every test script that a workflow runs exists" {
   local name='' missing=''
   while IFS= read -r name; do

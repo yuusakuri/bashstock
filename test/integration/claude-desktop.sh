@@ -7,6 +7,7 @@ set -euo pipefail
 # shellcheck source=lib.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require container os=ubuntu root
+integration.prepare-apt
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates python3
 
