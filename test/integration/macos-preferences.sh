@@ -81,6 +81,16 @@ apply_settings() {
   check mac.finder.set-extension-change-warning
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
+  check mac.full-disk-access.require
+  check mac.motion.set-reduce
+  check mac.window.set-animations
+  check mac.window.set-resize-time
+  check mac.scroll.set-animation
+  check mac.quick-look.set-animation
+  check mac.dock.set-launch-animation
+  check mac.mission-control.set-animation-duration
+  check mac.finder.set-animations
+  check mac.mail.set-animations
   check mac.gatekeeper.disable
   check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
@@ -152,15 +162,8 @@ check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScro
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
 
 printf '== animations\n'
-# These settings are not part of mac.setup; the runner is disposable. Reduce motion
-# and Mail need Full Disk Access, so they are left to the unit tests.
-check mac.window.set-animations
-check mac.window.set-resize-time
-check mac.scroll.set-animation
-check mac.quick-look.set-animation
-check mac.dock.set-launch-animation
-check mac.mission-control.set-animation-duration
-check mac.finder.set-animations
+# apply_settings ran the animation steps of mac.setup, which needed Full Disk Access.
+check output_is 1 defaults read com.apple.universalaccess reduceMotion
 check output_is 0 defaults read NSGlobalDomain NSAutomaticWindowAnimationsEnabled
 check output_is 0.001 defaults read NSGlobalDomain NSWindowResizeTime
 check output_is 0 defaults read NSGlobalDomain NSScrollAnimationEnabled

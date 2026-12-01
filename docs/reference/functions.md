@@ -719,6 +719,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.full-disk-access.show-hint`](modules/mac.md#macfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
 | [`mac.full-disk-access.open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac.full-disk-access.is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
+| [`mac.full-disk-access.require`](modules/mac.md#macfull-disk-accessrequire) | Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not. |
 | [`mac.gatekeeper.disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
 | [`mac.motion.set-reduce`](modules/mac.md#macmotionset-reduce) | Reduce motion across macOS, or stop reducing it. |
 | [`mac.window.set-animations`](modules/mac.md#macwindowset-animations) | Turn the window animations on or off. |

@@ -165,3 +165,57 @@ reset org.gnome.desktop.interface enable-animations' ]
   [ "${status}" -eq 69 ]
   [ "$(wc -l <"${LOG}" | tr -d ' ')" -eq 2 ]
 }
+
+@test "Full Disk Access is guided and waited for, and a terminal that must reopen stops the setup" {
+  use_platform darwin
+  LOG="${BATS_TEST_TMPDIR}/fda.log"
+  : >"${LOG}"
+  GRANTED_AFTER=0
+  CHECKS="${BATS_TEST_TMPDIR}/checks"
+  : >"${CHECKS}"
+  # The access counts as granted from the GRANTED_AFTER-th check on; 0 means never.
+  mac.full-disk-access.is-granted() {
+    printf 'x' >>"${CHECKS}"
+    local count=''
+    count="$(wc -c <"${CHECKS}" | tr -d ' ')"
+    [[ "${GRANTED_AFTER}" -gt 0 && "${count}" -ge "${GRANTED_AFTER}" ]]
+  }
+  mac.full-disk-access.open() { printf 'open%s\n' "${*:+ $*}" >>"${LOG}"; }
+  shell.pause() { printf 'pause\n' >>"${LOG}"; return "${PAUSE_STATUS:-0}"; }
+
+  # Already granted: nothing is opened and nothing waits.
+  GRANTED_AFTER=1
+  run mac.full-disk-access.require
+  [ "${status}" -eq 0 ]
+  [ ! -s "${LOG}" ]
+
+  # Granted while the user was in System Settings.
+  : >"${CHECKS}"
+  GRANTED_AFTER=2
+  TERM_PROGRAM=Apple_Terminal run --separate-stderr mac.full-disk-access.require
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = 'open Terminal
+pause' ]
+  [[ "${stderr}" == *'Turn on Full Disk Access for Terminal'* ]]
+
+  # Still missing after Enter: the terminal must reopen, so the setup stops.
+  : >"${LOG}"
+  : >"${CHECKS}"
+  GRANTED_AFTER=0
+  TERM_PROGRAM=unknown run --separate-stderr mac.full-disk-access.require
+  [ "${status}" -eq 77 ]
+  [ "$(<"${LOG}")" = 'open
+pause' ]
+  [[ "${stderr}" == *'quit and reopen the terminal app, then run the command again.' ]]
+
+  # Without a terminal to wait on, the status of the pause is returned.
+  : >"${LOG}"
+  PAUSE_STATUS=69 run mac.full-disk-access.require
+  [ "${status}" -eq 69 ]
+
+  run mac.full-disk-access.require now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu
+  run mac.full-disk-access.require
+  [ "${status}" -eq 69 ]
+}

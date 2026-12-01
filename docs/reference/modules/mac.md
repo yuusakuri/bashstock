@@ -49,6 +49,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.full-disk-access.show-hint](#macfull-disk-accessshow-hint)
 * [mac.full-disk-access.open](#macfull-disk-accessopen)
 * [mac.full-disk-access.is-granted](#macfull-disk-accessis-granted)
+* [mac.full-disk-access.require](#macfull-disk-accessrequire)
 * [mac.gatekeeper.disable](#macgatekeeperdisable)
 * [mac.motion.set-reduce](#macmotionset-reduce)
 * [mac.window.set-animations](#macwindowset-animations)
@@ -1018,6 +1019,37 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
+### mac.full-disk-access.require
+
+Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+
+Without the access, Full Disk Access opens in System Settings with the
+terminal application revealed in Finder, and the function waits until the
+user turns it on and presses Enter. macOS often applies the access only
+after the terminal quits and opens again, so when the access is still
+missing, the function asks for that and fails; run the command again in the
+reopened terminal.
+
+#### Example
+
+```bash
+mac.full-disk-access.require
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The terminal has Full Disk Access.
+* **64**: An argument was given.
+* **69**: The system is not macOS, or no terminal is available to wait for Enter.
+* **77**: Full Disk Access is still missing after Enter.
+* other The status of open or of reading the terminal.
+
+#### Output on stderr
+
+* What to turn on, and what to do when the access is still missing.
+
 ### mac.gatekeeper.disable
 
 Ask macOS to allow applications from anywhere and open Privacy & Security.
@@ -1294,7 +1326,10 @@ shell startup settings. Homebrew is told to install casks without
 quarantine, installed, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
-attributes below /Applications are then removed, Gatekeeper is disabled, and
+attributes below /Applications are then removed. Before the animations are
+turned off, the setup makes sure the terminal has Full Disk Access, which
+reduce motion and Mail need: it opens the setting and waits for Enter, and
+stops when the terminal must be reopened. Gatekeeper is then disabled, and
 the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an

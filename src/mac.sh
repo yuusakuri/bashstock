@@ -994,6 +994,53 @@ mac.full-disk-access.is-granted() {
   { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
 }
 
+# @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
+# @internal
+_mac.full-disk-access.terminal-name() {
+  case "${TERM_PROGRAM:-}" in
+    Apple_Terminal) printf '%s\n' Terminal ;;
+    iTerm.app) printf '%s\n' iTerm ;;
+    vscode) printf '%s\n' 'Visual Studio Code' ;;
+    *) return 1 ;;
+  esac
+}
+
+# @description Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+#
+# Without the access, Full Disk Access opens in System Settings with the
+# terminal application revealed in Finder, and the function waits until the
+# user turns it on and presses Enter. macOS often applies the access only
+# after the terminal quits and opens again, so when the access is still
+# missing, the function asks for that and fails; run the command again in the
+# reopened terminal.
+#
+# @noargs
+# @stderr What to turn on, and what to do when the access is still missing.
+# @exitcode 0 The terminal has Full Disk Access.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS, or no terminal is available to wait for Enter.
+# @exitcode 77 Full Disk Access is still missing after Enter.
+# @exitcode other The status of open or of reading the terminal.
+# @example
+#   mac.full-disk-access.require
+mac.full-disk-access.require() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  mac.full-disk-access.is-granted && return 0
+  local terminal='' targets=()
+  if terminal="$(_mac.full-disk-access.terminal-name)"; then
+    targets=("${terminal}")
+  else
+    terminal='the terminal app'
+  fi
+  mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
+  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. If macOS offers to quit and reopen it, choose Later."
+  shell.pause 'Press Enter after turning on Full Disk Access. ' || return "$?"
+  mac.full-disk-access.is-granted && return 0
+  _console.write-error "Full Disk Access is not active yet; quit and reopen ${terminal}, then run the command again."
+  return 77
+}
+
 # @description Ask macOS to allow applications from anywhere and open Privacy & Security.
 #
 # Recent macOS releases apply spctl --master-disable only after the user
@@ -1301,7 +1348,10 @@ mac.mail.set-animations() {
 # quarantine, installed, updated, and upgraded, and Python is installed.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
-# attributes below /Applications are then removed, Gatekeeper is disabled, and
+# attributes below /Applications are then removed. Before the animations are
+# turned off, the setup makes sure the terminal has Full Disk Access, which
+# reduce motion and Mail need: it opens the setting and waits for Enter, and
+# stops when the terminal must be reopened. Gatekeeper is then disabled, and
 # the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
@@ -1363,6 +1413,17 @@ mac.setup() {
   _command.run-step mac.applications.remove-bundled || return "$?"
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"
+  # Reduce motion and Mail need Full Disk Access, so it is guided right before them.
+  _command.run-step mac.full-disk-access.require || return "$?"
+  _command.run-step mac.motion.set-reduce || return "$?"
+  _command.run-step mac.window.set-animations || return "$?"
+  _command.run-step mac.window.set-resize-time || return "$?"
+  _command.run-step mac.scroll.set-animation || return "$?"
+  _command.run-step mac.quick-look.set-animation || return "$?"
+  _command.run-step mac.dock.set-launch-animation || return "$?"
+  _command.run-step mac.mission-control.set-animation-duration || return "$?"
+  _command.run-step mac.finder.set-animations || return "$?"
+  _command.run-step mac.mail.set-animations || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
   _command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
