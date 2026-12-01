@@ -568,6 +568,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`gnome.input-source.setup-ime-keys`](modules/gnome.md#gnomeinput-sourcesetup-ime-keys) | Bind Nonconvert to the US input source and Convert to Mozc. |
 | [`gnome.input-source.set-mozc-first`](modules/gnome.md#gnomeinput-sourceset-mozc-first) | Put Mozc first in GNOME input sources while keeping the current XKB layout. |
 | [`gnome.window.set-button-layout`](modules/gnome.md#gnomewindowset-button-layout) | Set the GNOME window title-bar button layout. |
+| [`gnome.animation.set`](modules/gnome.md#gnomeanimationset) | Turn the GNOME animations on or off. |
 
 ## [`go`](modules/go.md)
 
@@ -718,7 +719,17 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.full-disk-access.show-hint`](modules/mac.md#macfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
 | [`mac.full-disk-access.open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
 | [`mac.full-disk-access.is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
+| [`mac.full-disk-access.require`](modules/mac.md#macfull-disk-accessrequire) | Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not. |
 | [`mac.gatekeeper.disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
+| [`mac.motion.set-reduce`](modules/mac.md#macmotionset-reduce) | Reduce motion across macOS, or stop reducing it. |
+| [`mac.window.set-animations`](modules/mac.md#macwindowset-animations) | Turn the window animations on or off. |
+| [`mac.window.set-resize-time`](modules/mac.md#macwindowset-resize-time) | Set how long windows and sheets take to resize. |
+| [`mac.scroll.set-animation`](modules/mac.md#macscrollset-animation) | Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off. |
+| [`mac.quick-look.set-animation`](modules/mac.md#macquick-lookset-animation) | Turn the zoom of Quick Look previews on or off. |
+| [`mac.dock.set-launch-animation`](modules/mac.md#macdockset-launch-animation) | Turn the bounce of Dock icons on or off while apps launch. |
+| [`mac.mission-control.set-animation-duration`](modules/mac.md#macmission-controlset-animation-duration) | Set how long Mission Control takes to open and close. |
+| [`mac.finder.set-animations`](modules/mac.md#macfinderset-animations) | Turn the Finder animations on or off. |
+| [`mac.mail.set-animations`](modules/mac.md#macmailset-animations) | Turn the reply and send animations of Mail on or off. |
 | [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, stopping at the first failure. |
 | [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, stopping at the first failure. |
 | [`mac.default-app.set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |

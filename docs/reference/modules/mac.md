@@ -49,7 +49,17 @@ Settings are written with defaults and take effect after the related process res
 * [mac.full-disk-access.show-hint](#macfull-disk-accessshow-hint)
 * [mac.full-disk-access.open](#macfull-disk-accessopen)
 * [mac.full-disk-access.is-granted](#macfull-disk-accessis-granted)
+* [mac.full-disk-access.require](#macfull-disk-accessrequire)
 * [mac.gatekeeper.disable](#macgatekeeperdisable)
+* [mac.motion.set-reduce](#macmotionset-reduce)
+* [mac.window.set-animations](#macwindowset-animations)
+* [mac.window.set-resize-time](#macwindowset-resize-time)
+* [mac.scroll.set-animation](#macscrollset-animation)
+* [mac.quick-look.set-animation](#macquick-lookset-animation)
+* [mac.dock.set-launch-animation](#macdockset-launch-animation)
+* [mac.mission-control.set-animation-duration](#macmission-controlset-animation-duration)
+* [mac.finder.set-animations](#macfinderset-animations)
+* [mac.mail.set-animations](#macmailset-animations)
 * [mac.setup](#macsetup)
 * [mac.setup-external](#macsetup-external)
 * [mac.default-app.set](#macdefault-appset)
@@ -1009,6 +1019,37 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
+### mac.full-disk-access.require
+
+Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+
+Without the access, Full Disk Access opens in System Settings with the
+terminal application revealed in Finder, and the function waits until the
+user turns it on and presses Enter. macOS often applies the access only
+after the terminal quits and opens again, so when the access is still
+missing, the function asks for that and fails; run the command again in the
+reopened terminal.
+
+#### Example
+
+```bash
+mac.full-disk-access.require
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The terminal has Full Disk Access.
+* **64**: An argument was given.
+* **69**: The system is not macOS, or no terminal is available to wait for Enter.
+* **77**: Full Disk Access is still missing after Enter.
+* other The status of open or of reading the terminal.
+
+#### Output on stderr
+
+* What to turn on, and what to do when the access is still missing.
+
 ### mac.gatekeeper.disable
 
 Ask macOS to allow applications from anywhere and open Privacy & Security.
@@ -1036,6 +1077,242 @@ _Function has no arguments._
 
 * The step to take in System Settings.
 
+### mac.motion.set-reduce
+
+Reduce motion across macOS, or stop reducing it.
+
+With on, Mission Control, full screen, Spaces, and notifications fade instead
+of zooming and sliding, and apps and web pages see prefers-reduced-motion.
+macOS lets only apps with Full Disk Access write this setting, so without it
+the function explains where to change it instead.
+
+#### Example
+
+```bash
+mac.motion.set-reduce
+mac.motion.set-reduce off
+```
+
+#### Arguments
+
+* **$1** (string): Optional on or off. Defaults to on.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not on or off.
+* **69**: The system is not macOS.
+* **77**: macOS refused the setting, as without Full Disk Access.
+
+#### Output on stderr
+
+* Where to change the setting when macOS refuses it.
+
+### mac.window.set-animations
+
+Turn the window animations on or off.
+
+disabled stops the zoom of new windows, sheets, and dialogs, and the slide
+of the toolbar and menu bar in full screen; enabled returns both to the macOS
+default. Apps apply the change when they open again.
+
+#### Example
+
+```bash
+mac.window.set-animations
+mac.window.set-animations enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The settings were written.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.window.set-resize-time
+
+Set how long windows and sheets take to resize.
+
+default returns to the macOS default of about 0.2 seconds. Apps apply the
+change when they open again.
+
+#### Example
+
+```bash
+mac.window.set-resize-time
+mac.window.set-resize-time 0.1
+mac.window.set-resize-time default
+```
+
+#### Arguments
+
+* **$1** (string): Optional seconds, or default. Defaults to 0.001.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is neither a non-negative decimal nor default.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.scroll.set-animation
+
+Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off.
+
+Momentum scrolling on the trackpad is separate; see mac.pointer.set-momentum-scrolling.
+Apps apply the change when they open again.
+
+#### Example
+
+```bash
+mac.scroll.set-animation
+mac.scroll.set-animation enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.quick-look.set-animation
+
+Turn the zoom of Quick Look previews on or off.
+
+#### Example
+
+```bash
+mac.quick-look.set-animation
+mac.quick-look.set-animation enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.dock.set-launch-animation
+
+Turn the bounce of Dock icons on or off while apps launch.
+
+The Dock restarts to apply the change.
+
+#### Example
+
+```bash
+mac.dock.set-launch-animation
+mac.dock.set-launch-animation enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.mission-control.set-animation-duration
+
+Set how long Mission Control takes to open and close.
+
+Switching Spaces still slides; mac.motion.set-reduce turns it into a fade.
+The Dock restarts to apply the change.
+
+#### Example
+
+```bash
+mac.mission-control.set-animation-duration
+mac.mission-control.set-animation-duration 0.1
+mac.mission-control.set-animation-duration default
+```
+
+#### Arguments
+
+* **$1** (string): Optional seconds, or default. Defaults to 0.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is neither a non-negative decimal nor default.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.finder.set-animations
+
+Turn the Finder animations on or off.
+
+disabled stops the animations of Finder windows, such as Get Info, and the
+slide of new columns in column view; enabled returns both to the macOS
+default. Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac.finder.set-animations
+mac.finder.set-animations enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The settings were applied.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.mail.set-animations
+
+Turn the reply and send animations of Mail on or off.
+
+Mail reads the setting when it opens again. Mail keeps its settings in a
+protected container, so without Full Disk Access macOS may refuse the change
+or Mail may not read it.
+
+#### Example
+
+```bash
+mac.mail.set-animations
+mac.mail.set-animations enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The settings were written.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
+* **69**: The system is not macOS.
+* **77**: macOS refused the setting, as without Full Disk Access.
+
+#### Output on stderr
+
+* Where to change the setting when macOS refuses it.
+
 ### mac.setup
 
 Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
@@ -1049,7 +1326,10 @@ shell startup settings. Homebrew is told to install casks without
 quarantine, installed, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
-attributes below /Applications are then removed, Gatekeeper is disabled, and
+attributes below /Applications are then removed. Before the animations are
+turned off, the setup makes sure the terminal has Full Disk Access, which
+reduce motion and Mail need: it opens the setting and waits for Enter, and
+stops when the terminal must be reopened. Gatekeeper is then disabled, and
 the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
