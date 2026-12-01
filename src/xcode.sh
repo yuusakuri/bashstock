@@ -6,6 +6,9 @@
 # shellcheck disable=SC2119,SC2120
 
 # @description Write the newest Command Line Tools label offered by softwareupdate.
+#
+# The labels are compared with awk alone: on a Mac without the Command Line
+# Tools, /usr/bin/python3 only asks to install them.
 # @internal
 _xcode.command-line-tools.latest-label() {
   [[ "$#" -eq 0 ]] || return 64
@@ -16,7 +19,27 @@ _xcode.command-line-tools.latest-label() {
   labels="$(printf '%s\n' "${listing}" |
     sed -n 's/^[[:space:]]*\*[[:space:]]*Label:[[:space:]]*\(Command Line Tools.*\)$/\1/p')" || return 74
   [[ -n "${labels}" ]] || return 1
-  printf '%s\n' "${labels}" | awk '{print $NF "\t" $0}' | _package.sort-by-first-field | tail -n 1
+  printf '%s\n' "${labels}" | awk '
+    # Split the first dotted number of the last field, as in 26.6-26.6 or Xcode-16.10.
+    function parts(label, numbers,    field, count) {
+      field = label
+      sub(/.*[[:space:]]/, "", field)
+      if (!match(field, /[0-9]+(\.[0-9]+)*/)) return 0
+      return split(substr(field, RSTART, RLENGTH), numbers, ".")
+    }
+    function newer(left, right,    a, b, n, m, i, x, y) {
+      n = parts(left, a)
+      m = parts(right, b)
+      for (i = 1; i <= (n > m ? n : m); i++) {
+        x = (i <= n ? a[i] + 0 : 0)
+        y = (i <= m ? b[i] + 0 : 0)
+        if (x != y) return x > y
+      }
+      return 0
+    }
+    NR == 1 || newer($0, best) { best = $0 }
+    END { if (best != "") print best }
+  '
 }
 
 # @description Print the file that makes softwareupdate offer the Command Line Tools.

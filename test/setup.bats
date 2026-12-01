@@ -1280,10 +1280,15 @@ gsettings_value() {
   xcode-select() { [ -e "${INSTALLED}" ]; }
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   sw_vers() { printf '26.0.1\n'; }
+  # A Mac without the tools has no working Python, so the lookup must not need it.
+  python.run() { return 127; }
+  python3() { return 127; }
   # softwareupdate lists the tools only while the marker exists.
   softwareupdate() {
     if [ -e "${MARKER}" ]; then
-      printf '%s\n' '* Label: Command Line Tools for Xcode 26.6-26.6'
+      printf '%s\n' '* Label: Command Line Tools for Xcode 26.6-26.6' \
+        '* Label: Command Line Tools for Xcode 26.10-26.10' \
+        '* Label: Command Line Tools for Xcode 9.4-9.4'
     else
       printf 'No new software available.\n'
     fi
@@ -1300,7 +1305,7 @@ gsettings_value() {
   command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; touch "${INSTALLED}"; }
   run xcode.command-line-tools.install
   [ "${status}" -eq 0 ]
-  [ "$(<"${ROOT_LOG}")" = 'softwareupdate --install Command Line Tools for Xcode 26.6-26.6' ]
+  [ "$(<"${ROOT_LOG}")" = 'softwareupdate --install Command Line Tools for Xcode 26.10-26.10' ]
   [ ! -e "${MARKER}" ]
 
   # Without an offer, nothing is installed, and the Software Update pane opens.
