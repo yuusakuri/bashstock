@@ -1159,7 +1159,8 @@ _Function has no arguments._
 
 Add patterns to the global Git ignore file that every repository uses.
 
-The file is core.excludesfile, or Git's default ~/.config/git/ignore
+The file is core.excludesfile, also when an included configuration sets it,
+or Git's default ~/.config/git/ignore
 (XDG_CONFIG_HOME/git/ignore) when it is not set. A pattern that is already a
 line of the file is skipped, so running it again changes nothing.
 

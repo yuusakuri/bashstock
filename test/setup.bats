@@ -2063,13 +2063,23 @@ root xcodebuild -runFirstLaunch" ]
   use_platform darwin
   LOG="${BATS_TEST_TMPDIR}/sim.log"
   command.require() { return 0; }
-  xcrun() { [ "$1 $2 $3" = 'simctl list runtimes' ] && printf '%s\n' "${RUNTIMES:-== Runtimes ==}"; }
+  # Like simctl, the available filter drops the runtimes that cannot be used.
+  xcrun() {
+    [ "$1 $2 $3 $4" = 'simctl list runtimes available' ] || return 99
+    printf '%s\n' "${RUNTIMES:-== Runtimes ==}" | grep -v unavailable
+  }
   xcodebuild() { printf '%s\n' "$*" >>"${LOG}"; }
   RUNTIMES=$'== Runtimes ==\niOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2'
   run xcode.ios-simulator.install
   [ "${status}" -eq 0 ]
   [ ! -e "${LOG}" ]
   RUNTIMES=$'== Runtimes ==\nwatchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2'
+  run xcode.ios-simulator.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = '-downloadPlatform iOS' ]
+  # An iOS runtime that the selected Xcode cannot use is downloaded again.
+  : >"${LOG}"
+  RUNTIMES=$'== Runtimes ==\niOS 18.0 (18.0 - 22A3354) - com.apple.CoreSimulator.SimRuntime.iOS-18-0 (unavailable, runtime profile not found)'
   run xcode.ios-simulator.install
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = '-downloadPlatform iOS' ]
@@ -2096,6 +2106,14 @@ DerivedData/' ]
   [ "${status}" -eq 0 ]
   [ "$(<"${HOME}/custom-ignore")" = 'build
 xcuserdata/' ]
+
+  # A setting in an included configuration counts too.
+  git config --global --unset core.excludesfile
+  printf '[core]\n\texcludesfile = %s\n' "${HOME}/included-ignore" >"${HOME}/extra.gitconfig"
+  git config --global include.path "${HOME}/extra.gitconfig"
+  run git.global-ignore.add .DS_Store
+  [ "${status}" -eq 0 ]
+  [ "$(<"${HOME}/included-ignore")" = .DS_Store ]
 
   run git.global-ignore.add
   [ "${status}" -eq 64 ]

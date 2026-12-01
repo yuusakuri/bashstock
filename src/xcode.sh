@@ -206,10 +206,11 @@ xcode.setup() {
   xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || command.run-as-root xcodebuild -runFirstLaunch
 }
 
-# @description Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is installed.
+# @description Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
 #
-# The runtime is a download of several gigabytes. An installed iOS runtime is
-# left unchanged, so running it again downloads nothing.
+# The runtime is a download of several gigabytes. An available iOS runtime is
+# left unchanged, so running it again downloads nothing; one that the selected
+# Xcode cannot use does not count.
 #
 # @noargs
 # @exitcode 0 An iOS Simulator runtime is installed.
@@ -223,6 +224,7 @@ xcode.ios-simulator.install() {
   _package.require-platform darwin || return "$?"
   command.require xcrun || return "$?"
   command.require xcodebuild || return "$?"
-  xcrun simctl list runtimes 2>/dev/null | grep -q '^iOS ' && return 0
+  # An unavailable runtime, such as one left by an earlier Xcode, does not count.
+  xcrun simctl list runtimes available 2>/dev/null | grep -q '^iOS ' && return 0
   xcodebuild -downloadPlatform iOS
 }

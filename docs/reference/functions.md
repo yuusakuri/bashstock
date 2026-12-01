@@ -1088,4 +1088,4 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Open the App Store page of Xcode when Xcode is not installed. |
 | [`xcode.setup`](modules/xcode.md#xcodesetup) | Prepare Xcode for command-line builds: select it, accept its license, and run its first launch. |
-| [`xcode.ios-simulator.install`](modules/xcode.md#xcodeios-simulatorinstall) | Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is installed. |
+| [`xcode.ios-simulator.install`](modules/xcode.md#xcodeios-simulatorinstall) | Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available. |

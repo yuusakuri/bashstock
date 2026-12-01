@@ -135,10 +135,11 @@ _Function has no arguments._
 
 ### xcode.ios-simulator.install
 
-Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is installed.
+Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
 
-The runtime is a download of several gigabytes. An installed iOS runtime is
-left unchanged, so running it again downloads nothing.
+The runtime is a download of several gigabytes. An available iOS runtime is
+left unchanged, so running it again downloads nothing; one that the selected
+Xcode cannot use does not count.
 
 #### Example
 

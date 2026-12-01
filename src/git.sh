@@ -852,7 +852,8 @@ git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
 
 # @description Add patterns to the global Git ignore file that every repository uses.
 #
-# The file is core.excludesfile, or Git's default ~/.config/git/ignore
+# The file is core.excludesfile, also when an included configuration sets it,
+# or Git's default ~/.config/git/ignore
 # (XDG_CONFIG_HOME/git/ignore) when it is not set. A pattern that is already a
 # line of the file is skipped, so running it again changes nothing.
 #
@@ -870,7 +871,8 @@ git.global-ignore.add() {
     [[ -n "${pattern}" && "${pattern}" != *$'\n'* ]] || { _arg.invalid; return 64; }
   done
   command.require git || return "$?"
-  file="$(git config --global --get core.excludesfile 2>/dev/null)" || file=''
+  # --includes follows [include] files, which --global skips by default.
+  file="$(git config --global --includes --get core.excludesfile 2>/dev/null)" || file=''
   [[ -n "${file}" ]] || file="${XDG_CONFIG_HOME:-${HOME}/.config}/git/ignore"
   # Git expands a leading ~/ in core.excludesfile, so the literal tilde is matched here.
   # shellcheck disable=SC2088
