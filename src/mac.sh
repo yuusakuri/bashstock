@@ -1334,16 +1334,18 @@ mac.mail.set-animations() {
 # upgraded, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
 # The host name is set from HOST_NAME or the terminal, where Enter keeps it,
-# and Git is configured next; the keyboard, Dock, trackpad, display, menu
-# bar Sound, Finder, and Terminal tab bar settings follow. The bundled applications and the quarantine
+# and Git is configured next. Automatic system sleep and the automatic
+# installation of macOS updates are turned off; the keyboard, Dock, trackpad,
+# pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
+# tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # reduce motion and Mail need: it opens the setting and waits for Enter, and
 # stops when the terminal must be reopened. Gatekeeper is then disabled, and
 # the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
-# scrolling stays unchanged; the setup ends with a hint to turn it off for an
-# external mouse. The setup stops at the first failed step; after fixing the
+# scrolling stays unchanged; the setup ends with a hint on the functions that
+# turn it off or on. The setup stops at the first failed step; after fixing the
 # cause, run it again, and the steps that already succeeded are repeated
 # without duplicating settings.
 #
@@ -1377,6 +1379,8 @@ mac.setup() {
   _command.run-step git.config.setup || return "$?"
   _command.run-step git.config.use-osx-keychain || return "$?"
   _command.run-step mac.wake-on-lan.enable || return "$?"
+  _command.run-step mac.sleep.disable-automatic || return "$?"
+  _command.run-step mac.software-update.disable-automatic-install || return "$?"
   _command.run-step mac.keyboard.use-function-keys || return "$?"
   _command.run-step mac.keyboard.disable-option-t || return "$?"
   _command.run-step mac.keyboard.set-repeat || return "$?"
@@ -1384,6 +1388,8 @@ mac.setup() {
   _command.run-step mac.dock.set-autohide-instant || return "$?"
   _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
   _command.run-step mac.trackpad.enable-tap-to-click || return "$?"
+  _command.run-step mac.pointer.set-tracking-speed || return "$?"
+  _command.run-step mac.pointer.set-scrolling-speed || return "$?"
   _command.run-step display.set-mode || return "$?"
   _command.run-step mac.menu-bar.show-sound || return "$?"
   _command.run-step mac.dock.hide-recent-applications || return "$?"
@@ -1419,7 +1425,7 @@ mac.setup() {
   _command.run-step mac.mail.set-animations || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
   _command.run-step mac.keyboard.add-shortcut || return "$?"
-  _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
+  _console.write-error 'Natural scrolling is unchanged: run mac.natural-scrolling.disable to turn it off, or mac.natural-scrolling.enable to turn it on.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
 

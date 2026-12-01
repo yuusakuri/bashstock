@@ -1378,16 +1378,18 @@ quarantine and without asking for confirmation, installed, updated, and
 upgraded, and Python is installed. Neither the Homebrew installer nor brew
 waits for Return or y.
 The host name is set from HOST_NAME or the terminal, where Enter keeps it,
-and Git is configured next; the keyboard, Dock, trackpad, display, menu
-bar Sound, Finder, and Terminal tab bar settings follow. The bundled applications and the quarantine
+and Git is configured next. Automatic system sleep and the automatic
+installation of macOS updates are turned off; the keyboard, Dock, trackpad,
+pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
+tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
 reduce motion and Mail need: it opens the setting and waits for Enter, and
 stops when the terminal must be reopened. Gatekeeper is then disabled, and
 the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
-scrolling stays unchanged; the setup ends with a hint to turn it off for an
-external mouse. The setup stops at the first failed step; after fixing the
+scrolling stays unchanged; the setup ends with a hint on the functions that
+turn it off or on. The setup stops at the first failed step; after fixing the
 cause, run it again, and the steps that already succeeded are repeated
 without duplicating settings.
 
