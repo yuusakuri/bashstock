@@ -553,6 +553,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.config.use-gpg-credential-store`](modules/git.md#gitconfiguse-gpg-credential-store) | Make Git Credential Manager store credentials with GPG and pass. |
 | [`git.config.use-credential-manager`](modules/git.md#gitconfiguse-credential-manager) | Use Git Credential Manager as the global credential helper. |
 | [`git.config.use-osx-keychain`](modules/git.md#gitconfiguse-osx-keychain) | Use the macOS Keychain as the global Git credential helper. |
+| [`git.global-ignore.add`](modules/git.md#gitglobal-ignoreadd) | Add patterns to the global Git ignore file that every repository uses. |
 | [`git.config.setup`](modules/git.md#gitconfigsetup) | Apply the user identity and the standard global Git settings. |
 | [`git.stash.list`](modules/git.md#gitstashlist) | List stashes. |
 
@@ -1085,3 +1086,5 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`xcode.command-line-tools.install`](modules/xcode.md#xcodecommand-line-toolsinstall) | Install the Xcode Command Line Tools from Software Update when they are missing. |
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Open the App Store page of Xcode when Xcode is not installed. |
+| [`xcode.setup`](modules/xcode.md#xcodesetup) | Prepare Xcode for command-line builds: select it, accept its license, and run its first launch. |
+| [`xcode.ios-simulator.install`](modules/xcode.md#xcodeios-simulatorinstall) | Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is installed. |

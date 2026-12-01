@@ -1390,14 +1390,18 @@ Install Xcode and the external applications and tools on macOS, stopping at the 
 Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
-missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+missing, and the global Git ignore file gets .DS_Store, xcuserdata/, and
+DerivedData/. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 each as its own step. Without Hypervisor.framework, as in a virtual machine
 without nested virtualization, Colima and the Docker CLI are installed but
 not started, and the setup continues. The quarantine attributes of the applications are
 removed again, the VS Code Extensions view opens, and VS Code
-and IINA become the default applications. The setup stops at the first
-failed step; after fixing the cause, run it again.
+and IINA become the default applications. Xcode is prepared last, because
+it may still be downloading: the setup waits for Enter until it is
+installed, selects it with xcode-select, accepts its license, runs its first
+launch, and installs the iOS Simulator runtime when none is installed. The
+setup stops at the first failed step; after fixing the cause, run it again.
 
 #### Example
 
@@ -1416,7 +1420,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step, what to do in the App Store, and a note when Colima cannot start.
+* The failed step, what to do in the App Store, a note when Colima cannot start, and what to do while Xcode is missing.
 
 ### mac.default-app.set
 

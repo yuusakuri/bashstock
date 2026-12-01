@@ -1929,6 +1929,7 @@ mac.keyboard.add-shortcut" ]
   [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
 xcode.install
+git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
 brew install sqlite
 brew install postgresql
 brew install rustup
@@ -1975,7 +1976,9 @@ supabase.install
 mac.quarantine.remove-applications
 vscode.show-extensions
 vscode.set-default-app
-iina.set-default-app' ]
+iina.set-default-app
+xcode.setup
+xcode.ios-simulator.install' ]
 
   : >"${STEP_LOG}"
   FAILED_STEP=colima.install
@@ -1993,7 +1996,7 @@ iina.set-default-app' ]
   [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
 brew install colima docker" ]
   ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
-  [ "$(tail -n 1 "${STEP_LOG}")" = iina.set-default-app ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = xcode.ios-simulator.install ]
   [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
 
   run mac.setup-external now
@@ -2001,6 +2004,104 @@ brew install colima docker" ]
   use_platform ubuntu 24.04 noble
   run mac.setup-external
   [ "${status}" -eq 69 ]
+}
+
+@test "Xcode setup waits for the App Store install, then selects Xcode and finishes its first launch once" {
+  use_platform darwin
+  LOG="${BATS_TEST_TMPDIR}/xcode.log"
+  APP="${BATS_TEST_TMPDIR}/Xcode.app"
+  : >"${LOG}"
+  _xcode.app-path() { printf '%s\n' "${APP}"; }
+  command.run-as-root() { printf 'root %s\n' "$*" >>"${LOG}"; }
+  SELECTED=/Library/Developer/CommandLineTools
+  xcode-select() { [ "$1" = -p ] && printf '%s\n' "${SELECTED}"; }
+  xcodebuild() { printf 'check %s\n' "$*" >>"${LOG}"; return "${CHECK_STATUS:-1}"; }
+  terminal.is-available() { return 0; }
+  shell.pause() { printf 'pause\n' >>"${LOG}"; [[ -z "${INSTALL_DURING_PAUSE:-}" ]] || mkdir -p "${APP}"; }
+
+  # Missing and still missing after Enter: the setup stops.
+  run --separate-stderr xcode.setup
+  [ "${status}" -eq 69 ]
+  [ "$(<"${LOG}")" = pause ]
+  [[ "${stderr}" == *'run this again.'* ]]
+
+  # Installed while the user waited: Xcode is selected, licensed, and launched once.
+  : >"${LOG}"
+  INSTALL_DURING_PAUSE=1 run xcode.setup
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = "pause
+root xcode-select -s ${APP}
+check -license check
+root xcodebuild -license accept
+check -checkFirstLaunchStatus
+root xcodebuild -runFirstLaunch" ]
+
+  # Done already: nothing runs as root.
+  : >"${LOG}"
+  SELECTED="${APP}/Contents/Developer"
+  CHECK_STATUS=0 run xcode.setup
+  [ "${status}" -eq 0 ]
+  ! grep -q '^root\|^pause' "${LOG}" || false
+
+  # Without a terminal, a missing Xcode stops at once.
+  rm -rf "${APP}"
+  : >"${LOG}"
+  terminal.is-available() { return 1; }
+  run xcode.setup
+  [ "${status}" -eq 69 ]
+  [ ! -s "${LOG}" ]
+
+  run xcode.setup now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run xcode.setup
+  [ "${status}" -eq 69 ]
+}
+
+@test "iOS Simulator runtime downloads only when no iOS runtime is installed" {
+  use_platform darwin
+  LOG="${BATS_TEST_TMPDIR}/sim.log"
+  command.require() { return 0; }
+  xcrun() { [ "$1 $2 $3" = 'simctl list runtimes' ] && printf '%s\n' "${RUNTIMES:-== Runtimes ==}"; }
+  xcodebuild() { printf '%s\n' "$*" >>"${LOG}"; }
+  RUNTIMES=$'== Runtimes ==\niOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2'
+  run xcode.ios-simulator.install
+  [ "${status}" -eq 0 ]
+  [ ! -e "${LOG}" ]
+  RUNTIMES=$'== Runtimes ==\nwatchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2'
+  run xcode.ios-simulator.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = '-downloadPlatform iOS' ]
+  run xcode.ios-simulator.install extra
+  [ "${status}" -eq 64 ]
+}
+
+@test "global Git ignore patterns are added once to the ignore file" {
+  HOME="${BATS_TEST_TMPDIR}/home"
+  mkdir -p "${HOME}"
+  unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
+  run git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
+  [ "${status}" -eq 0 ]
+  run git.global-ignore.add .DS_Store
+  [ "${status}" -eq 0 ]
+  [ "$(<"${HOME}/.config/git/ignore")" = '.DS_Store
+xcuserdata/
+DerivedData/' ]
+
+  # core.excludesfile wins, and a last line without a newline is ended first.
+  git config --global core.excludesfile '~/custom-ignore'
+  printf 'build' >"${HOME}/custom-ignore"
+  run git.global-ignore.add xcuserdata/
+  [ "${status}" -eq 0 ]
+  [ "$(<"${HOME}/custom-ignore")" = 'build
+xcuserdata/' ]
+
+  run git.global-ignore.add
+  [ "${status}" -eq 64 ]
+  run git.global-ignore.add ''
+  [ "${status}" -eq 64 ]
+  run git.global-ignore.add $'a\nb'
+  [ "${status}" -eq 64 ]
 }
 
 @test "macOS preference functions write the expected defaults and restart the Dock" {

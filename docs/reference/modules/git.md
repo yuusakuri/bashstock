@@ -57,6 +57,7 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.config.use-gpg-credential-store](#gitconfiguse-gpg-credential-store)
 * [git.config.use-credential-manager](#gitconfiguse-credential-manager)
 * [git.config.use-osx-keychain](#gitconfiguse-osx-keychain)
+* [git.global-ignore.add](#gitglobal-ignoreadd)
 * [git.config.setup](#gitconfigsetup)
 * [git.stash.list](#gitstashlist)
 
@@ -1153,6 +1154,31 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of git config.
+
+### git.global-ignore.add
+
+Add patterns to the global Git ignore file that every repository uses.
+
+The file is core.excludesfile, or Git's default ~/.config/git/ignore
+(XDG_CONFIG_HOME/git/ignore) when it is not set. A pattern that is already a
+line of the file is skipped, so running it again changes nothing.
+
+#### Example
+
+```bash
+git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
+```
+
+#### Arguments
+
+* **...** (string): Patterns, one line each, such as xcuserdata/.
+
+#### Exit codes
+
+* **0**: Every pattern is in the file.
+* **64**: No pattern was given, or a pattern is empty or has a newline.
+* **69**: git is unavailable.
+* **74**: The file could not be created or written.
 
 ### git.config.setup
 
