@@ -32,6 +32,12 @@ Zshから`sudo.start-keep-alive`を呼び出すと、そのZshが終了するま
 制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
 
 `bashstock.sh`には全機能とMIT Licenseの本文が含まれ、単独で配置できます。
+読み込んでいるBashStockのバージョンは、`bashstock.version`で確かめられます。
+
+```bash
+bashstock.version
+```
+
 自動化で使用するバージョンを固定する場合は、特定のリリースから取得した`bashstock.sh`をスクリプトと一緒に管理します。
 配布ファイルの実行権限は必要ありません。
 

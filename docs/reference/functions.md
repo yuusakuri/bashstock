@@ -329,6 +329,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`aws.vpn-client.log.clear`](modules/aws.md#awsvpn-clientlogclear) | Remove regular log files below the AWS VPN Client log directory. |
 | [`aws.vpn-client.log.open`](modules/aws.md#awsvpn-clientlogopen) | Open log files with an editor command, passing each path as one argument. |
 
+## [`bashstock`](modules/bashstock.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`bashstock.version`](modules/bashstock.md#bashstockversion) | Write the version of the loaded BashStock library. |
+
 ## [`brave`](modules/brave.md)
 
 | 関数 | 説明 |
