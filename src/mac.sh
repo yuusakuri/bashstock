@@ -561,6 +561,29 @@ mac.finder.set-show-path-in-title() {
   _mac.finder.write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
 }
 
+# @description Show or hide the tab bar of Terminal windows, even when a window has one tab.
+#
+# Terminal keeps the setting for its windows and in full screen, and both
+# get the value. Terminal is not restarted, because the setup itself may run
+# in it, so new Terminal windows and the next launch show the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.terminal.set-show-tab-bar
+#   mac.terminal.set-show-tab-bar false
+mac.terminal.set-show-tab-bar() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local show="${1:-true}"
+  [[ "${show}" == true || "${show}" == false ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  defaults write com.apple.Terminal ShowTabBar -bool "${show}" || return "$?"
+  defaults write com.apple.Terminal ShowTabBarInFullScreen -bool "${show}"
+}
+
 # @description Show or hide the Tags section of the Finder sidebar.
 #
 # This is the Recent Tags option in Finder Settings > Sidebar. The tags
@@ -1311,7 +1334,7 @@ mac.mail.set-animations() {
 # upgraded, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
-# bar Sound, and Finder settings follow. The bundled applications and the quarantine
+# bar Sound, Finder, and Terminal tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # reduce motion and Mail need: it opens the setting and waits for Enter, and
@@ -1377,6 +1400,7 @@ mac.setup() {
   _command.run-step mac.finder.set-network-ds-store || return "$?"
   _command.run-step mac.finder.set-usb-ds-store || return "$?"
   _command.run-step mac.finder.set-extension-change-warning || return "$?"
+  _command.run-step mac.terminal.set-show-tab-bar || return "$?"
   _command.run-step mac.applications.remove-bundled || return "$?"
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"

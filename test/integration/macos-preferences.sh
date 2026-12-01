@@ -82,6 +82,7 @@ apply_settings() {
   check mac.finder.set-network-ds-store
   check mac.finder.set-usb-ds-store
   check mac.finder.set-extension-change-warning
+  check mac.terminal.set-show-tab-bar
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
   # The access cannot be granted unattended, so the steps that need it run only on a
@@ -154,6 +155,8 @@ check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
+check output_is 1 defaults read com.apple.Terminal ShowTabBar
+check output_is 1 defaults read com.apple.Terminal ShowTabBarInFullScreen
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
 printf '== pointer\n'
