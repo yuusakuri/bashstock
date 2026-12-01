@@ -20,11 +20,13 @@ cleanup() {
 trap cleanup EXIT
 
 for base_image in ubuntu:24.04 fedora:44; do
-  docker build --build-arg "BASE_IMAGE=${base_image}" -t "${image_name}" - <<'DOCKER'
+  # The build context holds lib.bash, whose integration.prepare-apt makes apt survive an unreachable archive.
+  docker build --build-arg "BASE_IMAGE=${base_image}" -t "${image_name}" -f - "${project_root}/test/integration" <<'DOCKER'
 ARG BASE_IMAGE=ubuntu:24.04
 FROM ${BASE_IMAGE}
 ENV container=docker
-RUN if command -v apt-get >/dev/null; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus python3; else dnf --disablerepo=updates --disablerepo=fedora-cisco-openh264 --setopt=timeout=30 install -y systemd dbus python3; fi
+COPY lib.bash /tmp/bashstock-integration-lib.bash
+RUN if command -v apt-get >/dev/null; then bash -c 'source /tmp/bashstock-integration-lib.bash && integration.prepare-apt' && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv dbus python3; else dnf --disablerepo=updates --disablerepo=fedora-cisco-openh264 --setopt=timeout=30 install -y systemd dbus python3; fi
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]
 DOCKER

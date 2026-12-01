@@ -10,6 +10,7 @@ set -euo pipefail
 # shellcheck source=lib.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require container os=linux root
+integration.prepare-apt
 integration.load-library
 source /etc/os-release
 

@@ -59,6 +59,11 @@ integration: languages.sh does not run on this machine. It needs:
 | `full-disk-access` | macOSがこのプロセスにフルディスクアクセスを与えています。アクセスはシステム設定でしか与えられないため、`mac.setup`を実行する`macos-setup.sh`は、アクセスのあるランナーでだけ動きます。`macos-preferences.sh`は、アクセスがなければ、アクセスが必要な設定（視差効果を減らす、メール）だけを飛ばします。 |
 | `command=NAME`、`variable=NAME` | コマンドがあるか、環境変数が設定されています。 |
 
+Ubuntuのコンテナでaptを使うスクリプトは、`integration.require`の直後に`integration.prepare-apt`を実行します。
+aptがダウンロードを5回までやり直すようにし、amd64ではarchive.ubuntu.comとsecurity.ubuntu.comに加えて、GitHubのUbuntuの実行環境が使うAzure内のミラー（azure.archive.ubuntu.com）も配布元にします。
+どちらか一方につながれば、一覧とパッケージを取れます。
+arm64のports.ubuntu.comにはAzure内のミラーがないため、やり直しだけを設定します。
+
 | スクリプト | 内容 | 必要な環境 | ワークフロー |
 | --- | --- | --- | --- |
 | `macos-preferences.sh` | `mac.setup`の設定関数を二度適用して読み戻します。 | macOSの実行環境 | `CI` |
