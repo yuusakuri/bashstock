@@ -1018,6 +1018,278 @@ mac.gatekeeper.disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
+# @description Delete a preference so that macOS uses its default, succeeding when it is not set.
+# @internal
+_mac.defaults.delete() {
+  [[ "$#" -eq 2 ]] || return 64
+  defaults read "$1" "$2" >/dev/null 2>&1 || return 0
+  defaults delete "$1" "$2"
+}
+
+# @description Require enabled or disabled.
+# @internal
+_mac.animation.require-state() {
+  [[ "$#" -eq 1 && ( "$1" == enabled || "$1" == disabled ) ]]
+}
+
+# @description Require a non-negative decimal number of seconds, or default.
+# @internal
+_mac.animation.require-seconds() {
+  [[ "$#" -eq 1 ]] || return 64
+  [[ "$1" == default ]] || _mac.pointer.require-non-negative-decimal "$1"
+}
+
+# @description Write the reason when macOS refused a preference and point to System Settings.
+# @internal
+_mac.animation.write-refused() {
+  [[ "$#" -eq 1 ]] || return 64
+  _console.write-error "macOS refused the setting; give Full Disk Access to this terminal app, or change it in System Settings > $1."
+}
+
+# @description Reduce motion across macOS, or stop reducing it.
+#
+# With on, Mission Control, full screen, Spaces, and notifications fade instead
+# of zooming and sliding, and apps and web pages see prefers-reduced-motion.
+# macOS lets only apps with Full Disk Access write this setting, so without it
+# the function explains where to change it instead.
+#
+# @arg $1 string Optional on or off. Defaults to on.
+# @stderr Where to change the setting when macOS refuses it.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not on or off.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 macOS refused the setting, as without Full Disk Access.
+# @example
+#   mac.motion.set-reduce
+#   mac.motion.set-reduce off
+mac.motion.set-reduce() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local value="${1:-on}" reduce=''
+  case "${value}" in
+    on) reduce=true ;;
+    off) reduce=false ;;
+    *) _arg.invalid; return 64 ;;
+  esac
+  _package.require-platform darwin || return "$?"
+  if ! defaults write com.apple.universalaccess reduceMotion -bool "${reduce}" 2>/dev/null; then
+    _mac.animation.write-refused 'Accessibility > Display > Reduce motion'
+    return 77
+  fi
+}
+
+# @description Turn the window animations on or off.
+#
+# disabled stops the zoom of new windows, sheets, and dialogs, and the slide
+# of the toolbar and menu bar in full screen; enabled returns both to the macOS
+# default. Apps apply the change when they open again.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.window.set-animations
+#   mac.window.set-animations enabled
+mac.window.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain NSAutomaticWindowAnimationsEnabled || return "$?"
+    _mac.defaults.delete NSGlobalDomain NSToolbarFullScreenAnimationDuration
+  else
+    defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false || return "$?"
+    defaults write NSGlobalDomain NSToolbarFullScreenAnimationDuration -float 0
+  fi
+}
+
+# @description Set how long windows and sheets take to resize.
+#
+# default returns to the macOS default of about 0.2 seconds. Apps apply the
+# change when they open again.
+#
+# @arg $1 string Optional seconds, or default. Defaults to 0.001.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is neither a non-negative decimal nor default.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.window.set-resize-time
+#   mac.window.set-resize-time 0.1
+#   mac.window.set-resize-time default
+mac.window.set-resize-time() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local seconds="${1:-0.001}"
+  _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${seconds}" == default ]]; then
+    _mac.defaults.delete NSGlobalDomain NSWindowResizeTime
+  else
+    defaults write NSGlobalDomain NSWindowResizeTime -float "${seconds}"
+  fi
+}
+
+# @description Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off.
+#
+# Momentum scrolling on the trackpad is separate; see mac.pointer.set-momentum-scrolling.
+# Apps apply the change when they open again.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.scroll.set-animation
+#   mac.scroll.set-animation enabled
+mac.scroll.set-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain NSScrollAnimationEnabled
+  else
+    defaults write NSGlobalDomain NSScrollAnimationEnabled -bool false
+  fi
+}
+
+# @description Turn the zoom of Quick Look previews on or off.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.quick-look.set-animation
+#   mac.quick-look.set-animation enabled
+mac.quick-look.set-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain QLPanelAnimationDuration
+  else
+    defaults write NSGlobalDomain QLPanelAnimationDuration -float 0
+  fi
+}
+
+# @description Turn the bounce of Dock icons on or off while apps launch.
+#
+# The Dock restarts to apply the change.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.dock.set-launch-animation
+#   mac.dock.set-launch-animation enabled
+mac.dock.set-launch-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete com.apple.dock launchanim || return "$?"
+  else
+    defaults write com.apple.dock launchanim -bool false || return "$?"
+  fi
+  _mac.dock.restart
+}
+
+# @description Set how long Mission Control takes to open and close.
+#
+# Switching Spaces still slides; mac.motion.set-reduce turns it into a fade.
+# The Dock restarts to apply the change.
+#
+# @arg $1 string Optional seconds, or default. Defaults to 0.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is neither a non-negative decimal nor default.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.mission-control.set-animation-duration
+#   mac.mission-control.set-animation-duration 0.1
+#   mac.mission-control.set-animation-duration default
+mac.mission-control.set-animation-duration() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local seconds="${1:-0}"
+  _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${seconds}" == default ]]; then
+    _mac.defaults.delete com.apple.dock expose-animation-duration || return "$?"
+  else
+    defaults write com.apple.dock expose-animation-duration -float "${seconds}" || return "$?"
+  fi
+  _mac.dock.restart
+}
+
+# @description Turn the Finder animations on or off.
+#
+# disabled stops the animations of Finder windows, such as Get Info, and the
+# slide of new columns in column view; enabled returns both to the macOS
+# default. Finder restarts to apply the change.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The settings were applied.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.finder.set-animations
+#   mac.finder.set-animations enabled
+mac.finder.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete com.apple.finder DisableAllAnimations || return "$?"
+    _mac.defaults.delete NSGlobalDomain NSBrowserColumnAnimationSpeedMultiplier || return "$?"
+  else
+    defaults write com.apple.finder DisableAllAnimations -bool true || return "$?"
+    defaults write NSGlobalDomain NSBrowserColumnAnimationSpeedMultiplier -float 0 || return "$?"
+  fi
+  _mac.finder.restart
+}
+
+# @description Turn the reply and send animations of Mail on or off.
+#
+# Mail reads the setting when it opens again. Mail keeps its settings in a
+# protected container, so without Full Disk Access macOS may refuse the change
+# or Mail may not read it.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @stderr Where to change the setting when macOS refuses it.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 macOS refused the setting, as without Full Disk Access.
+# @example
+#   mac.mail.set-animations
+#   mac.mail.set-animations enabled
+mac.mail.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}" key=''
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  for key in DisableReplyAnimations DisableSendAnimations; do
+    if [[ "${state}" == enabled ]]; then
+      _mac.defaults.delete com.apple.mail "${key}" 2>/dev/null && continue
+    else
+      defaults write com.apple.mail "${key}" -bool true 2>/dev/null && continue
+    fi
+    _console.write-error 'macOS refused the Mail setting; give Full Disk Access to this terminal app and run this again.'
+    return 77
+  done
+}
+
 # @description Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 #
 # The Command Line Tools are installed first from Software Update. When

@@ -151,6 +151,31 @@ check output_is 1 defaults read NSGlobalDomain com.apple.mouse.linear
 check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScroll
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
 
+printf '== animations\n'
+# These settings are not part of mac.setup; the runner is disposable. Reduce motion
+# and Mail need Full Disk Access, so they are left to the unit tests.
+check mac.window.set-animations
+check mac.window.set-resize-time
+check mac.scroll.set-animation
+check mac.quick-look.set-animation
+check mac.dock.set-launch-animation
+check mac.mission-control.set-animation-duration
+check mac.finder.set-animations
+check output_is 0 defaults read NSGlobalDomain NSAutomaticWindowAnimationsEnabled
+check output_is 0.001 defaults read NSGlobalDomain NSWindowResizeTime
+check output_is 0 defaults read NSGlobalDomain NSScrollAnimationEnabled
+check output_is 0 defaults read com.apple.dock launchanim
+check output_is 0 defaults read com.apple.dock expose-animation-duration
+check output_is 1 defaults read com.apple.finder DisableAllAnimations
+# enabled returns to the macOS default, and a second call finds nothing to delete.
+check mac.window.set-animations enabled
+check mac.window.set-animations enabled
+check mac.window.set-resize-time default
+if defaults read NSGlobalDomain NSWindowResizeTime >/dev/null 2>&1; then
+  printf 'NSWindowResizeTime is still set\n' >&2
+  exit 1
+fi
+
 printf '== natural scrolling and displays\n'
 check mac.natural-scrolling.enable
 check output_is 1 defaults read NSGlobalDomain com.apple.swipescrolldirection

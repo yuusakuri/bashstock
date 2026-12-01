@@ -228,3 +228,28 @@ gnome.window.set-button-layout() {
   command.require gsettings || return "$?"
   gsettings set org.gnome.desktop.wm.preferences button-layout "${layout}"
 }
+
+# @description Turn the GNOME animations on or off.
+#
+# The setting covers GNOME Shell, its dock, and GTK apps at once. GNOME has no
+# reduced level between the two. enabled returns to the GNOME default.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 gsettings is unavailable.
+# @exitcode other The status of gsettings.
+# @example
+#   gnome.animation.set
+#   gnome.animation.set enabled
+gnome.animation.set() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  [[ "${state}" == enabled || "${state}" == disabled ]] || { _arg.invalid; return 64; }
+  command.require gsettings || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    gsettings reset org.gnome.desktop.interface enable-animations
+  else
+    gsettings set org.gnome.desktop.interface enable-animations false
+  fi
+}
