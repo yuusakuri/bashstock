@@ -1837,7 +1837,7 @@ set Desk-02' ]
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
   # Every step runs once, in this order. The Command Line Tools come first, so
   # an outdated macOS stops the setup before any change, and natural scrolling
-  # is only suggested at the end.
+  # is only suggested at the end, in both directions.
   [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
 sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
@@ -1854,6 +1854,8 @@ system.setup-host-name
 git.config.setup
 git.config.use-osx-keychain
 mac.wake-on-lan.enable
+mac.sleep.disable-automatic
+mac.software-update.disable-automatic-install
 mac.keyboard.use-function-keys
 mac.keyboard.disable-option-t
 mac.keyboard.set-repeat
@@ -1861,6 +1863,8 @@ mac.keyboard.set-globe-key
 mac.dock.set-autohide-instant
 mac.trackpad.disable-smart-zoom
 mac.trackpad.enable-tap-to-click
+mac.pointer.set-tracking-speed
+mac.pointer.set-scrolling-speed
 display.set-mode
 mac.menu-bar.show-sound
 mac.dock.hide-recent-applications
@@ -1898,7 +1902,7 @@ mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
-    'bashstock: With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.' ]
+    'bashstock: Natural scrolling is unchanged: run mac.natural-scrolling.disable to turn it off, or mac.natural-scrolling.enable to turn it on.' ]
 
   # A failed step stops the setup, and the closing hints are not shown.
   : >"${STEP_LOG}"
