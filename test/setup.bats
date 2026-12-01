@@ -2466,6 +2466,29 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
+@test "property list setting starts an empty file as an empty dictionary and still refuses broken ones" {
+  local file="${BATS_TEST_TMPDIR}/KeyBindings/DefaultKeyBinding.dict"
+  PLUTIL_LOG="${BATS_TEST_TMPDIR}/plutil.log"
+  # The mock accepts only files that contain a dictionary.
+  plutil() {
+    printf '%s\n' "$*" >>"${PLUTIL_LOG}"
+    [[ "$1" != -lint ]] || grep -q '<dict' "${@: -1}"
+  }
+  mkdir -p "$(dirname "${file}")"
+  : >"${file}"
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 0 ]
+  grep -q '<dict/>' "${file}"
+  grep -qx -- "-replace ~t -string noop: ${file}" "${PLUTIL_LOG}"
+
+  printf 'not a property list\n' >"${file}"
+  : >"${PLUTIL_LOG}"
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 65 ]
+  [ "$(<"${file}")" = 'not a property list' ]
+  if grep -q -- -replace "${PLUTIL_LOG}"; then return 1; fi
+}
+
 @test "shell startup helpers for Zsh and Homebrew casks write one line each" {
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
