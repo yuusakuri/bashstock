@@ -21,6 +21,24 @@ latest="$(printf '%s\n' "$versions" | tail -n 1)"
 previous="$(printf '%s\n' "$versions" | tail -n 2 | head -n 1)"
 printf 'Flutter versions: %s, %s\n' "$previous" "$latest"
 
+# The arm64 Dart SDK of current Flutter releases needs glibc 2.34, which
+# Ubuntu 18.04 and 20.04 and Fedora 34 do not provide. The amd64 SDK still
+# runs there.
+glibc="$(getconf GNU_LIBC_VERSION | awk '{print $2}')"
+if [[ "$(uname -m)" == aarch64 ]] && [[ "$(printf '%s\n' "$glibc" 2.34 | sort -t. -k1,1n -k2,2n | head -n 1)" != 2.34 ]]; then
+  status=0
+  flutter.install 2>"$HOME/flutter-install.err" || status="$?"
+  cat "$HOME/flutter-install.err" >&2
+  [[ "$status" -eq 69 ]]
+  grep -F "needs glibc" "$HOME/flutter-install.err"
+  # The broken SDK is not added to PATH.
+  if grep -Fq '.local/flutter/bin' "$HOME/.bashrc" 2>/dev/null; then
+    exit 1
+  fi
+  printf 'Flutter %s needs a newer glibc than %s on arm64; the installer refused it.\n' "$latest" "$glibc"
+  exit 0
+fi
+
 flutter.install
 flutter.install
 # A new shell finds the SDK through the startup file the installer wrote.

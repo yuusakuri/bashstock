@@ -22,7 +22,7 @@
 | Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64・arm64でsystemdをPID 1にした特権コンテナ | Dockerサービスの有効化・起動と一般利用者のコンテナ実行。Ubuntuでは`ubuntu.setup`と再ログイン後の設定 |
 | Ubuntu 22.04、24.04のamd64・arm64 GitHub Actions実行環境 | Dockerサービス、デーモン、コンテナ実行。DNS管理方式の切替とGoogle Public DNSの設定 |
 | macOSのGitHub Actions実行環境 | `mac.setup`と`mac.setup-external`の二度の実行、設定・既定アプリ・導入アプリの確認、Xcode Command Line ToolsとRosetta |
-| macOSのGitHub Actions実行環境（Apple siliconとIntel） | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
+| macOSのGitHub Actions実行環境 | Android SDK構成要素、AVDの作成・削除。Hypervisor.Frameworkが使える実行環境では起動・停止も確認する |
 | Ubuntu 24.04のGitHub Actions実行環境 | Android SDK構成要素、KVMを使うAVDの作成・起動・停止・削除 |
 | Ubuntu 18.04〜26.04、Fedora 34・43・44のamd64コンテナ（KVMを渡す） | 同上。Ubuntu 18.04ではEmulator以外の構成要素の導入と、Emulatorがglibc不足で終了状態69を返すこと。Ubuntu 24.04とFedora 44のarm64コンテナでは、Platform Tools、Build Tools、Emulatorがx86_64版しかないため非対応として終了状態69を返すこと |
 | macOS（arm64）、Ubuntu（x86_64・arm64）、Fedoraの単体テスト（Bats） | 引数境界、失敗時の状態、GitとAndroidの公開動作。OSとCPUは模擬する |
@@ -75,7 +75,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | I03 | Codexを二度導入する | 両方成功し、`$HOME/.local/bin/codex --version`が動き、`$HOME/.local/bin`がPATHの設定に入る | 同上 |
 | I04 | Ubuntu 24.04以降とFedora 43以降でChatGPTを二度導入する | 両方成功し、パッケージが導入され、`/usr/bin/chatgpt`が存在する。それより古いOSでは終了状態69を返し、パッケージを導入しない | 同上 |
 | I05 | macOSでClaude Desktop、Claude Code、Codex、ChatGPTを導入する | `Claude.app`と`ChatGPT.app`が入り、`claude --version`と`codex --version`が動く | `test/integration/ai-apps-macos.sh` |
-| N01 | systemd-resolvedの実行環境で`net.dns.use-systemd-resolved`と`net.dns.use-google`をそれぞれ二度実行し、systemd-resolvedを再起動する | `resolv.conf`がstubを指し、不要なバックアップを作らない。drop-inは0644でsystemd-resolve利用者が読め、再起動後も8.8.8.8・8.8.4.4が設定され、名前解決できる | `test/integration/dns-host.sh` |
+| N01 | Ubuntuの実行環境で`net.dns.use-systemd-resolved`と`net.dns.use-google`をそれぞれ二度実行し、systemd-resolvedを再起動する。実行環境の`resolv.conf`は、systemd-resolvedへのリンクの場合と通常のファイルの場合がある | `resolv.conf`がstubを指す。元がリンクならバックアップを作らず、通常のファイルなら一度だけバックアップする。drop-inは0644でsystemd-resolve利用者が読め、再起動後も8.8.8.8・8.8.4.4が設定され、名前解決できる | `test/integration/dns-host.sh` |
 | N02 | NetworkManagerを入れ、ダミー接続とWireGuard接続がある状態で`net.dns.use-network-manager`と`net.dns.use-google`を実行し、NetworkManagerを再起動する | `resolv.conf`がNetworkManagerの実行時ファイルを指し、元のリンクがバックアップされる。ダミー接続だけにGoogle Public DNSとignore-auto-dnsが設定され、WireGuard接続と、Dockerが管理するdocker0のDNSは変わらない。再起動後も設定が残る | 同上 |
 | N03 | `net.dns.use-systemd-resolved`で戻す | systemd-resolvedが管理し、Google Public DNSで名前解決できる | 同上 |
 | N04 | DNS管理方式を判別できないコンテナで`net.dns.use-google`を実行する | 終了状態69を返し、設定ファイルを作らない | `Integration / dns` |
@@ -90,6 +90,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | F01 | Flutterを二度導入し、起動設定を読んだ新しいBashから`flutter`を探す | 導入先の`flutter`が見つかり、最新の安定版を表示し、Dartも起動する | `test/integration/flutter.sh` |
 | F02 | 一つ前の安定版へ`flutter.use-version`で切り替え、版を省略して`flutter.install`で戻す | 各段階の版が指定どおりになる | 同上 |
 | F03 | Linux向けアプリを作り、テストを実行し、リリースビルドして仮想ディスプレイで起動する | テストとビルドが成功し、アプリが終了せずに動き続ける。FlutterがLinuxデスクトップに対応しないUbuntu 18.04ではテストまで行う | 同上 |
+| F04 | arm64のUbuntu 18.04、20.04とFedora 34で導入する | 最新版のDart SDKがglibc 2.34を必要とするため、必要なglibcの版を表示して終了状態69を返し、PATHへ追加しない | 同上 |
 | T09 | QMK CLIを二度導入し、ファームウェアの作業ツリーを用意して小さなキーボードのファームウェアをビルドする | 導入と起動確認が成功し、HEXファイルが作られる | `test/integration/tools-host.sh` |
 | A01 | 専用のホームとSDKにAndroid CLI、Platform Tools、SDK Platform、Build Tools、Command-line Tools、Emulatorを導入する | 各実行ファイルが起動し、`android.jar`が存在する | `test/integration/android-macos.sh`、`test/integration/android-linux.sh`、`test/integration/android-container.sh` |
 | A02 | Platform ToolsとBuild Toolsの導入を繰り返す | 二度目も成功し、実行ファイルが使える | 同上 |

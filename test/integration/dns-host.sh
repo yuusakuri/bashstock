@@ -3,8 +3,9 @@
 
 set -euo pipefail
 
-# Run on a disposable GitHub Actions Ubuntu runner, which resolves names
-# through systemd-resolved. The script switches the DNS manager in both
+# Run on a disposable GitHub Actions Ubuntu runner. Most runner images link
+# /etc/resolv.conf to systemd-resolved, but some write it as a plain file, so
+# the script accepts either start. It switches the DNS manager in both
 # directions and leaves the runner's uplink to systemd-networkd.
 
 # shellcheck source=lib.bash
@@ -12,18 +13,42 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require runner os=ubuntu sudo systemd
 integration.load-library
 
+# @description Show the resolver state after a failed step.
+#
+# Some arm64 runners of the same image start with a plain /etc/resolv.conf
+# and ignore the drop-in, so the state tells a runner change from a fault.
+show_dns_state() {
+  local status="$?"
+  set +x
+  printf '== DNS state after the failure\n' >&2
+  ls -l /etc/resolv.conf >&2 || true
+  sudo ls -la /etc/systemd/resolved.conf.d /run/systemd/resolved.conf.d >&2 || true
+  systemd-analyze cat-config systemd/resolved.conf 2>&1 | grep -v '^#' >&2 || true
+  resolvectl status >&2 || true
+  sudo journalctl -b -u systemd-resolved --no-pager 2>&1 | tail -n 30 >&2 || true
+  exit "$status"
+}
+trap show_dns_state ERR
+
 resolved_link=/run/systemd/resolve/stub-resolv.conf
 google_dropin=/etc/systemd/resolved.conf.d/90-bashstock-google.conf
 
 printf '== systemd-resolved\n'
 ls -l /etc/resolv.conf
+systemctl is-active systemd-resolved || true
 set -x
-[[ "$(net.dns.manager)" == systemd-resolved ]]
+start="$(net.dns.manager)"
+[[ "${start}" == systemd-resolved || ( "${start}" == unknown && ! -L /etc/resolv.conf ) ]]
 net.dns.use-systemd-resolved
 net.dns.use-systemd-resolved
 [[ "$(readlink /etc/resolv.conf)" == *"${resolved_link}" ]]
-# The link already pointed at systemd-resolved, so nothing needed a backup.
-[[ -z "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*')" ]]
+if [[ "${start}" == systemd-resolved ]]; then
+  # The link already pointed at systemd-resolved, so nothing needed a backup.
+  [[ -z "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*')" ]]
+else
+  # The plain file was kept once, and the second call found the link in place.
+  [[ "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' -type f | wc -l)" -eq 1 ]]
+fi
 
 net.dns.use-google
 net.dns.use-google
@@ -50,7 +75,7 @@ net.dns.use-network-manager
 [[ "$(net.dns.manager)" == network-manager ]]
 [[ "$(readlink /etc/resolv.conf)" == /run/NetworkManager/resolv.conf ]]
 # The systemd-resolved link was kept before it was replaced.
-[[ "$(readlink "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' | head -n 1)")" == *"${resolved_link}" ]]
+[[ "$(readlink "$(find /etc -maxdepth 1 -name 'resolv.conf.bashstock-*' -type l | head -n 1)")" == *"${resolved_link}" ]]
 
 # A VPN connection keeps its own DNS server.
 sudo nmcli connection add type wireguard ifname bswg0 con-name bashstock-vpn \

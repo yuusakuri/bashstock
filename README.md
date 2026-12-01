@@ -111,7 +111,7 @@ Secure TokenはFileVaultでディスクのロックを解除する際に必要�
 | --- | --- |
 | シェル | Bash 3.2以上 |
 | Python | 3.6.9以上 |
-| OS | macOS、Ubuntu、Fedora |
+| OS | macOS（Apple silicon）、Ubuntu、Fedora |
 
 外部コマンドを使う関数は、そのコマンドがない場合に終了状態69を返します。
 必要なコマンドとOSは、[関数リファレンス](docs/reference/functions.md)の各関数の終了状態に記載しています。

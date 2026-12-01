@@ -65,8 +65,13 @@ sudo su -l "$(id -un)" -c 'id -nG' | grep -qw dialout
 check_desktop_setup() (
 # GNOME settings are written through dconf on a D-Bus session bus, so a later
 # session reads them back from the user's dconf database.
+# Ubuntu 18.04 ships the gnome-settings-daemon schemas under an older name.
+schemas=gnome-settings-daemon-common
+if [[ -z "$(apt-cache policy "$schemas" 2>/dev/null | awk '/Candidate:/ && $2 != "(none)"')" ]]; then
+  schemas=gnome-settings-daemon-schemas
+fi
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-  dbus-x11 dconf-cli dconf-gsettings-backend gsettings-desktop-schemas gnome-settings-daemon-common libglib2.0-bin \
+  dbus-x11 dconf-cli dconf-gsettings-backend gsettings-desktop-schemas "$schemas" libglib2.0-bin \
   ibus ibus-mozc keyboard-configuration udev >/dev/null
 
 # @description Run a BashStock command in a new D-Bus session.

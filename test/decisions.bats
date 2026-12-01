@@ -116,6 +116,27 @@ SCRIPT
     grep -Fxq extra
 }
 
+@test "Flutter installation explains a Dart SDK that needs a newer glibc and leaves PATH alone" {
+  local sdk="$BATS_TEST_TMPDIR/flutter"
+  mkdir -p "$sdk/.git" "$sdk/bin/cache/dart-sdk/bin"
+  printf '#!/bin/sh\nexit 1\n' >"$sdk/bin/flutter"
+  cat >"$sdk/bin/cache/dart-sdk/bin/dart" <<'DART'
+#!/bin/sh
+echo "dart: /lib/aarch64-linux-gnu/libc.so.6: version \`GLIBC_2.32' not found (required by dart)" >&2
+echo "dart: /lib/aarch64-linux-gnu/libc.so.6: version \`GLIBC_2.34' not found (required by dart)" >&2
+exit 1
+DART
+  chmod +x "$sdk/bin/flutter" "$sdk/bin/cache/dart-sdk/bin/dart"
+  flutter.dependencies.install() { return 0; }
+  flutter.use-version() { return 0; }
+  env.add-path() { printf 'added\n' >"$BATS_TEST_TMPDIR/path"; }
+
+  run --separate-stderr flutter.install 3.99.0 "$sdk"
+  [ "$status" -eq 69 ]
+  [[ "$stderr" == *'Flutter 3.99.0 needs glibc 2.34 or later'* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/path" ]
+}
+
 @test "Flutter version switching discards changes except ignored files when the stash fails" {
   local sdk="$BATS_TEST_TMPDIR/flutter"
   git init -q "$sdk"
