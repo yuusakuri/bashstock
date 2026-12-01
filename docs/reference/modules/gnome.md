@@ -16,6 +16,7 @@ Settings are written with gsettings.
 * [gnome.input-source.setup-ime-keys](#gnomeinput-sourcesetup-ime-keys)
 * [gnome.input-source.set-mozc-first](#gnomeinput-sourceset-mozc-first)
 * [gnome.window.set-button-layout](#gnomewindowset-button-layout)
+* [gnome.animation.set](#gnomeanimationset)
 
 ### gnome.keybinding.set-custom
 
@@ -207,6 +208,31 @@ gnome.window.set-button-layout close,minimize,maximize:
 
 * **0**: The layout was set.
 * **64**: The layout has characters other than lowercase letters, commas, and colons.
+* **69**: gsettings is unavailable.
+* other The status of gsettings.
+
+### gnome.animation.set
+
+Turn the GNOME animations on or off.
+
+The setting covers GNOME Shell, its dock, and GTK apps at once. GNOME has no
+reduced level between the two. enabled returns to the GNOME default.
+
+#### Example
+
+```bash
+gnome.animation.set
+gnome.animation.set enabled
+```
+
+#### Arguments
+
+* **$1** (string): Optional enabled or disabled. Defaults to disabled.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not enabled or disabled.
 * **69**: gsettings is unavailable.
 * other The status of gsettings.
 

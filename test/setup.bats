@@ -1418,10 +1418,11 @@ gsettings_value() {
   }
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 0 ]
-  [ "$(tail -n 1 "${STEP_LOG}")" = 'gnome.window.set-button-layout' ]
+  [ "$(tail -n 2 "${STEP_LOG}")" = 'gnome.window.set-button-layout
+gnome.animation.set' ]
   [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]
 
-  FAILED_STEP=gnome.window.set-button-layout
+  FAILED_STEP=gnome.animation.set
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 1 ]
   [[ "${stderr}" != *'Fn + W'* ]]
@@ -1839,6 +1840,16 @@ mac.finder.set-extension-change-warning
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
+mac.full-disk-access.require
+mac.motion.set-reduce
+mac.window.set-animations
+mac.window.set-resize-time
+mac.scroll.set-animation
+mac.quick-look.set-animation
+mac.dock.set-launch-animation
+mac.mission-control.set-animation-duration
+mac.finder.set-animations
+mac.mail.set-animations
 mac.gatekeeper.disable
 mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
@@ -1958,6 +1969,12 @@ brew install colima docker" ]
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
   killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
+  # The pointer settings apply to the current session through activateSettings.
+  ACTIVATE_LOG="${BATS_TEST_TMPDIR}/activate.log"
+  ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
+  _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s"\n' "${ACTIVATE_LOG}" >"${ACTIVATE}"
+  chmod +x "${ACTIVATE}"
 
   run mac.keyboard.use-function-keys
   [ "${status}" -eq 0 ]
@@ -1987,6 +2004,11 @@ brew install colima docker" ]
   [ "${status}" -eq 0 ]
   run mac.pointer.set-momentum-scrolling false
   [ "${status}" -eq 0 ]
+  # Every pointer call applied its settings once.
+  [ "$(grep -c '^-u$' "${ACTIVATE_LOG}")" -eq 10 ]
+  # The scrolling speed goes to the mouse wheel and to the trackpad.
+  grep -qx 'write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5' "${DEFAULTS_LOG}"
+  grep -qx 'write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5' "${DEFAULTS_LOG}"
   run mac.trackpad.disable-smart-zoom
   [ "${status}" -eq 0 ]
   run mac.trackpad.enable-tap-to-click
@@ -2034,7 +2056,9 @@ write NSGlobalDomain com.apple.trackpad.scaling -float 1
 write NSGlobalDomain com.apple.mouse.scaling -float 1.5
 write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
 write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.3125
+write NSGlobalDomain com.apple.trackpad.scrolling -float 0.3125
 write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
+write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5
 write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 0.5
 write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 1.5
 write NSGlobalDomain com.apple.mouse.linear -bool false
@@ -2091,6 +2115,8 @@ defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstal
   use_platform darwin
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  # Without activateSettings the settings are only written.
+  _mac.activate-settings.path() { printf '%s\n' "${BATS_TEST_TMPDIR}/missing-activateSettings"; }
   local function='' value=''
   local speed_functions=(
     mac.pointer.set-tracking-speed mac.pointer.set-scrolling-speed mac.pointer.set-double-click-speed
@@ -2123,6 +2149,7 @@ defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstal
   run mac.pointer.set-double-click-speed 2.
   [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.3125
+write NSGlobalDomain com.apple.trackpad.scrolling -float 0.3125
 write NSGlobalDomain com.apple.mouse.scaling -float .5
 write NSGlobalDomain com.apple.trackpad.scaling -float .5
 write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 2.' ]
@@ -2142,7 +2169,7 @@ write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 2.' ]
   ACTIVATE_LOG="${BATS_TEST_TMPDIR}/activate.log"
   ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
-  _mac.natural-scrolling.activate-settings() { printf '%s\n' "${ACTIVATE}"; }
+  _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
   printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s"\nexit "${ACTIVATE_STATUS:-0}"\n' "${ACTIVATE_LOG}" >"${ACTIVATE}"
   chmod +x "${ACTIVATE}"
 

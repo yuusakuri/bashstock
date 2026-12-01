@@ -82,6 +82,22 @@ apply_settings() {
   check mac.finder.set-extension-change-warning
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
+  # The access cannot be granted unattended, so the steps that need it run only on a
+  # runner that already has it; mac.full-disk-access.require would wait for Enter.
+  if mac.full-disk-access.is-granted; then
+    check mac.full-disk-access.require
+    check mac.motion.set-reduce
+    check mac.mail.set-animations
+  else
+    printf 'No Full Disk Access on this runner: skipping reduce motion and Mail\n'
+  fi
+  check mac.window.set-animations
+  check mac.window.set-resize-time
+  check mac.scroll.set-animation
+  check mac.quick-look.set-animation
+  check mac.dock.set-launch-animation
+  check mac.mission-control.set-animation-duration
+  check mac.finder.set-animations
   check mac.gatekeeper.disable
   check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
@@ -146,10 +162,31 @@ check mac.pointer.set-momentum-scrolling false
 check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.scaling
 check output_is 1.5 defaults read NSGlobalDomain com.apple.trackpad.scaling
 check output_is 0.5 defaults read NSGlobalDomain com.apple.scrollwheel.scaling
+check output_is 0.5 defaults read NSGlobalDomain com.apple.trackpad.scrolling
 check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.doubleClickThreshold
 check output_is 1 defaults read NSGlobalDomain com.apple.mouse.linear
 check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScroll
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
+
+printf '== animations\n'
+# apply_settings ran the animation steps of mac.setup.
+if mac.full-disk-access.is-granted; then
+  check output_is 1 defaults read com.apple.universalaccess reduceMotion
+fi
+check output_is 0 defaults read NSGlobalDomain NSAutomaticWindowAnimationsEnabled
+check output_is 0.001 defaults read NSGlobalDomain NSWindowResizeTime
+check output_is 0 defaults read NSGlobalDomain NSScrollAnimationEnabled
+check output_is 0 defaults read com.apple.dock launchanim
+check output_is 0 defaults read com.apple.dock expose-animation-duration
+check output_is 1 defaults read com.apple.finder DisableAllAnimations
+# enabled returns to the macOS default, and a second call finds nothing to delete.
+check mac.window.set-animations enabled
+check mac.window.set-animations enabled
+check mac.window.set-resize-time default
+if defaults read NSGlobalDomain NSWindowResizeTime >/dev/null 2>&1; then
+  printf 'NSWindowResizeTime is still set\n' >&2
+  exit 1
+fi
 
 printf '== natural scrolling and displays\n'
 check mac.natural-scrolling.enable

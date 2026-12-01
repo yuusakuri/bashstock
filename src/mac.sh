@@ -168,15 +168,15 @@ _mac.pointer.require-boolean() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]]
 }
 
-# @description Set the pointer tracking speed of the mouse and the trackpad.
+# @description Set the pointer tracking speed of the mouse and the trackpad, and apply it now.
 #
 # With an argument, both devices get that value.
 #
 # @arg $1 number Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
-# @exitcode 0 The settings were written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-tracking-speed
 #   mac.pointer.set-tracking-speed 1.5
@@ -186,16 +186,20 @@ mac.pointer.set-tracking-speed() {
   _mac.pointer.require-non-negative-decimal "${mouse}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
-  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}"
+  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Set the scrolling speed.
+# @description Set the scrolling speed of the mouse and the trackpad, and apply it now.
+#
+# macOS keeps one speed for the mouse wheel and another for the trackpad; both
+# get the value.
 #
 # @arg $1 number Optional scrolling scale. Defaults to 0.3125.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-scrolling-speed
 #   mac.pointer.set-scrolling-speed 0.5
@@ -204,7 +208,9 @@ mac.pointer.set-scrolling-speed() {
   local speed="${1:-0.3125}"
   _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}"
+  defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}" || return "$?"
+  defaults write NSGlobalDomain com.apple.trackpad.scrolling -float "${speed}" || return "$?"
+  _mac.preferences.apply
 }
 
 # @description Set the double-click speed of the mouse and the trackpad.
@@ -212,10 +218,10 @@ mac.pointer.set-scrolling-speed() {
 # macOS uses one threshold for both devices.
 #
 # @arg $1 number Optional double-click threshold in seconds. Defaults to 0.5.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The setting was written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-double-click-speed
 #   mac.pointer.set-double-click-speed 1.5
@@ -224,16 +230,17 @@ mac.pointer.set-double-click-speed() {
   local speed="${1:-0.5}"
   _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}"
+  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Enable or disable pointer acceleration.
+# @description Enable or disable pointer acceleration, and apply it now.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The setting was written and applied.
 # @exitcode 64 The argument count is invalid or the value is not true or false.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-acceleration
 #   mac.pointer.set-acceleration false
@@ -243,18 +250,19 @@ mac.pointer.set-acceleration() {
   _mac.pointer.require-boolean "${enabled}" || { _arg.invalid; return 64; }
   [[ "${enabled}" == false ]] || linear='false'
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}"
+  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Enable or disable momentum scrolling for the mouse and the trackpad.
+# @description Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now.
 #
 # Built-in, USB, and Bluetooth devices get the same value.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
-# @exitcode 0 The settings were written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not true or false.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-momentum-scrolling
 #   mac.pointer.set-momentum-scrolling false
@@ -268,25 +276,33 @@ mac.pointer.set-momentum-scrolling() {
   defaults write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool "${enabled}" || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad \
     TrackpadMomentumScroll -bool "${enabled}" || return "$?"
-  defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}"
+  defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}" || return "$?"
+  _mac.preferences.apply
 }
 
 # @description Print the path of the macOS tool that applies changed preferences to the current session.
 # @internal
-_mac.natural-scrolling.activate-settings() {
+_mac.activate-settings.path() {
   printf '%s\n' /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+}
+
+# @description Apply the preferences written with defaults to the current session.
+#
+# Without this private macOS tool, the preferences apply after logging in again.
+# @internal
+_mac.preferences.apply() {
+  local activate=''
+  activate="$(_mac.activate-settings.path)" || return "$?"
+  [[ ! -x "${activate}" ]] || "${activate}" -u
 }
 
 # @description Write the natural scrolling setting and apply it to the current session.
 # @internal
 _mac.natural-scrolling.set() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]] || return 64
-  local activate=''
   _package.require-platform darwin || return "$?"
-  activate="$(_mac.natural-scrolling.activate-settings)" || return "$?"
   defaults write NSGlobalDomain com.apple.swipescrolldirection -bool "$1" || return "$?"
-  # Without this private macOS tool, the setting applies after logging in again.
-  [[ ! -x "${activate}" ]] || "${activate}" -u
+  _mac.preferences.apply
 }
 
 # @description Turn on natural scrolling, where the content follows the fingers.
@@ -978,6 +994,53 @@ mac.full-disk-access.is-granted() {
   { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
 }
 
+# @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
+# @internal
+_mac.full-disk-access.terminal-name() {
+  case "${TERM_PROGRAM:-}" in
+    Apple_Terminal) printf '%s\n' Terminal ;;
+    iTerm.app) printf '%s\n' iTerm ;;
+    vscode) printf '%s\n' 'Visual Studio Code' ;;
+    *) return 1 ;;
+  esac
+}
+
+# @description Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+#
+# Without the access, Full Disk Access opens in System Settings with the
+# terminal application revealed in Finder, and the function waits until the
+# user turns it on and presses Enter. macOS often applies the access only
+# after the terminal quits and opens again, so when the access is still
+# missing, the function asks for that and fails; run the command again in the
+# reopened terminal.
+#
+# @noargs
+# @stderr What to turn on, and what to do when the access is still missing.
+# @exitcode 0 The terminal has Full Disk Access.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS, or no terminal is available to wait for Enter.
+# @exitcode 77 Full Disk Access is still missing after Enter.
+# @exitcode other The status of open or of reading the terminal.
+# @example
+#   mac.full-disk-access.require
+mac.full-disk-access.require() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  mac.full-disk-access.is-granted && return 0
+  local terminal='' targets=()
+  if terminal="$(_mac.full-disk-access.terminal-name)"; then
+    targets=("${terminal}")
+  else
+    terminal='the terminal app'
+  fi
+  mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
+  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. If macOS offers to quit and reopen it, choose Later."
+  shell.pause 'Press Enter after turning on Full Disk Access. ' || return "$?"
+  mac.full-disk-access.is-granted && return 0
+  _console.write-error "Full Disk Access is not active yet; quit and reopen ${terminal}, then run the command again."
+  return 77
+}
+
 # @description Ask macOS to allow applications from anywhere and open Privacy & Security.
 #
 # Recent macOS releases apply spctl --master-disable only after the user
@@ -1002,6 +1065,278 @@ mac.gatekeeper.disable() {
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
 
+# @description Delete a preference so that macOS uses its default, succeeding when it is not set.
+# @internal
+_mac.defaults.delete() {
+  [[ "$#" -eq 2 ]] || return 64
+  defaults read "$1" "$2" >/dev/null 2>&1 || return 0
+  defaults delete "$1" "$2"
+}
+
+# @description Require enabled or disabled.
+# @internal
+_mac.animation.require-state() {
+  [[ "$#" -eq 1 && ( "$1" == enabled || "$1" == disabled ) ]]
+}
+
+# @description Require a non-negative decimal number of seconds, or default.
+# @internal
+_mac.animation.require-seconds() {
+  [[ "$#" -eq 1 ]] || return 64
+  [[ "$1" == default ]] || _mac.pointer.require-non-negative-decimal "$1"
+}
+
+# @description Write the reason when macOS refused a preference and point to System Settings.
+# @internal
+_mac.animation.write-refused() {
+  [[ "$#" -eq 1 ]] || return 64
+  _console.write-error "macOS refused the setting; give Full Disk Access to this terminal app, or change it in System Settings > $1."
+}
+
+# @description Reduce motion across macOS, or stop reducing it.
+#
+# With on, Mission Control, full screen, Spaces, and notifications fade instead
+# of zooming and sliding, and apps and web pages see prefers-reduced-motion.
+# macOS lets only apps with Full Disk Access write this setting, so without it
+# the function explains where to change it instead.
+#
+# @arg $1 string Optional on or off. Defaults to on.
+# @stderr Where to change the setting when macOS refuses it.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not on or off.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 macOS refused the setting, as without Full Disk Access.
+# @example
+#   mac.motion.set-reduce
+#   mac.motion.set-reduce off
+mac.motion.set-reduce() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local value="${1:-on}" reduce=''
+  case "${value}" in
+    on) reduce=true ;;
+    off) reduce=false ;;
+    *) _arg.invalid; return 64 ;;
+  esac
+  _package.require-platform darwin || return "$?"
+  if ! defaults write com.apple.universalaccess reduceMotion -bool "${reduce}" 2>/dev/null; then
+    _mac.animation.write-refused 'Accessibility > Display > Reduce motion'
+    return 77
+  fi
+}
+
+# @description Turn the window animations on or off.
+#
+# disabled stops the zoom of new windows, sheets, and dialogs, and the slide
+# of the toolbar and menu bar in full screen; enabled returns both to the macOS
+# default. Apps apply the change when they open again.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.window.set-animations
+#   mac.window.set-animations enabled
+mac.window.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain NSAutomaticWindowAnimationsEnabled || return "$?"
+    _mac.defaults.delete NSGlobalDomain NSToolbarFullScreenAnimationDuration
+  else
+    defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false || return "$?"
+    defaults write NSGlobalDomain NSToolbarFullScreenAnimationDuration -float 0
+  fi
+}
+
+# @description Set how long windows and sheets take to resize.
+#
+# default returns to the macOS default of about 0.2 seconds. Apps apply the
+# change when they open again.
+#
+# @arg $1 string Optional seconds, or default. Defaults to 0.001.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is neither a non-negative decimal nor default.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.window.set-resize-time
+#   mac.window.set-resize-time 0.1
+#   mac.window.set-resize-time default
+mac.window.set-resize-time() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local seconds="${1:-0.001}"
+  _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${seconds}" == default ]]; then
+    _mac.defaults.delete NSGlobalDomain NSWindowResizeTime
+  else
+    defaults write NSGlobalDomain NSWindowResizeTime -float "${seconds}"
+  fi
+}
+
+# @description Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off.
+#
+# Momentum scrolling on the trackpad is separate; see mac.pointer.set-momentum-scrolling.
+# Apps apply the change when they open again.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.scroll.set-animation
+#   mac.scroll.set-animation enabled
+mac.scroll.set-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain NSScrollAnimationEnabled
+  else
+    defaults write NSGlobalDomain NSScrollAnimationEnabled -bool false
+  fi
+}
+
+# @description Turn the zoom of Quick Look previews on or off.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.quick-look.set-animation
+#   mac.quick-look.set-animation enabled
+mac.quick-look.set-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete NSGlobalDomain QLPanelAnimationDuration
+  else
+    defaults write NSGlobalDomain QLPanelAnimationDuration -float 0
+  fi
+}
+
+# @description Turn the bounce of Dock icons on or off while apps launch.
+#
+# The Dock restarts to apply the change.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.dock.set-launch-animation
+#   mac.dock.set-launch-animation enabled
+mac.dock.set-launch-animation() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete com.apple.dock launchanim || return "$?"
+  else
+    defaults write com.apple.dock launchanim -bool false || return "$?"
+  fi
+  _mac.dock.restart
+}
+
+# @description Set how long Mission Control takes to open and close.
+#
+# Switching Spaces still slides; mac.motion.set-reduce turns it into a fade.
+# The Dock restarts to apply the change.
+#
+# @arg $1 string Optional seconds, or default. Defaults to 0.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is neither a non-negative decimal nor default.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.mission-control.set-animation-duration
+#   mac.mission-control.set-animation-duration 0.1
+#   mac.mission-control.set-animation-duration default
+mac.mission-control.set-animation-duration() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local seconds="${1:-0}"
+  _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${seconds}" == default ]]; then
+    _mac.defaults.delete com.apple.dock expose-animation-duration || return "$?"
+  else
+    defaults write com.apple.dock expose-animation-duration -float "${seconds}" || return "$?"
+  fi
+  _mac.dock.restart
+}
+
+# @description Turn the Finder animations on or off.
+#
+# disabled stops the animations of Finder windows, such as Get Info, and the
+# slide of new columns in column view; enabled returns both to the macOS
+# default. Finder restarts to apply the change.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @exitcode 0 The settings were applied.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.finder.set-animations
+#   mac.finder.set-animations enabled
+mac.finder.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}"
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  if [[ "${state}" == enabled ]]; then
+    _mac.defaults.delete com.apple.finder DisableAllAnimations || return "$?"
+    _mac.defaults.delete NSGlobalDomain NSBrowserColumnAnimationSpeedMultiplier || return "$?"
+  else
+    defaults write com.apple.finder DisableAllAnimations -bool true || return "$?"
+    defaults write NSGlobalDomain NSBrowserColumnAnimationSpeedMultiplier -float 0 || return "$?"
+  fi
+  _mac.finder.restart
+}
+
+# @description Turn the reply and send animations of Mail on or off.
+#
+# Mail reads the setting when it opens again. Mail keeps its settings in a
+# protected container, so without Full Disk Access macOS may refuse the change
+# or Mail may not read it.
+#
+# @arg $1 string Optional enabled or disabled. Defaults to disabled.
+# @stderr Where to change the setting when macOS refuses it.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not enabled or disabled.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 macOS refused the setting, as without Full Disk Access.
+# @example
+#   mac.mail.set-animations
+#   mac.mail.set-animations enabled
+mac.mail.set-animations() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local state="${1:-disabled}" key=''
+  _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  for key in DisableReplyAnimations DisableSendAnimations; do
+    if [[ "${state}" == enabled ]]; then
+      _mac.defaults.delete com.apple.mail "${key}" 2>/dev/null && continue
+    else
+      defaults write com.apple.mail "${key}" -bool true 2>/dev/null && continue
+    fi
+    _console.write-error 'macOS refused the Mail setting; give Full Disk Access to this terminal app and run this again.'
+    return 77
+  done
+}
+
 # @description Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 #
 # The Command Line Tools are installed first from Software Update. When
@@ -1015,7 +1350,10 @@ mac.gatekeeper.disable() {
 # waits for Return or y.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
-# attributes below /Applications are then removed, Gatekeeper is disabled, and
+# attributes below /Applications are then removed. Before the animations are
+# turned off, the setup makes sure the terminal has Full Disk Access, which
+# reduce motion and Mail need: it opens the setting and waits for Enter, and
+# stops when the terminal must be reopened. Gatekeeper is then disabled, and
 # the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
@@ -1078,6 +1416,17 @@ mac.setup() {
   _command.run-step mac.applications.remove-bundled || return "$?"
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"
+  # Reduce motion and Mail need Full Disk Access, so it is guided right before them.
+  _command.run-step mac.full-disk-access.require || return "$?"
+  _command.run-step mac.motion.set-reduce || return "$?"
+  _command.run-step mac.window.set-animations || return "$?"
+  _command.run-step mac.window.set-resize-time || return "$?"
+  _command.run-step mac.scroll.set-animation || return "$?"
+  _command.run-step mac.quick-look.set-animation || return "$?"
+  _command.run-step mac.dock.set-launch-animation || return "$?"
+  _command.run-step mac.mission-control.set-animation-duration || return "$?"
+  _command.run-step mac.finder.set-animations || return "$?"
+  _command.run-step mac.mail.set-animations || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
   _command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'

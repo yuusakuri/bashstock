@@ -40,6 +40,7 @@ integration.machine() {
 # sudo           The test runs as a user who can use sudo without a password.
 # systemd        systemd is PID 1.
 # kvm            /dev/kvm can be read and written.
+# full-disk-access  macOS gives this process Full Disk Access, which only System Settings grants.
 # command=NAME   The command is on PATH.
 # variable=NAME  The environment variable is set.
 #
@@ -73,6 +74,10 @@ integration.require() {
         ;;
       systemd) [[ -d /run/systemd/system ]] || missing+=('systemd as PID 1') ;;
       kvm) [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]] || missing+=('read and write access to /dev/kvm') ;;
+      full-disk-access)
+        { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null ||
+          missing+=('Full Disk Access for this process (mac.setup waits for it)')
+        ;;
       command=?*) command -v "${value}" >/dev/null 2>&1 || missing+=("the ${value} command") ;;
       variable=?*) [[ -n "${!value:-}" ]] || missing+=("the ${value} environment variable") ;;
       *)
