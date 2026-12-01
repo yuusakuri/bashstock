@@ -964,7 +964,8 @@ mac.full-disk-access.open() {
 #
 # macOS usually checks the application that started the shell, such as
 # Terminal, so the result also applies to the programs the shell starts. The
-# test opens the user's privacy database, which only Full Disk Access permits.
+# test opens a privacy database, which only Full Disk Access permits: the
+# user's, or the system's, because some macOS releases have no user database.
 #
 # @noargs
 # @exitcode 0 Full Disk Access is granted.
@@ -976,7 +977,18 @@ mac.full-disk-access.open() {
 mac.full-disk-access.is-granted() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
+  local database=''
+  while IFS= read -r database; do
+    { : <"${database}"; } 2>/dev/null && return 0
+  done < <(_mac.full-disk-access.databases)
+  return 1
+}
+
+# @description Write the privacy databases that only Full Disk Access can open, one per line.
+# @internal
+_mac.full-disk-access.databases() {
+  printf '%s\n' "${HOME}/Library/Application Support/com.apple.TCC/TCC.db" \
+    '/Library/Application Support/com.apple.TCC/TCC.db'
 }
 
 # @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
@@ -990,22 +1002,21 @@ _mac.full-disk-access.terminal-name() {
   esac
 }
 
-# @description Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+# @description Make sure the terminal has Full Disk Access, and stop with a guide when it does not.
 #
-# Without the access, Full Disk Access opens in System Settings with the
-# terminal application revealed in Finder, and the function waits until the
-# user turns it on and presses Enter. macOS often applies the access only
-# after the terminal quits and opens again, so when the access is still
-# missing, the function asks for that and fails; run the command again in the
-# reopened terminal.
+# macOS applies Full Disk Access to a terminal only after the terminal quits
+# and opens again. Without the access, the function opens Full Disk Access in
+# System Settings with the terminal application revealed in Finder, asks the
+# user to turn it on, reopen the terminal, and run the command again, and
+# fails without waiting.
 #
 # @noargs
-# @stderr What to turn on, and what to do when the access is still missing.
+# @stderr What to turn on, and that the terminal must reopen.
 # @exitcode 0 The terminal has Full Disk Access.
 # @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS, or no terminal is available to wait for Enter.
-# @exitcode 77 Full Disk Access is still missing after Enter.
-# @exitcode other The status of open or of reading the terminal.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 Full Disk Access is missing; System Settings was opened for it.
+# @exitcode other The status of open.
 # @example
 #   mac.full-disk-access.require
 mac.full-disk-access.require() {
@@ -1019,10 +1030,7 @@ mac.full-disk-access.require() {
     terminal='the terminal app'
   fi
   mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
-  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. If macOS offers to quit and reopen it, choose Later."
-  shell.pause 'Press Enter after turning on Full Disk Access. ' || return "$?"
-  mac.full-disk-access.is-granted && return 0
-  _console.write-error "Full Disk Access is not active yet; quit and reopen ${terminal}, then run the command again."
+  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. It applies only after ${terminal} quits and opens again; a new window is not enough. Choose Quit & Reopen when macOS offers it, or quit ${terminal} with Command-Q and open it again, then run the command again."
   return 77
 }
 

@@ -1053,7 +1053,8 @@ Test whether the application that runs the current shell has Full Disk Access.
 
 macOS usually checks the application that started the shell, such as
 Terminal, so the result also applies to the programs the shell starts. The
-test opens the user's privacy database, which only Full Disk Access permits.
+test opens a privacy database, which only Full Disk Access permits: the
+user's, or the system's, because some macOS releases have no user database.
 
 #### Example
 
@@ -1072,14 +1073,13 @@ _Function has no arguments._
 
 ### mac.full-disk-access.require
 
-Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+Make sure the terminal has Full Disk Access, and stop with a guide when it does not.
 
-Without the access, Full Disk Access opens in System Settings with the
-terminal application revealed in Finder, and the function waits until the
-user turns it on and presses Enter. macOS often applies the access only
-after the terminal quits and opens again, so when the access is still
-missing, the function asks for that and fails; run the command again in the
-reopened terminal.
+macOS applies Full Disk Access to a terminal only after the terminal quits
+and opens again. Without the access, the function opens Full Disk Access in
+System Settings with the terminal application revealed in Finder, asks the
+user to turn it on, reopen the terminal, and run the command again, and
+fails without waiting.
 
 #### Example
 
@@ -1093,13 +1093,13 @@ _Function has no arguments._
 
 * **0**: The terminal has Full Disk Access.
 * **64**: An argument was given.
-* **69**: The system is not macOS, or no terminal is available to wait for Enter.
-* **77**: Full Disk Access is still missing after Enter.
-* other The status of open or of reading the terminal.
+* **69**: The system is not macOS.
+* **77**: Full Disk Access is missing; System Settings was opened for it.
+* other The status of open.
 
 #### Output on stderr
 
-* What to turn on, and what to do when the access is still missing.
+* What to turn on, and that the terminal must reopen.
 
 ### mac.gatekeeper.disable
 

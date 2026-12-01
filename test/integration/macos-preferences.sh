@@ -86,7 +86,7 @@ apply_settings() {
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
   # The access cannot be granted unattended, so the steps that need it run only on a
-  # runner that already has it; mac.full-disk-access.require would wait for Enter.
+  # runner that already has it; mac.full-disk-access.require would stop to ask for it.
   if mac.full-disk-access.is-granted; then
     check mac.full-disk-access.require
     check mac.motion.set-reduce
