@@ -1013,7 +1013,8 @@ mac.gatekeeper.disable() {
 # quarantine, installed, updated, and upgraded, and Python is installed.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
-# attributes below /Applications are then removed, and Gatekeeper is disabled.
+# attributes below /Applications are then removed, Gatekeeper is disabled, and
+# the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
 # external mouse. The setup stops at the first failed step; after fixing the
@@ -1021,7 +1022,7 @@ mac.gatekeeper.disable() {
 # without duplicating settings.
 #
 # @noargs
-# @stderr The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+# @stderr The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1075,6 +1076,7 @@ mac.setup() {
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
+  _command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }

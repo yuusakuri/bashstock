@@ -1838,7 +1838,8 @@ mac.finder.set-extension-change-warning
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
-mac.gatekeeper.disable" ]
+mac.gatekeeper.disable
+mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \

@@ -82,6 +82,7 @@ apply_settings() {
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
   check mac.gatekeeper.disable
+  check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
   check shell.editor.set-default 'code --wait' bash,zsh
 }

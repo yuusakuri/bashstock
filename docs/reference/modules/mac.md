@@ -1046,7 +1046,8 @@ shell startup settings. Homebrew is told to install casks without
 quarantine, installed, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
-attributes below /Applications are then removed, and Gatekeeper is disabled.
+attributes below /Applications are then removed, Gatekeeper is disabled, and
+the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
 external mouse. The setup stops at the first failed step; after fixing the
@@ -1070,7 +1071,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+* The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 
 ### mac.setup-external
 
