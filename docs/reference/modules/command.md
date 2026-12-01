@@ -63,7 +63,8 @@ command.require curl || return "$?"
 Run a command directly as root or through validated sudo access.
 
 The command runs as is when the process is already root. Otherwise sudo
-validates the credentials first. With a controlling terminal, sudo can ask
+validates the credentials first, and asks for none when a NOPASSWD rule
+already lets the user through. With a controlling terminal, sudo can ask
 for a password, including in a noninteractive Bash started from Zsh or with
 piped input. Without a terminal, sudo never waits for a password.
 
