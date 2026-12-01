@@ -90,6 +90,15 @@ load test_helper
   [ "${lines[${#lines[@]}-2]}" = "}' \"\$1\" >/dev/null" ]
   [ "${lines[${#lines[@]}-1]}" = '}' ]
 
+  # Top-level code after the last function of the library is not part of it.
+  run help.source _bashstock.main
+  [ "${status}" -eq 0 ]
+  [ "${lines[${#lines[@]}-1]}" = '}' ]
+  local file="${lines[0]#\# }" body_lines=''
+  file="${file%:*}"
+  body_lines="$(bash -c 'source "$1" && declare -f _bashstock.main' _ "${file}" | wc -l | tr -d ' ')"
+  [ "${#lines[@]}" -lt "$((body_lines + 40))" ]
+
   # A one-line function is one line after its comment.
   run help.source git.config.use-osx-keychain
   [ "${status}" -eq 0 ]

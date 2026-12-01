@@ -132,19 +132,25 @@ _help.show-args() {
 # @stdout The first and the last line of the function and its comment, separated by a space.
 _help.source-range() {
   ( [[ "$#" -eq 2 && "$1" =~ ^[0-9]+$ && -f "$2" ]] ) || return 64
-  # The function ends before the comment and blank lines that precede the next
-  # definition, so braces inside embedded scripts do not end it early.
-  awk -v target="$1" '
-    { line[NR] = $0 }
-    NR > target && next_definition == 0 && /^[A-Za-z_][A-Za-z0-9_.:-]*\(\)[[:space:]]*\{/ { next_definition = NR }
-    END {
+  local first='' last=''
+  first="$(awk -v target="$1" '
+    NR < target { line[NR] = $0 }
+    NR == target {
       first = target
       while (first > 1 && line[first - 1] ~ /^[[:space:]]*#/) first--
-      last = next_definition ? next_definition - 1 : NR
-      while (last > target && (line[last] ~ /^[[:space:]]*(#.*)?$/)) last--
-      print first, last
+      print first
+      exit
     }
-  ' "$2"
+  ' "$2")" || return 1
+  # The definition ends at the first line ending in } that completes it as Bash
+  # syntax, so braces inside embedded scripts and code after it are not taken.
+  while IFS= read -r last; do
+    if sed -n "$1,${last}p" "$2" | bash -n 2>/dev/null; then
+      printf '%s %s\n' "${first}" "${last}"
+      return 0
+    fi
+  done < <(awk -v target="$1" 'NR >= target && /\}[[:space:]]*$/ { print NR }' "$2")
+  return 1
 }
 
 # @description Write where a BashStock function is defined, as FILE:LINE.
