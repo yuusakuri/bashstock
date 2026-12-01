@@ -170,7 +170,7 @@ ubuntu.setup-external() {
 # sources, and Hiragana start are set. Nonconvert/LANG2 selects US, and Convert/LANG1
 # selects Mozc through GNOME shortcuts. The GNOME title-bar layout is also set.
 # Electron applications prefer native Wayland rendering in supported Wayland
-# sessions.
+# sessions. The GNOME animations are turned off last.
 #
 # @noargs
 # @stderr The step that failed, or the HHKB layer keys after every step succeeded.
@@ -191,5 +191,6 @@ ubuntu.setup-desktop() {
   _command.run-step mozc.ibus.set-hiragana-as-default || return "$?"
   _command.run-step gnome.input-source.setup-ime-keys || return "$?"
   _command.run-step gnome.window.set-button-layout || return "$?"
+  _command.run-step gnome.animation.set || return "$?"
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.'
 }

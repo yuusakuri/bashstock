@@ -56,6 +56,7 @@ integration: languages.sh does not run on this machine. It needs:
 | `root`、`sudo` | rootで実行するか、パスワードなしでsudoを使える一般利用者で実行します。 |
 | `systemd` | systemdがPID 1です。 |
 | `kvm` | `/dev/kvm`を読み書きできます。 |
+| `full-disk-access` | macOSがこのプロセスにフルディスクアクセスを与えています。アクセスはシステム設定でしか与えられないため、`mac.setup`を実行する`macos-setup.sh`は、アクセスのあるランナーでだけ動きます。`macos-preferences.sh`は、アクセスがなければ、アクセスが必要な設定（視差効果を減らす、メール）だけを飛ばします。 |
 | `command=NAME`、`variable=NAME` | コマンドがあるか、環境変数が設定されています。 |
 
 | スクリプト | 内容 | 必要な環境 | ワークフロー |

@@ -8,7 +8,7 @@ set -uo pipefail
 # applications, so this script never runs on a Mac in daily use.
 # shellcheck source=lib.bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
-integration.require runner os=darwin
+integration.require runner os=darwin full-disk-access
 integration.load-library
 
 failures=0

@@ -90,6 +90,7 @@ sources="$(in_session gsettings get org.gnome.desktop.input-sources sources)"
 printf '%s\n' "$sources"
 [[ "$sources" == "[('ibus', 'mozc-jp'), ('xkb', 'us')]" ]]
 [[ "$(in_session gsettings get org.gnome.desktop.wm.preferences button-layout)" == "'appmenu:minimize,maximize,close'" ]]
+[[ "$(in_session gsettings get org.gnome.desktop.interface enable-animations)" == false ]]
 
 printf '== keyboard\n'
 grep -x 'XKBLAYOUT="us"' /etc/default/keyboard

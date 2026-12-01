@@ -1418,10 +1418,11 @@ gsettings_value() {
   }
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 0 ]
-  [ "$(tail -n 1 "${STEP_LOG}")" = 'gnome.window.set-button-layout' ]
+  [ "$(tail -n 2 "${STEP_LOG}")" = 'gnome.window.set-button-layout
+gnome.animation.set' ]
   [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]
 
-  FAILED_STEP=gnome.window.set-button-layout
+  FAILED_STEP=gnome.animation.set
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 1 ]
   [[ "${stderr}" != *'Fn + W'* ]]
@@ -1838,6 +1839,16 @@ mac.finder.set-extension-change-warning
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
+mac.full-disk-access.require
+mac.motion.set-reduce
+mac.window.set-animations
+mac.window.set-resize-time
+mac.scroll.set-animation
+mac.quick-look.set-animation
+mac.dock.set-launch-animation
+mac.mission-control.set-animation-duration
+mac.finder.set-animations
+mac.mail.set-animations
 mac.gatekeeper.disable
 mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
