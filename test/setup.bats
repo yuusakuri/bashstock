@@ -2107,6 +2107,17 @@ DerivedData/' ]
   [ "$(<"${HOME}/custom-ignore")" = 'build
 xcuserdata/' ]
 
+  # A symbolic link is kept, and its target gets the pattern.
+  mkdir -p "${HOME}/dotfiles"
+  printf 'build\n' >"${HOME}/dotfiles/gitignore"
+  ln -s "${HOME}/dotfiles/gitignore" "${HOME}/linked-ignore"
+  git config --global core.excludesfile "${HOME}/linked-ignore"
+  run git.global-ignore.add .DS_Store
+  [ "${status}" -eq 0 ]
+  [ -L "${HOME}/linked-ignore" ]
+  [ "$(<"${HOME}/dotfiles/gitignore")" = 'build
+.DS_Store' ]
+
   # A setting in an included configuration counts too.
   git config --global --unset core.excludesfile
   printf '[core]\n\texcludesfile = %s\n' "${HOME}/included-ignore" >"${HOME}/extra.gitconfig"

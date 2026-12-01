@@ -855,7 +855,8 @@ git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
 # The file is core.excludesfile, also when an included configuration sets it,
 # or Git's default ~/.config/git/ignore
 # (XDG_CONFIG_HOME/git/ignore) when it is not set. A pattern that is already a
-# line of the file is skipped, so running it again changes nothing.
+# line of the file is skipped, so running it again changes nothing. A symbolic
+# link is kept, and the file it points to gets the patterns.
 #
 # @arg $@ string Patterns, one line each, such as xcuserdata/.
 # @exitcode 0 Every pattern is in the file.
@@ -877,6 +878,11 @@ git.global-ignore.add() {
   # Git expands a leading ~/ in core.excludesfile, so the literal tilde is matched here.
   # shellcheck disable=SC2088
   [[ "${file}" != '~/'* ]] || file="${HOME}/${file#\~/}"
+  # A file kept elsewhere, as in a dotfiles repository, is written through its link.
+  if [[ -L "${file}" ]]; then
+    command.require readlink || return "$?"
+    file="$(readlink -f -- "${file}")" || return 74
+  fi
   mkdir -p -- "$(path.directory-name "${file}")" || return 74
   for pattern in "$@"; do
     if [[ -f "${file}" ]] && grep -Fqx -- "${pattern}" "${file}"; then
