@@ -168,15 +168,15 @@ _mac.pointer.require-boolean() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]]
 }
 
-# @description Set the pointer tracking speed of the mouse and the trackpad.
+# @description Set the pointer tracking speed of the mouse and the trackpad, and apply it now.
 #
 # With an argument, both devices get that value.
 #
 # @arg $1 number Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
-# @exitcode 0 The settings were written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-tracking-speed
 #   mac.pointer.set-tracking-speed 1.5
@@ -186,16 +186,20 @@ mac.pointer.set-tracking-speed() {
   _mac.pointer.require-non-negative-decimal "${mouse}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
-  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}"
+  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Set the scrolling speed.
+# @description Set the scrolling speed of the mouse and the trackpad, and apply it now.
+#
+# macOS keeps one speed for the mouse wheel and another for the trackpad; both
+# get the value.
 #
 # @arg $1 number Optional scrolling scale. Defaults to 0.3125.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-scrolling-speed
 #   mac.pointer.set-scrolling-speed 0.5
@@ -204,7 +208,9 @@ mac.pointer.set-scrolling-speed() {
   local speed="${1:-0.3125}"
   _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}"
+  defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}" || return "$?"
+  defaults write NSGlobalDomain com.apple.trackpad.scrolling -float "${speed}" || return "$?"
+  _mac.preferences.apply
 }
 
 # @description Set the double-click speed of the mouse and the trackpad.
@@ -212,10 +218,10 @@ mac.pointer.set-scrolling-speed() {
 # macOS uses one threshold for both devices.
 #
 # @arg $1 number Optional double-click threshold in seconds. Defaults to 0.5.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The setting was written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-double-click-speed
 #   mac.pointer.set-double-click-speed 1.5
@@ -224,16 +230,17 @@ mac.pointer.set-double-click-speed() {
   local speed="${1:-0.5}"
   _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}"
+  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Enable or disable pointer acceleration.
+# @description Enable or disable pointer acceleration, and apply it now.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
-# @exitcode 0 The setting was written.
+# @exitcode 0 The setting was written and applied.
 # @exitcode 64 The argument count is invalid or the value is not true or false.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-acceleration
 #   mac.pointer.set-acceleration false
@@ -243,18 +250,19 @@ mac.pointer.set-acceleration() {
   _mac.pointer.require-boolean "${enabled}" || { _arg.invalid; return 64; }
   [[ "${enabled}" == false ]] || linear='false'
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}"
+  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}" || return "$?"
+  _mac.preferences.apply
 }
 
-# @description Enable or disable momentum scrolling for the mouse and the trackpad.
+# @description Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now.
 #
 # Built-in, USB, and Bluetooth devices get the same value.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
-# @exitcode 0 The settings were written.
+# @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not true or false.
 # @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults.
+# @exitcode other The status of defaults or activateSettings.
 # @example
 #   mac.pointer.set-momentum-scrolling
 #   mac.pointer.set-momentum-scrolling false
@@ -268,25 +276,33 @@ mac.pointer.set-momentum-scrolling() {
   defaults write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool "${enabled}" || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad \
     TrackpadMomentumScroll -bool "${enabled}" || return "$?"
-  defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}"
+  defaults write com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll -bool "${enabled}" || return "$?"
+  _mac.preferences.apply
 }
 
 # @description Print the path of the macOS tool that applies changed preferences to the current session.
 # @internal
-_mac.natural-scrolling.activate-settings() {
+_mac.activate-settings.path() {
   printf '%s\n' /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
+}
+
+# @description Apply the preferences written with defaults to the current session.
+#
+# Without this private macOS tool, the preferences apply after logging in again.
+# @internal
+_mac.preferences.apply() {
+  local activate=''
+  activate="$(_mac.activate-settings.path)" || return "$?"
+  [[ ! -x "${activate}" ]] || "${activate}" -u
 }
 
 # @description Write the natural scrolling setting and apply it to the current session.
 # @internal
 _mac.natural-scrolling.set() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]] || return 64
-  local activate=''
   _package.require-platform darwin || return "$?"
-  activate="$(_mac.natural-scrolling.activate-settings)" || return "$?"
   defaults write NSGlobalDomain com.apple.swipescrolldirection -bool "$1" || return "$?"
-  # Without this private macOS tool, the setting applies after logging in again.
-  [[ ! -x "${activate}" ]] || "${activate}" -u
+  _mac.preferences.apply
 }
 
 # @description Turn on natural scrolling, where the content follows the fingers.

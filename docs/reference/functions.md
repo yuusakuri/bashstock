@@ -685,11 +685,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.keyboard.use-function-keys`](modules/mac.md#mackeyboarduse-function-keys) | Make F1 to F12 act as function keys without the fn key. |
 | [`mac.keyboard.set-repeat`](modules/mac.md#mackeyboardset-repeat) | Set the delay before key repeat starts and the repeat interval. |
 | [`mac.keyboard.set-globe-key`](modules/mac.md#mackeyboardset-globe-key) | Choose what pressing the Globe (fn) key alone does. |
-| [`mac.pointer.set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad. |
-| [`mac.pointer.set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed. |
+| [`mac.pointer.set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad, and apply it now. |
+| [`mac.pointer.set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed of the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
-| [`mac.pointer.set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration. |
-| [`mac.pointer.set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad. |
+| [`mac.pointer.set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration, and apply it now. |
+| [`mac.pointer.set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now. |
 | [`mac.natural-scrolling.enable`](modules/mac.md#macnatural-scrollingenable) | Turn on natural scrolling, where the content follows the fingers. |
 | [`mac.natural-scrolling.disable`](modules/mac.md#macnatural-scrollingdisable) | Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel. |
 | [`mac.display.set-mode`](modules/mac.md#macdisplayset-mode) | Mirror all displays or extend the desktop across them. |
