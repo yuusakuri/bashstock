@@ -144,6 +144,7 @@ check mac.pointer.set-momentum-scrolling false
 check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.scaling
 check output_is 1.5 defaults read NSGlobalDomain com.apple.trackpad.scaling
 check output_is 0.5 defaults read NSGlobalDomain com.apple.scrollwheel.scaling
+check output_is 0.5 defaults read NSGlobalDomain com.apple.trackpad.scrolling
 check output_is 1.5 defaults read NSGlobalDomain com.apple.mouse.doubleClickThreshold
 check output_is 1 defaults read NSGlobalDomain com.apple.mouse.linear
 check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScroll

@@ -229,7 +229,7 @@ mac.keyboard.set-globe-key input-source
 
 ### mac.pointer.set-tracking-speed
 
-Set the pointer tracking speed of the mouse and the trackpad.
+Set the pointer tracking speed of the mouse and the trackpad, and apply it now.
 
 With an argument, both devices get that value.
 
@@ -246,14 +246,17 @@ mac.pointer.set-tracking-speed 1.5
 
 #### Exit codes
 
-* **0**: The settings were written.
+* **0**: The settings were written and applied.
 * **64**: The argument count is invalid or the value is not a non-negative decimal.
 * **69**: The system is not macOS.
-* other The status of defaults.
+* other The status of defaults or activateSettings.
 
 ### mac.pointer.set-scrolling-speed
 
-Set the scrolling speed.
+Set the scrolling speed of the mouse and the trackpad, and apply it now.
+
+macOS keeps one speed for the mouse wheel and another for the trackpad; both
+get the value.
 
 #### Example
 
@@ -268,10 +271,10 @@ mac.pointer.set-scrolling-speed 0.5
 
 #### Exit codes
 
-* **0**: The setting was written.
+* **0**: The settings were written and applied.
 * **64**: The argument count is invalid or the value is not a non-negative decimal.
 * **69**: The system is not macOS.
-* other The status of defaults.
+* other The status of defaults or activateSettings.
 
 ### mac.pointer.set-double-click-speed
 
@@ -292,14 +295,14 @@ mac.pointer.set-double-click-speed 1.5
 
 #### Exit codes
 
-* **0**: The setting was written.
+* **0**: The setting was written and applied.
 * **64**: The argument count is invalid or the value is not a non-negative decimal.
 * **69**: The system is not macOS.
-* other The status of defaults.
+* other The status of defaults or activateSettings.
 
 ### mac.pointer.set-acceleration
 
-Enable or disable pointer acceleration.
+Enable or disable pointer acceleration, and apply it now.
 
 #### Example
 
@@ -314,14 +317,14 @@ mac.pointer.set-acceleration false
 
 #### Exit codes
 
-* **0**: The setting was written.
+* **0**: The setting was written and applied.
 * **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
-* other The status of defaults.
+* other The status of defaults or activateSettings.
 
 ### mac.pointer.set-momentum-scrolling
 
-Enable or disable momentum scrolling for the mouse and the trackpad.
+Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now.
 
 Built-in, USB, and Bluetooth devices get the same value.
 
@@ -338,10 +341,10 @@ mac.pointer.set-momentum-scrolling false
 
 #### Exit codes
 
-* **0**: The settings were written.
+* **0**: The settings were written and applied.
 * **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
-* other The status of defaults.
+* other The status of defaults or activateSettings.
 
 ### mac.natural-scrolling.enable
 
