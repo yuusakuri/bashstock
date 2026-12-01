@@ -22,11 +22,8 @@ setup_ios() {
   }
   xcrun() {
     if [[ "$*" == 'simctl list devices available -j' ]]; then
-      printf '%s\n' '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-18-0":[{"name":"iPhone 15"}],"com.apple.CoreSimulator.SimRuntime.iOS-26-2":[{"name":"iPad Air"},{"name":"iPhone 17"}],"com.apple.CoreSimulator.SimRuntime.watchOS-26-2":[{"name":"Apple Watch"}]}}'
-      return 0
-    fi
-    if [[ "$*" == 'simctl list devices booted' ]]; then
-      printf '== Devices ==\n    %s (ABC) (Booted)\n' "${BOOTED:-none}"
+      # iPhone 17 is in two runtimes; the newest one is meant.
+      printf '%s\n' '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-18-0":[{"name":"iPhone 17","udid":"OLD-17"},{"name":"iPhone SE","udid":"SE-18"}],"com.apple.CoreSimulator.SimRuntime.iOS-26-2":[{"name":"iPad Air","udid":"PAD-26"},{"name":"iPhone 17","udid":"NEW-17"}],"com.apple.CoreSimulator.SimRuntime.watchOS-26-2":[{"name":"Apple Watch","udid":"WATCH"}]}}'
       return 0
     fi
     printf 'xcrun %s\n' "$*" >>"${LOG}"
@@ -77,8 +74,8 @@ setup_ios() {
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = "xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -destination generic/platform=iOS Simulator -derivedDataPath build/DerivedData build
 xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Release -destination generic/platform=iOS Simulator -derivedDataPath build/DerivedData build
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination platform=iOS Simulator,name=iPhone 17 -derivedDataPath build/DerivedData test
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination platform=iOS Simulator,name=iPhone SE -derivedDataPath build/DerivedData test" ]
+xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination platform=iOS Simulator,id=NEW-17 -derivedDataPath build/DerivedData test
+xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination platform=iOS Simulator,id=SE-18 -derivedDataPath build/DerivedData test" ]
 
   XCODEBUILD_STATUS=65 run ios.build MyApp
   [ "${status}" -eq 65 ]
@@ -86,22 +83,28 @@ xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination platform=iOS Simu
   [ "${status}" -eq 64 ]
   run ios.test MyApp 'iPhone 17' extra
   [ "${status}" -eq 64 ]
+  run --separate-stderr ios.test MyApp 'iPhone 99'
+  [ "${status}" -eq 69 ]
+  [[ "${stderr}" == *'No available iOS simulator is named iPhone 99.'* ]]
+
+  # xcbeautify formats the output, but the status is the build's.
+  command() { builtin command "$@"; }
+  xcbeautify() { cat >/dev/null; return "${BEAUTIFY_STATUS:-0}"; }
+  BEAUTIFY_STATUS=7 run ios.build MyApp
+  [ "${status}" -eq 0 ]
+  XCODEBUILD_STATUS=65 BEAUTIFY_STATUS=7 run ios.build MyApp
+  [ "${status}" -eq 65 ]
 }
 
-@test "ios simulator run builds, boots only when needed, installs, and launches the app" {
+@test "ios simulator run builds, waits for the simulator to be ready, installs, and launches the app" {
   setup_ios
   run ios.simulator.run MyApp
   [ "${status}" -eq 0 ]
-  [ "$(<"${LOG}")" = "xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -destination platform=iOS Simulator,name=iPhone 17 -derivedDataPath build/DerivedData build
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -destination platform=iOS Simulator,name=iPhone 17 -derivedDataPath build/DerivedData -showBuildSettings -json
-xcrun simctl boot iPhone 17
-xcrun simctl install iPhone 17 /b/Debug/MyApp.app
-xcrun simctl launch iPhone 17 com.example.MyApp" ]
-
-  : >"${LOG}"
-  BOOTED='iPhone 17' run ios.simulator.run MyApp
-  [ "${status}" -eq 0 ]
-  ! grep -q 'simctl boot' "${LOG}" || false
+  [ "$(<"${LOG}")" = "xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -destination platform=iOS Simulator,id=NEW-17 -derivedDataPath build/DerivedData build
+xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -destination platform=iOS Simulator,id=NEW-17 -derivedDataPath build/DerivedData -showBuildSettings -json
+xcrun simctl bootstatus NEW-17 -b
+xcrun simctl install NEW-17 /b/Debug/MyApp.app
+xcrun simctl launch NEW-17 com.example.MyApp" ]
 
   # A failed build stops before the simulator.
   : >"${LOG}"

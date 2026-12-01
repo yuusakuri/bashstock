@@ -92,7 +92,7 @@ ios.test MyApp 'iPhone 17'
 #### Arguments
 
 * **$1** (string): Scheme.
-* **$2** (string): Optional simulator name. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
+* **$2** (string): Optional simulator name or identifier. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
 
 #### Exit codes
 
@@ -105,7 +105,8 @@ ios.test MyApp 'iPhone 17'
 
 Build a scheme, then install and launch its app on an iOS Simulator.
 
-The simulator boots and its window opens when it is not running yet.
+The simulator boots and its window opens when it is not running yet, and
+the app is installed once the simulator is ready.
 
 #### Example
 
@@ -117,7 +118,7 @@ ios.simulator.run MyApp 'iPhone 17'
 #### Arguments
 
 * **$1** (string): Scheme.
-* **$2** (string): Optional simulator name. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
+* **$2** (string): Optional simulator name or identifier. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
 
 #### Exit codes
 

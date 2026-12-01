@@ -51,10 +51,9 @@ _ios.prepare() {
 # @internal
 _ios.xcodebuild() {
   if command -v xcbeautify >/dev/null 2>&1; then
-    (
-      set -o pipefail
-      xcodebuild "$@" | xcbeautify
-    )
+    # The formatter's own status does not change the result of the build.
+    xcodebuild "$@" | xcbeautify
+    return "${PIPESTATUS[0]}"
   else
     xcodebuild "$@"
   fi
@@ -66,26 +65,34 @@ _ios.derived-data() {
   printf '%s\n' "${IOS_DERIVED_DATA:-build/DerivedData}"
 }
 
-# @description Write the name of the simulator to use: IOS_SIMULATOR, or the first iPhone of the newest available iOS runtime.
+# @description Write the identifier of the simulator to use, from a name or identifier, IOS_SIMULATOR, or the first iPhone of the newest available iOS runtime.
+#
+# A name is looked up in the newest iOS runtime that has it, so the same name
+# in an older runtime is not taken.
 # @internal
-_ios.simulator.default() {
-  if [[ -n "${IOS_SIMULATOR:-}" ]]; then
-    printf '%s\n' "${IOS_SIMULATOR}"
-    return 0
-  fi
+# @arg $1 string Optional simulator name or identifier.
+_ios.simulator.udid() {
+  [[ "$#" -le 1 ]] || return 64
+  local wanted="${1:-${IOS_SIMULATOR:-}}"
   xcrun simctl list devices available -j | _python.run-json 69 '
-import re
+import re, sys
+wanted = sys.argv[1]
 def version(runtime):
     return [int(part) for part in re.findall(r"\d+", runtime.rsplit(".", 1)[-1])]
 runtimes = sorted((key for key in data["devices"] if ".SimRuntime.iOS-" in key), key=version)
 for runtime in reversed(runtimes):
     for device in data["devices"][runtime]:
-        if device.get("name", "").startswith("iPhone"):
-            print(device["name"])
+        name = device.get("name", "")
+        if (wanted and wanted in (name, device.get("udid"))) or (not wanted and name.startswith("iPhone")):
+            print(device["udid"])
             raise SystemExit(0)
 raise SystemExit(1)
-' || {
-    _console.write-error 'No iPhone simulator is available; install one with xcode.ios-simulator.install, or set IOS_SIMULATOR.'
+' "${wanted}" || {
+    if [[ -n "${wanted}" ]]; then
+      _console.write-error "No available iOS simulator is named ${wanted}."
+    else
+      _console.write-error 'No iPhone simulator is available; install one with xcode.ios-simulator.install, or set IOS_SIMULATOR.'
+    fi
     return 69
   }
 }
@@ -184,7 +191,7 @@ ios.build() {
 # @description Run the tests of a scheme on an iOS Simulator.
 #
 # @arg $1 string Scheme.
-# @arg $2 string Optional simulator name. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
+# @arg $2 string Optional simulator name or identifier. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
 # @exitcode 0 The tests passed.
 # @exitcode 64 The argument count is invalid, or the folder has no single workspace or project.
 # @exitcode 69 The system is not macOS, a tool is unavailable, or no iPhone simulator is available.
@@ -194,19 +201,20 @@ ios.build() {
 #   ios.test MyApp 'iPhone 17'
 ios.test() {
   [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
-  local ios_project=() device="${2:-}"
+  local ios_project=() udid=''
   _ios.prepare || return "$?"
-  [[ -n "${device}" ]] || device="$(_ios.simulator.default)" || return "$?"
-  _ios.xcodebuild "${ios_project[@]}" -scheme "$1" -destination "platform=iOS Simulator,name=${device}" \
+  udid="$(_ios.simulator.udid "${2:-}")" || return "$?"
+  _ios.xcodebuild "${ios_project[@]}" -scheme "$1" -destination "platform=iOS Simulator,id=${udid}" \
     -derivedDataPath "$(_ios.derived-data)" test
 }
 
 # @description Build a scheme, then install and launch its app on an iOS Simulator.
 #
-# The simulator boots and its window opens when it is not running yet.
+# The simulator boots and its window opens when it is not running yet, and
+# the app is installed once the simulator is ready.
 #
 # @arg $1 string Scheme.
-# @arg $2 string Optional simulator name. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
+# @arg $2 string Optional simulator name or identifier. Defaults to IOS_SIMULATOR, then to the first iPhone of the newest iOS runtime.
 # @exitcode 0 The app was launched.
 # @exitcode 64 The argument count is invalid, or the folder has no single workspace or project.
 # @exitcode 69 The system is not macOS, a tool is unavailable, or no iPhone simulator is available.
@@ -217,19 +225,18 @@ ios.test() {
 #   ios.simulator.run MyApp 'iPhone 17'
 ios.simulator.run() {
   [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
-  local ios_project=() device="${2:-}" destination='' settings=''
+  local ios_project=() udid='' destination='' settings=''
   _ios.prepare || return "$?"
-  [[ -n "${device}" ]] || device="$(_ios.simulator.default)" || return "$?"
-  destination="platform=iOS Simulator,name=${device}"
+  udid="$(_ios.simulator.udid "${2:-}")" || return "$?"
+  destination="platform=iOS Simulator,id=${udid}"
   _ios.xcodebuild "${ios_project[@]}" -scheme "$1" -configuration Debug -destination "${destination}" \
     -derivedDataPath "$(_ios.derived-data)" build || return "$?"
   settings="$(_ios.app-settings "$1" Debug "${destination}")" || return "$?"
-  if ! xcrun simctl list devices booted | grep -Fq "    ${device} ("; then
-    xcrun simctl boot "${device}" || return "$?"
-  fi
+  # bootstatus -b boots the simulator when needed and waits until it is ready.
+  xcrun simctl bootstatus "${udid}" -b >/dev/null || return "$?"
   open -a Simulator >/dev/null 2>&1 || true
-  xcrun simctl install "${device}" "${settings%%$'\t'*}" || return "$?"
-  xcrun simctl launch "${device}" "${settings#*$'\t'}"
+  xcrun simctl install "${udid}" "${settings%%$'\t'*}" || return "$?"
+  xcrun simctl launch "${udid}" "${settings#*$'\t'}"
 }
 
 # @description List the devices that Xcode can install apps on, with their names and identifiers.
