@@ -1281,6 +1281,50 @@ mac.default-app.get() {
   printf '%s\n' "${bundle}"
 }
 
+# @description Write the shortcuts that mac.keyboard.add-shortcut guides through, one per line.
+#
+# Each line holds the shortcut name, the action to add, and the key, separated by |.
+# Add a line here to guide through another shortcut.
+# @internal
+_mac.keyboard.shortcuts() {
+  printf '%s\n' 'Lock Screen|Lock Screen (画面をロック)|Control + L'
+}
+
+# @description Open the Shortcuts app and guide through the keyboard shortcuts to create.
+#
+# The shortcuts are created by hand, because macOS stores their keys in the
+# Shortcuts database, which has no public interface. For each shortcut in the
+# list, the steps name the action to add and the key to press; a shortcut that
+# already exists with the same name is marked so that only its key is checked.
+# Lock Screen on Control + L is the first entry.
+#
+# @noargs
+# @stderr The steps and the shortcuts to create, with their actions and keys.
+# @exitcode 0 The Shortcuts app was opened.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of open.
+# @example
+#   mac.keyboard.add-shortcut
+mac.keyboard.add-shortcut() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local existing='' line='' name='' action='' key='' note=''
+  # The list only marks existing shortcuts, so the guide still appears without it.
+  existing="$(shortcuts list 2>/dev/null)" || existing=''
+  open -b com.apple.shortcuts || return "$?"
+  _console.write-error 'In Shortcuts, create each shortcut below:'
+  _console.write-error '  1. Choose File > New Shortcut, search for the action, and add it.'
+  _console.write-error '  2. Name the shortcut, open its details (i), choose Add Keyboard Shortcut, and press the key.'
+  while IFS='|' read -r name action key; do
+    note=''
+    if grep -Fqx -- "${name}" <<<"${existing}"; then
+      note=' (exists; check its key)'
+    fi
+    _console.write-error "  ${name}: action ${action}, key ${key}${note}"
+  done < <(_mac.keyboard.shortcuts)
+}
+
 # @description Disable the Option+T key binding on macOS.
 #
 # @noargs

@@ -2466,6 +2466,43 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
+@test "keyboard shortcut guide opens Shortcuts and lists each shortcut with its action and key" {
+  use_platform darwin
+  OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
+  open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
+  shortcuts() { [ "$1" = list ] || return 99; printf 'Morning\n'; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [ "$(<"${OPEN_LOG}")" = '-b com.apple.shortcuts' ]
+  [[ "${stderr}" == *'Add Keyboard Shortcut'* ]]
+  [ "$(tail -n 1 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen (画面をロック), key Control + L' ]
+
+  # A shortcut with the same name is marked, and more entries are listed in order.
+  shortcuts() { printf 'Lock Screen\n'; }
+  _mac.keyboard.shortcuts() { printf '%s\n' 'Lock Screen|Lock Screen|Control + L' 'Next|Next Action|Control + N'; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [ "$(tail -n 2 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen, key Control + L (exists; check its key)
+bashstock:   Next: action Next Action, key Control + N' ]
+
+  # Without the shortcuts command the guide still appears; a failed open stops it.
+  shortcuts() { return 127; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" != *'exists'* ]]
+  : >"${OPEN_LOG}"
+  open() { return 1; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 1 ]
+  [[ "${stderr}" != *'Add Keyboard Shortcut'* ]]
+
+  run mac.keyboard.add-shortcut extra
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.keyboard.add-shortcut
+  [ "${status}" -eq 69 ]
+}
+
 @test "shell startup helpers for Zsh and Homebrew casks write one line each" {
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
