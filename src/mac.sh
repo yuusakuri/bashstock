@@ -1301,11 +1301,13 @@ mac.default-app.get() {
 
 # @description Write the shortcuts that mac.keyboard.add-shortcut guides through, one per line.
 #
-# Each line holds the shortcut name, the action to add, and the key, separated by |.
-# Add a line here to guide through another shortcut.
+# Each line holds the shortcut name, the action to add, and the key, separated
+# by |, for example 'Lock Screen|Lock Screen|Control + L'. Add a line here to
+# guide through a shortcut. The list is empty now: the HHKB firmware locks the
+# screen instead.
 # @internal
 _mac.keyboard.shortcuts() {
-  printf '%s\n' 'Lock Screen|Lock Screen (画面をロック)|Control + L'
+  :
 }
 
 # @description Open the Shortcuts app and guide through the keyboard shortcuts to create.
@@ -1314,11 +1316,11 @@ _mac.keyboard.shortcuts() {
 # Shortcuts database, which has no public interface. For each shortcut in the
 # list, the steps name the action to add and the key to press; a shortcut that
 # already exists with the same name is marked so that only its key is checked.
-# Lock Screen on Control + L is the first entry.
+# With an empty list, nothing opens and nothing is written.
 #
 # @noargs
 # @stderr The steps and the shortcuts to create, with their actions and keys.
-# @exitcode 0 The Shortcuts app was opened.
+# @exitcode 0 The Shortcuts app was opened, or the list is empty.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
@@ -1327,7 +1329,9 @@ _mac.keyboard.shortcuts() {
 mac.keyboard.add-shortcut() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  local existing='' line='' name='' action='' key='' note=''
+  local list='' existing='' name='' action='' key='' note=''
+  list="$(_mac.keyboard.shortcuts)" || return "$?"
+  [[ -n "${list}" ]] || return 0
   # The list only marks existing shortcuts, so the guide still appears without it.
   existing="$(shortcuts list 2>/dev/null)" || existing=''
   open -b com.apple.shortcuts || return "$?"
@@ -1340,7 +1344,7 @@ mac.keyboard.add-shortcut() {
       note=' (exists; check its key)'
     fi
     _console.write-error "  ${name}: action ${action}, key ${key}${note}"
-  done < <(_mac.keyboard.shortcuts)
+  done <<<"${list}"
 }
 
 # @description Disable the Option+T key binding on macOS.

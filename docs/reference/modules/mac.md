@@ -1182,7 +1182,7 @@ The shortcuts are created by hand, because macOS stores their keys in the
 Shortcuts database, which has no public interface. For each shortcut in the
 list, the steps name the action to add and the key to press; a shortcut that
 already exists with the same name is marked so that only its key is checked.
-Lock Screen on Control + L is the first entry.
+With an empty list, nothing opens and nothing is written.
 
 #### Example
 
@@ -1194,7 +1194,7 @@ _Function has no arguments._
 
 #### Exit codes
 
-* **0**: The Shortcuts app was opened.
+* **0**: The Shortcuts app was opened, or the list is empty.
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of open.

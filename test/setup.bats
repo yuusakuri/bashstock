@@ -2488,17 +2488,20 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   shortcuts() { [ "$1" = list ] || return 99; printf 'Morning\n'; }
+
+  # The list is empty, so nothing opens and nothing is written.
   run --separate-stderr mac.keyboard.add-shortcut
   [ "${status}" -eq 0 ]
-  [ "$(<"${OPEN_LOG}")" = '-b com.apple.shortcuts' ]
-  [[ "${stderr}" == *'Add Keyboard Shortcut'* ]]
-  [ "$(tail -n 1 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen (画面をロック), key Control + L' ]
+  [ ! -e "${OPEN_LOG}" ]
+  [ -z "${stderr}" ]
 
-  # A shortcut with the same name is marked, and more entries are listed in order.
+  # With entries, the guide lists them in order and marks the existing one.
   shortcuts() { printf 'Lock Screen\n'; }
   _mac.keyboard.shortcuts() { printf '%s\n' 'Lock Screen|Lock Screen|Control + L' 'Next|Next Action|Control + N'; }
   run --separate-stderr mac.keyboard.add-shortcut
   [ "${status}" -eq 0 ]
+  [ "$(<"${OPEN_LOG}")" = '-b com.apple.shortcuts' ]
+  [[ "${stderr}" == *'Add Keyboard Shortcut'* ]]
   [ "$(tail -n 2 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen, key Control + L (exists; check its key)
 bashstock:   Next: action Next Action, key Control + N' ]
 
