@@ -1107,7 +1107,10 @@ Ask macOS to allow applications from anywhere and open Privacy & Security.
 
 Recent macOS releases apply spctl --master-disable only after the user
 selects "Allow applications from anywhere" in System Settings, so a refusal
-from spctl is not a failure; the function opens the settings for that step.
+from spctl is not a failure. spctl then opens System Settings itself, so the
+function opens Privacy & Security only when spctl did not, which would
+otherwise show a second window. When System Settings was already running,
+the function opens Privacy & Security in it.
 
 #### Example
 
@@ -1119,7 +1122,7 @@ _Function has no arguments._
 
 #### Exit codes
 
-* **0**: System Settings opened at Privacy & Security.
+* **0**: System Settings shows Privacy & Security.
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of open.
