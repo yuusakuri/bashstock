@@ -254,12 +254,8 @@ jobs:
         arch:
           - amd64
           - arm64
+        # Fedora only: the docker-service job covers the Docker service of Ubuntu on its hosts.
         image:
-          - ubuntu:18.04
-          - ubuntu:20.04
-          - ubuntu:22.04
-          - ubuntu:24.04
-          - ubuntu:26.04
           - fedora:34
           - fedora:43
           - fedora:44
