@@ -173,3 +173,80 @@ xcrun altool --upload-app --file MyApp.ipa --type ios --apiKey ABC123DEF4 --apiI
   run ios.build MyApp
   [ "${status}" -eq 69 ]
 }
+
+@test "ios simulator file, screenshot, URL, and log functions use the booted simulator or IOS_SIMULATOR" {
+  setup_ios
+  CONTAINER_DIR="${BATS_TEST_TMPDIR}/container"
+  mkdir -p "${CONTAINER_DIR}/Documents"
+  printf 'data\n' >"${CONTAINER_DIR}/Documents/app.sqlite"
+  xcrun() {
+    printf 'xcrun %s\n' "$*" >>"${LOG}"
+    [[ "$1 $2" != 'simctl get_app_container' ]] || printf '%s\n' "${CONTAINER_DIR}"
+  }
+
+  run ios.simulator.container com.example.MyApp
+  [ "${status}" -eq 0 ]
+  [ "${output}" = "${CONTAINER_DIR}" ]
+  # Pull copies out of the app's data folder, push copies into it.
+  run ios.simulator.pull com.example.MyApp Documents/app.sqlite pulled.sqlite
+  [ "${status}" -eq 0 ]
+  [ "$(<pulled.sqlite)" = data ]
+  printf 'seed\n' >seed.sqlite
+  run ios.simulator.push com.example.MyApp seed.sqlite /Documents/seed.sqlite
+  [ "${status}" -eq 0 ]
+  [ "$(<"${CONTAINER_DIR}/Documents/seed.sqlite")" = seed ]
+  run ios.simulator.push com.example.MyApp missing.sqlite Documents/
+  [ "${status}" -eq 66 ]
+
+  : >"${LOG}"
+  run ios.simulator.screenshot home.png
+  [ "${status}" -eq 0 ]
+  [ "${output}" = home.png ]
+  run ios.simulator.open-url myapp://item/42
+  [ "${status}" -eq 0 ]
+  IOS_SIMULATOR='iPhone 17' run ios.simulator.logs MyApp
+  [ "${status}" -eq 0 ]
+  run ios.simulator.logs
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = 'xcrun simctl io booted screenshot home.png
+xcrun simctl openurl booted myapp://item/42
+xcrun simctl spawn iPhone 17 log stream --style compact --predicate process == "MyApp"
+xcrun simctl spawn booted log stream --style compact' ]
+
+  # Without a name, the screenshot gets a dated name.
+  run ios.simulator.screenshot
+  [[ "${output}" =~ ^simulator-[0-9]{8}-[0-9]{6}\.png$ ]]
+  run ios.simulator.pull com.example.MyApp
+  [ "${status}" -eq 64 ]
+  run ios.simulator.open-url
+  [ "${status}" -eq 64 ]
+}
+
+@test "ios device file functions copy through devicectl on IOS_DEVICE or the named device" {
+  setup_ios
+  printf 'seed\n' >seed.sqlite
+  IOS_DEVICE='Test iPhone' run ios.device.files com.example.MyApp
+  [ "${status}" -eq 0 ]
+  run ios.device.files com.example.MyApp 'Other iPhone'
+  [ "${status}" -eq 0 ]
+  IOS_DEVICE='Test iPhone' run ios.device.pull com.example.MyApp Documents/app.sqlite
+  [ "${status}" -eq 0 ]
+  IOS_DEVICE='Test iPhone' run ios.device.push com.example.MyApp seed.sqlite Documents/app.sqlite
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = "xcrun devicectl device info files --device Test iPhone --domain-type appDataContainer --domain-identifier com.example.MyApp
+xcrun devicectl device info files --device Other iPhone --domain-type appDataContainer --domain-identifier com.example.MyApp
+xcrun devicectl device copy from --device Test iPhone --domain-type appDataContainer --domain-identifier com.example.MyApp --source Documents/app.sqlite --destination app.sqlite
+xcrun devicectl device copy to --device Test iPhone --domain-type appDataContainer --domain-identifier com.example.MyApp --source seed.sqlite --destination Documents/app.sqlite" ]
+
+  # IOS_DEVICE also stands in for the device of install and run.
+  : >"${LOG}"
+  IOS_DEVICE='Test iPhone' run ios.device.run MyApp
+  [ "${status}" -eq 0 ]
+  [ "$(tail -n 1 "${LOG}")" = 'xcrun devicectl device process launch --device Test iPhone com.example.MyApp' ]
+
+  run --separate-stderr ios.device.pull com.example.MyApp Documents/app.sqlite
+  [ "${status}" -eq 64 ]
+  [[ "${stderr}" == *'set IOS_DEVICE'* ]]
+  IOS_DEVICE='Test iPhone' run ios.device.push com.example.MyApp missing.sqlite Documents/
+  [ "${status}" -eq 66 ]
+}

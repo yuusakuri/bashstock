@@ -653,6 +653,15 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ios.archive`](modules/ios.md#iosarchive) | Build a Release archive of a scheme for distribution. |
 | [`ios.export`](modules/ios.md#iosexport) | Export an archive as an IPA with an export options property list. |
 | [`ios.upload`](modules/ios.md#iosupload) | Upload an IPA to App Store Connect with an App Store Connect API key. |
+| [`ios.simulator.container`](modules/ios.md#iossimulatorcontainer) | Write the data folder of an app on the simulator, which the Mac can open directly. |
+| [`ios.simulator.pull`](modules/ios.md#iossimulatorpull) | Copy a file or folder from an app's data folder on the simulator to the Mac, like adb pull. |
+| [`ios.simulator.push`](modules/ios.md#iossimulatorpush) | Copy a file or folder from the Mac into an app's data folder on the simulator, like adb push. |
+| [`ios.simulator.screenshot`](modules/ios.md#iossimulatorscreenshot) | Save a screenshot of the simulator, like adb exec-out screencap. |
+| [`ios.simulator.open-url`](modules/ios.md#iossimulatoropen-url) | Open a URL or a deep link on the simulator, like adb shell am start -d. |
+| [`ios.simulator.logs`](modules/ios.md#iossimulatorlogs) | Stream the log of the simulator, like adb logcat, optionally only from one process. |
+| [`ios.device.files`](modules/ios.md#iosdevicefiles) | List the files in an app's data folder on a device, like adb shell ls. |
+| [`ios.device.pull`](modules/ios.md#iosdevicepull) | Copy a file from an app's data folder on a device to the Mac, like adb pull. |
+| [`ios.device.push`](modules/ios.md#iosdevicepush) | Copy a file from the Mac into an app's data folder on a device, like adb push. |
 
 ## [`jdk`](modules/jdk.md)
 

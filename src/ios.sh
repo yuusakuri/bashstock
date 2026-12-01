@@ -90,6 +90,24 @@ raise SystemExit(1)
   }
 }
 
+# @description Write the device to use: the argument, or IOS_DEVICE.
+# @internal
+_ios.device.name() {
+  [[ "$#" -le 1 ]] || return 64
+  local device="${1:-${IOS_DEVICE:-}}"
+  if [[ -z "${device}" ]]; then
+    _console.write-error 'Name the device, or set IOS_DEVICE; ios.device.list shows the names.'
+    return 64
+  fi
+  printf '%s\n' "${device}"
+}
+
+# @description Write the simulator for the file, screenshot, URL, and log functions: IOS_SIMULATOR, or the booted one.
+# @internal
+_ios.simulator.target() {
+  printf '%s\n' "${IOS_SIMULATOR:-booted}"
+}
+
 # @description Write the xcodebuild destination of a device given by name or by identifier.
 # @internal
 _ios.device.destination() {
@@ -237,43 +255,46 @@ ios.device.list() {
 # Account in Xcode.
 #
 # @arg $1 string Scheme.
-# @arg $2 string Device name or identifier, as ios.device.list shows.
+# @arg $2 string Optional device name or identifier, as ios.device.list shows. Defaults to IOS_DEVICE.
 # @stdout The bundle identifier of the installed app.
 # @exitcode 0 The app was installed.
-# @exitcode 64 The argument count is invalid, or the folder has no single workspace or project.
+# @exitcode 64 The argument count is invalid, no device is given, or the folder has no single workspace or project.
 # @exitcode 69 The system is not macOS, or xcodebuild or xcrun is unavailable.
 # @exitcode 74 The scheme builds no app.
 # @exitcode other The status of xcodebuild or devicectl.
 # @example
 #   ios.device.install MyApp "Alex's iPhone"
+#   IOS_DEVICE="Alex's iPhone" ios.device.install MyApp
 ios.device.install() {
-  [[ "$#" -eq 2 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
-  local ios_project=() destination='' settings=''
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local ios_project=() device='' destination='' settings=''
+  device="$(_ios.device.name "${2:-}")" || return "$?"
   _ios.prepare || return "$?"
-  destination="$(_ios.device.destination "$2")"
+  destination="$(_ios.device.destination "${device}")"
   _ios.xcodebuild "${ios_project[@]}" -scheme "$1" -configuration Debug -destination "${destination}" \
     -derivedDataPath "$(_ios.derived-data)" -allowProvisioningUpdates build >&2 || return "$?"
   settings="$(_ios.app-settings "$1" Debug "${destination}")" || return "$?"
-  xcrun devicectl device install app --device "$2" "${settings%%$'\t'*}" >&2 || return "$?"
+  xcrun devicectl device install app --device "${device}" "${settings%%$'\t'*}" >&2 || return "$?"
   printf '%s\n' "${settings#*$'\t'}"
 }
 
 # @description Build a scheme for a device, install its app, and launch it.
 #
 # @arg $1 string Scheme.
-# @arg $2 string Device name or identifier, as ios.device.list shows.
+# @arg $2 string Optional device name or identifier, as ios.device.list shows. Defaults to IOS_DEVICE.
 # @exitcode 0 The app was launched.
-# @exitcode 64 The argument count is invalid, or the folder has no single workspace or project.
+# @exitcode 64 The argument count is invalid, no device is given, or the folder has no single workspace or project.
 # @exitcode 69 The system is not macOS, or xcodebuild or xcrun is unavailable.
 # @exitcode 74 The scheme builds no app.
 # @exitcode other The status of xcodebuild or devicectl.
 # @example
 #   ios.device.run MyApp "Alex's iPhone"
 ios.device.run() {
-  [[ "$#" -eq 2 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
-  local bundle=''
-  bundle="$(ios.device.install "$1" "$2")" || return "$?"
-  xcrun devicectl device process launch --device "$2" "${bundle}"
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local bundle='' device=''
+  device="$(_ios.device.name "${2:-}")" || return "$?"
+  bundle="$(ios.device.install "$1" "${device}")" || return "$?"
+  xcrun devicectl device process launch --device "${device}" "${bundle}"
 }
 
 # @description Build a Release archive of a scheme for distribution.
@@ -343,4 +364,189 @@ ios.upload() {
     return 64
   fi
   xcrun altool --upload-app --file "$1" --type ios --apiKey "${ASC_KEY_ID}" --apiIssuer "${ASC_ISSUER_ID}"
+}
+
+# @description Write the data folder of an app on the simulator, which the Mac can open directly.
+#
+# This is the simulator's counterpart of adb shell: cd to the folder, or open
+# it in Finder, to see the app's Documents, Library, and tmp.
+#
+# @arg $1 string Bundle identifier, such as com.example.MyApp.
+# @stdout The path of the app's data folder on the Mac.
+# @exitcode 0 The path was written.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of simctl, such as when the app is not installed.
+# @example
+#   cd "$(ios.simulator.container com.example.MyApp)"
+#   open "$(ios.simulator.container com.example.MyApp)"
+ios.simulator.container() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  xcrun simctl get_app_container "$(_ios.simulator.target)" "$1" data
+}
+
+# @description Copy a file or folder from an app's data folder on the simulator to the Mac, like adb pull.
+#
+# @arg $1 string Bundle identifier.
+# @arg $2 string Path inside the app's data folder, such as Documents/app.sqlite.
+# @arg $3 string Optional destination on the Mac. Defaults to the current folder.
+# @exitcode 0 The copy was made.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of simctl or cp.
+# @example
+#   ios.simulator.pull com.example.MyApp Documents/app.sqlite
+ios.simulator.pull() {
+  [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
+  local container=''
+  container="$(ios.simulator.container "$1")" || return "$?"
+  cp -R -- "${container}/${2#/}" "${3:-.}"
+}
+
+# @description Copy a file or folder from the Mac into an app's data folder on the simulator, like adb push.
+#
+# @arg $1 string Bundle identifier.
+# @arg $2 string File or folder on the Mac.
+# @arg $3 string Destination inside the app's data folder, such as Documents/.
+# @exitcode 0 The copy was made.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 66 The source does not exist.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of simctl or cp.
+# @example
+#   ios.simulator.push com.example.MyApp ./seed.sqlite Documents/app.sqlite
+ios.simulator.push() {
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && -n "$3" ]] || { _arg.invalid; return 64; }
+  [[ -e "$2" ]] || { _console.write-error "No file at $2."; return 66; }
+  local container=''
+  container="$(ios.simulator.container "$1")" || return "$?"
+  cp -R -- "$2" "${container}/${3#/}"
+}
+
+# @description Save a screenshot of the simulator, like adb exec-out screencap.
+#
+# @arg $1 string Optional PNG path. Defaults to simulator-DATE-TIME.png in the current folder.
+# @stdout The path of the screenshot.
+# @exitcode 0 The screenshot was saved.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of simctl.
+# @example
+#   ios.simulator.screenshot
+#   ios.simulator.screenshot home.png
+ios.simulator.screenshot() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  local file="${1:-simulator-$(date +%Y%m%d-%H%M%S).png}"
+  xcrun simctl io "$(_ios.simulator.target)" screenshot "${file}" >/dev/null || return "$?"
+  printf '%s\n' "${file}"
+}
+
+# @description Open a URL or a deep link on the simulator, like adb shell am start -d.
+#
+# @arg $1 string URL, such as https://example.com or myapp://item/42.
+# @exitcode 0 The URL was opened.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of simctl.
+# @example
+#   ios.simulator.open-url myapp://item/42
+ios.simulator.open-url() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  xcrun simctl openurl "$(_ios.simulator.target)" "$1"
+}
+
+# @description Stream the log of the simulator, like adb logcat, optionally only from one process.
+#
+# @arg $1 string Optional process name, such as MyApp.
+# @stdout The log lines until interrupted.
+# @exitcode 0 The stream ended.
+# @exitcode 64 The argument count is invalid.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of log.
+# @example
+#   ios.simulator.logs MyApp
+ios.simulator.logs() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  if [[ -n "${1:-}" ]]; then
+    xcrun simctl spawn "$(_ios.simulator.target)" log stream --style compact --predicate "process == \"$1\""
+  else
+    xcrun simctl spawn "$(_ios.simulator.target)" log stream --style compact
+  fi
+}
+
+# @description List the files in an app's data folder on a device, like adb shell ls.
+#
+# @arg $1 string Bundle identifier.
+# @arg $2 string Optional device name or identifier. Defaults to IOS_DEVICE.
+# @stdout The files of the app's data folder.
+# @exitcode 0 The list was written.
+# @exitcode 64 The argument count is invalid, or no device is given.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of devicectl.
+# @example
+#   ios.device.files com.example.MyApp "Alex's iPhone"
+ios.device.files() {
+  [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local device=''
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  device="$(_ios.device.name "${2:-}")" || return "$?"
+  xcrun devicectl device info files --device "${device}" --domain-type appDataContainer --domain-identifier "$1"
+}
+
+# @description Copy a file from an app's data folder on a device to the Mac, like adb pull.
+#
+# The device is IOS_DEVICE. Only apps built for development, such as through
+# ios.device.install, share their data this way.
+#
+# @arg $1 string Bundle identifier.
+# @arg $2 string Path inside the app's data folder, such as Documents/app.sqlite.
+# @arg $3 string Optional destination on the Mac. Defaults to the file name in the current folder.
+# @exitcode 0 The copy was made.
+# @exitcode 64 The argument count is invalid, or IOS_DEVICE is not set.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of devicectl.
+# @example
+#   IOS_DEVICE="Alex's iPhone" ios.device.pull com.example.MyApp Documents/app.sqlite
+ios.device.pull() {
+  [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
+  local device=''
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  device="$(_ios.device.name)" || return "$?"
+  xcrun devicectl device copy from --device "${device}" --domain-type appDataContainer \
+    --domain-identifier "$1" --source "$2" --destination "${3:-${2##*/}}"
+}
+
+# @description Copy a file from the Mac into an app's data folder on a device, like adb push.
+#
+# The device is IOS_DEVICE.
+#
+# @arg $1 string Bundle identifier.
+# @arg $2 string File on the Mac.
+# @arg $3 string Destination inside the app's data folder, such as Documents/app.sqlite.
+# @exitcode 0 The copy was made.
+# @exitcode 64 The argument count is invalid, or IOS_DEVICE is not set.
+# @exitcode 66 The source does not exist.
+# @exitcode 69 The system is not macOS, or xcrun is unavailable.
+# @exitcode other The status of devicectl.
+# @example
+#   IOS_DEVICE="Alex's iPhone" ios.device.push com.example.MyApp ./seed.sqlite Documents/app.sqlite
+ios.device.push() {
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && -n "$3" ]] || { _arg.invalid; return 64; }
+  local device=''
+  [[ -e "$2" ]] || { _console.write-error "No file at $2."; return 66; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  device="$(_ios.device.name)" || return "$?"
+  xcrun devicectl device copy to --device "${device}" --domain-type appDataContainer \
+    --domain-identifier "$1" --source "$2" --destination "$3"
 }

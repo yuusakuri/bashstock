@@ -18,6 +18,15 @@ The functions wrap xcodebuild, simctl, devicectl, and altool for the project in 
 * [ios.archive](#iosarchive)
 * [ios.export](#iosexport)
 * [ios.upload](#iosupload)
+* [ios.simulator.container](#iossimulatorcontainer)
+* [ios.simulator.pull](#iossimulatorpull)
+* [ios.simulator.push](#iossimulatorpush)
+* [ios.simulator.screenshot](#iossimulatorscreenshot)
+* [ios.simulator.open-url](#iossimulatoropen-url)
+* [ios.simulator.logs](#iossimulatorlogs)
+* [ios.device.files](#iosdevicefiles)
+* [ios.device.pull](#iosdevicepull)
+* [ios.device.push](#iosdevicepush)
 
 ### ios.schemes
 
@@ -152,17 +161,18 @@ Account in Xcode.
 
 ```bash
 ios.device.install MyApp "Alex's iPhone"
+IOS_DEVICE="Alex's iPhone" ios.device.install MyApp
 ```
 
 #### Arguments
 
 * **$1** (string): Scheme.
-* **$2** (string): Device name or identifier, as ios.device.list shows.
+* **$2** (string): Optional device name or identifier, as ios.device.list shows. Defaults to IOS_DEVICE.
 
 #### Exit codes
 
 * **0**: The app was installed.
-* **64**: The argument count is invalid, or the folder has no single workspace or project.
+* **64**: The argument count is invalid, no device is given, or the folder has no single workspace or project.
 * **69**: The system is not macOS, or xcodebuild or xcrun is unavailable.
 * **74**: The scheme builds no app.
 * other The status of xcodebuild or devicectl.
@@ -184,12 +194,12 @@ ios.device.run MyApp "Alex's iPhone"
 #### Arguments
 
 * **$1** (string): Scheme.
-* **$2** (string): Device name or identifier, as ios.device.list shows.
+* **$2** (string): Optional device name or identifier, as ios.device.list shows. Defaults to IOS_DEVICE.
 
 #### Exit codes
 
 * **0**: The app was launched.
-* **64**: The argument count is invalid, or the folder has no single workspace or project.
+* **64**: The argument count is invalid, no device is given, or the folder has no single workspace or project.
 * **69**: The system is not macOS, or xcodebuild or xcrun is unavailable.
 * **74**: The scheme builds no app.
 * other The status of xcodebuild or devicectl.
@@ -268,4 +278,230 @@ ASC_KEY_ID=ABC123DEF4 ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000 ios.upl
 * **66**: The IPA does not exist.
 * **69**: The system is not macOS, or xcrun is unavailable.
 * other The status of altool.
+
+### ios.simulator.container
+
+Write the data folder of an app on the simulator, which the Mac can open directly.
+
+This is the simulator's counterpart of adb shell: cd to the folder, or open
+it in Finder, to see the app's Documents, Library, and tmp.
+
+#### Example
+
+```bash
+cd "$(ios.simulator.container com.example.MyApp)"
+open "$(ios.simulator.container com.example.MyApp)"
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier, such as com.example.MyApp.
+
+#### Exit codes
+
+* **0**: The path was written.
+* **64**: The argument count is invalid.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of simctl, such as when the app is not installed.
+
+#### Output on stdout
+
+* The path of the app's data folder on the Mac.
+
+### ios.simulator.pull
+
+Copy a file or folder from an app's data folder on the simulator to the Mac, like adb pull.
+
+#### Example
+
+```bash
+ios.simulator.pull com.example.MyApp Documents/app.sqlite
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier.
+* **$2** (string): Path inside the app's data folder, such as Documents/app.sqlite.
+* **$3** (string): Optional destination on the Mac. Defaults to the current folder.
+
+#### Exit codes
+
+* **0**: The copy was made.
+* **64**: The argument count is invalid.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of simctl or cp.
+
+### ios.simulator.push
+
+Copy a file or folder from the Mac into an app's data folder on the simulator, like adb push.
+
+#### Example
+
+```bash
+ios.simulator.push com.example.MyApp ./seed.sqlite Documents/app.sqlite
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier.
+* **$2** (string): File or folder on the Mac.
+* **$3** (string): Destination inside the app's data folder, such as Documents/.
+
+#### Exit codes
+
+* **0**: The copy was made.
+* **64**: The argument count is invalid.
+* **66**: The source does not exist.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of simctl or cp.
+
+### ios.simulator.screenshot
+
+Save a screenshot of the simulator, like adb exec-out screencap.
+
+#### Example
+
+```bash
+ios.simulator.screenshot
+ios.simulator.screenshot home.png
+```
+
+#### Arguments
+
+* **$1** (string): Optional PNG path. Defaults to simulator-DATE-TIME.png in the current folder.
+
+#### Exit codes
+
+* **0**: The screenshot was saved.
+* **64**: The argument count is invalid.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of simctl.
+
+#### Output on stdout
+
+* The path of the screenshot.
+
+### ios.simulator.open-url
+
+Open a URL or a deep link on the simulator, like adb shell am start -d.
+
+#### Example
+
+```bash
+ios.simulator.open-url myapp://item/42
+```
+
+#### Arguments
+
+* **$1** (string): URL, such as https://example.com or myapp://item/42.
+
+#### Exit codes
+
+* **0**: The URL was opened.
+* **64**: The argument count is invalid.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of simctl.
+
+### ios.simulator.logs
+
+Stream the log of the simulator, like adb logcat, optionally only from one process.
+
+#### Example
+
+```bash
+ios.simulator.logs MyApp
+```
+
+#### Arguments
+
+* **$1** (string): Optional process name, such as MyApp.
+
+#### Exit codes
+
+* **0**: The stream ended.
+* **64**: The argument count is invalid.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of log.
+
+#### Output on stdout
+
+* The log lines until interrupted.
+
+### ios.device.files
+
+List the files in an app's data folder on a device, like adb shell ls.
+
+#### Example
+
+```bash
+ios.device.files com.example.MyApp "Alex's iPhone"
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier.
+* **$2** (string): Optional device name or identifier. Defaults to IOS_DEVICE.
+
+#### Exit codes
+
+* **0**: The list was written.
+* **64**: The argument count is invalid, or no device is given.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of devicectl.
+
+#### Output on stdout
+
+* The files of the app's data folder.
+
+### ios.device.pull
+
+Copy a file from an app's data folder on a device to the Mac, like adb pull.
+
+The device is IOS_DEVICE. Only apps built for development, such as through
+ios.device.install, share their data this way.
+
+#### Example
+
+```bash
+IOS_DEVICE="Alex's iPhone" ios.device.pull com.example.MyApp Documents/app.sqlite
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier.
+* **$2** (string): Path inside the app's data folder, such as Documents/app.sqlite.
+* **$3** (string): Optional destination on the Mac. Defaults to the file name in the current folder.
+
+#### Exit codes
+
+* **0**: The copy was made.
+* **64**: The argument count is invalid, or IOS_DEVICE is not set.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of devicectl.
+
+### ios.device.push
+
+Copy a file from the Mac into an app's data folder on a device, like adb push.
+
+The device is IOS_DEVICE.
+
+#### Example
+
+```bash
+IOS_DEVICE="Alex's iPhone" ios.device.push com.example.MyApp ./seed.sqlite Documents/app.sqlite
+```
+
+#### Arguments
+
+* **$1** (string): Bundle identifier.
+* **$2** (string): File on the Mac.
+* **$3** (string): Destination inside the app's data folder, such as Documents/app.sqlite.
+
+#### Exit codes
+
+* **0**: The copy was made.
+* **64**: The argument count is invalid, or IOS_DEVICE is not set.
+* **66**: The source does not exist.
+* **69**: The system is not macOS, or xcrun is unavailable.
+* other The status of devicectl.
 
