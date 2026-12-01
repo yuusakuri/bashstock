@@ -158,3 +158,73 @@ xcode.install() {
   _console.write-error 'Click Get in the App Store to install Xcode.'
   open 'macappstore://apps.apple.com/app/id497799835'
 }
+
+# @description Write the developer directory of the App Store Xcode, which xcode-select selects.
+# @internal
+_xcode.developer-path() {
+  printf '%s/Contents/Developer\n' "$(_xcode.app-path)"
+}
+
+# @description Prepare Xcode for command-line builds: select it, accept its license, and run its first launch.
+#
+# Xcode comes from the App Store and can still be downloading, so without it
+# the function asks the user to finish the installation and press Enter, and
+# fails when Xcode is still missing. xcode-select then points to Xcode instead
+# of the Command Line Tools, so xcodebuild and simctl work; the license is
+# accepted and the components of the first launch are installed. Each step is
+# skipped when it is already done, so running it again changes nothing.
+#
+# @noargs
+# @stderr What to do while Xcode is missing.
+# @exitcode 0 Xcode is selected, its license is accepted, and its first launch is done.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS, or Xcode is still missing.
+# @exitcode 77 sudo authentication failed.
+# @exitcode other The status of xcode-select, xcodebuild, or reading the terminal.
+# @example
+#   xcode.setup
+xcode.setup() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local app='' developer=''
+  app="$(_xcode.app-path)"
+  developer="$(_xcode.developer-path)"
+  if [[ ! -d "${app}" ]]; then
+    _console.write-error 'Xcode is not installed yet; finish installing it from the App Store.'
+    if terminal.is-available; then
+      shell.pause 'Press Enter after Xcode is installed. ' || return "$?"
+    fi
+    if [[ ! -d "${app}" ]]; then
+      _console.write-error "Xcode is missing at ${app}; install it from the App Store and run this again."
+      return 69
+    fi
+  fi
+  if [[ "$(xcode-select -p 2>/dev/null)" != "${developer}" ]]; then
+    command.run-as-root xcode-select -s "${app}" || return "$?"
+  fi
+  xcodebuild -license check >/dev/null 2>&1 || command.run-as-root xcodebuild -license accept || return "$?"
+  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || command.run-as-root xcodebuild -runFirstLaunch
+}
+
+# @description Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
+#
+# The runtime is a download of several gigabytes. An available iOS runtime is
+# left unchanged, so running it again downloads nothing; one that the selected
+# Xcode cannot use does not count.
+#
+# @noargs
+# @exitcode 0 An iOS Simulator runtime is installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS, or xcrun or xcodebuild is unavailable.
+# @exitcode other The status of xcodebuild.
+# @example
+#   xcode.setup && xcode.ios-simulator.install
+xcode.ios-simulator.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.require xcrun || return "$?"
+  command.require xcodebuild || return "$?"
+  # An unavailable runtime, such as one left by an earlier Xcode, does not count.
+  xcrun simctl list runtimes available 2>/dev/null | grep -q '^iOS ' && return 0
+  xcodebuild -downloadPlatform iOS
+}

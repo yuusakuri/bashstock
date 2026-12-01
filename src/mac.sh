@@ -1428,17 +1428,21 @@ mac.setup() {
 # Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 # the current user and stays so after the setup, and the editor of Bash and
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
-# missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+# missing, and the global Git ignore file gets .DS_Store, xcuserdata/, and
+# DerivedData/. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 # Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 # each as its own step. Without Hypervisor.framework, as in a virtual machine
 # without nested virtualization, Colima and the Docker CLI are installed but
 # not started, and the setup continues. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code
-# and IINA become the default applications. The setup stops at the first
-# failed step; after fixing the cause, run it again.
+# and IINA become the default applications. Xcode is prepared last, because
+# it may still be downloading: the setup waits for Enter until it is
+# installed, selects it with xcode-select, accepts its license, runs its first
+# launch, and installs the iOS Simulator runtime when none is installed. The
+# setup stops at the first failed step; after fixing the cause, run it again.
 #
 # @noargs
-# @stderr The failed step, what to do in the App Store, and a note when Colima cannot start.
+# @stderr The failed step, what to do in the App Store, a note when Colima cannot start, and what to do while Xcode is missing.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1452,6 +1456,7 @@ mac.setup-external() {
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   _command.run-step xcode.install || return "$?"
+  _command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
   _command.run-step brew install sqlite || return "$?"
   _command.run-step brew install postgresql || return "$?"
   _command.run-step brew install rustup || return "$?"
@@ -1506,7 +1511,10 @@ mac.setup-external() {
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step vscode.show-extensions || return "$?"
   _command.run-step vscode.set-default-app || return "$?"
-  _command.run-step iina.set-default-app
+  _command.run-step iina.set-default-app || return "$?"
+  # Xcode may still be downloading from the App Store, so it is prepared last.
+  _command.run-step xcode.setup || return "$?"
+  _command.run-step xcode.ios-simulator.install
 }
 
 # @description Test whether this Mac provides Hypervisor.framework for virtual machines.

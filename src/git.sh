@@ -850,6 +850,51 @@ git.config.use-credential-manager() {
 #   git.config.use-osx-keychain
 git.config.use-osx-keychain() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; [[ "$(system.operating-system)" == darwin ]] || return 69; git config --global credential.helper osxkeychain; }
 
+# @description Add patterns to the global Git ignore file that every repository uses.
+#
+# The file is core.excludesfile, also when an included configuration sets it,
+# or Git's default ~/.config/git/ignore
+# (XDG_CONFIG_HOME/git/ignore) when it is not set. A pattern that is already a
+# line of the file is skipped, so running it again changes nothing. A symbolic
+# link is kept, and the file it points to gets the patterns.
+#
+# @arg $@ string Patterns, one line each, such as xcuserdata/.
+# @exitcode 0 Every pattern is in the file.
+# @exitcode 64 No pattern was given, or a pattern is empty or has a newline.
+# @exitcode 69 git is unavailable.
+# @exitcode 74 The file could not be created or written.
+# @example
+#   git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
+git.global-ignore.add() {
+  [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }
+  local file='' pattern='' text=''
+  for pattern in "$@"; do
+    [[ -n "${pattern}" && "${pattern}" != *$'\n'* ]] || { _arg.invalid; return 64; }
+  done
+  command.require git || return "$?"
+  # --includes follows [include] files, which --global skips by default, and
+  # --path expands ~/ and ~user/ as Git does when it reads the file.
+  file="$(git config --global --includes --path --get core.excludesfile 2>/dev/null)" || file=''
+  [[ -n "${file}" ]] || file="${XDG_CONFIG_HOME:-${HOME}/.config}/git/ignore"
+  # A file kept elsewhere, as in a dotfiles repository, is written through its link.
+  if [[ -L "${file}" ]]; then
+    command.require readlink || return "$?"
+    file="$(readlink -f -- "${file}")" || return 74
+  fi
+  mkdir -p -- "$(path.directory-name "${file}")" || return 74
+  for pattern in "$@"; do
+    if [[ -f "${file}" ]] && grep -Fqx -- "${pattern}" "${file}"; then
+      continue
+    fi
+    text="${pattern}"$'\n'
+    # A last line without a newline is ended first, so the pattern gets its own line.
+    if [[ -s "${file}" && -n "$(tail -c 1 -- "${file}")" ]]; then
+      text=$'\n'"${text}"
+    fi
+    file.append-text "${file}" "${text}" || return "$?"
+  done
+}
+
 # @description Apply the user identity and the standard global Git settings.
 #
 # @arg $1 string Optional email address passed to git.config.set-email.

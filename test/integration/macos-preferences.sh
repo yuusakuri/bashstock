@@ -105,6 +105,9 @@ apply_settings() {
   check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
   check shell.editor.set-default 'code --wait' bash,zsh
+  check git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
+  # The runner already has Xcode, so the step selects it and checks the rest.
+  check xcode.setup
 }
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"
@@ -204,6 +207,13 @@ check output_is 0 defaults read NSGlobalDomain com.apple.swipescrolldirection
 check display.set-mode extend
 check display.set-mode mirror
 system_profiler SPDisplaysDataType | grep -E 'Resolution|Mirror|Main Display' || true
+
+printf '== Xcode\n'
+check output_is /Applications/Xcode.app/Contents/Developer xcode-select -p
+check xcodebuild -license check
+for pattern in .DS_Store xcuserdata/ DerivedData/; do
+  check output_is 1 grep -cFx -- "${pattern}" "${HOME}/.config/git/ignore"
+done
 
 printf '== key binding\n'
 bindings="${HOME}/Library/KeyBindings/DefaultKeyBinding.dict"
