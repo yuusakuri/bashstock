@@ -605,7 +605,9 @@ mac.finder.set-show-sidebar-tags() {
 
 # @description Show or hide the tab bar of Finder windows, even when a window has one tab.
 #
-# Finder restarts to apply the change.
+# Recent macOS releases keep this as the View > Show Tab Bar state of AppKit
+# window tabbing, under a key that keeps AppKit's spelling "Shoud". The older
+# ShowTabView key is written too. Finder restarts to apply the change.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
 # @exitcode 0 The setting was applied.
@@ -617,7 +619,11 @@ mac.finder.set-show-sidebar-tags() {
 #   mac.finder.set-show-tab-bar false
 mac.finder.set-show-tab-bar() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  _mac.finder.write-bool com.apple.finder ShowTabView "${1:-true}"
+  local show="${1:-true}"
+  [[ "${show}" == true || "${show}" == false ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  defaults write com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow -bool "${show}" || return "$?"
+  _mac.finder.write-bool com.apple.finder ShowTabView "${show}"
 }
 
 # @description Show or hide the path bar at the bottom of Finder windows.
