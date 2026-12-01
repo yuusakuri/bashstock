@@ -43,7 +43,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | D06 | Ubuntuのsystemd上で同じ版を二度導入する | サービスが有効かつ起動中である | `Integration / docker-service` |
 | D07 | Dockerデーモンで`hello-world`を動かす | イメージの取得とコンテナの実行が成功する | 同上 |
 | D08 | 一つ前の版を指定して導入し、最新版を再び指定する | 両方の導入が成功し、各段階で実際の版が指定値と一致する | `test/integration/docker-package.sh` |
-| D09 | systemdをPID 1にした各OSのコンテナで、sudoを使う一般利用者が最新版を二度導入する | 導入済みの版が指定値と一致し、サービスが有効かつ起動中である | `test/integration/docker-service.sh` |
+| D09 | systemdをPID 1にしたFedoraの各版のコンテナで、sudoを使う一般利用者が最新版を二度導入する（UbuntuのDockerサービスは、Ubuntu 22.04・24.04の実行環境で動く`docker-host.sh`が確かめる） | 導入済みの版が指定値と一致し、サービスが有効かつ起動中である | `test/integration/docker-service.sh` |
 | D10 | 導入後に始めたログインセッションで、sudoを使わずに`hello-world`を動かす | 利用者がdockerグループに入り、コンテナの実行が成功する | 同上 |
 | S01 | sudoを使う一般利用者が、日本語名のXDGディレクトリがある状態で`ubuntu.setup`を二度実行する | 起動ファイルの各行が一つだけで、新しいログインセッションで`.env`の値、`EDITOR`、補完の大文字小文字無視が有効になる | `test/integration/ubuntu-setup.sh` |
 | S02 | S01の後に利用者ディレクトリ、グループ、Git、SSHを確認する | 英語名のリンクが日本語名のディレクトリを指し、既存の内容が残る。新しいセッションで`dialout`に属し、Gitの各設定と`.ssh`の700が設定される | 同上 |
