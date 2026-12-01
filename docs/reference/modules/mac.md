@@ -34,6 +34,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-show-hidden-files](#macfinderset-show-hidden-files)
 * [mac.finder.set-show-extensions](#macfinderset-show-extensions)
 * [mac.finder.set-show-path-in-title](#macfinderset-show-path-in-title)
+* [mac.finder.set-show-sidebar-tags](#macfinderset-show-sidebar-tags)
 * [mac.finder.set-show-tab-bar](#macfinderset-show-tab-bar)
 * [mac.finder.set-show-path-bar](#macfinderset-show-path-bar)
 * [mac.finder.set-show-status-bar](#macfinderset-show-status-bar)
@@ -630,6 +631,32 @@ mac.finder.set-show-path-in-title false
 #### Arguments
 
 * **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The setting was applied.
+* **64**: The argument count is invalid or the value is not true or false.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.finder.set-show-sidebar-tags
+
+Show or hide the Tags section of the Finder sidebar.
+
+This is the Recent Tags option in Finder Settings > Sidebar. The tags
+themselves stay, so files keep their tags. Finder restarts to apply the
+change.
+
+#### Example
+
+```bash
+mac.finder.set-show-sidebar-tags
+mac.finder.set-show-sidebar-tags true
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to false.
 
 #### Exit codes
 

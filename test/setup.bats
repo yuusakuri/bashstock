@@ -1830,6 +1830,7 @@ mac.finder.set-show-hidden-files
 mac.finder.set-show-extensions
 mac.finder.set-show-path-in-title
 mac.finder.set-show-tab-bar
+mac.finder.set-show-sidebar-tags
 mac.finder.set-show-path-bar
 mac.finder.set-show-status-bar
 mac.finder.set-folders-first
@@ -2251,7 +2252,8 @@ write com.apple.HIToolbox AppleFnUsageType -int 0' ]
   killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; return 1; }
   local function=''
   local switches=(
-    set-show-hidden-files set-show-extensions set-show-path-in-title set-show-tab-bar set-show-path-bar
+    set-show-hidden-files set-show-extensions set-show-path-in-title set-show-tab-bar set-show-sidebar-tags
+    set-show-path-bar
     set-show-status-bar set-folders-first set-extension-change-warning set-network-ds-store
     set-usb-ds-store
   )
@@ -2281,6 +2283,7 @@ write com.apple.HIToolbox AppleFnUsageType -int 0' ]
 write NSGlobalDomain AppleShowAllExtensions -bool true
 write com.apple.finder _FXShowPosixPathInTitle -bool true
 write com.apple.finder ShowTabView -bool true
+write com.apple.finder ShowRecentTags -bool false
 write com.apple.finder ShowPathbar -bool true
 write com.apple.finder ShowStatusBar -bool true
 write com.apple.finder _FXSortFoldersFirst -bool true
@@ -2301,7 +2304,7 @@ write com.apple.finder FXPreferredViewStyle -string clmv
 write com.apple.finder FXPreferredViewStyle -string glyv
 write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
   # Every write restarts Finder, and a Finder that is not running is no failure.
-  [ "$(grep -c '^Finder$' "${KILLALL_LOG}")" -eq 23 ]
+  [ "$(grep -c '^Finder$' "${KILLALL_LOG}")" -eq 24 ]
 
   rm -f "${DEFAULTS_LOG}"
   for function in "${switches[@]}"; do
