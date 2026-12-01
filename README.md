@@ -69,6 +69,9 @@ system.set-host-name Workstation-01
 system.host-name
 ```
 
+`mac.setup`、`ubuntu.setup`、`fedora.setup`は、Gitの設定の前にデバイス名を聞きます。
+`HOST_NAME=Workstation-01`のように環境変数で渡すと聞かれず、何も入力せずにEnterを押すと今の名前のままです。
+
 表示用の名前は入力どおりの`Workstation-01`を保持します。
 macOSではComputerName、UbuntuとFedoraではprettyに設定します。
 ネットワーク用の名前は小文字の`workstation-01`にします。

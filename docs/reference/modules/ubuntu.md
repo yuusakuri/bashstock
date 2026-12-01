@@ -86,7 +86,7 @@ in supported Wayland sessions.
 #### Example
 
 ```bash
-GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' ubuntu.setup
+HOST_NAME=Workstation-01 GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' ubuntu.setup
 ```
 
 _Function has no arguments._

@@ -1310,7 +1310,8 @@ mac.mail.set-animations() {
 # quarantine and without asking for confirmation, installed, updated, and
 # upgraded, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
-# Git is configured next, and the keyboard, Dock, trackpad, display, menu
+# The host name is set from HOST_NAME or the terminal, where Enter keeps it,
+# and Git is configured next; the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
@@ -1330,7 +1331,7 @@ mac.mail.set-animations() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of the first step that failed.
 # @example
-#   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
+#   HOST_NAME=Workstation-01 GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
 mac.setup() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
@@ -1349,6 +1350,7 @@ mac.setup() {
   _command.run-step brew update || return "$?"
   _command.run-step brew upgrade || return "$?"
   _command.run-step brew install python || return "$?"
+  _command.run-step system.setup-host-name || return "$?"
   _command.run-step git.config.setup || return "$?"
   _command.run-step git.config.use-osx-keychain || return "$?"
   _command.run-step mac.wake-on-lan.enable || return "$?"

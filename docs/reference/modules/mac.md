@@ -1350,7 +1350,8 @@ shell startup settings. Homebrew is told to install casks without
 quarantine and without asking for confirmation, installed, updated, and
 upgraded, and Python is installed. Neither the Homebrew installer nor brew
 waits for Return or y.
-Git is configured next, and the keyboard, Dock, trackpad, display, menu
+The host name is set from HOST_NAME or the terminal, where Enter keeps it,
+and Git is configured next; the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
@@ -1366,7 +1367,7 @@ without duplicating settings.
 #### Example
 
 ```bash
-GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
+HOST_NAME=Workstation-01 GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' mac.setup
 ```
 
 _Function has no arguments._
