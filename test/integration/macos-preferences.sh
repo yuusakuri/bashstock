@@ -81,8 +81,15 @@ apply_settings() {
   check mac.finder.set-extension-change-warning
   check mac.applications.remove-bundled
   check mac.full-disk-access.show-hint
-  check mac.full-disk-access.require
-  check mac.motion.set-reduce
+  # The access cannot be granted unattended, so the steps that need it run only on a
+  # runner that already has it; mac.full-disk-access.require would wait for Enter.
+  if mac.full-disk-access.is-granted; then
+    check mac.full-disk-access.require
+    check mac.motion.set-reduce
+    check mac.mail.set-animations
+  else
+    printf 'No Full Disk Access on this runner: skipping reduce motion and Mail\n'
+  fi
   check mac.window.set-animations
   check mac.window.set-resize-time
   check mac.scroll.set-animation
@@ -90,7 +97,6 @@ apply_settings() {
   check mac.dock.set-launch-animation
   check mac.mission-control.set-animation-duration
   check mac.finder.set-animations
-  check mac.mail.set-animations
   check mac.gatekeeper.disable
   check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
@@ -162,8 +168,10 @@ check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScro
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
 
 printf '== animations\n'
-# apply_settings ran the animation steps of mac.setup, which needed Full Disk Access.
-check output_is 1 defaults read com.apple.universalaccess reduceMotion
+# apply_settings ran the animation steps of mac.setup.
+if mac.full-disk-access.is-granted; then
+  check output_is 1 defaults read com.apple.universalaccess reduceMotion
+fi
 check output_is 0 defaults read NSGlobalDomain NSAutomaticWindowAnimationsEnabled
 check output_is 0.001 defaults read NSGlobalDomain NSWindowResizeTime
 check output_is 0 defaults read NSGlobalDomain NSScrollAnimationEnabled
