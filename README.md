@@ -92,8 +92,8 @@ macOSを更新してから、もう一度実行します。
 Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
 どの手順も失敗した時点で終了し、失敗した手順を表示します。
 原因を直してからもう一度実行すると、成功済みの設定は重複せずに最初から実行し直します。
-Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。
-続ける場合はEnterを押します。
+Homebrewのインストーラーや`brew install`の確認（`Press RETURN/ENTER`や`[y/n]`）は表示せずに進みます。
+`brew`が確認しない設定（`HOMEBREW_NO_ASK=1`）は起動ファイルにも書き込むため、以後の`brew install`や`brew upgrade`も確認なしで実行します。
 証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。
 
 ログインできる管理者アカウントは、ログイン名と表示名を指定して作成します。

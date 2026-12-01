@@ -1805,6 +1805,7 @@ shell.zsh.enable-interactive-comments
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
 homebrew.cask.disable-quarantine
+homebrew.disable-ask
 homebrew.install
 brew update
 brew upgrade
@@ -2472,10 +2473,15 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   shell.zsh.enable-interactive-comments
   homebrew.cask.disable-quarantine
   homebrew.cask.disable-quarantine
+  homebrew.disable-ask
+  homebrew.disable-ask
   [ "$(grep -c '^setopt interactivecomments$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.bashrc")" -eq 1 ]
   [ "${HOMEBREW_CASK_OPTS}" = '--no-quarantine' ]
+  [ "$(grep -c '^export HOMEBREW_NO_ASK=1$' "${HOME}/.zshrc")" -eq 1 ]
+  [ "$(grep -c '^export HOMEBREW_NO_ASK=1$' "${HOME}/.bashrc")" -eq 1 ]
+  [ "${HOMEBREW_NO_ASK}" = 1 ]
 }
 
 @test "the default ADB device applies to later calls in the same shell" {
@@ -3126,6 +3132,35 @@ sudo.passwordless.enable" ]
   run sudo.passwordless.enable alice
   [ "${status}" -eq 77 ]
   [ ! -d "${FAKE_ROOT}/etc/sudoers.d" ]
+}
+
+@test "Homebrew installer runs without prompts after sudo is validated" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  LOG="${BATS_TEST_TMPDIR}/install.log"
+  mkdir -p "${HOME}"
+  # Hide the installed brew without changing the rest of PATH.
+  command() {
+    [[ "$*" != '-v brew' ]] || return 1
+    builtin command "$@"
+  }
+  _package.download() {
+    printf '%s\n' 'printf "installer NONINTERACTIVE=%s INTERACTIVE=%s\n" "${NONINTERACTIVE-}" "${INTERACTIVE-unset}" >>"${LOG}"' >"$2"
+  }
+  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; }
+  export LOG INTERACTIVE=1
+  run homebrew.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = "sudo true
+installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
+  grep -q 'brew shellenv' "${HOME}/.zshrc"
+
+  # A refused password stops before the installer runs.
+  : >"${LOG}"
+  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; return 77; }
+  run homebrew.install
+  [ "${status}" -eq 77 ]
+  [ "$(<"${LOG}")" = 'sudo true' ]
 }
 
 @test "TLS trust failures report CA installation without retrying or running a partial Homebrew installer" {
