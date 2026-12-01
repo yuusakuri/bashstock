@@ -1797,7 +1797,7 @@ gsettings_value() {
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
   # Every step runs once, in this order. The Command Line Tools come first, so
   # an outdated macOS stops the setup before any change, and natural scrolling
-  # is only suggested at the end.
+  # is turned off last.
   [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
 sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
@@ -1838,11 +1838,12 @@ mac.finder.set-extension-change-warning
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
-mac.gatekeeper.disable" ]
-  [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
-  # The mouse hint comes right before the HHKB hint, the last line.
-  [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
-    'bashstock: With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.' ]
+mac.gatekeeper.disable
+mac.natural-scrolling.disable" ]
+  # The HHKB hint is the last line.
+  [ "$(tail -n 1 <<<"${stderr}")" = \
+    'bashstock: HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]
+  [[ "${stderr}" != *'With an external mouse'* ]]
 
   # A failed step stops the setup, and the closing hints are not shown.
   : >"${STEP_LOG}"
@@ -1851,7 +1852,8 @@ mac.gatekeeper.disable" ]
   [ "${status}" -eq 75 ]
   [ "$(tail -n 1 "${STEP_LOG}")" = mac.keyboard.set-repeat ]
   ! grep -Fq mac.dock.set-autohide-instant "${STEP_LOG}" || false
-  [[ "${stderr}" != *'natural-scrolling'* ]]
+  ! grep -Fq mac.natural-scrolling.disable "${STEP_LOG}" || false
+  [[ "${stderr}" != *'HHKB'* ]]
 
   run mac.setup now
   [ "${status}" -eq 64 ]

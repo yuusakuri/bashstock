@@ -106,6 +106,9 @@ Appleは新しいmacOSにしかCommand Line Toolsを提供しないため、macO
 macOSを更新してから、もう一度実行します。
 続けて、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。
 Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
+最後に、ナチュラルスクロールをオフにします。
+macOSではマウスとトラックパッドの向きが共通のため、両方が変わります。
+戻すときは`mac.natural-scrolling.enable`を実行します。
 どの手順も失敗した時点で終了し、失敗した手順を表示します。
 原因を直してからもう一度実行すると、成功済みの設定は重複せずに最初から実行し直します。
 Homebrewが表示する`Press RETURN/ENTER to continue`はインストール内容の確認です。

@@ -1014,14 +1014,15 @@ mac.gatekeeper.disable() {
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed, and Gatekeeper is disabled.
-# mac.setup-external installs the other applications and tools. Natural
-# scrolling stays unchanged; the setup ends with a hint to turn it off for an
-# external mouse. The setup stops at the first failed step; after fixing the
+# Natural scrolling is turned off last, for the mouse and the trackpad alike,
+# because macOS keeps one direction for both; mac.natural-scrolling.enable
+# turns it on again. mac.setup-external installs the other applications and
+# tools. The setup stops at the first failed step; after fixing the
 # cause, run it again, and the steps that already succeeded are repeated
 # without duplicating settings.
 #
 # @noargs
-# @stderr The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+# @stderr The failed step, System Settings steps, and after every step succeeded, the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1075,7 +1076,7 @@ mac.setup() {
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
-  _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
+  _command.run-step mac.natural-scrolling.disable || return "$?"
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
 

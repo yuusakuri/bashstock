@@ -1046,9 +1046,10 @@ quarantine, installed, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed, and Gatekeeper is disabled.
-mac.setup-external installs the other applications and tools. Natural
-scrolling stays unchanged; the setup ends with a hint to turn it off for an
-external mouse. The setup stops at the first failed step; after fixing the
+Natural scrolling is turned off last, for the mouse and the trackpad alike,
+because macOS keeps one direction for both; mac.natural-scrolling.enable
+turns it on again. mac.setup-external installs the other applications and
+tools. The setup stops at the first failed step; after fixing the
 cause, run it again, and the steps that already succeeded are repeated
 without duplicating settings.
 
@@ -1069,7 +1070,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+* The failed step, System Settings steps, and after every step succeeded, the HHKB layer keys.
 
 ### mac.setup-external
 
