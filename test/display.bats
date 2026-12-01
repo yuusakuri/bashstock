@@ -60,7 +60,8 @@ class _Bus:
             if os.environ.get("FAKE_APPLY_ERROR"):
                 raise _Error("invalid layout")
             with open(os.environ["FAKE_APPLY_LOG"], "w") as stream:
-                json.dump([parameters.signature, parameters.value], stream)
+                json.dump([parameters.signature, parameters.value], stream,
+                          default=lambda variant: [variant.signature, variant.value])
             return _Result(())
         raise AssertionError(method)
 
@@ -81,8 +82,10 @@ PY
   rm -f "${FAKE_APPLY_LOG}"
 }
 
-# @description Write a built-in panel and an external 4K monitor, arranged as the given logical monitors.
+# @description Write a built-in panel and an external 4K monitor, arranged as the given logical monitors, with optional properties.
 write_two_monitors() {
+  local properties="${2:-}"
+  [[ -n "${properties}" ]] || properties='{"layout-mode": 1}'
   cat >"${FAKE_STATE}" <<JSON
 [7,
  [[["eDP-1", "BOE", "0x0a", "0"],
@@ -95,7 +98,7 @@ write_two_monitors() {
     ["1920x1080@60", 1920, 1080, 60.0, 1.0, [1.0, 2.0], {}]],
    {}]],
  $1,
- {"layout-mode": 1}]
+ ${properties}]
 JSON
 }
 
@@ -181,6 +184,13 @@ extend' ]
   run display.set-mode extend
   [ "${status}" -eq 0 ]
   [ ! -e "${FAKE_APPLY_LOG}" ]
+
+  # On X11 every monitor shares one scale, and the physical layout mode is kept.
+  write_two_monitors '[[0, 0, 1.0, 0, true, [["HDMI-1", "DEL", "U2720Q", "1"], ["eDP-1", "BOE", "0x0a", "0"]], {}]]' \
+    '{"layout-mode": 2, "supports-changing-layout-mode": true, "global-scale-required": true}'
+  run display.set-mode extend
+  [ "${status}" -eq 0 ]
+  [ "$(<"${FAKE_APPLY_LOG}")" = '["(uua(iiduba(ssa{sv}))a{sv})", [7, 2, [[0, 0, 2.0, 0, true, [["HDMI-1", "3840x2160@60", {}]]], [3840, 0, 2.0, 0, false, [["eDP-1", "1920x1200@60", {}]]]], {"layout-mode": ["u", 2]}]]' ]
 }
 
 @test "display mode on GNOME reports missing tools, sessions, common sizes, and refused layouts" {

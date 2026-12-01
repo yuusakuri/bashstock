@@ -23,7 +23,9 @@ and Fedora, the GNOME monitor configuration changes through Mutter on the
 session bus, which needs PyGObject and the GNOME session. With mirror, every
 monitor shows the largest resolution they all support; with extend, each
 monitor uses its preferred mode and they stand side by side from the left,
-the primary monitor first. GNOME then asks whether to keep the settings and
+the primary monitor first; when GNOME needs one scale for all monitors, as on
+X11, they share the primary monitor's scale if every monitor supports it.
+The current layout mode, logical or physical pixels, is kept. GNOME then asks whether to keep the settings and
 restores the previous ones if nobody answers. Displays already in the
 requested mode stay unchanged, so a single display always succeeds.
 

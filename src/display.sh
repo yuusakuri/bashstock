@@ -134,6 +134,16 @@ def chosen(modes, size=None):
     return max(matches, key=lambda candidate: (bool(candidate[6].get("is-preferred")), candidate[3]))
 
 
+def shared_scale(candidates, wanted):
+    """Return the wanted scale when every mode supports it, then 1.0, then the smallest common scale."""
+    scales = None
+    for candidate in candidates:
+        scales = set(candidate[5]) if scales is None else scales & set(candidate[5])
+    if wanted in scales:
+        return wanted
+    return 1.0 if 1.0 in scales or not scales else min(scales)
+
+
 try:
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     serial, monitors, logical_monitors, properties = call(bus, "GetCurrentState", None)
@@ -158,6 +168,8 @@ for monitor in monitors:
     if primary is None and monitor[2].get("is-builtin"):
         primary = monitor[0][0]
 primary = primary or connectors[0]
+# 1 lays the monitors out in logical pixels, 2 in physical pixels.
+layout_mode = properties.get("layout-mode", 1)
 
 if mode == "mirror":
     # Every monitor of one logical monitor shows the same size, so the largest common size is used.
@@ -170,26 +182,30 @@ if mode == "mirror":
         sys.exit(69)
     size = max(sizes, key=lambda pair: pair[0] * pair[1])
     picks = [(monitor[0][0], chosen(monitor[1], size)) for monitor in monitors]
-    scales = None
-    for _, candidate in picks:
-        scales = set(candidate[5]) if scales is None else scales & set(candidate[5])
-    wanted = dict(picks)[primary][4]
-    scale = wanted if wanted in scales else (1.0 if 1.0 in scales else min(scales))
+    scale = shared_scale([candidate for _, candidate in picks], dict(picks)[primary][4])
     layout = [(0, 0, scale, 0, True, [(connector, candidate[0], {}) for connector, candidate in picks])]
 else:
     # The monitors stand side by side from the left, the primary monitor first.
     ordered = sorted(monitors, key=lambda monitor: monitor[0][0] != primary)
-    logical_width = properties.get("layout-mode", 1) == 1
+    picks = [(monitor[0][0], chosen(monitor[1])) for monitor in ordered]
+    common = None
+    if properties.get("global-scale-required"):
+        # X11 needs one scale for every monitor.
+        common = shared_scale([candidate for _, candidate in picks], dict(picks)[primary][4])
     layout, x = [], 0
-    for monitor in ordered:
-        candidate = chosen(monitor[1])
-        scale = candidate[4]
-        layout.append((x, 0, scale, 0, monitor[0][0] == primary, [(monitor[0][0], candidate[0], {})]))
-        x += int(round(candidate[1] / scale)) if logical_width else candidate[1]
+    for connector, candidate in picks:
+        scale = candidate[4] if common is None else common
+        layout.append((x, 0, scale, 0, connector == primary, [(connector, candidate[0], {})]))
+        x += int(round(candidate[1] / scale)) if layout_mode == 1 else candidate[1]
+
+# The positions above follow the current layout mode, so Mutter is told to keep it.
+options = {}
+if properties.get("supports-changing-layout-mode"):
+    options["layout-mode"] = GLib.Variant("u", layout_mode)
 
 try:
     # 2 is the persistent method, which GNOME keeps after the next login.
-    call(bus, "ApplyMonitorsConfig", GLib.Variant("(uua(iiduba(ssa{sv}))a{sv})", (serial, 2, layout, {})))
+    call(bus, "ApplyMonitorsConfig", GLib.Variant("(uua(iiduba(ssa{sv}))a{sv})", (serial, 2, layout, options)))
 except GLib.Error as error:
     sys.stderr.write("Cannot apply the GNOME display configuration: %s\n" % error.message)
     sys.exit(74)
@@ -208,7 +224,9 @@ sys.stderr.write("GNOME asks whether to keep the new display settings; choose Ke
 # session bus, which needs PyGObject and the GNOME session. With mirror, every
 # monitor shows the largest resolution they all support; with extend, each
 # monitor uses its preferred mode and they stand side by side from the left,
-# the primary monitor first. GNOME then asks whether to keep the settings and
+# the primary monitor first; when GNOME needs one scale for all monitors, as on
+# X11, they share the primary monitor's scale if every monitor supports it.
+# The current layout mode, logical or physical pixels, is kept. GNOME then asks whether to keep the settings and
 # restores the previous ones if nobody answers. Displays already in the
 # requested mode stay unchanged, so a single display always succeeds.
 #
