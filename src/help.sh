@@ -124,3 +124,96 @@ help.show() {
 _help.show-args() {
   declare -F | awk '{ print $3 }' | grep -E '^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$'
 }
+
+# @description Write the line where the documentation and the definition of a function start and end.
+# @internal
+# @arg $1 int Line of the definition.
+# @arg $2 string Source file.
+# @stdout The first and the last line of the function and its comment, separated by a space.
+_help.source-range() {
+  ( [[ "$#" -eq 2 && "$1" =~ ^[0-9]+$ && -f "$2" ]] ) || return 64
+  # The function ends before the comment and blank lines that precede the next
+  # definition, so braces inside embedded scripts do not end it early.
+  awk -v target="$1" '
+    { line[NR] = $0 }
+    NR > target && next_definition == 0 && /^[A-Za-z_][A-Za-z0-9_.:-]*\(\)[[:space:]]*\{/ { next_definition = NR }
+    END {
+      first = target
+      while (first > 1 && line[first - 1] ~ /^[[:space:]]*#/) first--
+      last = next_definition ? next_definition - 1 : NR
+      while (last > target && (line[last] ~ /^[[:space:]]*(#.*)?$/)) last--
+      print first, last
+    }
+  ' "$2"
+}
+
+# @description Write where a BashStock function is defined, as FILE:LINE.
+#
+# Editors such as VS Code open the place with code -g, and the output also
+# tells which library file is loaded.
+#
+# @arg $1 string Name of a loaded function, including internal ones such as _mac.preferences.apply.
+# @stdout The source file and the line of the definition, separated by a colon.
+# @exitcode 0 The location was written.
+# @exitcode 1 No function has that name.
+# @exitcode 64 The argument count is not one.
+# @exitcode 66 The source file of the function cannot be found.
+# @example
+#   help.location mac.setup
+#   code -g "$(help.location mac.setup)"
+help.location() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local location=''
+  if ! declare -F "$1" >/dev/null 2>&1; then
+    _console.write-error "No function is named $1."
+    return 1
+  fi
+  location="$(_help.location "$1")" || return 66
+  printf '%s:%s\n' "${location#*$'\t'}" "${location%%$'\t'*}"
+}
+
+# @description Show the source code of a BashStock function, with its documentation comment and location.
+#
+# The code is read from the loaded library file, so it keeps the comments that
+# type and declare -f drop. The first line names the file and the line, as
+# help.location writes them. In Zsh, where each function only calls Bash, this
+# shows the code that Bash runs.
+#
+# @arg $1 string Name of a loaded function, including internal ones such as _mac.preferences.apply.
+# @stdout A "# FILE:LINE" line, then the documentation comment and the definition.
+# @exitcode 0 The source was written.
+# @exitcode 1 No function has that name.
+# @exitcode 64 The argument count is not one.
+# @exitcode 66 The source file of the function cannot be read.
+# @example
+#   help.source mac.setup
+#   help.source mac.setup | less
+help.source() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local location='' line='' file='' range='' first='' last=''
+  if ! declare -F "$1" >/dev/null 2>&1; then
+    _console.write-error "No function is named $1."
+    return 1
+  fi
+  location="$(_help.location "$1")" || return 66
+  line="${location%%$'\t'*}"
+  file="${location#*$'\t'}"
+  [[ -r "${file}" ]] || return 66
+  range="$(_help.source-range "${line}" "${file}")" || return 66
+  first="${range%% *}"
+  last="${range#* }"
+  printf '# %s:%s\n' "${file}" "${line}"
+  sed -n "${first},${last}p" "${file}"
+}
+
+# @description Write function names for Tab completion of help.source.
+# @internal
+_help.source-args() {
+  _help.show-args
+}
+
+# @description Write function names for Tab completion of help.location.
+# @internal
+_help.location-args() {
+  _help.show-args
+}
