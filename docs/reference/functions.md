@@ -642,6 +642,30 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`iina.set-default-app`](modules/iina.md#iinaset-default-app) | Set IINA as the default application for video file extensions on macOS. |
 
+## [`ios`](modules/ios.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`ios.schemes`](modules/ios.md#iosschemes) | List the schemes, targets, and configurations of the project in the current folder. |
+| [`ios.build`](modules/ios.md#iosbuild) | Build a scheme for the iOS Simulator. |
+| [`ios.test`](modules/ios.md#iostest) | Run the tests of a scheme on an iOS Simulator. |
+| [`ios.simulator.run`](modules/ios.md#iossimulatorrun) | Build a scheme, then install and launch its app on an iOS Simulator. |
+| [`ios.device.list`](modules/ios.md#iosdevicelist) | List the devices that Xcode can install apps on, with their names and identifiers. |
+| [`ios.device.install`](modules/ios.md#iosdeviceinstall) | Build a scheme for a device and install its app there. |
+| [`ios.device.run`](modules/ios.md#iosdevicerun) | Build a scheme for a device, install its app, and launch it. |
+| [`ios.archive`](modules/ios.md#iosarchive) | Build a Release archive of a scheme for distribution. |
+| [`ios.export`](modules/ios.md#iosexport) | Export an archive as an IPA with an export options property list. |
+| [`ios.upload`](modules/ios.md#iosupload) | Upload an IPA to App Store Connect with an App Store Connect API key. |
+| [`ios.simulator.container`](modules/ios.md#iossimulatorcontainer) | Write the data folder of an app on the simulator, which the Mac can open directly. |
+| [`ios.simulator.pull`](modules/ios.md#iossimulatorpull) | Copy a file or folder from an app's data folder on the simulator to the Mac, like adb pull. |
+| [`ios.simulator.push`](modules/ios.md#iossimulatorpush) | Copy a file or folder from the Mac into an app's data folder on the simulator, like adb push. |
+| [`ios.simulator.screenshot`](modules/ios.md#iossimulatorscreenshot) | Save a screenshot of the simulator, like adb exec-out screencap. |
+| [`ios.simulator.open-url`](modules/ios.md#iossimulatoropen-url) | Open a URL or a deep link on the simulator, like adb shell am start -d. |
+| [`ios.simulator.logs`](modules/ios.md#iossimulatorlogs) | Stream the log of the simulator, like adb logcat, optionally only from one process. |
+| [`ios.device.files`](modules/ios.md#iosdevicefiles) | List the files in an app's data folder on a device, like adb shell ls. |
+| [`ios.device.pull`](modules/ios.md#iosdevicepull) | Copy a file from an app's data folder on a device to the Mac, like adb pull. |
+| [`ios.device.push`](modules/ios.md#iosdevicepush) | Copy a file from the Mac into an app's data folder on a device, like adb push. |
+
 ## [`jdk`](modules/jdk.md)
 
 | 関数 | 説明 |
