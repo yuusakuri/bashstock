@@ -60,3 +60,52 @@ load test_helper
   done < <(_help.show-args)
   [ "${#missing[@]}" -eq 0 ] || { printf '%s\n' "${missing[@]}" >&2; false; }
 }
+
+@test "help.location writes the file and the line of a function definition" {
+  run help.location string.trim
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *bashstock.sh:[0-9]* ]]
+  local file="${output%:*}" line="${output##*:}"
+  [ "$(sed -n "${line}p" "${file}")" = 'string.trim() {' ]
+
+  run help.location no.such-function
+  [ "${status}" -eq 1 ]
+  run help.location
+  [ "${status}" -eq 64 ]
+}
+
+@test "help.source shows the location, the comment, and the whole definition" {
+  run help.source string.trim
+  [ "${status}" -eq 0 ]
+  [[ "${lines[0]}" == '# '*bashstock.sh:[0-9]* ]]
+  [ "${lines[1]}" = '# @description Remove leading and trailing whitespace.' ]
+  [[ "${output}" == *$'string.trim() {\n'* ]]
+  [ "${lines[${#lines[@]}-1]}" = '}' ]
+  # Only one definition is shown.
+  [ "$(grep -cE '^[A-Za-z_][A-Za-z0-9_.:-]*\(\) *\{' <<<"${output}")" -eq 1 ]
+
+  # A brace at the start of a line inside an embedded script does not end the function.
+  run help.source _display.set-mode.darwin
+  [ "${status}" -eq 0 ]
+  [ "${lines[${#lines[@]}-2]}" = "}' \"\$1\" >/dev/null" ]
+  [ "${lines[${#lines[@]}-1]}" = '}' ]
+
+  # Top-level code after the last function of the library is not part of it.
+  run help.source _bashstock.main
+  [ "${status}" -eq 0 ]
+  [ "${lines[${#lines[@]}-1]}" = '}' ]
+  local file="${lines[0]#\# }" body_lines=''
+  file="${file%:*}"
+  body_lines="$(bash -c 'source "$1" && declare -f _bashstock.main' _ "${file}" | wc -l | tr -d ' ')"
+  [ "${#lines[@]}" -lt "$((body_lines + 40))" ]
+
+  # A one-line function is one line after its comment.
+  run help.source git.config.use-osx-keychain
+  [ "${status}" -eq 0 ]
+  [[ "${lines[${#lines[@]}-1]}" == 'git.config.use-osx-keychain() {'*'}' ]]
+
+  run help.source no.such-function
+  [ "${status}" -eq 1 ]
+  run help.source a b
+  [ "${status}" -eq 64 ]
+}

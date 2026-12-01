@@ -87,6 +87,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`help.show`](modules/help.md#helpshow) | Show the documentation of a BashStock function, like Get-Help in PowerShell. |
+| [`help.location`](modules/help.md#helplocation) | Write where a BashStock function is defined, as FILE:LINE. |
+| [`help.source`](modules/help.md#helpsource) | Show the source code of a BashStock function, with its documentation comment and location. |
 
 ## [`system`](modules/system.md)
 

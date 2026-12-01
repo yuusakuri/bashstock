@@ -59,6 +59,16 @@ archive.compress-tar-gzip --output backup.tar.gz Documents Pictures
 help.show string.trim
 ```
 
+実装のコードは`help.source`で、説明のコメントごと表示できます。
+1行目に、定義のあるファイルと行番号が出ます。
+ファイルと行番号だけが必要なときは`help.location`を使い、エディターでその場所を開けます。
+Zshでは関数がBashを呼び出すだけなので、`type`では中身が見えませんが、`help.source`ならBashで動くコードを表示します。
+
+```bash
+help.source mac.setup | less
+code -g "$(help.location mac.setup)"
+```
+
 ## デバイス名
 
 macOS、Ubuntu、Fedoraのデバイス名は、次の関数で設定します。
