@@ -696,9 +696,9 @@ mac.finder.set-show-sidebar-tags true
 
 Show or hide the tab bar of Finder windows, even when a window has one tab.
 
-Recent macOS releases keep this as the View > Show Tab Bar state of AppKit
-window tabbing, under a key that keeps AppKit's spelling "Shoud". The older
-ShowTabView key is written too. Finder restarts to apply the change.
+macOS keeps this as the View > Show Tab Bar state of AppKit window tabbing,
+under a key that keeps AppKit's spelling "Shoud". Finder restarts to apply
+the change.
 
 #### Example
 
@@ -1055,8 +1055,7 @@ Test whether the application that runs the current shell has Full Disk Access.
 
 macOS usually checks the application that started the shell, such as
 Terminal, so the result also applies to the programs the shell starts. The
-test opens a privacy database, which only Full Disk Access permits: the
-user's, or the system's, because some macOS releases have no user database.
+test opens the system privacy database, which only Full Disk Access permits.
 
 #### Example
 

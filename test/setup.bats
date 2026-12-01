@@ -2470,7 +2470,6 @@ write com.apple.HIToolbox AppleFnUsageType -int 0' ]
 write NSGlobalDomain AppleShowAllExtensions -bool true
 write com.apple.finder _FXShowPosixPathInTitle -bool true
 write com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow -bool true
-write com.apple.finder ShowTabView -bool true
 write com.apple.finder ShowRecentTags -bool false
 write com.apple.finder ShowPathbar -bool true
 write com.apple.finder ShowStatusBar -bool true
@@ -2645,28 +2644,18 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "Full Disk Access is reported by whether the user or system privacy database opens" {
+@test "Full Disk Access is reported by whether the system privacy database opens" {
   use_platform darwin
-  HOME="${BATS_TEST_TMPDIR}/home"
-  local user="${HOME}/Library/Application Support/com.apple.TCC/TCC.db"
-  local system="${BATS_TEST_TMPDIR}/system/TCC.db"
-  mkdir -p "$(dirname "${user}")" "$(dirname "${system}")"
-  # The real list ends with the system database, which the test machine may open.
-  [ "$(_mac.full-disk-access.databases)" = "${user}
-/Library/Application Support/com.apple.TCC/TCC.db" ]
-  _mac.full-disk-access.databases() { printf '%s\n' "${user}" "${system}"; }
+  local database="${BATS_TEST_TMPDIR}/TCC.db"
+  [ "$(_mac.full-disk-access.database)" = '/Library/Application Support/com.apple.TCC/TCC.db' ]
+  _mac.full-disk-access.database() { printf '%s\n' "${database}"; }
 
   run mac.full-disk-access.is-granted
   [ "${status}" -eq 1 ]
-  : >"${user}"
+  : >"${database}"
   run mac.full-disk-access.is-granted
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
-  # Some macOS releases have no user database, so the system one counts too.
-  rm -f "${user}"
-  : >"${system}"
-  run mac.full-disk-access.is-granted
-  [ "${status}" -eq 0 ]
   run mac.full-disk-access.is-granted extra
   [ "${status}" -eq 64 ]
 
