@@ -2641,7 +2641,7 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "property list setting starts an empty file as an empty dictionary and still refuses broken ones" {
+@test "property list setting starts an empty file as an empty dictionary, rewrites OpenStep files as XML, and still refuses broken ones" {
   local file="${BATS_TEST_TMPDIR}/KeyBindings/DefaultKeyBinding.dict"
   PLUTIL_LOG="${BATS_TEST_TMPDIR}/plutil.log"
   # The mock accepts only files that contain a dictionary.
@@ -2662,6 +2662,26 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 65 ]
   [ "$(<"${file}")" = 'not a property list' ]
   if grep -q -- -replace "${PLUTIL_LOG}"; then return 1; fi
+
+  # plutil cannot write the OpenStep format, so such a file is rewritten as XML first.
+  plutil() {
+    printf '%s\n' "$*" >>"${PLUTIL_LOG}"
+    case "$1" in
+      -replace) grep -q '<?xml' "${@: -1}" ;;
+      -convert) printf '<?xml version="1.0"?>\n<dict/>\n' >"${@: -1}" ;;
+    esac
+  }
+  printf '{\n    "~t" = ("noop:");\n}\n' >"${file}"
+  : >"${PLUTIL_LOG}"
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 0 ]
+  grep -qx -- "-convert xml1 ${file}" "${PLUTIL_LOG}"
+  [ "$(grep -c -- -replace "${PLUTIL_LOG}")" -eq 2 ]
+
+  # A file that cannot be converted is reported as not writable.
+  plutil() { [[ "$1" == -lint ]]; }
+  run plist.set "${file}" '~t' 'noop:'
+  [ "${status}" -eq 74 ]
 }
 
 @test "keyboard shortcut guide opens Shortcuts and lists each shortcut with its action and key" {

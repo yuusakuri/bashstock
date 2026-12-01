@@ -1038,7 +1038,7 @@ git.config.set-email developer@example.com
 
 #### Arguments
 
-* **$1** (string): Optional email address. Defaults to GIT_EMAIL, then to input from the controlling terminal.
+* **$1** (string): Optional email address. Defaults to GIT_EMAIL, then to input from the controlling terminal, where Enter keeps the current address.
 
 #### Exit codes
 
@@ -1060,7 +1060,7 @@ git.config.set-username 'Alex Example'
 
 #### Arguments
 
-* **$1** (string): Optional display name. Defaults to GIT_USERNAME, then to input from the controlling terminal.
+* **$1** (string): Optional display name. Defaults to GIT_USERNAME, then to input from the controlling terminal, where Enter keeps the current name.
 
 #### Exit codes
 

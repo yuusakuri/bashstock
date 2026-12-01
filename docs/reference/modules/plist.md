@@ -15,7 +15,8 @@ Values are written with PlistBuddy.
 Set a string value for one top-level key in a macOS property list.
 
 The file is created as an empty dictionary when it does not exist or is
-empty, and is validated with plutil before and after the change.
+empty, and is validated with plutil before and after the change. A file in
+the OpenStep format, which plutil can read but not write, is rewritten as XML.
 
 #### Example
 

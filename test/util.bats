@@ -348,6 +348,22 @@ bats_require_minimum_version 1.5.0
   run git.config.set-email $'two\nlines'
   [ "$status" -eq 64 ]
 
+  # From the terminal, the prompt gets the current value; Enter keeps it.
+  terminal.is-available() { return 0; }
+  READ_LOG="${BATS_TEST_TMPDIR}/read.log"
+  _git.read-identity() { printf '%s|%s\n' "$1" "$2" >>"${READ_LOG}"; printf '\n'; }
+  git.config.set-email
+  [ "$(git config --global user.email)" = second@example.invalid ]
+  [ "$(<"${READ_LOG}")" = 'email address|second@example.invalid' ]
+  _git.read-identity() { printf 'typed@example.invalid\n'; }
+  git.config.set-email
+  [ "$(git config --global user.email)" = typed@example.invalid ]
+  _git.read-identity() { return 74; }
+  run git.config.set-email
+  [ "$status" -eq 74 ]
+  [ "$(git config --global user.email)" = typed@example.invalid ]
+  terminal.is-available() { return 1; }
+
   GIT_USERNAME='Test User' git.config.setup
   [ "$(git config --global user.name)" = 'Test User' ]
   [ "$(git config --global init.defaultBranch)" = main ]
