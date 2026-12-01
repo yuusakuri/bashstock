@@ -724,6 +724,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, stopping at the first failure. |
 | [`mac.default-app.set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |
 | [`mac.default-app.get`](modules/mac.md#macdefault-appget) | Write the bundle identifier of the default application for a file type on macOS. |
+| [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 
 ## [`mem`](modules/mem.md)

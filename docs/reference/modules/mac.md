@@ -54,6 +54,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.setup-external](#macsetup-external)
 * [mac.default-app.set](#macdefault-appset)
 * [mac.default-app.get](#macdefault-appget)
+* [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 
 ### mac.wake-on-lan.enable
@@ -1047,7 +1048,8 @@ upgraded, and Python is installed. Neither the Homebrew installer nor brew
 waits for Return or y.
 Git is configured next, and the keyboard, Dock, trackpad, display, menu
 bar Sound, and Finder settings follow. The bundled applications and the quarantine
-attributes below /Applications are then removed, and Gatekeeper is disabled.
+attributes below /Applications are then removed, Gatekeeper is disabled, and
+the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
 external mouse. The setup stops at the first failed step; after fixing the
@@ -1071,7 +1073,7 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+* The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 
 ### mac.setup-external
 
@@ -1170,6 +1172,35 @@ mac.default-app.get md
 #### Output on stdout
 
 * The bundle identifier, such as com.microsoft.VSCode.
+
+### mac.keyboard.add-shortcut
+
+Open the Shortcuts app and guide through the keyboard shortcuts to create.
+
+The shortcuts are created by hand, because macOS stores their keys in the
+Shortcuts database, which has no public interface. For each shortcut in the
+list, the steps name the action to add and the key to press; a shortcut that
+already exists with the same name is marked so that only its key is checked.
+Lock Screen on Control + L is the first entry.
+
+#### Example
+
+```bash
+mac.keyboard.add-shortcut
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The Shortcuts app was opened.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of open.
+
+#### Output on stderr
+
+* The steps and the shortcuts to create, with their actions and keys.
 
 ### mac.keyboard.disable-option-t
 
