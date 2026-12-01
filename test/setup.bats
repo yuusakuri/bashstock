@@ -2551,12 +2551,34 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
   run mac.quarantine.remove-applications now
   [ "${status}" -eq 64 ]
 
-  # spctl refuses until the user confirms in System Settings, which is then opened.
+  # spctl refuses until the user confirms in System Settings. When spctl does not
+  # open System Settings, the function opens Privacy & Security.
   command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; [[ "$1" != spctl ]]; }
+  sleep() { :; }
+  _mac.system-settings.is-running() { return 1; }
+  : >"${OPEN_LOG}"
   run --separate-stderr mac.gatekeeper.disable
   [ "${status}" -eq 0 ]
   grep -Fqx 'spctl --master-disable' "${ROOT_LOG}"
   [[ "${stderr}" == *'Allow applications from anywhere'* ]]
+  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity' ]
+
+  # spctl opened System Settings itself, so a second window is not opened.
+  SETTINGS_CHECKS="${BATS_TEST_TMPDIR}/settings-checks"
+  : >"${SETTINGS_CHECKS}"
+  _mac.system-settings.is-running() {
+    printf 'x' >>"${SETTINGS_CHECKS}"
+    [ "$(wc -c <"${SETTINGS_CHECKS}" | tr -d ' ')" -ge 3 ]
+  }
+  : >"${OPEN_LOG}"
+  run --separate-stderr mac.gatekeeper.disable
+  [ "${status}" -eq 0 ]
+  [ ! -s "${OPEN_LOG}" ]
+
+  # System Settings was already open, so Privacy & Security is shown in it.
+  _mac.system-settings.is-running() { return 0; }
+  run --separate-stderr mac.gatekeeper.disable
+  [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity' ]
 }
 

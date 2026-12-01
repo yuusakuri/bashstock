@@ -1038,11 +1038,14 @@ mac.full-disk-access.require() {
 #
 # Recent macOS releases apply spctl --master-disable only after the user
 # selects "Allow applications from anywhere" in System Settings, so a refusal
-# from spctl is not a failure; the function opens the settings for that step.
+# from spctl is not a failure. spctl then opens System Settings itself, so the
+# function opens Privacy & Security only when spctl did not, which would
+# otherwise show a second window. When System Settings was already running,
+# the function opens Privacy & Security in it.
 #
 # @noargs
 # @stderr The step to take in System Settings.
-# @exitcode 0 System Settings opened at Privacy & Security.
+# @exitcode 0 System Settings shows Privacy & Security.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
@@ -1051,12 +1054,25 @@ mac.full-disk-access.require() {
 mac.gatekeeper.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root spctl --master-disable 2>/dev/null || true
+  local running_before=0 attempt=0
+  _mac.system-settings.is-running && running_before=1
+  # spctl writes that System Settings must confirm the change; the guide below says so instead.
+  command.run-as-root spctl --master-disable >/dev/null 2>&1 || true
   _console.write-error 'Select "Allow applications from anywhere" in Privacy & Security.'
-  killall 'System Settings' >/dev/null 2>&1 || true
-  sleep 1
+  if [[ "${running_before}" -eq 0 ]]; then
+    # spctl opens System Settings in the background, so it is given a few seconds.
+    while ((attempt < 6)); do
+      _mac.system-settings.is-running && return 0
+      sleep 0.5
+      attempt=$((attempt + 1))
+    done
+  fi
   open 'x-apple.systempreferences:com.apple.settings.PrivacySecurity'
 }
+
+# @description Test whether System Settings is running.
+# @internal
+_mac.system-settings.is-running() { pgrep -xq 'System Settings'; }
 
 # @description Delete a preference so that macOS uses its default, succeeding when it is not set.
 # @internal
