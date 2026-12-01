@@ -109,6 +109,29 @@ Zoom、Teams、ブラウザなどはアプリの中で機器を選ぶため、�
 UbuntuとFedoraでは、出力と入力が同じページにあるため、どの引数でもサウンド設定を開きます。
 macOSの`mac.setup`は、メニューバーにサウンドを常に表示し（`mac.menu-bar.show-sound`）、クリック1回で出力の機器を選べるようにします。
 
+## iOSアプリのビルドと配布
+
+`.xcworkspace`か`.xcodeproj`のあるフォルダで、スキームを指定して実行します。
+ビルドの中間ファイルは、そのフォルダの`build/DerivedData`に置きます。
+`xcbeautify`が入っていれば、`xcodebuild`の出力を読みやすくして表示します。
+
+```bash
+ios.schemes                           # スキームの一覧
+ios.build MyApp                       # シミュレーター向けにビルド
+ios.test MyApp                        # シミュレーターでテスト
+ios.simulator.run MyApp               # シミュレーターで起動
+ios.device.list                       # 実機の一覧
+ios.device.install MyApp "iPhone"     # 実機にインストール
+ios.device.run MyApp "iPhone"         # 実機にインストールして起動
+ios.archive MyApp                     # 配布用のアーカイブ（build/MyApp.xcarchive）
+ios.export build/MyApp.xcarchive ExportOptions.plist   # IPAの書き出し（build/export）
+ios.upload build/export/MyApp.ipa     # App Store Connectへアップロード
+```
+
+シミュレーターは、`IOS_SIMULATOR`か、最新のiOSの最初のiPhoneを使います。
+フォルダにワークスペースやプロジェクトが複数あるときは、`IOS_PROJECT`で指定します。
+アップロードには、App Store ConnectのAPIキーの`ASC_KEY_ID`と`ASC_ISSUER_ID`を設定し、キーファイルを`~/.appstoreconnect/private_keys`に置きます。
+
 ## macOSの初期設定とアカウント作成
 
 組織のCA証明書が必要なネットワークでは、管理者から受け取った信頼できる証明書を登録してからセットアップを実行します。

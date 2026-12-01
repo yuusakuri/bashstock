@@ -639,6 +639,21 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`iina.set-default-app`](modules/iina.md#iinaset-default-app) | Set IINA as the default application for video file extensions on macOS. |
 
+## [`ios`](modules/ios.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`ios.schemes`](modules/ios.md#iosschemes) | List the schemes, targets, and configurations of the project in the current folder. |
+| [`ios.build`](modules/ios.md#iosbuild) | Build a scheme for the iOS Simulator. |
+| [`ios.test`](modules/ios.md#iostest) | Run the tests of a scheme on an iOS Simulator. |
+| [`ios.simulator.run`](modules/ios.md#iossimulatorrun) | Build a scheme, then install and launch its app on an iOS Simulator. |
+| [`ios.device.list`](modules/ios.md#iosdevicelist) | List the devices that Xcode can install apps on, with their names and identifiers. |
+| [`ios.device.install`](modules/ios.md#iosdeviceinstall) | Build a scheme for a device and install its app there. |
+| [`ios.device.run`](modules/ios.md#iosdevicerun) | Build a scheme for a device, install its app, and launch it. |
+| [`ios.archive`](modules/ios.md#iosarchive) | Build a Release archive of a scheme for distribution. |
+| [`ios.export`](modules/ios.md#iosexport) | Export an archive as an IPA with an export options property list. |
+| [`ios.upload`](modules/ios.md#iosupload) | Upload an IPA to App Store Connect with an App Store Connect API key. |
+
 ## [`jdk`](modules/jdk.md)
 
 | 関数 | 説明 |
