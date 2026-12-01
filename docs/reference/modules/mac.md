@@ -498,9 +498,8 @@ _Function has no arguments._
 
 Always show Sound in the menu bar, so one click chooses the output device.
 
-Both the menu bar key of current macOS releases and the per-host Control
-Center key of earlier releases are written, and Control Center restarts to
-apply them.
+The menu bar key of Control Center is written, and Control Center restarts
+to apply it.
 
 #### Example
 

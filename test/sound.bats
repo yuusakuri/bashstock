@@ -140,7 +140,7 @@ bashstock: Apps such as Zoom, Teams, and browsers choose their own devices; chec
   [ "${stderr}" = 'bashstock: Apps such as Zoom, Teams, and browsers choose their own devices; check their settings too.' ]
 }
 
-@test "menu bar Sound is always shown with the current and the earlier Control Center keys" {
+@test "menu bar Sound is always shown through the Control Center menu bar key" {
   use_platform darwin
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   defaults() { printf 'defaults %s\n' "$*" >>"${DEFAULTS_LOG}"; }
@@ -148,7 +148,6 @@ bashstock: Apps such as Zoom, Teams, and browsers choose their own devices; chec
   run mac.menu-bar.show-sound
   [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'defaults write com.apple.controlcenter NSStatusItem VisibleCC Sound -bool true
-defaults -currentHost write com.apple.controlcenter Sound -int 18
 killall ControlCenter' ]
 
   : >"${DEFAULTS_LOG}"
