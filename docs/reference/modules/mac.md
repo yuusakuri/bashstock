@@ -696,7 +696,9 @@ mac.finder.set-show-sidebar-tags true
 
 Show or hide the tab bar of Finder windows, even when a window has one tab.
 
-Finder restarts to apply the change.
+Recent macOS releases keep this as the View > Show Tab Bar state of AppKit
+window tabbing, under a key that keeps AppKit's spelling "Shoud". The older
+ShowTabView key is written too. Finder restarts to apply the change.
 
 #### Example
 

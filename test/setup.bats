@@ -2469,6 +2469,7 @@ write com.apple.HIToolbox AppleFnUsageType -int 0' ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder AppleShowAllFiles -bool true
 write NSGlobalDomain AppleShowAllExtensions -bool true
 write com.apple.finder _FXShowPosixPathInTitle -bool true
+write com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow -bool true
 write com.apple.finder ShowTabView -bool true
 write com.apple.finder ShowRecentTags -bool false
 write com.apple.finder ShowPathbar -bool true
