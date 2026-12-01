@@ -711,6 +711,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-show-hidden-files`](modules/mac.md#macfinderset-show-hidden-files) | Show or hide hidden files in Finder. |
 | [`mac.finder.set-show-extensions`](modules/mac.md#macfinderset-show-extensions) | Show or hide every file name extension. |
 | [`mac.finder.set-show-path-in-title`](modules/mac.md#macfinderset-show-path-in-title) | Show or hide the full POSIX path in the Finder window title. |
+| [`mac.finder.set-show-tab-bar`](modules/mac.md#macfinderset-show-tab-bar) | Show or hide the tab bar of Finder windows, even when a window has one tab. |
 | [`mac.finder.set-show-path-bar`](modules/mac.md#macfinderset-show-path-bar) | Show or hide the path bar at the bottom of Finder windows. |
 | [`mac.finder.set-show-status-bar`](modules/mac.md#macfinderset-show-status-bar) | Show or hide the status bar at the bottom of Finder windows. |
 | [`mac.finder.set-folders-first`](modules/mac.md#macfinderset-folders-first) | Keep folders above files when Finder sorts by name. |

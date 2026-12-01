@@ -561,6 +561,23 @@ mac.finder.set-show-path-in-title() {
   _mac.finder.write-bool com.apple.finder _FXShowPosixPathInTitle "${1:-true}"
 }
 
+# @description Show or hide the tab bar of Finder windows, even when a window has one tab.
+#
+# Finder restarts to apply the change.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The setting was applied.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.finder.set-show-tab-bar
+#   mac.finder.set-show-tab-bar false
+mac.finder.set-show-tab-bar() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _mac.finder.write-bool com.apple.finder ShowTabView "${1:-true}"
+}
+
 # @description Show or hide the path bar at the bottom of Finder windows.
 #
 # Finder restarts to apply the change.
@@ -1331,6 +1348,7 @@ mac.setup() {
   _command.run-step mac.finder.set-show-hidden-files || return "$?"
   _command.run-step mac.finder.set-show-extensions || return "$?"
   _command.run-step mac.finder.set-show-path-in-title || return "$?"
+  _command.run-step mac.finder.set-show-tab-bar || return "$?"
   _command.run-step mac.finder.set-show-path-bar || return "$?"
   _command.run-step mac.finder.set-show-status-bar || return "$?"
   _command.run-step mac.finder.set-folders-first || return "$?"
