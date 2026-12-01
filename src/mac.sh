@@ -170,9 +170,9 @@ _mac.pointer.require-boolean() {
 
 # @description Set the pointer tracking speed of the mouse and the trackpad, and apply it now.
 #
-# With an argument, both devices get that value.
+# Both devices get the same value.
 #
-# @arg $1 number Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
+# @arg $1 number Optional tracking scale. Defaults to 1.
 # @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
@@ -182,11 +182,11 @@ _mac.pointer.require-boolean() {
 #   mac.pointer.set-tracking-speed 1.5
 mac.pointer.set-tracking-speed() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local mouse="${1:-0.6875}" trackpad="${1:-1}"
-  _mac.pointer.require-non-negative-decimal "${mouse}" || { _arg.invalid; return 64; }
+  local speed="${1:-1}"
+  _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.scaling -float "${mouse}" || return "$?"
-  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${trackpad}" || return "$?"
+  defaults write NSGlobalDomain com.apple.mouse.scaling -float "${speed}" || return "$?"
+  defaults write NSGlobalDomain com.apple.trackpad.scaling -float "${speed}" || return "$?"
   _mac.preferences.apply
 }
 
@@ -195,7 +195,7 @@ mac.pointer.set-tracking-speed() {
 # macOS keeps one speed for the mouse wheel and another for the trackpad; both
 # get the value.
 #
-# @arg $1 number Optional scrolling scale. Defaults to 0.3125.
+# @arg $1 number Optional scrolling scale. Defaults to 0.5.
 # @exitcode 0 The settings were written and applied.
 # @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
 # @exitcode 69 The system is not macOS.
@@ -205,7 +205,7 @@ mac.pointer.set-tracking-speed() {
 #   mac.pointer.set-scrolling-speed 0.5
 mac.pointer.set-scrolling-speed() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local speed="${1:-0.3125}"
+  local speed="${1:-0.5}"
   _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float "${speed}" || return "$?"

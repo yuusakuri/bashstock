@@ -242,7 +242,7 @@ mac.keyboard.set-globe-key input-source
 
 Set the pointer tracking speed of the mouse and the trackpad, and apply it now.
 
-With an argument, both devices get that value.
+Both devices get the same value.
 
 #### Example
 
@@ -253,7 +253,7 @@ mac.pointer.set-tracking-speed 1.5
 
 #### Arguments
 
-* **$1** (number): Optional tracking scale. Defaults to 0.6875 for the mouse and 1 for the trackpad.
+* **$1** (number): Optional tracking scale. Defaults to 1.
 
 #### Exit codes
 
@@ -278,7 +278,7 @@ mac.pointer.set-scrolling-speed 0.5
 
 #### Arguments
 
-* **$1** (number): Optional scrolling scale. Defaults to 0.3125.
+* **$1** (number): Optional scrolling scale. Defaults to 0.5.
 
 #### Exit codes
 
