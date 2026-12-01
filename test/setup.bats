@@ -1879,6 +1879,7 @@ mac.finder.set-view-style
 mac.finder.set-network-ds-store
 mac.finder.set-usb-ds-store
 mac.finder.set-extension-change-warning
+mac.terminal.set-show-tab-bar
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
@@ -2555,6 +2556,31 @@ bashstock:   Next: action Next Action, key Control + N' ]
   use_platform ubuntu 24.04 noble
   run mac.keyboard.add-shortcut
   [ "${status}" -eq 69 ]
+}
+
+@test "Terminal tab bar is shown in windows and in full screen without restarting Terminal" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  killall() { printf 'killall %s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  run mac.terminal.set-show-tab-bar
+  [ "${status}" -eq 0 ]
+  run mac.terminal.set-show-tab-bar false
+  [ "${status}" -eq 0 ]
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.Terminal ShowTabBar -bool true
+write com.apple.Terminal ShowTabBarInFullScreen -bool true
+write com.apple.Terminal ShowTabBar -bool false
+write com.apple.Terminal ShowTabBarInFullScreen -bool false' ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac.terminal.set-show-tab-bar yes
+  [ "${status}" -eq 64 ]
+  run mac.terminal.set-show-tab-bar true false
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.terminal.set-show-tab-bar
+  [ "${status}" -eq 69 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
 }
 
 @test "shell startup helpers for Zsh and Homebrew casks write one line each" {
