@@ -75,6 +75,21 @@ macOSではComputerName、UbuntuとFedoraではprettyに設定します。
 macOSではLocalHostNameとHostName、UbuntuとFedoraではstaticとtransientに設定し、`system.host-name`もこの小文字の名前を返します。
 Ubuntuの既存の`127.0.1.1`の名前も追従し、別名やコメントは保持します。
 
+## ディスプレイ
+
+macOS、Ubuntu、Fedoraで、ディスプレイをミラー（全部に同じ画面）か拡張（並べて広く使う）にします。
+
+```bash
+display.set-mode          # ミラー
+display.set-mode extend   # 拡張
+```
+
+macOSのミラーは、画面がいちばん大きい外部ディスプレイを元にし、そのディスプレイのデフォルトの解像度を保ちます。
+内蔵ディスプレイは、同じ画面を縮小して表示します。
+UbuntuとFedoraのミラーは、すべてのモニターが対応する解像度のうち最大のものを使います。
+GNOMEは変更のあとに設定を保持するか確認するため、「変更を保持」を選びます。
+`mac.setup`は、`display.set-mode`でミラーにします。
+
 ## macOSの初期設定とアカウント作成
 
 組織のCA証明書が必要なネットワークでは、管理者から受け取った信頼できる証明書を登録してからセットアップを実行します。

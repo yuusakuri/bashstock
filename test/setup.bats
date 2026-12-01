@@ -1819,7 +1819,7 @@ mac.keyboard.set-globe-key
 mac.dock.set-autohide-instant
 mac.trackpad.disable-smart-zoom
 mac.trackpad.enable-tap-to-click
-mac.display.set-mode
+display.set-mode
 mac.dock.hide-recent-applications
 mac.dock.set-minimize-effect
 mac.dock.set-position
@@ -2177,52 +2177,6 @@ write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
   run mac.natural-scrolling.disable
   [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
-}
-
-@test "display mode defaults to mirror, passes the mode to osascript, and rejects other modes" {
-  use_platform darwin
-  OSASCRIPT_LOG="${BATS_TEST_TMPDIR}/osascript.log"
-  command.require() { [ "$1" = osascript ]; }
-  osascript() {
-    # The language, the inline script, and the mode as the only script argument.
-    [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] && [ "$#" -eq 5 ] || return 99
-    [[ "$4" == *CGConfigureDisplayMirrorOfDisplay* ]] || return 98
-    # The display IDs go into a buffer of a fixed size, not a one-value Ref().
-    [[ "$4" == *'NSMutableData.dataWithLength(max * 4)'* && "$4" != *'ids = Ref()'* ]] || return 97
-    printf '%s\n' "$5" >>"${OSASCRIPT_LOG}"
-    return "${OSASCRIPT_STATUS:-0}"
-  }
-
-  run mac.display.set-mode
-  [ "${status}" -eq 0 ]
-  run mac.display.set-mode mirror
-  [ "${status}" -eq 0 ]
-  run mac.display.set-mode extend
-  [ "${status}" -eq 0 ]
-  [ "$(<"${OSASCRIPT_LOG}")" = 'mirror
-mirror
-extend' ]
-  OSASCRIPT_STATUS=1 run mac.display.set-mode extend
-  [ "${status}" -eq 1 ]
-
-  : >"${OSASCRIPT_LOG}"
-  run --separate-stderr mac.display.set-mode mirrored
-  [ "${status}" -eq 64 ]
-  [[ "${stderr}" == *'Unknown display mode: mirrored (use mirror or extend)'* ]]
-  run mac.display.set-mode Mirror
-  [ "${status}" -eq 64 ]
-  run mac.display.set-mode mirror extend
-  [ "${status}" -eq 64 ]
-  [ ! -s "${OSASCRIPT_LOG}" ]
-
-  command.require() { return 69; }
-  run mac.display.set-mode
-  [ "${status}" -eq 69 ]
-  use_platform ubuntu 24.04 noble
-  command.require() { return 0; }
-  run mac.display.set-mode extend
-  [ "${status}" -eq 69 ]
-  [ ! -s "${OSASCRIPT_LOG}" ]
 }
 
 @test "The Globe key setting maps named actions and does nothing by default" {

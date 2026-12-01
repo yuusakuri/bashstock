@@ -63,7 +63,7 @@ apply_settings() {
   check mac.dock.set-autohide-instant
   check mac.trackpad.disable-smart-zoom
   check mac.trackpad.enable-tap-to-click
-  check mac.display.set-mode
+  check display.set-mode
   check mac.dock.hide-recent-applications
   check mac.dock.set-minimize-effect
   check mac.dock.set-position
@@ -153,8 +153,8 @@ check output_is 1 defaults read NSGlobalDomain com.apple.swipescrolldirection
 check mac.natural-scrolling.disable
 check output_is 0 defaults read NSGlobalDomain com.apple.swipescrolldirection
 # Each mode runs the Core Graphics script; a runner with one display stays unchanged.
-check mac.display.set-mode extend
-check mac.display.set-mode mirror
+check display.set-mode extend
+check display.set-mode mirror
 system_profiler SPDisplaysDataType | grep -E 'Resolution|Mirror|Main Display' || true
 
 printf '== key binding\n'
