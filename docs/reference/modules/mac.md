@@ -1053,7 +1053,8 @@ Test whether the application that runs the current shell has Full Disk Access.
 
 macOS usually checks the application that started the shell, such as
 Terminal, so the result also applies to the programs the shell starts. The
-test opens the user's privacy database, which only Full Disk Access permits.
+test opens a privacy database, which only Full Disk Access permits: the
+user's, or the system's, because some macOS releases have no user database.
 
 #### Example
 

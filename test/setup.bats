@@ -2622,17 +2622,28 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "Full Disk Access is reported by whether the privacy database opens" {
+@test "Full Disk Access is reported by whether the user or system privacy database opens" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
-  mkdir -p "${HOME}/Library/Application Support/com.apple.TCC"
+  local user="${HOME}/Library/Application Support/com.apple.TCC/TCC.db"
+  local system="${BATS_TEST_TMPDIR}/system/TCC.db"
+  mkdir -p "$(dirname "${user}")" "$(dirname "${system}")"
+  # The real list ends with the system database, which the test machine may open.
+  [ "$(_mac.full-disk-access.databases)" = "${user}
+/Library/Application Support/com.apple.TCC/TCC.db" ]
+  _mac.full-disk-access.databases() { printf '%s\n' "${user}" "${system}"; }
 
   run mac.full-disk-access.is-granted
   [ "${status}" -eq 1 ]
-  : >"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"
+  : >"${user}"
   run mac.full-disk-access.is-granted
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
+  # Some macOS releases have no user database, so the system one counts too.
+  rm -f "${user}"
+  : >"${system}"
+  run mac.full-disk-access.is-granted
+  [ "${status}" -eq 0 ]
   run mac.full-disk-access.is-granted extra
   [ "${status}" -eq 64 ]
 

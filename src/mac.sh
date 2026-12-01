@@ -964,7 +964,8 @@ mac.full-disk-access.open() {
 #
 # macOS usually checks the application that started the shell, such as
 # Terminal, so the result also applies to the programs the shell starts. The
-# test opens the user's privacy database, which only Full Disk Access permits.
+# test opens a privacy database, which only Full Disk Access permits: the
+# user's, or the system's, because some macOS releases have no user database.
 #
 # @noargs
 # @exitcode 0 Full Disk Access is granted.
@@ -976,7 +977,18 @@ mac.full-disk-access.open() {
 mac.full-disk-access.is-granted() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  { : <"${HOME}/Library/Application Support/com.apple.TCC/TCC.db"; } 2>/dev/null
+  local database=''
+  while IFS= read -r database; do
+    { : <"${database}"; } 2>/dev/null && return 0
+  done < <(_mac.full-disk-access.databases)
+  return 1
+}
+
+# @description Write the privacy databases that only Full Disk Access can open, one per line.
+# @internal
+_mac.full-disk-access.databases() {
+  printf '%s\n' "${HOME}/Library/Application Support/com.apple.TCC/TCC.db" \
+    '/Library/Application Support/com.apple.TCC/TCC.db'
 }
 
 # @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
