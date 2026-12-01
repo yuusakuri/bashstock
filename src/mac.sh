@@ -479,6 +479,25 @@ mac.dock.set-autohide-instant() {
   _mac.dock.restart
 }
 
+# @description Always show Sound in the menu bar, so one click chooses the output device.
+#
+# The menu bar key of Control Center is written, and Control Center restarts
+# to apply it.
+#
+# @noargs
+# @exitcode 0 The settings were applied.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.menu-bar.show-sound
+mac.menu-bar.show-sound() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  defaults write com.apple.controlcenter 'NSStatusItem VisibleCC Sound' -bool true || return "$?"
+  killall ControlCenter >/dev/null 2>&1 || true
+}
+
 # @description Hide recently used applications in the Dock.
 #
 # @noargs
@@ -994,8 +1013,8 @@ mac.gatekeeper.disable() {
 # quarantine and without asking for confirmation, installed, updated, and
 # upgraded, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
-# Git is configured next, and the keyboard, Dock, trackpad, display, and
-# Finder settings follow. The bundled applications and the quarantine
+# Git is configured next, and the keyboard, Dock, trackpad, display, menu
+# bar Sound, and Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed, and Gatekeeper is disabled.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
@@ -1040,6 +1059,7 @@ mac.setup() {
   _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
   _command.run-step mac.trackpad.enable-tap-to-click || return "$?"
   _command.run-step mac.display.set-mode || return "$?"
+  _command.run-step mac.menu-bar.show-sound || return "$?"
   _command.run-step mac.dock.hide-recent-applications || return "$?"
   _command.run-step mac.dock.set-minimize-effect || return "$?"
   _command.run-step mac.dock.set-position || return "$?"

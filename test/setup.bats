@@ -1821,6 +1821,7 @@ mac.dock.set-autohide-instant
 mac.trackpad.disable-smart-zoom
 mac.trackpad.enable-tap-to-click
 mac.display.set-mode
+mac.menu-bar.show-sound
 mac.dock.hide-recent-applications
 mac.dock.set-minimize-effect
 mac.dock.set-position
