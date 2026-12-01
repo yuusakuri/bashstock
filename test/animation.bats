@@ -196,7 +196,7 @@ reset org.gnome.desktop.interface enable-animations' ]
   TERM_PROGRAM=Apple_Terminal run --separate-stderr mac.full-disk-access.require
   [ "${status}" -eq 77 ]
   [ "$(<"${LOG}")" = 'open Terminal' ]
-  [[ "${stderr}" == *'Turn on Full Disk Access for Terminal'*'Terminal quits and opens again'*'run the command again.' ]]
+  [[ "${stderr}" == *'Turn on Full Disk Access for Terminal'*'Terminal quits and opens again; a new window is not enough.'*'quit Terminal with Command-Q'*'run the command again.' ]]
   [ "$(wc -c <"${CHECKS}" | tr -d ' ')" -eq 1 ]
 
   : >"${LOG}"

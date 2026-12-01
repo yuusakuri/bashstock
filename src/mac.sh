@@ -1018,7 +1018,7 @@ mac.full-disk-access.require() {
     terminal='the terminal app'
   fi
   mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
-  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. It applies only after ${terminal} quits and opens again, so choose Quit & Reopen when macOS offers it (or quit and reopen it yourself), then run the command again."
+  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. It applies only after ${terminal} quits and opens again; a new window is not enough. Choose Quit & Reopen when macOS offers it, or quit ${terminal} with Command-Q and open it again, then run the command again."
   return 77
 }
 
