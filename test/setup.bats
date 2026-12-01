@@ -1838,7 +1838,8 @@ mac.finder.set-extension-change-warning
 mac.applications.remove-bundled
 mac.quarantine.remove-applications
 mac.full-disk-access.show-hint
-mac.gatekeeper.disable" ]
+mac.gatekeeper.disable
+mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
@@ -2463,6 +2464,43 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
 
   use_platform ubuntu 24.04 noble
   run mac.full-disk-access.is-granted
+  [ "${status}" -eq 69 ]
+}
+
+@test "keyboard shortcut guide opens Shortcuts and lists each shortcut with its action and key" {
+  use_platform darwin
+  OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
+  open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
+  shortcuts() { [ "$1" = list ] || return 99; printf 'Morning\n'; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [ "$(<"${OPEN_LOG}")" = '-b com.apple.shortcuts' ]
+  [[ "${stderr}" == *'Add Keyboard Shortcut'* ]]
+  [ "$(tail -n 1 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen (画面をロック), key Control + L' ]
+
+  # A shortcut with the same name is marked, and more entries are listed in order.
+  shortcuts() { printf 'Lock Screen\n'; }
+  _mac.keyboard.shortcuts() { printf '%s\n' 'Lock Screen|Lock Screen|Control + L' 'Next|Next Action|Control + N'; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [ "$(tail -n 2 <<<"${stderr}")" = 'bashstock:   Lock Screen: action Lock Screen, key Control + L (exists; check its key)
+bashstock:   Next: action Next Action, key Control + N' ]
+
+  # Without the shortcuts command the guide still appears; a failed open stops it.
+  shortcuts() { return 127; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" != *'exists'* ]]
+  : >"${OPEN_LOG}"
+  open() { return 1; }
+  run --separate-stderr mac.keyboard.add-shortcut
+  [ "${status}" -eq 1 ]
+  [[ "${stderr}" != *'Add Keyboard Shortcut'* ]]
+
+  run mac.keyboard.add-shortcut extra
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.keyboard.add-shortcut
   [ "${status}" -eq 69 ]
 }
 

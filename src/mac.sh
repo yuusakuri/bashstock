@@ -1013,7 +1013,8 @@ mac.gatekeeper.disable() {
 # quarantine, installed, updated, and upgraded, and Python is installed.
 # Git is configured next, and the keyboard, Dock, trackpad, display, menu
 # bar Sound, and Finder settings follow. The bundled applications and the quarantine
-# attributes below /Applications are then removed, and Gatekeeper is disabled.
+# attributes below /Applications are then removed, Gatekeeper is disabled, and
+# the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint to turn it off for an
 # external mouse. The setup stops at the first failed step; after fixing the
@@ -1021,7 +1022,7 @@ mac.gatekeeper.disable() {
 # without duplicating settings.
 #
 # @noargs
-# @stderr The failed step, System Settings steps, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+# @stderr The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1075,6 +1076,7 @@ mac.setup() {
   _command.run-step mac.quarantine.remove-applications || return "$?"
   _command.run-step mac.full-disk-access.show-hint || return "$?"
   _command.run-step mac.gatekeeper.disable || return "$?"
+  _command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'With an external mouse, run mac.natural-scrolling.disable to turn off natural scrolling.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
@@ -1279,6 +1281,50 @@ mac.default-app.get() {
   bundle="$(_mac.default-app.launch-services get "$1")" || return "$?"
   [[ -n "${bundle}" ]] || return 1
   printf '%s\n' "${bundle}"
+}
+
+# @description Write the shortcuts that mac.keyboard.add-shortcut guides through, one per line.
+#
+# Each line holds the shortcut name, the action to add, and the key, separated by |.
+# Add a line here to guide through another shortcut.
+# @internal
+_mac.keyboard.shortcuts() {
+  printf '%s\n' 'Lock Screen|Lock Screen (画面をロック)|Control + L'
+}
+
+# @description Open the Shortcuts app and guide through the keyboard shortcuts to create.
+#
+# The shortcuts are created by hand, because macOS stores their keys in the
+# Shortcuts database, which has no public interface. For each shortcut in the
+# list, the steps name the action to add and the key to press; a shortcut that
+# already exists with the same name is marked so that only its key is checked.
+# Lock Screen on Control + L is the first entry.
+#
+# @noargs
+# @stderr The steps and the shortcuts to create, with their actions and keys.
+# @exitcode 0 The Shortcuts app was opened.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of open.
+# @example
+#   mac.keyboard.add-shortcut
+mac.keyboard.add-shortcut() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local existing='' line='' name='' action='' key='' note=''
+  # The list only marks existing shortcuts, so the guide still appears without it.
+  existing="$(shortcuts list 2>/dev/null)" || existing=''
+  open -b com.apple.shortcuts || return "$?"
+  _console.write-error 'In Shortcuts, create each shortcut below:'
+  _console.write-error '  1. Choose File > New Shortcut, search for the action, and add it.'
+  _console.write-error '  2. Name the shortcut, open its details (i), choose Add Keyboard Shortcut, and press the key.'
+  while IFS='|' read -r name action key; do
+    note=''
+    if grep -Fqx -- "${name}" <<<"${existing}"; then
+      note=' (exists; check its key)'
+    fi
+    _console.write-error "  ${name}: action ${action}, key ${key}${note}"
+  done < <(_mac.keyboard.shortcuts)
 }
 
 # @description Disable the Option+T key binding on macOS.
