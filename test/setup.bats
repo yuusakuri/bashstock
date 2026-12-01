@@ -2099,13 +2099,25 @@ root xcodebuild -runFirstLaunch" ]
 xcuserdata/
 DerivedData/' ]
 
-  # core.excludesfile wins, and a last line without a newline is ended first.
+  # core.excludesfile wins with ~ expanded as Git does, and a last line without a newline is ended first.
   git config --global core.excludesfile '~/custom-ignore'
   printf 'build' >"${HOME}/custom-ignore"
   run git.global-ignore.add xcuserdata/
   [ "${status}" -eq 0 ]
   [ "$(<"${HOME}/custom-ignore")" = 'build
 xcuserdata/' ]
+  [ ! -e "${PWD}/~" ]
+  # ~user/ is the home folder of that user.
+  local user=''
+  user="$(id -un)"
+  git config --global core.excludesfile "~${user}/named-ignore"
+  local named_home=''
+  named_home="$(eval "printf '%s' ~${user}")"
+  if [[ -w "${named_home}" && "${named_home}" == "${HOME}" ]]; then
+    run git.global-ignore.add DerivedData/
+    [ "${status}" -eq 0 ]
+    [ "$(<"${HOME}/named-ignore")" = DerivedData/ ]
+  fi
 
   # A symbolic link is kept, and its target gets the pattern.
   mkdir -p "${HOME}/dotfiles"

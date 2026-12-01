@@ -872,12 +872,10 @@ git.global-ignore.add() {
     [[ -n "${pattern}" && "${pattern}" != *$'\n'* ]] || { _arg.invalid; return 64; }
   done
   command.require git || return "$?"
-  # --includes follows [include] files, which --global skips by default.
-  file="$(git config --global --includes --get core.excludesfile 2>/dev/null)" || file=''
+  # --includes follows [include] files, which --global skips by default, and
+  # --path expands ~/ and ~user/ as Git does when it reads the file.
+  file="$(git config --global --includes --path --get core.excludesfile 2>/dev/null)" || file=''
   [[ -n "${file}" ]] || file="${XDG_CONFIG_HOME:-${HOME}/.config}/git/ignore"
-  # Git expands a leading ~/ in core.excludesfile, so the literal tilde is matched here.
-  # shellcheck disable=SC2088
-  [[ "${file}" != '~/'* ]] || file="${HOME}/${file#\~/}"
   # A file kept elsewhere, as in a dotfiles repository, is written through its link.
   if [[ -L "${file}" ]]; then
     command.require readlink || return "$?"
