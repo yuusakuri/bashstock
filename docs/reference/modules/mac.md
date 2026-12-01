@@ -23,7 +23,6 @@ Settings are written with defaults and take effect after the related process res
 * [mac.pointer.set-momentum-scrolling](#macpointerset-momentum-scrolling)
 * [mac.natural-scrolling.enable](#macnatural-scrollingenable)
 * [mac.natural-scrolling.disable](#macnatural-scrollingdisable)
-* [mac.display.set-mode](#macdisplayset-mode)
 * [mac.trackpad.disable-smart-zoom](#mactrackpaddisable-smart-zoom)
 * [mac.trackpad.enable-tap-to-click](#mactrackpadenable-tap-to-click)
 * [mac.trackpad.disable-tap-to-click](#mactrackpaddisable-tap-to-click)
@@ -398,33 +397,6 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
-
-### mac.display.set-mode
-
-Mirror all displays or extend the desktop across them.
-
-The display configuration changes through Core Graphics with osascript, so no
-accessibility permission or System Settings window is needed. With mirror, every
-display shows the main display; with extend, each display shows its own area.
-Displays already in the requested mode stay unchanged, so a single display always succeeds.
-
-#### Example
-
-```bash
-mac.display.set-mode
-mac.display.set-mode extend
-```
-
-#### Arguments
-
-* **$1** (string): Optional mode, mirror or extend. Defaults to mirror.
-
-#### Exit codes
-
-* **0**: The displays are in the requested mode.
-* **64**: The argument count is invalid or the mode is neither mirror nor extend.
-* **69**: The system is not macOS or osascript is unavailable.
-* other The status of osascript, which reports the Core Graphics error.
 
 ### mac.trackpad.disable-smart-zoom
 
