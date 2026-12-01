@@ -166,7 +166,7 @@ reset org.gnome.desktop.interface enable-animations' ]
   [ "$(wc -l <"${LOG}" | tr -d ' ')" -eq 2 ]
 }
 
-@test "Full Disk Access is guided and waited for, and a terminal that must reopen stops the setup" {
+@test "missing Full Disk Access opens System Settings and stops at once with a guide to reopen the terminal" {
   use_platform darwin
   LOG="${BATS_TEST_TMPDIR}/fda.log"
   : >"${LOG}"
@@ -181,7 +181,7 @@ reset org.gnome.desktop.interface enable-animations' ]
     [[ "${GRANTED_AFTER}" -gt 0 && "${count}" -ge "${GRANTED_AFTER}" ]]
   }
   mac.full-disk-access.open() { printf 'open%s\n' "${*:+ $*}" >>"${LOG}"; }
-  shell.pause() { printf 'pause\n' >>"${LOG}"; return "${PAUSE_STATUS:-0}"; }
+  shell.pause() { printf 'pause\n' >>"${LOG}"; }
 
   # Already granted: nothing is opened and nothing waits.
   GRANTED_AFTER=1
@@ -189,29 +189,26 @@ reset org.gnome.desktop.interface enable-animations' ]
   [ "${status}" -eq 0 ]
   [ ! -s "${LOG}" ]
 
-  # Granted while the user was in System Settings.
-  : >"${CHECKS}"
-  GRANTED_AFTER=2
-  TERM_PROGRAM=Apple_Terminal run --separate-stderr mac.full-disk-access.require
-  [ "${status}" -eq 0 ]
-  [ "$(<"${LOG}")" = 'open Terminal
-pause' ]
-  [[ "${stderr}" == *'Turn on Full Disk Access for Terminal'* ]]
-
-  # Still missing after Enter: the terminal must reopen, so the setup stops.
-  : >"${LOG}"
+  # Missing: the terminal must reopen before the access applies, so the guide
+  # says so at once and the setup stops without waiting for Enter.
   : >"${CHECKS}"
   GRANTED_AFTER=0
+  TERM_PROGRAM=Apple_Terminal run --separate-stderr mac.full-disk-access.require
+  [ "${status}" -eq 77 ]
+  [ "$(<"${LOG}")" = 'open Terminal' ]
+  [[ "${stderr}" == *'Turn on Full Disk Access for Terminal'*'Terminal quits and opens again'*'run the command again.' ]]
+  [ "$(wc -c <"${CHECKS}" | tr -d ' ')" -eq 1 ]
+
+  : >"${LOG}"
   TERM_PROGRAM=unknown run --separate-stderr mac.full-disk-access.require
   [ "${status}" -eq 77 ]
-  [ "$(<"${LOG}")" = 'open
-pause' ]
-  [[ "${stderr}" == *'quit and reopen the terminal app, then run the command again.' ]]
+  [ "$(<"${LOG}")" = 'open' ]
+  [[ "${stderr}" == *'the terminal app quits and opens again'* ]]
 
-  # Without a terminal to wait on, the status of the pause is returned.
-  : >"${LOG}"
-  PAUSE_STATUS=69 run mac.full-disk-access.require
-  [ "${status}" -eq 69 ]
+  # A failed open is returned as is.
+  mac.full-disk-access.open() { return 3; }
+  run mac.full-disk-access.require
+  [ "${status}" -eq 3 ]
 
   run mac.full-disk-access.require now
   [ "${status}" -eq 64 ]

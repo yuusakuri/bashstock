@@ -990,22 +990,21 @@ _mac.full-disk-access.terminal-name() {
   esac
 }
 
-# @description Make sure the terminal has Full Disk Access, guiding the user and waiting for Enter when it does not.
+# @description Make sure the terminal has Full Disk Access, and stop with a guide when it does not.
 #
-# Without the access, Full Disk Access opens in System Settings with the
-# terminal application revealed in Finder, and the function waits until the
-# user turns it on and presses Enter. macOS often applies the access only
-# after the terminal quits and opens again, so when the access is still
-# missing, the function asks for that and fails; run the command again in the
-# reopened terminal.
+# macOS applies Full Disk Access to a terminal only after the terminal quits
+# and opens again. Without the access, the function opens Full Disk Access in
+# System Settings with the terminal application revealed in Finder, asks the
+# user to turn it on, reopen the terminal, and run the command again, and
+# fails without waiting.
 #
 # @noargs
-# @stderr What to turn on, and what to do when the access is still missing.
+# @stderr What to turn on, and that the terminal must reopen.
 # @exitcode 0 The terminal has Full Disk Access.
 # @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS, or no terminal is available to wait for Enter.
-# @exitcode 77 Full Disk Access is still missing after Enter.
-# @exitcode other The status of open or of reading the terminal.
+# @exitcode 69 The system is not macOS.
+# @exitcode 77 Full Disk Access is missing; System Settings was opened for it.
+# @exitcode other The status of open.
 # @example
 #   mac.full-disk-access.require
 mac.full-disk-access.require() {
@@ -1019,10 +1018,7 @@ mac.full-disk-access.require() {
     terminal='the terminal app'
   fi
   mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
-  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. If macOS offers to quit and reopen it, choose Later."
-  shell.pause 'Press Enter after turning on Full Disk Access. ' || return "$?"
-  mac.full-disk-access.is-granted && return 0
-  _console.write-error "Full Disk Access is not active yet; quit and reopen ${terminal}, then run the command again."
+  _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. It applies only after ${terminal} quits and opens again, so choose Quit & Reopen when macOS offers it (or quit and reopen it yourself), then run the command again."
   return 77
 }
 
