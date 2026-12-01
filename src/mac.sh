@@ -605,9 +605,9 @@ mac.finder.set-show-sidebar-tags() {
 
 # @description Show or hide the tab bar of Finder windows, even when a window has one tab.
 #
-# Recent macOS releases keep this as the View > Show Tab Bar state of AppKit
-# window tabbing, under a key that keeps AppKit's spelling "Shoud". The older
-# ShowTabView key is written too. Finder restarts to apply the change.
+# macOS keeps this as the View > Show Tab Bar state of AppKit window tabbing,
+# under a key that keeps AppKit's spelling "Shoud". Finder restarts to apply
+# the change.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
 # @exitcode 0 The setting was applied.
@@ -619,11 +619,7 @@ mac.finder.set-show-sidebar-tags() {
 #   mac.finder.set-show-tab-bar false
 mac.finder.set-show-tab-bar() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local show="${1:-true}"
-  [[ "${show}" == true || "${show}" == false ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  defaults write com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow -bool "${show}" || return "$?"
-  _mac.finder.write-bool com.apple.finder ShowTabView "${show}"
+  _mac.finder.write-bool com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow "${1:-true}"
 }
 
 # @description Show or hide the path bar at the bottom of Finder windows.
@@ -970,8 +966,7 @@ mac.full-disk-access.open() {
 #
 # macOS usually checks the application that started the shell, such as
 # Terminal, so the result also applies to the programs the shell starts. The
-# test opens a privacy database, which only Full Disk Access permits: the
-# user's, or the system's, because some macOS releases have no user database.
+# test opens the system privacy database, which only Full Disk Access permits.
 #
 # @noargs
 # @exitcode 0 Full Disk Access is granted.
@@ -983,19 +978,12 @@ mac.full-disk-access.open() {
 mac.full-disk-access.is-granted() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  local database=''
-  while IFS= read -r database; do
-    { : <"${database}"; } 2>/dev/null && return 0
-  done < <(_mac.full-disk-access.databases)
-  return 1
+  { : <"$(_mac.full-disk-access.database)"; } 2>/dev/null
 }
 
-# @description Write the privacy databases that only Full Disk Access can open, one per line.
+# @description Write the path of the privacy database that only Full Disk Access can open.
 # @internal
-_mac.full-disk-access.databases() {
-  printf '%s\n' "${HOME}/Library/Application Support/com.apple.TCC/TCC.db" \
-    '/Library/Application Support/com.apple.TCC/TCC.db'
-}
+_mac.full-disk-access.database() { printf '%s\n' '/Library/Application Support/com.apple.TCC/TCC.db'; }
 
 # @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
 # @internal
