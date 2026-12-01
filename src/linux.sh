@@ -28,7 +28,7 @@ _linux.setup-prerequisites() {
 # This function supports Ubuntu and Fedora. sudo is first made passwordless
 # for the current user and stays so after the setup. It then ensures the
 # setup tools are installed, and configures Wayland, the user's environment,
-# shell, Git, and SSH.
+# shell, the host name (HOST_NAME or the terminal; Enter keeps it), Git, and SSH.
 #
 # @noargs
 # @stderr The step that failed.
@@ -51,6 +51,7 @@ linux.setup() {
   _command.run-step shell.completion.enable-ignore-case || return "$?"
   _command.run-step user.directory.create-english-links || return "$?"
   _command.run-step user.add-to-group dialout || return "$?"
+  _command.run-step system.setup-host-name || return "$?"
   _command.run-step git.config.setup || return "$?"
   _command.run-step ssh.setup-directory
 }

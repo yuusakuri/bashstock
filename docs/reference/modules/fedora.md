@@ -27,7 +27,7 @@ sessions, Electron applications also prefer native Wayland rendering.
 #### Example
 
 ```bash
-GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' fedora.setup
+HOST_NAME=Workstation-01 GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' fedora.setup
 ```
 
 _Function has no arguments._

@@ -17,6 +17,7 @@ Values are normalized so that callers can branch on them without parsing uname o
 * [system.disable-sleep](#systemdisable-sleep)
 * [system.disable-auto-lock](#systemdisable-auto-lock)
 * [system.enable-auto-lock](#systemenable-auto-lock)
+* [system.setup-host-name](#systemsetup-host-name)
 
 ### system.operating-system
 
@@ -237,4 +238,36 @@ system.enable-auto-lock 300
 * **64**: The argument count is wrong, or the delay is not a non-negative integer.
 * **69**: The operating system is unsupported, or a required command is missing.
 * **74**: The screen-lock setting could not be changed, such as after a wrong password.
+
+### system.setup-host-name
+
+Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal.
+
+The name comes from the argument, then from HOST_NAME, then from the
+controlling terminal, where Enter keeps the current name. Without any of
+them, as in an unattended run, the current name stays. A given name goes
+to system.set-host-name, so running the setup again with the same name
+changes nothing.
+
+#### Example
+
+```bash
+HOST_NAME=Workstation-01 system.setup-host-name
+system.setup-host-name
+```
+
+#### Arguments
+
+* **$1** (string): Optional name. Defaults to HOST_NAME, then to input from the controlling terminal.
+
+#### Exit codes
+
+* **0**: The name was set or kept.
+* **64**: More than one argument was given, or the name is invalid.
+* **74**: The terminal could not be read.
+* other The status of system.set-host-name.
+
+#### Output on stderr
+
+* An invalid name, or what system.set-host-name reports.
 

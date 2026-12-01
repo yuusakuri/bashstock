@@ -307,3 +307,43 @@ system.enable-auto-lock() {
     *) return 69 ;;
   esac
 }
+
+# @description Read a host name from the controlling terminal, showing the current one.
+# @internal
+# @arg $1 string The current host name.
+# @stdout The line that was read, which is empty to keep the current name.
+_system.read-host-name() {
+  [[ "$#" -eq 1 ]] || return 64
+  local value=''
+  printf 'Host name (Enter keeps %s): ' "$1" >/dev/tty
+  IFS= read -r value </dev/tty || return 74
+  printf '%s\n' "${value}"
+}
+
+# @description Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal.
+#
+# The name comes from the argument, then from HOST_NAME, then from the
+# controlling terminal, where Enter keeps the current name. Without any of
+# them, as in an unattended run, the current name stays. A given name goes
+# to system.set-host-name, so running the setup again with the same name
+# changes nothing.
+#
+# @arg $1 string Optional name. Defaults to HOST_NAME, then to input from the controlling terminal.
+# @stderr An invalid name, or what system.set-host-name reports.
+# @exitcode 0 The name was set or kept.
+# @exitcode 64 More than one argument was given, or the name is invalid.
+# @exitcode 74 The terminal could not be read.
+# @exitcode other The status of system.set-host-name.
+# @example
+#   HOST_NAME=Workstation-01 system.setup-host-name
+#   system.setup-host-name
+system.setup-host-name() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local name="${1:-${HOST_NAME:-}}" current=''
+  if [[ -z "${name}" ]] && terminal.is-available; then
+    current="$(system.host-name)" || current=''
+    name="$(_system.read-host-name "${current}")" || return "$?"
+  fi
+  [[ -n "${name}" ]] || return 0
+  system.set-host-name "${name}"
+}

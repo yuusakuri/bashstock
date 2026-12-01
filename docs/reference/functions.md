@@ -101,6 +101,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`system.disable-sleep`](modules/system.md#systemdisable-sleep) | Disable system sleep. |
 | [`system.disable-auto-lock`](modules/system.md#systemdisable-auto-lock) | Disable automatic screen locking for the current user. |
 | [`system.enable-auto-lock`](modules/system.md#systemenable-auto-lock) | Enable automatic screen locking for the current user. |
+| [`system.setup-host-name`](modules/system.md#systemsetup-host-name) | Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal. |
 
 ## [`command`](modules/command.md)
 
