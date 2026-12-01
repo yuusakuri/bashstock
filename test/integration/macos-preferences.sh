@@ -64,6 +64,7 @@ apply_settings() {
   check mac.trackpad.disable-smart-zoom
   check mac.trackpad.enable-tap-to-click
   check display.set-mode
+  check mac.menu-bar.show-sound
   check mac.dock.hide-recent-applications
   check mac.dock.set-minimize-effect
   check mac.dock.set-position
@@ -109,6 +110,7 @@ check output_is 30 defaults read NSGlobalDomain InitialKeyRepeat
 check output_is 1 defaults read NSGlobalDomain KeyRepeat
 check output_is 0 defaults read com.apple.HIToolbox AppleFnUsageType
 check output_is 0 defaults read com.apple.dock autohide-time-modifier
+check output_is 1 defaults read com.apple.controlcenter 'NSStatusItem VisibleCC Sound'
 check output_is 0 defaults read com.apple.dock autohide-delay
 check output_is 0 defaults read com.apple.dock show-recents
 check output_is scale defaults read com.apple.dock mineffect

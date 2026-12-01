@@ -27,6 +27,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.trackpad.enable-tap-to-click](#mactrackpadenable-tap-to-click)
 * [mac.trackpad.disable-tap-to-click](#mactrackpaddisable-tap-to-click)
 * [mac.dock.set-autohide-instant](#macdockset-autohide-instant)
+* [mac.menu-bar.show-sound](#macmenu-barshow-sound)
 * [mac.dock.hide-recent-applications](#macdockhide-recent-applications)
 * [mac.dock.set-minimize-effect](#macdockset-minimize-effect)
 * [mac.dock.set-position](#macdockset-position)
@@ -454,6 +455,28 @@ The Dock restarts to apply the change.
 
 ```bash
 mac.dock.set-autohide-instant
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The settings were applied.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.menu-bar.show-sound
+
+Always show Sound in the menu bar, so one click chooses the output device.
+
+The menu bar key of Control Center is written, and Control Center restarts
+to apply it.
+
+#### Example
+
+```bash
+mac.menu-bar.show-sound
 ```
 
 _Function has no arguments._
@@ -992,8 +1015,8 @@ asks to update macOS. sudo is then made passwordless for the current user
 and stays so after the setup. The setup registers ~/.env and writes the
 shell startup settings. Homebrew is told to install casks without
 quarantine, installed, updated, and upgraded, and Python is installed.
-Git is configured next, and the keyboard, Dock, trackpad, display, and
-Finder settings follow. The bundled applications and the quarantine
+Git is configured next, and the keyboard, Dock, trackpad, display, menu
+bar Sound, and Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed, and Gatekeeper is disabled.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint to turn it off for an
