@@ -73,6 +73,7 @@ apply_settings() {
   check mac.finder.set-show-extensions
   check mac.finder.set-show-path-in-title
   check mac.finder.set-show-tab-bar
+  check mac.finder.set-show-sidebar-tags
   check mac.finder.set-show-path-bar
   check mac.finder.set-show-status-bar
   check mac.finder.set-folders-first
@@ -144,6 +145,7 @@ check output_is 1 defaults read com.apple.finder AppleShowAllFiles
 check output_is 1 defaults read NSGlobalDomain AppleShowAllExtensions
 check output_is 1 defaults read com.apple.finder _FXShowPosixPathInTitle
 check output_is 1 defaults read com.apple.finder ShowTabView
+check output_is 0 defaults read com.apple.finder ShowRecentTags
 check output_is 1 defaults read com.apple.finder ShowPathbar
 check output_is 1 defaults read com.apple.finder ShowStatusBar
 check output_is 1 defaults read com.apple.finder _FXSortFoldersFirst
