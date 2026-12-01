@@ -1054,5 +1054,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
+| [`xcode.command-line-tools.install`](modules/xcode.md#xcodecommand-line-toolsinstall) | Install the Xcode Command Line Tools from Software Update when they are missing. |
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Open the App Store page of Xcode when Xcode is not installed. |

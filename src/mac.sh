@@ -985,10 +985,13 @@ mac.gatekeeper.disable() {
 
 # @description Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 #
-# sudo is first made passwordless for the current user and stays so after
-# the setup. The setup registers ~/.env and writes the shell startup
-# settings. Homebrew is told to install casks without quarantine, installed
-# with the Command Line Tools, updated, and upgraded, and Python is installed.
+# The Command Line Tools are installed first from Software Update. When
+# Software Update offers none for this macOS version, the setup stops before
+# changing anything, opens the Software Update pane of System Settings, and
+# asks to update macOS. sudo is then made passwordless for the current user
+# and stays so after the setup. The setup registers ~/.env and writes the
+# shell startup settings. Homebrew is told to install casks without
+# quarantine, installed, updated, and upgraded, and Python is installed.
 # Git is configured next, and the keyboard, Dock, trackpad, display, and
 # Finder settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed, and Gatekeeper is disabled.
@@ -1009,6 +1012,8 @@ mac.gatekeeper.disable() {
 mac.setup() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
+  # Homebrew and Git need the tools, and an outdated macOS is found before any change.
+  _command.run-step xcode.command-line-tools.install || return "$?"
   _command.run-step sudo.passwordless.enable || return "$?"
   file.ensure-exists "${HOME}/.env" 0600 || return "$?"
   _command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
@@ -1021,7 +1026,6 @@ mac.setup() {
   _command.run-step brew update || return "$?"
   _command.run-step brew upgrade || return "$?"
   _command.run-step brew install python || return "$?"
-  # Git needs the Command Line Tools, which the Homebrew installer provides.
   _command.run-step git.config.setup || return "$?"
   _command.run-step git.config.use-osx-keychain || return "$?"
   _command.run-step mac.wake-on-lan.enable || return "$?"

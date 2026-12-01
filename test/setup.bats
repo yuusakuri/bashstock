@@ -1270,6 +1270,76 @@ gsettings_value() {
   [ "${status}" -eq 1 ]
 }
 
+@test "Command Line Tools installation uses Software Update and asks to update an outdated macOS" {
+  use_platform darwin
+  record_root_commands
+  MARKER="${BATS_TEST_TMPDIR}/marker"
+  INSTALLED="${BATS_TEST_TMPDIR}/installed"
+  OPEN_LOG="${BATS_TEST_TMPDIR}/open.log"
+  _xcode.command-line-tools.marker() { printf '%s\n' "${MARKER}"; }
+  xcode-select() { [ -e "${INSTALLED}" ]; }
+  open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
+  sw_vers() { printf '26.0.1\n'; }
+  # softwareupdate lists the tools only while the marker exists.
+  softwareupdate() {
+    if [ -e "${MARKER}" ]; then
+      printf '%s\n' '* Label: Command Line Tools for Xcode 26.6-26.6'
+    else
+      printf 'No new software available.\n'
+    fi
+  }
+
+  # Installed tools are left alone.
+  touch "${INSTALLED}"
+  run xcode.command-line-tools.install
+  [ "${status}" -eq 0 ]
+  [ ! -s "${ROOT_LOG}" ] && [ ! -e "${MARKER}" ]
+
+  # Missing tools are installed with the offered label, and the marker is removed.
+  rm -f "${INSTALLED}"
+  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; touch "${INSTALLED}"; }
+  run xcode.command-line-tools.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'softwareupdate --install Command Line Tools for Xcode 26.6-26.6' ]
+  [ ! -e "${MARKER}" ]
+
+  # Without an offer, nothing is installed, and the Software Update pane opens.
+  rm -f "${INSTALLED}"
+  : >"${ROOT_LOG}"
+  softwareupdate() { printf 'No new software available.\n'; }
+  run --separate-stderr xcode.command-line-tools.install
+  [ "${status}" -eq 69 ]
+  [ ! -s "${ROOT_LOG}" ] && [ ! -e "${MARKER}" ]
+  [[ "${stderr}" == *'no Command Line Tools for macOS 26.0.1'*'update macOS in System Settings'* ]]
+  [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.Software-Update-Settings.extension' ]
+
+  # A marker made by someone else stays.
+  touch "${MARKER}"
+  run --separate-stderr xcode.command-line-tools.install
+  [ -e "${MARKER}" ]
+  rm -f "${MARKER}"
+
+  # A catalog that cannot be read is an error, not an outdated macOS.
+  : >"${OPEN_LOG}"
+  softwareupdate() { printf 'Cannot reach the catalog.\n'; return 1; }
+  run --separate-stderr xcode.command-line-tools.install
+  [ "${status}" -eq 74 ]
+  [ ! -s "${OPEN_LOG}" ]
+
+  # A failed installation keeps its status.
+  softwareupdate() { [ -e "${MARKER}" ] && printf '%s\n' '* Label: Command Line Tools for Xcode 26.6-26.6'; }
+  command.run-as-root() { return 75; }
+  run --separate-stderr xcode.command-line-tools.install
+  [ "${status}" -eq 75 ]
+  [ ! -e "${MARKER}" ]
+
+  run xcode.command-line-tools.install now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run xcode.command-line-tools.install
+  [ "${status}" -eq 69 ]
+}
+
 @test "Command Line Tools upgrade installs the newest offered label" {
   use_platform darwin
   record_root_commands
@@ -1720,9 +1790,11 @@ gsettings_value() {
   run --separate-stderr mac.setup
   [ "${status}" -eq 0 ]
   [ -f "${HOME}/.env" ] && [ -d "${HOME}/.local/bin" ]
-  # Every step runs once, in this order. Git follows Homebrew, which brings
-  # the Command Line Tools, and natural scrolling is only suggested at the end.
-  [ "$(<"${STEP_LOG}")" = "sudo.passwordless.enable
+  # Every step runs once, in this order. The Command Line Tools come first, so
+  # an outdated macOS stops the setup before any change, and natural scrolling
+  # is only suggested at the end.
+  [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
+sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
 env.add-path ${HOME}/.local/bin
@@ -3007,12 +3079,22 @@ use_fake_sudoers() {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
+  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" == xcode.command-line-tools.install ]] || return 77; }
   run mac.setup
   [ "${status}" -eq 77 ]
-  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+  [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
+sudo.passwordless.enable" ]
+  [ ! -e "${HOME}" ]
+
+  # An outdated macOS stops the setup before sudo and the settings change.
+  : >"${STEP_LOG}"
+  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 69; }
+  run mac.setup
+  [ "${status}" -eq 69 ]
+  [ "$(<"${STEP_LOG}")" = xcode.command-line-tools.install ]
   [ ! -e "${HOME}" ]
   : >"${STEP_LOG}"
+  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
   run mac.setup-external
   [ "${status}" -eq 77 ]
   [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]

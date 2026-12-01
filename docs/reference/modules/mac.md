@@ -1013,10 +1013,13 @@ _Function has no arguments._
 
 Apply the macOS settings and install Homebrew and Python, stopping at the first failure.
 
-sudo is first made passwordless for the current user and stays so after
-the setup. The setup registers ~/.env and writes the shell startup
-settings. Homebrew is told to install casks without quarantine, installed
-with the Command Line Tools, updated, and upgraded, and Python is installed.
+The Command Line Tools are installed first from Software Update. When
+Software Update offers none for this macOS version, the setup stops before
+changing anything, opens the Software Update pane of System Settings, and
+asks to update macOS. sudo is then made passwordless for the current user
+and stays so after the setup. The setup registers ~/.env and writes the
+shell startup settings. Homebrew is told to install casks without
+quarantine, installed, updated, and upgraded, and Python is installed.
 Git is configured next, and the keyboard, Dock, trackpad, display, and
 Finder settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed, and Gatekeeper is disabled.
