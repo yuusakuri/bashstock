@@ -17,7 +17,7 @@ Apply the common Linux user configuration, stopping at the first failure.
 This function supports Ubuntu and Fedora. sudo is first made passwordless
 for the current user and stays so after the setup. It then ensures the
 setup tools are installed, and configures Wayland, the user's environment,
-shell, Git, and SSH.
+shell, the host name (HOST_NAME or the terminal; Enter keeps it), Git, and SSH.
 
 #### Example
 

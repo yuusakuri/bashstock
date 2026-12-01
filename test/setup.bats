@@ -1458,7 +1458,8 @@ gnome.animation.set' ]
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
   [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
-  grep -Fqx 'git.config.setup' "${STEP_LOG}"
+  # The host name is set right before Git.
+  [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
   ! grep -Fq 'gh.install' "${STEP_LOG}" || false
   ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
@@ -1469,6 +1470,43 @@ gnome.animation.set' ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
   grep -Fqx 'gh.install' "${STEP_LOG}"
   [ "$(tail -n 1 "${STEP_LOG}")" = 'git.config.use-credential-manager' ]
+}
+
+@test "setup host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
+  LOG="${BATS_TEST_TMPDIR}/host.log"
+  system.set-host-name() { printf 'set %s\n' "$*" >>"${LOG}"; }
+  system.host-name() { printf 'old-name\n'; }
+  terminal.is-available() { return 1; }
+
+  run system.setup-host-name Workstation-01
+  [ "${status}" -eq 0 ]
+  HOST_NAME=Desk-02 run system.setup-host-name
+  [ "${status}" -eq 0 ]
+  # Unattended without a name: the current name stays.
+  run system.setup-host-name
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = 'set Workstation-01
+set Desk-02' ]
+
+  # From the terminal: a typed name is set, and Enter keeps the current one.
+  : >"${LOG}"
+  terminal.is-available() { return 0; }
+  _system.read-host-name() { [ "$1" = old-name ] || return 99; printf '%s\n' "${TYPED-}"; }
+  TYPED=Laptop-03 run system.setup-host-name
+  [ "${status}" -eq 0 ]
+  TYPED='' run system.setup-host-name
+  [ "${status}" -eq 0 ]
+  [ "$(<"${LOG}")" = 'set Laptop-03' ]
+
+  # An unreadable terminal and a refused name are reported.
+  _system.read-host-name() { return 74; }
+  run system.setup-host-name
+  [ "${status}" -eq 74 ]
+  system.set-host-name() { return 64; }
+  run system.setup-host-name 'bad name'
+  [ "${status}" -eq 64 ]
+  run system.setup-host-name a b
+  [ "${status}" -eq 64 ]
 }
 
 @test "Fedora setup leaves external tools for the optional follow-up function" {
@@ -1485,7 +1523,8 @@ gnome.animation.set' ]
   [ "${status}" -eq 0 ]
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
   ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
-  grep -Fqx 'git.config.setup' "${STEP_LOG}"
+  # The host name is set right before Git.
+  [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
   ! grep -Fq '_package.install gnupg2' "${STEP_LOG}" || false
   ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
@@ -1811,6 +1850,7 @@ homebrew.install
 brew update
 brew upgrade
 brew install python
+system.setup-host-name
 git.config.setup
 git.config.use-osx-keychain
 mac.wake-on-lan.enable

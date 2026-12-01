@@ -136,7 +136,7 @@ ubuntu.download-server-iso() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of the first step that failed.
 # @example
-#   GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' ubuntu.setup
+#   HOST_NAME=Workstation-01 GIT_EMAIL=alice@example.com GIT_USERNAME='Alice Example' ubuntu.setup
 ubuntu.setup() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
