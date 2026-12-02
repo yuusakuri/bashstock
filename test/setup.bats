@@ -2747,7 +2747,7 @@ bashstock:   Next: action Next Action, key Control + N' ]
   [ "${status}" -eq 69 ]
 }
 
-@test "Terminal tab bar is shown in windows and in full screen without restarting Terminal" {
+@test "Terminal tab bar is shown in new windows without restarting Terminal" {
   use_platform darwin
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
@@ -2756,10 +2756,8 @@ bashstock:   Next: action Next Action, key Control + N' ]
   [ "${status}" -eq 0 ]
   run mac.terminal.set-show-tab-bar false
   [ "${status}" -eq 0 ]
-  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.Terminal ShowTabBar -bool true
-write com.apple.Terminal ShowTabBarInFullScreen -bool true
-write com.apple.Terminal ShowTabBar -bool false
-write com.apple.Terminal ShowTabBarInFullScreen -bool false' ]
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS -bool true
+write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS -bool false' ]
 
   rm -f "${DEFAULTS_LOG}"
   run mac.terminal.set-show-tab-bar yes
