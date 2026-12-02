@@ -1354,14 +1354,15 @@ mac.mail.set-animations() {
 # upgraded, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
 # The host name is set from HOST_NAME or the terminal, where Enter keeps it,
-# and Git is configured next. Automatic system sleep and the automatic
+# and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
+# in the global ignore file. Automatic system sleep and the automatic
 # installation of macOS updates are turned off; the keyboard, Dock, trackpad,
 # pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
 # tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
-# reduce motion and Mail need: it opens the setting and waits for Enter, and
-# stops when the terminal must be reopened. Gatekeeper is then disabled, and
+# reduce motion and Mail need: without it, the setup opens the setting and
+# stops, because the terminal must be reopened. Gatekeeper is then disabled, and
 # the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
 # scrolling stays unchanged; the setup ends with a hint on the functions that
@@ -1398,6 +1399,7 @@ mac.setup() {
   _command.run-step system.setup-host-name || return "$?"
   _command.run-step git.config.setup || return "$?"
   _command.run-step git.config.use-osx-keychain || return "$?"
+  _command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
   _command.run-step mac.wake-on-lan.enable || return "$?"
   _command.run-step mac.sleep.disable-automatic || return "$?"
   _command.run-step mac.software-update.disable-automatic-install || return "$?"
@@ -1454,8 +1456,7 @@ mac.setup() {
 # Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 # the current user and stays so after the setup, and the editor of Bash and
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
-# missing, and the global Git ignore file gets .DS_Store, xcuserdata/, and
-# DerivedData/. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+# missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 # Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 # each as its own step. Without Hypervisor.framework, as in a virtual machine
 # without nested virtualization, Colima and the Docker CLI are installed but
@@ -1482,7 +1483,6 @@ mac.setup-external() {
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   _command.run-step xcode.install || return "$?"
-  _command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
   _command.run-step brew install sqlite || return "$?"
   _command.run-step brew install postgresql || return "$?"
   _command.run-step brew install rustup || return "$?"
@@ -1511,11 +1511,13 @@ mac.setup-external() {
   _command.run-step rancher-desktop.install || return "$?"
   _command.run-step brew install --cask google-chrome || return "$?"
   _command.run-step brew install --cask brave-browser || return "$?"
+  _command.run-step brew install --cask firefox || return "$?"
   _command.run-step brew install --cask obs || return "$?"
   _command.run-step brew install --cask zoom || return "$?"
   _command.run-step brew install --cask webex || return "$?"
   _command.run-step vscode.install || return "$?"
   _command.run-step brew install --cask android-studio || return "$?"
+  _command.run-step brew install --cask sourcetree || return "$?"
   _command.run-step brew install --cask thunderbird || return "$?"
   _command.run-step brew install --cask discord || return "$?"
   _command.run-step brew install --cask google-drive || return "$?"
