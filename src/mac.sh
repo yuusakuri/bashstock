@@ -1489,10 +1489,10 @@ mac.setup() {
 # without nested virtualization, Colima and the Docker CLI are installed but
 # not started, and the setup continues. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code
-# and IINA become the default applications. Xcode is prepared last, because
-# it may still be downloading: the setup waits for Enter until it is
-# installed, selects it with xcode-select, accepts its license, runs its first
-# launch, and installs the iOS Simulator runtime when none is installed. The
+# and IINA become the default applications. xcode.install runs last, because
+# Xcode may still be downloading: it waits for Enter until Xcode is
+# installed, selects it with xcode-select, accepts its license, and runs its
+# first launch. The iOS Simulator runtime follows when none is installed. The
 # setup stops at the first failed step; after fixing the cause, run it again.
 #
 # @noargs
@@ -1509,7 +1509,8 @@ mac.setup-external() {
   _command.run-step sudo.passwordless.enable || return "$?"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
-  _command.run-step xcode.install || return "$?"
+  # Xcode downloads from the App Store while the other steps run.
+  _command.run-step _xcode.app-store.open || return "$?"
   _command.run-step brew install sqlite || return "$?"
   _command.run-step brew install postgresql || return "$?"
   _command.run-step brew install rustup || return "$?"
@@ -1568,7 +1569,7 @@ mac.setup-external() {
   _command.run-step vscode.set-default-app || return "$?"
   _command.run-step iina.set-default-app || return "$?"
   # Xcode may still be downloading from the App Store, so it is prepared last.
-  _command.run-step xcode.setup || return "$?"
+  _command.run-step xcode.install || return "$?"
   _command.run-step xcode.ios-simulator.install
 }
 

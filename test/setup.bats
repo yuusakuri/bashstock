@@ -1810,27 +1810,22 @@ set Desk-02' ]
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   _xcode.app-path() { printf '%s\n' "${XCODE}"; }
 
-  run --separate-stderr xcode.install
+  run --separate-stderr _xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = 'macappstore://apps.apple.com/app/id497799835' ]
   [[ "${stderr}" == *'Click Get in the App Store to install Xcode.'* ]]
 
   mkdir -p "${XCODE}"
   : >"${OPEN_LOG}"
-  run --separate-stderr xcode.install
+  run --separate-stderr _xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ -z "${stderr}" ]
   [ ! -s "${OPEN_LOG}" ]
 
   rmdir "${XCODE}"
   open() { return 3; }
-  run xcode.install
+  run _xcode.app-store.open
   [ "${status}" -eq 3 ]
-  run xcode.install now
-  [ "${status}" -eq 64 ]
-  use_platform ubuntu 24.04 noble
-  run xcode.install
-  [ "${status}" -eq 69 ]
 }
 
 @test "the Full Disk Access hint and the VS Code Extensions view are public steps" {
@@ -1969,7 +1964,7 @@ mac.keyboard.add-shortcut" ]
   # One step per formula and cask, without duti, and VS Code through its install function.
   [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
-xcode.install
+_xcode.app-store.open
 brew install sqlite
 brew install postgresql
 brew install rustup
@@ -2019,7 +2014,7 @@ mac.quarantine.remove-applications
 vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app
-xcode.setup
+xcode.install
 xcode.ios-simulator.install' ]
 
   : >"${STEP_LOG}"
@@ -2048,12 +2043,13 @@ brew install colima docker" ]
   [ "${status}" -eq 69 ]
 }
 
-@test "Xcode setup waits for the App Store install, then selects Xcode and finishes its first launch once" {
+@test "Xcode install opens the App Store, waits for the install, then selects Xcode and finishes its first launch once" {
   use_platform darwin
   LOG="${BATS_TEST_TMPDIR}/xcode.log"
   APP="${BATS_TEST_TMPDIR}/Xcode.app"
   : >"${LOG}"
   _xcode.app-path() { printf '%s\n' "${APP}"; }
+  open() { printf 'open %s\n' "$*" >>"${LOG}"; }
   command.run-as-root() { printf 'root %s\n' "$*" >>"${LOG}"; }
   SELECTED=/Library/Developer/CommandLineTools
   xcode-select() { [ "$1" = -p ] && printf '%s\n' "${SELECTED}"; }
@@ -2061,42 +2057,52 @@ brew install colima docker" ]
   terminal.is-available() { return 0; }
   shell.pause() { printf 'pause\n' >>"${LOG}"; [[ -z "${INSTALL_DURING_PAUSE:-}" ]] || mkdir -p "${APP}"; }
 
-  # Missing and still missing after Enter: the setup stops.
-  run --separate-stderr xcode.setup
+  # Missing and still missing after Enter: the App Store opened, and the install stops.
+  run --separate-stderr xcode.install
   [ "${status}" -eq 69 ]
-  [ "$(<"${LOG}")" = pause ]
-  [[ "${stderr}" == *'run this again.'* ]]
+  [ "$(<"${LOG}")" = 'open macappstore://apps.apple.com/app/id497799835
+pause' ]
+  [[ "${stderr}" == *'Click Get in the App Store to install Xcode.'*'run this again.'* ]]
 
   # Installed while the user waited: Xcode is selected, licensed, and launched once.
   : >"${LOG}"
-  INSTALL_DURING_PAUSE=1 run xcode.setup
+  INSTALL_DURING_PAUSE=1 run xcode.install
   [ "${status}" -eq 0 ]
-  [ "$(<"${LOG}")" = "pause
+  [ "$(<"${LOG}")" = "open macappstore://apps.apple.com/app/id497799835
+pause
 root xcode-select -s ${APP}
 check -license check
 root xcodebuild -license accept
 check -checkFirstLaunchStatus
 root xcodebuild -runFirstLaunch" ]
 
-  # Done already: nothing runs as root.
+  # Done already: nothing opens and nothing runs as root.
   : >"${LOG}"
   SELECTED="${APP}/Contents/Developer"
-  CHECK_STATUS=0 run xcode.setup
+  CHECK_STATUS=0 run xcode.install
   [ "${status}" -eq 0 ]
-  ! grep -q '^root\|^pause' "${LOG}" || false
+  ! grep -q '^root\|^pause\|^open' "${LOG}" || false
 
-  # Without a terminal, a missing Xcode stops at once.
+  # Without a terminal, a missing Xcode stops after the App Store opens.
   rm -rf "${APP}"
   : >"${LOG}"
   terminal.is-available() { return 1; }
-  run xcode.setup
+  run xcode.install
   [ "${status}" -eq 69 ]
+  [ "$(<"${LOG}")" = 'open macappstore://apps.apple.com/app/id497799835' ]
+
+  # A failed open stops before waiting.
+  open() { return 3; }
+  terminal.is-available() { return 0; }
+  : >"${LOG}"
+  run xcode.install
+  [ "${status}" -eq 3 ]
   [ ! -s "${LOG}" ]
 
-  run xcode.setup now
+  run xcode.install now
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run xcode.setup
+  run xcode.install
   [ "${status}" -eq 69 ]
 }
 

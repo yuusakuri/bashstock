@@ -138,22 +138,10 @@ _xcode.app-path() {
   printf '%s\n' /Applications/Xcode.app
 }
 
-# @description Open the App Store page of Xcode when Xcode is not installed.
-#
-# Xcode comes only from the App Store, which needs the user's Apple Account,
-# so the download is left to the user. An installed Xcode is left unchanged.
-#
-# @noargs
-# @stderr What to do in the App Store.
-# @exitcode 0 Xcode is installed, or its App Store page opened.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The status of open.
-# @example
-#   xcode.install
-xcode.install() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
+# @description Open the App Store page of Xcode when Xcode is not installed, without waiting.
+# @internal
+_xcode.app-store.open() {
+  [[ "$#" -eq 0 ]] || return 64
   [[ ! -d "$(_xcode.app-path)" ]] || return 0
   _console.write-error 'Click Get in the App Store to install Xcode.'
   open 'macappstore://apps.apple.com/app/id497799835'
@@ -165,32 +153,33 @@ _xcode.developer-path() {
   printf '%s/Contents/Developer\n' "$(_xcode.app-path)"
 }
 
-# @description Prepare Xcode for command-line builds: select it, accept its license, and run its first launch.
+# @description Install Xcode from the App Store and make it ready for command-line builds.
 #
-# Xcode comes from the App Store and can still be downloading, so without it
-# the function asks the user to finish the installation and press Enter, and
-# fails when Xcode is still missing. xcode-select then points to Xcode instead
+# Xcode comes only from the App Store, which needs the user's Apple Account,
+# so when Xcode is missing its App Store page opens, and the function waits
+# for Enter until the user has installed it; it fails when Xcode is still
+# missing or no terminal can wait. xcode-select then points to Xcode instead
 # of the Command Line Tools, so xcodebuild and simctl work; the license is
 # accepted and the components of the first launch are installed. Each step is
 # skipped when it is already done, so running it again changes nothing.
 #
 # @noargs
-# @stderr What to do while Xcode is missing.
-# @exitcode 0 Xcode is selected, its license is accepted, and its first launch is done.
+# @stderr What to do in the App Store while Xcode is missing.
+# @exitcode 0 Xcode is installed and selected, its license is accepted, and its first launch is done.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS, or Xcode is still missing.
 # @exitcode 77 sudo authentication failed.
-# @exitcode other The status of xcode-select, xcodebuild, or reading the terminal.
+# @exitcode other The status of open, xcode-select, xcodebuild, or reading the terminal.
 # @example
-#   xcode.setup
-xcode.setup() {
+#   xcode.install
+xcode.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local app='' developer=''
   app="$(_xcode.app-path)"
   developer="$(_xcode.developer-path)"
   if [[ ! -d "${app}" ]]; then
-    _console.write-error 'Xcode is not installed yet; finish installing it from the App Store.'
+    _xcode.app-store.open || return "$?"
     if terminal.is-available; then
       shell.pause 'Press Enter after Xcode is installed. ' || return "$?"
     fi
@@ -218,7 +207,7 @@ xcode.setup() {
 # @exitcode 69 The system is not macOS, or xcrun or xcodebuild is unavailable.
 # @exitcode other The status of xcodebuild.
 # @example
-#   xcode.setup && xcode.ios-simulator.install
+#   xcode.install && xcode.ios-simulator.install
 xcode.ios-simulator.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"

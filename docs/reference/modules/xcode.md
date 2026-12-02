@@ -11,7 +11,6 @@ The Command Line Tools are installed and upgraded with softwareupdate, and Xcode
 * [xcode.command-line-tools.install](#xcodecommand-line-toolsinstall)
 * [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
 * [xcode.install](#xcodeinstall)
-* [xcode.setup](#xcodesetup)
 * [xcode.ios-simulator.install](#xcodeios-simulatorinstall)
 
 ### xcode.command-line-tools.install
@@ -78,10 +77,15 @@ _Function has no arguments._
 
 ### xcode.install
 
-Open the App Store page of Xcode when Xcode is not installed.
+Install Xcode from the App Store and make it ready for command-line builds.
 
 Xcode comes only from the App Store, which needs the user's Apple Account,
-so the download is left to the user. An installed Xcode is left unchanged.
+so when Xcode is missing its App Store page opens, and the function waits
+for Enter until the user has installed it; it fails when Xcode is still
+missing or no terminal can wait. xcode-select then points to Xcode instead
+of the Command Line Tools, so xcodebuild and simctl work; the license is
+accepted and the components of the first launch are installed. Each step is
+skipped when it is already done, so running it again changes nothing.
 
 #### Example
 
@@ -93,45 +97,15 @@ _Function has no arguments._
 
 #### Exit codes
 
-* **0**: Xcode is installed, or its App Store page opened.
-* **64**: An argument was given.
-* **69**: The system is not macOS.
-* other The status of open.
-
-#### Output on stderr
-
-* What to do in the App Store.
-
-### xcode.setup
-
-Prepare Xcode for command-line builds: select it, accept its license, and run its first launch.
-
-Xcode comes from the App Store and can still be downloading, so without it
-the function asks the user to finish the installation and press Enter, and
-fails when Xcode is still missing. xcode-select then points to Xcode instead
-of the Command Line Tools, so xcodebuild and simctl work; the license is
-accepted and the components of the first launch are installed. Each step is
-skipped when it is already done, so running it again changes nothing.
-
-#### Example
-
-```bash
-xcode.setup
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: Xcode is selected, its license is accepted, and its first launch is done.
+* **0**: Xcode is installed and selected, its license is accepted, and its first launch is done.
 * **64**: An argument was given.
 * **69**: The system is not macOS, or Xcode is still missing.
 * **77**: sudo authentication failed.
-* other The status of xcode-select, xcodebuild, or reading the terminal.
+* other The status of open, xcode-select, xcodebuild, or reading the terminal.
 
 #### Output on stderr
 
-* What to do while Xcode is missing.
+* What to do in the App Store while Xcode is missing.
 
 ### xcode.ios-simulator.install
 
@@ -144,7 +118,7 @@ Xcode cannot use does not count.
 #### Example
 
 ```bash
-xcode.setup && xcode.ios-simulator.install
+xcode.install && xcode.ios-simulator.install
 ```
 
 _Function has no arguments._
