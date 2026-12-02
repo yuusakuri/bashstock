@@ -13,11 +13,26 @@
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of pmset.
 # @example
-#   mac.wake-on-lan.enable
-mac.wake-on-lan.enable() {
+#   mac.power.wake-on-lan.enable
+mac.power.wake-on-lan.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root pmset -a womp 1
+}
+
+# @description Stop the Mac from waking from sleep through the network (Wake on LAN).
+#
+# @noargs
+# @exitcode 0 Wake on LAN is disabled.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of pmset.
+# @example
+#   mac.power.wake-on-lan.disable
+mac.power.wake-on-lan.disable() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command.run-as-root pmset -a womp 0
 }
 
 # @description Disable automatic system sleep while preserving display sleep timers.
@@ -29,8 +44,8 @@ mac.wake-on-lan.enable() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of pmset.
 # @example
-#   mac.sleep.disable-automatic
-mac.sleep.disable-automatic() {
+#   mac.power.sleep.disable
+mac.power.sleep.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require pmset || return "$?"
@@ -46,8 +61,8 @@ mac.sleep.disable-automatic() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of pmset.
 # @example
-#   mac.sleep.enable-automatic
-mac.sleep.enable-automatic() {
+#   mac.power.sleep.enable
+mac.power.sleep.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.require pmset || return "$?"
@@ -65,8 +80,8 @@ mac.sleep.enable-automatic() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or the root command.
 # @example
-#   mac.software-update.enable-automatic-install
-mac.software-update.enable-automatic-install() {
+#   mac.system.software-update.enable-automatic-install
+mac.system.software-update.enable-automatic-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
@@ -84,8 +99,8 @@ mac.software-update.enable-automatic-install() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or the root command.
 # @example
-#   mac.software-update.disable-automatic-install
-mac.software-update.disable-automatic-install() {
+#   mac.system.software-update.disable-automatic-install
+mac.system.software-update.disable-automatic-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
@@ -142,9 +157,9 @@ mac.keyboard.set-repeat() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.japanese-input.set-windows-keys
-#   mac.japanese-input.set-windows-keys false
-mac.japanese-input.set-windows-keys() {
+#   mac.keyboard.use-windows-keys
+#   mac.keyboard.use-windows-keys false
+mac.keyboard.use-windows-keys() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local value="${1:-true}"
   [[ "${value}" == true || "${value}" == false ]] || { _arg.invalid; return 64; }
@@ -323,7 +338,7 @@ _mac.preferences.apply() {
 
 # @description Write the natural scrolling setting and apply it to the current session.
 # @internal
-_mac.natural-scrolling.set() {
+_mac.pointer.natural-scrolling.set() {
   [[ "$#" -eq 1 && ( "$1" == true || "$1" == false ) ]] || return 64
   _package.require-platform darwin || return "$?"
   defaults write NSGlobalDomain com.apple.swipescrolldirection -bool "$1" || return "$?"
@@ -340,10 +355,10 @@ _mac.natural-scrolling.set() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or activateSettings.
 # @example
-#   mac.natural-scrolling.enable
-mac.natural-scrolling.enable() {
+#   mac.pointer.natural-scrolling.enable
+mac.pointer.natural-scrolling.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _mac.natural-scrolling.set true
+  _mac.pointer.natural-scrolling.set true
 }
 
 # @description Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
@@ -356,10 +371,10 @@ mac.natural-scrolling.enable() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults or activateSettings.
 # @example
-#   mac.natural-scrolling.disable
-mac.natural-scrolling.disable() {
+#   mac.pointer.natural-scrolling.disable
+mac.pointer.natural-scrolling.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _mac.natural-scrolling.set false
+  _mac.pointer.natural-scrolling.set false
 }
 
 # @description Turn off smart zoom, the two-finger double tap, on built-in and external trackpads.
@@ -370,8 +385,8 @@ mac.natural-scrolling.disable() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.trackpad.disable-smart-zoom
-mac.trackpad.disable-smart-zoom() {
+#   mac.pointer.smart-zoom.disable
+mac.pointer.smart-zoom.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadTwoFingerDoubleTapGesture -int 0 ||
@@ -390,8 +405,8 @@ mac.trackpad.disable-smart-zoom() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.trackpad.enable-tap-to-click
-mac.trackpad.enable-tap-to-click() {
+#   mac.pointer.tap-to-click.enable
+mac.pointer.tap-to-click.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true || return "$?"
@@ -410,8 +425,8 @@ mac.trackpad.enable-tap-to-click() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.trackpad.disable-tap-to-click
-mac.trackpad.disable-tap-to-click() {
+#   mac.pointer.tap-to-click.disable
+mac.pointer.tap-to-click.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool false || return "$?"
@@ -600,9 +615,9 @@ mac.finder.set-show-path-in-title() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.terminal.set-show-tab-bar
-#   mac.terminal.set-show-tab-bar false
-mac.terminal.set-show-tab-bar() {
+#   mac.app.terminal.set-show-tab-bar
+#   mac.app.terminal.set-show-tab-bar false
+mac.app.terminal.set-show-tab-bar() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local show="${1:-true}"
   [[ "${show}" == true || "${show}" == false ]] || { _arg.invalid; return 64; }
@@ -824,8 +839,8 @@ mac.finder.set-view-style() {
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of rm.
 # @example
-#   mac.applications.remove-bundled
-mac.applications.remove-bundled() {
+#   mac.app.remove-bundled
+mac.app.remove-bundled() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command.run-as-root rm -rf -- \
@@ -842,7 +857,7 @@ mac.applications.remove-bundled() {
 
 # @description Print the directory that holds the applications.
 # @internal
-_mac.quarantine.applications-directory() {
+_mac.security.quarantine.applications-directory() {
   printf '%s\n' /Applications
 }
 
@@ -860,12 +875,12 @@ _mac.quarantine.applications-directory() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac.quarantine.remove-applications
-mac.quarantine.remove-applications() {
+#   mac.security.quarantine.remove
+mac.security.quarantine.remove() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local directory='' application=''
-  directory="$(_mac.quarantine.applications-directory)" || return "$?"
+  directory="$(_mac.security.quarantine.applications-directory)" || return "$?"
   for application in "${directory}"/* "${directory}"/*/*.app; do
     xattr -p com.apple.quarantine "${application}" >/dev/null 2>&1 || continue
     # Files without the attribute make xattr report errors, which are not failures here.
@@ -890,9 +905,9 @@ mac.quarantine.remove-applications() {
 # @exitcode 66 The path does not exist.
 # @exitcode 69 readlink is unavailable.
 # @example
-#   mac.full-disk-access.target-paths python3.12
-#   mac.full-disk-access.target-paths Terminal
-mac.full-disk-access.target-paths() {
+#   mac.security.full-disk-access.target-paths python3.12
+#   mac.security.full-disk-access.target-paths Terminal
+mac.security.full-disk-access.target-paths() {
   [[ "$#" -eq 1 && -n "$1" && "$1" != *$'\n'* ]] || { _arg.invalid; return 64; }
   local target='' directory='' bundle=''
   if [[ "$1" == */* ]]; then
@@ -927,7 +942,7 @@ mac.full-disk-access.target-paths() {
 
 # @description Test whether a program has an ad hoc code signature.
 # @internal
-_mac.full-disk-access.is-ad-hoc-signed() {
+_mac.security.full-disk-access.is-ad-hoc-signed() {
   [[ "$#" -eq 1 ]] || return 64
   command -v codesign >/dev/null 2>&1 || return 1
   local details=''
@@ -943,8 +958,8 @@ _mac.full-disk-access.is-ad-hoc-signed() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac.full-disk-access.show-hint
-mac.full-disk-access.show-hint() {
+#   mac.security.full-disk-access.show-hint
+mac.security.full-disk-access.show-hint() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _console.write-error 'Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.'
@@ -966,13 +981,13 @@ mac.full-disk-access.show-hint() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
 # @example
-#   mac.full-disk-access.open python3.12 Terminal
-mac.full-disk-access.open() {
+#   mac.security.full-disk-access.open python3.12 Terminal
+mac.security.full-disk-access.open() {
   _package.require-platform darwin || return "$?"
   local name='' output='' path=''
   local paths=()
   for name in "$@"; do
-    output="$(mac.full-disk-access.target-paths "${name}")" || return "$?"
+    output="$(mac.security.full-disk-access.target-paths "${name}")" || return "$?"
     while IFS= read -r path; do
       paths+=("${path}")
     done <<<"${output}"
@@ -981,7 +996,7 @@ mac.full-disk-access.open() {
   open 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles' || return "$?"
   for path in ${paths[@]+"${paths[@]}"}; do
     _console.write-error "Add to Full Disk Access: ${path}"
-    if _mac.full-disk-access.is-ad-hoc-signed "${path}"; then
+    if _mac.security.full-disk-access.is-ad-hoc-signed "${path}"; then
       _console.write-error "Ad hoc signed, so an update removes the access: ${path}"
     fi
     open -R "${path}" || return "$?"
@@ -1000,20 +1015,20 @@ mac.full-disk-access.open() {
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
 # @example
-#   mac.full-disk-access.is-granted || mac.full-disk-access.open Terminal
-mac.full-disk-access.is-granted() {
+#   mac.security.full-disk-access.is-granted || mac.security.full-disk-access.open Terminal
+mac.security.full-disk-access.is-granted() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  { : <"$(_mac.full-disk-access.database)"; } 2>/dev/null
+  { : <"$(_mac.security.full-disk-access.database)"; } 2>/dev/null
 }
 
 # @description Write the path of the privacy database that only Full Disk Access can open.
 # @internal
-_mac.full-disk-access.database() { printf '%s\n' '/Library/Application Support/com.apple.TCC/TCC.db'; }
+_mac.security.full-disk-access.database() { printf '%s\n' '/Library/Application Support/com.apple.TCC/TCC.db'; }
 
 # @description Write the application name of the terminal that runs the current shell, for Full Disk Access.
 # @internal
-_mac.full-disk-access.terminal-name() {
+_mac.security.full-disk-access.terminal-name() {
   case "${TERM_PROGRAM:-}" in
     Apple_Terminal) printf '%s\n' Terminal ;;
     iTerm.app) printf '%s\n' iTerm ;;
@@ -1038,18 +1053,18 @@ _mac.full-disk-access.terminal-name() {
 # @exitcode 77 Full Disk Access is missing; System Settings was opened for it.
 # @exitcode other The status of open.
 # @example
-#   mac.full-disk-access.require
-mac.full-disk-access.require() {
+#   mac.security.full-disk-access.require
+mac.security.full-disk-access.require() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  mac.full-disk-access.is-granted && return 0
+  mac.security.full-disk-access.is-granted && return 0
   local terminal='' targets=()
-  if terminal="$(_mac.full-disk-access.terminal-name)"; then
+  if terminal="$(_mac.security.full-disk-access.terminal-name)"; then
     targets=("${terminal}")
   else
     terminal='the terminal app'
   fi
-  mac.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
+  mac.security.full-disk-access.open ${targets[@]+"${targets[@]}"} || return "$?"
   _console.write-error "Turn on Full Disk Access for ${terminal} in System Settings. It applies only after ${terminal} quits and opens again; a new window is not enough. Choose Quit & Reopen when macOS offers it, or quit ${terminal} with Command-Q and open it again, then run the command again."
   return 77
 }
@@ -1071,8 +1086,8 @@ mac.full-disk-access.require() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of open.
 # @example
-#   mac.gatekeeper.disable
-mac.gatekeeper.disable() {
+#   mac.security.gatekeeper.disable
+mac.security.gatekeeper.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local running_before=0 attempt=0
@@ -1130,18 +1145,18 @@ _mac.animation.write-refused() {
 # macOS lets only apps with Full Disk Access write this setting, so without it
 # the function explains where to change it instead.
 #
-# @arg $1 string Optional on or off. Defaults to on.
+# @arg $1 string Optional on or off. Defaults to off, which keeps the motion.
 # @stderr Where to change the setting when macOS refuses it.
 # @exitcode 0 The setting was written.
 # @exitcode 64 The argument count is invalid or the value is not on or off.
 # @exitcode 69 The system is not macOS.
 # @exitcode 77 macOS refused the setting, as without Full Disk Access.
 # @example
-#   mac.motion.set-reduce
-#   mac.motion.set-reduce off
-mac.motion.set-reduce() {
+#   mac.animation.reduce on
+#   mac.animation.reduce
+mac.animation.reduce() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local value="${1:-on}" reduce=''
+  local value="${1:-off}" reduce=''
   case "${value}" in
     on) reduce=true ;;
     off) reduce=false ;;
@@ -1166,9 +1181,9 @@ mac.motion.set-reduce() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.window.set-animations
-#   mac.window.set-animations enabled
-mac.window.set-animations() {
+#   mac.animation.set-window
+#   mac.animation.set-window enabled
+mac.animation.set-window() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}"
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1193,10 +1208,10 @@ mac.window.set-animations() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.window.set-resize-time
-#   mac.window.set-resize-time 0.1
-#   mac.window.set-resize-time default
-mac.window.set-resize-time() {
+#   mac.animation.set-window-resize-time
+#   mac.animation.set-window-resize-time 0.1
+#   mac.animation.set-window-resize-time default
+mac.animation.set-window-resize-time() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local seconds="${1:-0.001}"
   _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
@@ -1219,9 +1234,9 @@ mac.window.set-resize-time() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.scroll.set-animation
-#   mac.scroll.set-animation enabled
-mac.scroll.set-animation() {
+#   mac.animation.set-scroll
+#   mac.animation.set-scroll enabled
+mac.animation.set-scroll() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}"
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1241,9 +1256,9 @@ mac.scroll.set-animation() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.quick-look.set-animation
-#   mac.quick-look.set-animation enabled
-mac.quick-look.set-animation() {
+#   mac.animation.set-quick-look
+#   mac.animation.set-quick-look enabled
+mac.animation.set-quick-look() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}"
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1265,9 +1280,9 @@ mac.quick-look.set-animation() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.dock.set-launch-animation
-#   mac.dock.set-launch-animation enabled
-mac.dock.set-launch-animation() {
+#   mac.animation.set-dock-launch
+#   mac.animation.set-dock-launch enabled
+mac.animation.set-dock-launch() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}"
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1282,7 +1297,7 @@ mac.dock.set-launch-animation() {
 
 # @description Set how long Mission Control takes to open and close.
 #
-# Switching Spaces still slides; mac.motion.set-reduce turns it into a fade.
+# Switching Spaces still slides; mac.animation.reduce turns it into a fade.
 # The Dock restarts to apply the change.
 #
 # @arg $1 string Optional seconds, or default. Defaults to 0.
@@ -1291,10 +1306,10 @@ mac.dock.set-launch-animation() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.mission-control.set-animation-duration
-#   mac.mission-control.set-animation-duration 0.1
-#   mac.mission-control.set-animation-duration default
-mac.mission-control.set-animation-duration() {
+#   mac.animation.set-mission-control-duration
+#   mac.animation.set-mission-control-duration 0.1
+#   mac.animation.set-mission-control-duration default
+mac.animation.set-mission-control-duration() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local seconds="${1:-0}"
   _mac.animation.require-seconds "${seconds}" || { _arg.invalid; return 64; }
@@ -1319,9 +1334,9 @@ mac.mission-control.set-animation-duration() {
 # @exitcode 69 The system is not macOS.
 # @exitcode other The status of defaults.
 # @example
-#   mac.finder.set-animations
-#   mac.finder.set-animations enabled
-mac.finder.set-animations() {
+#   mac.animation.set-finder
+#   mac.animation.set-finder enabled
+mac.animation.set-finder() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}"
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1349,9 +1364,9 @@ mac.finder.set-animations() {
 # @exitcode 69 The system is not macOS.
 # @exitcode 77 macOS refused the setting, as without Full Disk Access.
 # @example
-#   mac.mail.set-animations
-#   mac.mail.set-animations enabled
-mac.mail.set-animations() {
+#   mac.animation.set-mail
+#   mac.animation.set-mail enabled
+mac.animation.set-mail() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local state="${1:-disabled}" key=''
   _mac.animation.require-state "${state}" || { _arg.invalid; return 64; }
@@ -1387,7 +1402,7 @@ mac.mail.set-animations() {
 # tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
-# reduce motion and Mail need: without it, the setup opens the setting and
+# Mail needs: without it, the setup opens the setting and
 # stops, because the terminal must be reopened. Gatekeeper is then disabled, and
 # the Shortcuts app opens with the keyboard shortcuts to create.
 # mac.setup-external installs the other applications and tools. Natural
@@ -1426,17 +1441,17 @@ mac.setup() {
   _command.run-step git.config.setup || return "$?"
   _command.run-step git.config.use-osx-keychain || return "$?"
   _command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
-  _command.run-step mac.wake-on-lan.enable || return "$?"
-  _command.run-step mac.sleep.disable-automatic || return "$?"
-  _command.run-step mac.software-update.disable-automatic-install || return "$?"
+  _command.run-step mac.power.wake-on-lan.enable || return "$?"
+  _command.run-step mac.power.sleep.disable || return "$?"
+  _command.run-step mac.system.software-update.disable-automatic-install || return "$?"
   _command.run-step mac.keyboard.use-function-keys || return "$?"
   _command.run-step mac.keyboard.disable-option-t || return "$?"
   _command.run-step mac.keyboard.set-repeat || return "$?"
   _command.run-step mac.keyboard.set-globe-key || return "$?"
-  _command.run-step mac.japanese-input.set-windows-keys || return "$?"
+  _command.run-step mac.keyboard.use-windows-keys || return "$?"
   _command.run-step mac.dock.set-autohide-instant || return "$?"
-  _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
-  _command.run-step mac.trackpad.enable-tap-to-click || return "$?"
+  _command.run-step mac.pointer.smart-zoom.disable || return "$?"
+  _command.run-step mac.pointer.tap-to-click.enable || return "$?"
   _command.run-step mac.pointer.set-tracking-speed || return "$?"
   _command.run-step mac.pointer.set-scrolling-speed || return "$?"
   _command.run-step display.set-mode || return "$?"
@@ -1457,24 +1472,23 @@ mac.setup() {
   _command.run-step mac.finder.set-network-ds-store || return "$?"
   _command.run-step mac.finder.set-usb-ds-store || return "$?"
   _command.run-step mac.finder.set-extension-change-warning || return "$?"
-  _command.run-step mac.terminal.set-show-tab-bar || return "$?"
-  _command.run-step mac.applications.remove-bundled || return "$?"
-  _command.run-step mac.quarantine.remove-applications || return "$?"
-  _command.run-step mac.full-disk-access.show-hint || return "$?"
-  # Reduce motion and Mail need Full Disk Access, so it is guided right before them.
-  _command.run-step mac.full-disk-access.require || return "$?"
-  _command.run-step mac.motion.set-reduce || return "$?"
-  _command.run-step mac.window.set-animations || return "$?"
-  _command.run-step mac.window.set-resize-time || return "$?"
-  _command.run-step mac.scroll.set-animation || return "$?"
-  _command.run-step mac.quick-look.set-animation || return "$?"
-  _command.run-step mac.dock.set-launch-animation || return "$?"
-  _command.run-step mac.mission-control.set-animation-duration || return "$?"
-  _command.run-step mac.finder.set-animations || return "$?"
-  _command.run-step mac.mail.set-animations || return "$?"
-  _command.run-step mac.gatekeeper.disable || return "$?"
+  _command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
+  _command.run-step mac.app.remove-bundled || return "$?"
+  _command.run-step mac.security.quarantine.remove || return "$?"
+  _command.run-step mac.security.full-disk-access.show-hint || return "$?"
+  # The Mail animations need Full Disk Access, so it is guided before the animations.
+  _command.run-step mac.security.full-disk-access.require || return "$?"
+  _command.run-step mac.animation.set-window || return "$?"
+  _command.run-step mac.animation.set-window-resize-time || return "$?"
+  _command.run-step mac.animation.set-scroll || return "$?"
+  _command.run-step mac.animation.set-quick-look || return "$?"
+  _command.run-step mac.animation.set-dock-launch || return "$?"
+  _command.run-step mac.animation.set-mission-control-duration || return "$?"
+  _command.run-step mac.animation.set-finder || return "$?"
+  _command.run-step mac.animation.set-mail || return "$?"
+  _command.run-step mac.security.gatekeeper.disable || return "$?"
   _command.run-step mac.keyboard.add-shortcut || return "$?"
-  _console.write-error 'Natural scrolling is unchanged: run mac.natural-scrolling.disable to turn it off, or mac.natural-scrolling.enable to turn it on.'
+  _console.write-error 'Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
 
@@ -1564,7 +1578,7 @@ mac.setup-external() {
   _command.run-step qmk.cli.install || return "$?"
   _command.run-step supabase.install || return "$?"
   # The applications installed above can carry the quarantine attribute.
-  _command.run-step mac.quarantine.remove-applications || return "$?"
+  _command.run-step mac.security.quarantine.remove || return "$?"
   _command.run-step vscode.show-extensions || return "$?"
   _command.run-step vscode.set-default-app || return "$?"
   _command.run-step iina.set-default-app || return "$?"
@@ -1587,7 +1601,7 @@ _mac.hypervisor.is-available() {
 # their preferred identifier as duti does. The output has one line per
 # skipped or failed type, or the bundle identifier for get.
 # @internal
-_mac.default-app.launch-services() {
+_mac.app.default.launch-services() {
   [[ "$#" -ge 2 ]] || return 64
   _package.require-platform darwin || return "$?"
   command.require osascript || return "$?"
@@ -1649,14 +1663,14 @@ function run(argv) {
 # @exitcode 69 The system is not macOS or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   mac.default-app.set com.microsoft.VSCode .md public.json
-mac.default-app.set() {
+#   mac.app.default.set com.microsoft.VSCode .md public.json
+mac.app.default.set() {
   [[ "$#" -ge 2 ]] || { _arg.invalid; return 64; }
   local argument='' output='' line='' status=0
   for argument in "$@"; do
     [[ -n "${argument}" ]] || { _arg.invalid; return 64; }
   done
-  output="$(_mac.default-app.launch-services set "$@")" || return "$?"
+  output="$(_mac.app.default.launch-services set "$@")" || return "$?"
   while IFS=$'\t' read -r argument line status; do
     case "${argument}" in
       skipped) _console.write-error "Skipped ${line}, which this macOS does not declare as a file type." ;;
@@ -1670,7 +1684,7 @@ mac.default-app.set() {
 
 # @description Write the bundle identifier of the default application for a file type on macOS.
 #
-# The type is read like the types of mac.default-app.set.
+# The type is read like the types of mac.app.default.set.
 #
 # @arg $1 string A file name extension or a uniform type identifier.
 # @stdout The bundle identifier, such as com.microsoft.VSCode.
@@ -1680,11 +1694,11 @@ mac.default-app.set() {
 # @exitcode 69 The system is not macOS or osascript is unavailable.
 # @exitcode other The status of osascript.
 # @example
-#   mac.default-app.get md
-mac.default-app.get() {
+#   mac.app.default.get md
+mac.app.default.get() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   local bundle=''
-  bundle="$(_mac.default-app.launch-services get "$1")" || return "$?"
+  bundle="$(_mac.app.default.launch-services get "$1")" || return "$?"
   [[ -n "${bundle}" ]] || return 1
   printf '%s\n' "${bundle}"
 }

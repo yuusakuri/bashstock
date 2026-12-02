@@ -1704,7 +1704,7 @@ set Desk-02' ]
   killall() { :; }
   duti() { return 99; }
   # Stands in for the osascript call: one line per skipped or refused type.
-  _mac.default-app.launch-services() {
+  _mac.app.default.launch-services() {
     printf '%s\n' "$*" >>"${LS_LOG}"
     local type=''
     for type in "${@:3}"; do
@@ -1757,49 +1757,49 @@ set Desk-02' ]
       set) printf '%s\n' "$*" >"${BATS_TEST_TMPDIR}/set.log" ;;
     esac
   }
-  run mac.default-app.get md
+  run mac.app.default.get md
   [ "${status}" -eq 0 ]
   [ "${output}" = com.microsoft.VSCode ]
-  run mac.default-app.get unknown
+  run mac.app.default.get unknown
   [ "${status}" -eq 1 ]
-  run mac.default-app.set com.example.App .md public.json
+  run mac.app.default.set com.example.App .md public.json
   [ "${status}" -eq 0 ]
   [ "$(<"${BATS_TEST_TMPDIR}/set.log")" = 'set com.example.App .md public.json' ]
 
   rm -f "${BATS_TEST_TMPDIR}/set.log"
-  run mac.default-app.set com.example.App
+  run mac.app.default.set com.example.App
   [ "${status}" -eq 64 ]
-  run mac.default-app.set com.example.App ''
+  run mac.app.default.set com.example.App ''
   [ "${status}" -eq 64 ]
-  run mac.default-app.set '' md
+  run mac.app.default.set '' md
   [ "${status}" -eq 64 ]
-  run mac.default-app.get
+  run mac.app.default.get
   [ "${status}" -eq 64 ]
-  run mac.default-app.get ''
+  run mac.app.default.get ''
   [ "${status}" -eq 64 ]
-  run mac.default-app.get md txt
+  run mac.app.default.get md txt
   [ "${status}" -eq 64 ]
   [ ! -e "${BATS_TEST_TMPDIR}/set.log" ]
 
   command.require() { return 69; }
-  run mac.default-app.get md
+  run mac.app.default.get md
   [ "${status}" -eq 69 ]
   use_platform ubuntu 24.04 noble
   command.require() { return 0; }
-  run mac.default-app.set com.example.App md
+  run mac.app.default.set com.example.App md
   [ "${status}" -eq 69 ]
 }
 
 @test "default app functions run the real Launch Services script on macOS without changing a handler" {
   [ "$(uname -s)" = Darwin ] || skip 'Launch Services exists only on macOS.'
   # Neither type is declared, so set skips both and nothing changes.
-  run --separate-stderr mac.default-app.set com.example.BashStockTest zzbashstocktest public.bashstock-test
+  run --separate-stderr mac.app.default.set com.example.BashStockTest zzbashstocktest public.bashstock-test
   [ "${status}" -eq 0 ]
   [[ "${stderr}" == *'Skipped zzbashstocktest, which this macOS does not declare as a file type.'* ]]
   [[ "${stderr}" == *'Skipped public.bashstock-test, which this macOS does not declare as a file type.'* ]]
-  run mac.default-app.get public.bashstock-test
+  run mac.app.default.get public.bashstock-test
   [ "${status}" -eq 1 ]
-  run mac.default-app.get .zzbashstocktest
+  run mac.app.default.get .zzbashstocktest
   [ "${status}" -eq 1 ]
 }
 
@@ -1830,10 +1830,10 @@ set Desk-02' ]
 
 @test "the Full Disk Access hint and the VS Code Extensions view are public steps" {
   use_platform darwin
-  run --separate-stderr mac.full-disk-access.show-hint
+  run --separate-stderr mac.security.full-disk-access.show-hint
   [ "${status}" -eq 0 ]
   [ "${stderr}" = 'bashstock: Enable Full Disk Access for Visual Studio Code and Terminal in Privacy & Security.' ]
-  run mac.full-disk-access.show-hint now
+  run mac.security.full-disk-access.show-hint now
   [ "${status}" -eq 64 ]
 
   command.require() { [ "$1" = code ]; }
@@ -1848,7 +1848,7 @@ set Desk-02' ]
   [ "${status}" -eq 69 ]
 
   use_platform ubuntu 24.04 noble
-  run mac.full-disk-access.show-hint
+  run mac.security.full-disk-access.show-hint
   [ "${status}" -eq 69 ]
 }
 
@@ -1883,17 +1883,17 @@ system.setup-host-name
 git.config.setup
 git.config.use-osx-keychain
 git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
-mac.wake-on-lan.enable
-mac.sleep.disable-automatic
-mac.software-update.disable-automatic-install
+mac.power.wake-on-lan.enable
+mac.power.sleep.disable
+mac.system.software-update.disable-automatic-install
 mac.keyboard.use-function-keys
 mac.keyboard.disable-option-t
 mac.keyboard.set-repeat
 mac.keyboard.set-globe-key
-mac.japanese-input.set-windows-keys
+mac.keyboard.use-windows-keys
 mac.dock.set-autohide-instant
-mac.trackpad.disable-smart-zoom
-mac.trackpad.enable-tap-to-click
+mac.pointer.smart-zoom.disable
+mac.pointer.tap-to-click.enable
 mac.pointer.set-tracking-speed
 mac.pointer.set-scrolling-speed
 display.set-mode
@@ -1914,26 +1914,25 @@ mac.finder.set-view-style
 mac.finder.set-network-ds-store
 mac.finder.set-usb-ds-store
 mac.finder.set-extension-change-warning
-mac.terminal.set-show-tab-bar
-mac.applications.remove-bundled
-mac.quarantine.remove-applications
-mac.full-disk-access.show-hint
-mac.full-disk-access.require
-mac.motion.set-reduce
-mac.window.set-animations
-mac.window.set-resize-time
-mac.scroll.set-animation
-mac.quick-look.set-animation
-mac.dock.set-launch-animation
-mac.mission-control.set-animation-duration
-mac.finder.set-animations
-mac.mail.set-animations
-mac.gatekeeper.disable
+mac.app.terminal.set-show-tab-bar
+mac.app.remove-bundled
+mac.security.quarantine.remove
+mac.security.full-disk-access.show-hint
+mac.security.full-disk-access.require
+mac.animation.set-window
+mac.animation.set-window-resize-time
+mac.animation.set-scroll
+mac.animation.set-quick-look
+mac.animation.set-dock-launch
+mac.animation.set-mission-control-duration
+mac.animation.set-finder
+mac.animation.set-mail
+mac.security.gatekeeper.disable
 mac.keyboard.add-shortcut" ]
   [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
-    'bashstock: Natural scrolling is unchanged: run mac.natural-scrolling.disable to turn it off, or mac.natural-scrolling.enable to turn it on.' ]
+    'bashstock: Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.' ]
 
   # A failed step stops the setup, and the closing hints are not shown.
   : >"${STEP_LOG}"
@@ -2010,7 +2009,7 @@ opencode.install
 qmk.toolbox.install
 qmk.cli.install
 supabase.install
-mac.quarantine.remove-applications
+mac.security.quarantine.remove
 vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app
@@ -2241,15 +2240,15 @@ xcuserdata/' ]
   # The scrolling speed goes to the mouse wheel and to the trackpad.
   grep -qx 'write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5' "${DEFAULTS_LOG}"
   grep -qx 'write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5' "${DEFAULTS_LOG}"
-  run mac.trackpad.disable-smart-zoom
+  run mac.pointer.smart-zoom.disable
   [ "${status}" -eq 0 ]
-  run mac.trackpad.enable-tap-to-click
+  run mac.pointer.tap-to-click.enable
   [ "${status}" -eq 0 ]
-  run mac.trackpad.enable-tap-to-click unexpected
+  run mac.pointer.tap-to-click.enable unexpected
   [ "${status}" -eq 64 ]
-  run mac.trackpad.disable-tap-to-click
+  run mac.pointer.tap-to-click.disable
   [ "${status}" -eq 0 ]
-  run mac.trackpad.disable-tap-to-click unexpected
+  run mac.pointer.tap-to-click.disable unexpected
   [ "${status}" -eq 64 ]
   run mac.dock.set-autohide-instant
   [ "${status}" -eq 0 ]
@@ -2263,19 +2262,23 @@ xcuserdata/' ]
   [ "${status}" -eq 0 ]
   run mac.dock.set-position top
   [ "${status}" -eq 64 ]
-  run mac.wake-on-lan.enable
+  run mac.power.wake-on-lan.enable
   [ "${status}" -eq 0 ]
-  run mac.sleep.disable-automatic
+  run mac.power.wake-on-lan.disable
   [ "${status}" -eq 0 ]
-  run mac.sleep.enable-automatic
-  [ "${status}" -eq 0 ]
-  run mac.software-update.enable-automatic-install
-  [ "${status}" -eq 0 ]
-  run mac.software-update.enable-automatic-install unexpected
+  run mac.power.wake-on-lan.disable now
   [ "${status}" -eq 64 ]
-  run mac.software-update.disable-automatic-install
+  run mac.power.sleep.disable
   [ "${status}" -eq 0 ]
-  run mac.software-update.disable-automatic-install unexpected
+  run mac.power.sleep.enable
+  [ "${status}" -eq 0 ]
+  run mac.system.software-update.enable-automatic-install
+  [ "${status}" -eq 0 ]
+  run mac.system.software-update.enable-automatic-install unexpected
+  [ "${status}" -eq 64 ]
+  run mac.system.software-update.disable-automatic-install
+  [ "${status}" -eq 0 ]
+  run mac.system.software-update.disable-automatic-install unexpected
   [ "${status}" -eq 64 ]
 
   [ "$(<"${DEFAULTS_LOG}")" = "write NSGlobalDomain com.apple.keyboard.fnState -bool true
@@ -2321,6 +2324,7 @@ write com.apple.dock mineffect -string scale
 write com.apple.dock orientation -string bottom" ]
   [ "$(grep -c '^Dock$' "${KILLALL_LOG}")" -eq 4 ]
   [ "$(<"${ROOT_LOG}")" = 'pmset -a womp 1
+pmset -a womp 0
 pmset -a sleep 0
 pmset -a sleep 10
 defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool true
@@ -2329,17 +2333,17 @@ defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstal
   use_platform ubuntu 24.04 noble
   run mac.dock.set-position
   [ "${status}" -eq 69 ]
-  run mac.trackpad.enable-tap-to-click
+  run mac.pointer.tap-to-click.enable
   [ "${status}" -eq 69 ]
-  run mac.trackpad.disable-tap-to-click
+  run mac.pointer.tap-to-click.disable
   [ "${status}" -eq 69 ]
-  run mac.sleep.disable-automatic
+  run mac.power.sleep.disable
   [ "${status}" -eq 69 ]
-  run mac.sleep.enable-automatic
+  run mac.power.sleep.enable
   [ "${status}" -eq 69 ]
-  run mac.software-update.enable-automatic-install
+  run mac.system.software-update.enable-automatic-install
   [ "${status}" -eq 69 ]
-  run mac.software-update.disable-automatic-install
+  run mac.system.software-update.disable-automatic-install
   [ "${status}" -eq 69 ]
 }
 
@@ -2405,9 +2409,9 @@ write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 2.' ]
   printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s"\nexit "${ACTIVATE_STATUS:-0}"\n' "${ACTIVATE_LOG}" >"${ACTIVATE}"
   chmod +x "${ACTIVATE}"
 
-  run mac.natural-scrolling.enable
+  run mac.pointer.natural-scrolling.enable
   [ "${status}" -eq 0 ]
-  run mac.natural-scrolling.disable
+  run mac.pointer.natural-scrolling.disable
   [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.swipescrolldirection -bool true
 write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
@@ -2415,28 +2419,28 @@ write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
 -u' ]
 
   # A failure of activateSettings is reported after the setting was written.
-  ACTIVATE_STATUS=3 run mac.natural-scrolling.disable
+  ACTIVATE_STATUS=3 run mac.pointer.natural-scrolling.disable
   [ "${status}" -eq 3 ]
   [ "$(wc -l <"${DEFAULTS_LOG}" | tr -d ' ')" -eq 3 ]
 
   # Without activateSettings the setting is still written and applies at the next login.
   rm -f "${ACTIVATE}"
-  run mac.natural-scrolling.enable
+  run mac.pointer.natural-scrolling.enable
   [ "${status}" -eq 0 ]
   [ "$(tail -n 1 "${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.swipescrolldirection -bool true' ]
   [ "$(wc -l <"${ACTIVATE_LOG}" | tr -d ' ')" -eq 3 ]
 
   rm -f "${DEFAULTS_LOG}"
-  run mac.natural-scrolling.enable true
+  run mac.pointer.natural-scrolling.enable true
   [ "${status}" -eq 64 ]
-  run mac.natural-scrolling.disable false
+  run mac.pointer.natural-scrolling.disable false
   [ "${status}" -eq 64 ]
-  run _mac.natural-scrolling.set yes
+  run _mac.pointer.natural-scrolling.set yes
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run mac.natural-scrolling.enable
+  run mac.pointer.natural-scrolling.enable
   [ "${status}" -eq 69 ]
-  run mac.natural-scrolling.disable
+  run mac.pointer.natural-scrolling.disable
   [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }
@@ -2446,9 +2450,9 @@ write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
 
-  run mac.japanese-input.set-windows-keys
+  run mac.keyboard.use-windows-keys
   [ "${status}" -eq 0 ]
-  run mac.japanese-input.set-windows-keys false
+  run mac.keyboard.use-windows-keys false
   [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.inputmethod.Kotoeri JIMPrefWindowsModeKey -bool true
 write com.apple.inputmethod.Kotoeri.RomajiTyping JIMPrefWindowsModeKey -bool true
@@ -2456,13 +2460,13 @@ write com.apple.inputmethod.Kotoeri JIMPrefWindowsModeKey -bool false
 write com.apple.inputmethod.Kotoeri.RomajiTyping JIMPrefWindowsModeKey -bool false' ]
 
   rm -f "${DEFAULTS_LOG}"
-  run mac.japanese-input.set-windows-keys yes
+  run mac.keyboard.use-windows-keys yes
   [ "${status}" -eq 64 ]
-  run mac.japanese-input.set-windows-keys true false
+  run mac.keyboard.use-windows-keys true false
   [ "${status}" -eq 64 ]
   [ ! -e "${DEFAULTS_LOG}" ]
   use_platform ubuntu 24.04 noble
-  run mac.japanese-input.set-windows-keys
+  run mac.keyboard.use-windows-keys
   [ "${status}" -eq 69 ]
 }
 
@@ -2602,21 +2606,21 @@ write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
   sleep() { :; }
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
 
-  run mac.applications.remove-bundled
+  run mac.app.remove-bundled
   [ "${status}" -eq 0 ]
   grep -Fq '/Applications/GarageBand.app' "${ROOT_LOG}"
   # Only bundles with the attribute are cleared, also inside a folder; the others are not walked.
   APPLICATIONS="${BATS_TEST_TMPDIR}/Applications"
   mkdir -p "${APPLICATIONS}/Downloaded App.app" "${APPLICATIONS}/Xcode.app" \
     "${APPLICATIONS}/Vendor/Vendor App.app" "${APPLICATIONS}/Vendor/Bundled.app"
-  _mac.quarantine.applications-directory() { printf '%s\n' "${APPLICATIONS}"; }
+  _mac.security.quarantine.applications-directory() { printf '%s\n' "${APPLICATIONS}"; }
   xattr() { [ "$1" = -p ] && [ "$2" = com.apple.quarantine ] && [[ "$3" == *'/Downloaded App.app' || "$3" == *'/Vendor App.app' ]]; }
   : >"${ROOT_LOG}"
-  run mac.quarantine.remove-applications
+  run mac.security.quarantine.remove
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = "xattr -r -d com.apple.quarantine ${APPLICATIONS}/Downloaded App.app
 xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
-  run mac.quarantine.remove-applications now
+  run mac.security.quarantine.remove now
   [ "${status}" -eq 64 ]
 
   # spctl refuses until the user confirms in System Settings. When spctl does not
@@ -2625,7 +2629,7 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
   sleep() { :; }
   _mac.system-settings.is-running() { return 1; }
   : >"${OPEN_LOG}"
-  run --separate-stderr mac.gatekeeper.disable
+  run --separate-stderr mac.security.gatekeeper.disable
   [ "${status}" -eq 0 ]
   grep -Fqx 'spctl --master-disable' "${ROOT_LOG}"
   [[ "${stderr}" == *'Allow applications from anywhere'* ]]
@@ -2639,13 +2643,13 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
     [ "$(wc -c <"${SETTINGS_CHECKS}" | tr -d ' ')" -ge 3 ]
   }
   : >"${OPEN_LOG}"
-  run --separate-stderr mac.gatekeeper.disable
+  run --separate-stderr mac.security.gatekeeper.disable
   [ "${status}" -eq 0 ]
   [ ! -s "${OPEN_LOG}" ]
 
   # System Settings was already open, so Privacy & Security is shown in it.
   _mac.system-settings.is-running() { return 0; }
-  run --separate-stderr mac.gatekeeper.disable
+  run --separate-stderr mac.security.gatekeeper.disable
   [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension' ]
 }
@@ -2664,24 +2668,24 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
   PATH="${root}/bin:${PATH}"
   HOME="${root}/home"
 
-  run mac.full-disk-access.target-paths tool
+  run mac.security.full-disk-access.target-paths tool
   [ "${status}" -eq 0 ]
   [ "${output}" = "${root}/Tool.app" ]
-  run mac.full-disk-access.target-paths python3.12
+  run mac.security.full-disk-access.target-paths python3.12
   [ "${status}" -eq 0 ]
   [ "${output}" = "${root}/Python.framework/Versions/3.12/bin/python3.12
 ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
-  run mac.full-disk-access.target-paths BashstockSample
+  run mac.security.full-disk-access.target-paths BashstockSample
   [ "${status}" -eq 0 ]
   [ "${output}" = "${root}/home/Applications/BashstockSample.app" ]
 
-  run mac.full-disk-access.target-paths bashstock-missing-application
+  run mac.security.full-disk-access.target-paths bashstock-missing-application
   [ "${status}" -eq 1 ]
-  run mac.full-disk-access.target-paths "${root}/missing"
+  run mac.security.full-disk-access.target-paths "${root}/missing"
   [ "${status}" -eq 66 ]
-  run mac.full-disk-access.target-paths ''
+  run mac.security.full-disk-access.target-paths ''
   [ "${status}" -eq 64 ]
-  run mac.full-disk-access.target-paths tool BashstockSample
+  run mac.security.full-disk-access.target-paths tool BashstockSample
   [ "${status}" -eq 64 ]
 }
 
@@ -2694,7 +2698,7 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   codesign() { printf 'Identifier=tool\nSignature=adhoc\n' >&2; }
 
-  run --separate-stderr mac.full-disk-access.open "${root}/Tool.app"
+  run --separate-stderr mac.security.full-disk-access.open "${root}/Tool.app"
   [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles
 -R ${root}/Tool.app" ]
@@ -2703,32 +2707,32 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
 
   # A name that cannot be resolved stops before System Settings opens.
   : >"${OPEN_LOG}"
-  run mac.full-disk-access.open "${root}/missing"
+  run mac.security.full-disk-access.open "${root}/missing"
   [ "${status}" -eq 66 ]
   [ ! -s "${OPEN_LOG}" ]
 
   use_platform ubuntu 24.04 noble
-  run mac.full-disk-access.open
+  run mac.security.full-disk-access.open
   [ "${status}" -eq 69 ]
 }
 
 @test "Full Disk Access is reported by whether the system privacy database opens" {
   use_platform darwin
   local database="${BATS_TEST_TMPDIR}/TCC.db"
-  [ "$(_mac.full-disk-access.database)" = '/Library/Application Support/com.apple.TCC/TCC.db' ]
-  _mac.full-disk-access.database() { printf '%s\n' "${database}"; }
+  [ "$(_mac.security.full-disk-access.database)" = '/Library/Application Support/com.apple.TCC/TCC.db' ]
+  _mac.security.full-disk-access.database() { printf '%s\n' "${database}"; }
 
-  run mac.full-disk-access.is-granted
+  run mac.security.full-disk-access.is-granted
   [ "${status}" -eq 1 ]
   : >"${database}"
-  run mac.full-disk-access.is-granted
+  run mac.security.full-disk-access.is-granted
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
-  run mac.full-disk-access.is-granted extra
+  run mac.security.full-disk-access.is-granted extra
   [ "${status}" -eq 64 ]
 
   use_platform ubuntu 24.04 noble
-  run mac.full-disk-access.is-granted
+  run mac.security.full-disk-access.is-granted
   [ "${status}" -eq 69 ]
 }
 
@@ -2820,20 +2824,20 @@ bashstock:   Next: action Next Action, key Control + N' ]
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
   killall() { printf 'killall %s\n' "$*" >>"${DEFAULTS_LOG}"; }
-  run mac.terminal.set-show-tab-bar
+  run mac.app.terminal.set-show-tab-bar
   [ "${status}" -eq 0 ]
-  run mac.terminal.set-show-tab-bar false
+  run mac.app.terminal.set-show-tab-bar false
   [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS -bool true
 write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS -bool false' ]
 
   rm -f "${DEFAULTS_LOG}"
-  run mac.terminal.set-show-tab-bar yes
+  run mac.app.terminal.set-show-tab-bar yes
   [ "${status}" -eq 64 ]
-  run mac.terminal.set-show-tab-bar true false
+  run mac.app.terminal.set-show-tab-bar true false
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run mac.terminal.set-show-tab-bar
+  run mac.app.terminal.set-show-tab-bar
   [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }

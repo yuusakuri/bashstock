@@ -40,7 +40,7 @@ vscode.remove-user-data() {
 # which belong to Terminal, are not among them, so macOS asks nothing. Files
 # whose extension macOS declares no type for, such as .go, cannot be given a
 # default; VS Code opens them when it is the only application that claims
-# them. The types are set with mac.default-app.set, so duti is not needed.
+# them. The types are set with mac.app.default.set, so duti is not needed.
 #
 # @noargs
 # @exitcode 0 VS Code opens the listed types.
@@ -61,7 +61,7 @@ vscode.set-default-app() {
     public.c-header public.c-plus-plus-source public.c-plus-plus-header public.source-code
     public.mpeg-2-transport-stream
   )
-  mac.default-app.set com.microsoft.VSCode "${types[@]}" || return "$?"
+  mac.app.default.set com.microsoft.VSCode "${types[@]}" || return "$?"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -kill -r -domain local -domain system -domain user >/dev/null 2>&1
   killall Finder >/dev/null 2>&1 || true

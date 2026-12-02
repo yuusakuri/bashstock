@@ -14,7 +14,7 @@ IINA is installed with Homebrew on macOS.
 
 Set IINA as the default application for video file extensions on macOS.
 
-The types are set with mac.default-app.set, so duti is not needed.
+The types are set with mac.app.default.set, so duti is not needed.
 Extensions that this macOS does not declare are reported and skipped. The
 .ts extension is left to VS Code, because TypeScript uses it too.
 
