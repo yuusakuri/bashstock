@@ -128,6 +128,31 @@ mac.keyboard.set-repeat() {
   defaults write NSGlobalDomain KeyRepeat -int "${repeat}"
 }
 
+# @description Turn the Windows-like key operation of the macOS Japanese input on or off.
+#
+# This is the Windows-like key operation option of the Japanese input source
+# in System Settings. With it on, the conversion keys work as in Windows
+# Japanese input; for example, F10 turns 。 into a half-width period, as it
+# turns あ into a. The value is written for the Japanese input and for its
+# Romaji typing input source, which keep their own preferences.
+#
+# @arg $1 boolean Optional value, true or false. Defaults to true.
+# @exitcode 0 The settings were written.
+# @exitcode 64 The argument count is invalid or the value is not true or false.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.japanese-input.set-windows-keys
+#   mac.japanese-input.set-windows-keys false
+mac.japanese-input.set-windows-keys() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local value="${1:-true}"
+  [[ "${value}" == true || "${value}" == false ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  defaults write com.apple.inputmethod.Kotoeri JIMPrefWindowsModeKey -bool "${value}" || return "$?"
+  defaults write com.apple.inputmethod.Kotoeri.RomajiTyping JIMPrefWindowsModeKey -bool "${value}"
+}
+
 # @description Choose what pressing the Globe (fn) key alone does.
 #
 # A key that Karabiner-Elements turns into fn counts as the Globe key too.
@@ -1356,7 +1381,8 @@ mac.mail.set-animations() {
 # The host name is set from HOST_NAME or the terminal, where Enter keeps it,
 # and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
 # in the global ignore file. Automatic system sleep and the automatic
-# installation of macOS updates are turned off; the keyboard, Dock, trackpad,
+# installation of macOS updates are turned off; the keyboard, Windows-like
+# Japanese input keys, Dock, trackpad,
 # pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
 # tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
@@ -1407,6 +1433,7 @@ mac.setup() {
   _command.run-step mac.keyboard.disable-option-t || return "$?"
   _command.run-step mac.keyboard.set-repeat || return "$?"
   _command.run-step mac.keyboard.set-globe-key || return "$?"
+  _command.run-step mac.japanese-input.set-windows-keys || return "$?"
   _command.run-step mac.dock.set-autohide-instant || return "$?"
   _command.run-step mac.trackpad.disable-smart-zoom || return "$?"
   _command.run-step mac.trackpad.enable-tap-to-click || return "$?"

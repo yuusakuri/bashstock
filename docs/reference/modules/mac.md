@@ -15,6 +15,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.software-update.disable-automatic-install](#macsoftware-updatedisable-automatic-install)
 * [mac.keyboard.use-function-keys](#mackeyboarduse-function-keys)
 * [mac.keyboard.set-repeat](#mackeyboardset-repeat)
+* [mac.japanese-input.set-windows-keys](#macjapanese-inputset-windows-keys)
 * [mac.keyboard.set-globe-key](#mackeyboardset-globe-key)
 * [mac.pointer.set-tracking-speed](#macpointerset-tracking-speed)
 * [mac.pointer.set-scrolling-speed](#macpointerset-scrolling-speed)
@@ -212,6 +213,34 @@ mac.keyboard.set-repeat 15 2
 
 * **0**: The settings were written.
 * **64**: A value is not a non-negative integer.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.japanese-input.set-windows-keys
+
+Turn the Windows-like key operation of the macOS Japanese input on or off.
+
+This is the Windows-like key operation option of the Japanese input source
+in System Settings. With it on, the conversion keys work as in Windows
+Japanese input; for example, F10 turns 。 into a half-width period, as it
+turns あ into a. The value is written for the Japanese input and for its
+Romaji typing input source, which keep their own preferences.
+
+#### Example
+
+```bash
+mac.japanese-input.set-windows-keys
+mac.japanese-input.set-windows-keys false
+```
+
+#### Arguments
+
+* **$1** (boolean): Optional value, true or false. Defaults to true.
+
+#### Exit codes
+
+* **0**: The settings were written.
+* **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
 * other The status of defaults.
 
@@ -1387,7 +1416,8 @@ waits for Return or y.
 The host name is set from HOST_NAME or the terminal, where Enter keeps it,
 and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
 in the global ignore file. Automatic system sleep and the automatic
-installation of macOS updates are turned off; the keyboard, Dock, trackpad,
+installation of macOS updates are turned off; the keyboard, Windows-like
+Japanese input keys, Dock, trackpad,
 pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
 tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
