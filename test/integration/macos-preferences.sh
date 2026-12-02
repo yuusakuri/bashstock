@@ -107,7 +107,7 @@ apply_settings() {
   check shell.editor.set-default 'code --wait' bash,zsh
   check git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
   # The runner already has Xcode, so the step selects it and checks the rest.
-  check xcode.setup
+  check xcode.install
 }
 
 printf 'BASHSTOCK_SETUP_VALUE="from dotenv"\n' >"${HOME}/.env"

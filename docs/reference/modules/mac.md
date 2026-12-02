@@ -1463,10 +1463,10 @@ each as its own step. Without Hypervisor.framework, as in a virtual machine
 without nested virtualization, Colima and the Docker CLI are installed but
 not started, and the setup continues. The quarantine attributes of the applications are
 removed again, the VS Code Extensions view opens, and VS Code
-and IINA become the default applications. Xcode is prepared last, because
-it may still be downloading: the setup waits for Enter until it is
-installed, selects it with xcode-select, accepts its license, runs its first
-launch, and installs the iOS Simulator runtime when none is installed. The
+and IINA become the default applications. xcode.install runs last, because
+Xcode may still be downloading: it waits for Enter until Xcode is
+installed, selects it with xcode-select, accepts its license, and runs its
+first launch. The iOS Simulator runtime follows when none is installed. The
 setup stops at the first failed step; after fixing the cause, run it again.
 
 #### Example
