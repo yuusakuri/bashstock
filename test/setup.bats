@@ -1720,7 +1720,7 @@ set Desk-02' ]
   [ "${status}" -eq 0 ]
   [ -z "${stderr}" ]
   [ "$(wc -l <"${LS_LOG}" | tr -d ' ')" -eq 1 ]
-  [[ "$(<"${LS_LOG}")" == 'set com.microsoft.VSCode public.plain-text net.daringfireball.markdown '*' public.source-code' ]]
+  [[ "$(<"${LS_LOG}")" == 'set com.microsoft.VSCode public.plain-text net.daringfireball.markdown '*' public.source-code public.mpeg-2-transport-stream' ]]
   # Web pages stay with the browser and Unix executables with Terminal, so macOS asks nothing.
   [[ "$(<"${LS_LOG}")" != *public.html* && "$(<"${LS_LOG}")" != *public.unix-executable* ]]
 
@@ -1728,7 +1728,7 @@ set Desk-02' ]
   run --separate-stderr iina.set-default-app
   [ "${status}" -eq 0 ]
   [[ "${stderr}" == *'Skipped mkv'* ]]
-  [ "$(<"${LS_LOG}")" = 'set com.colliderli.iina mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx' ]
+  [ "$(<"${LS_LOG}")" = 'set com.colliderli.iina mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp m2ts mts ogv vob asf f4v rmvb divx' ]
 
   LS_REFUSED=public.json
   run --separate-stderr vscode.set-default-app

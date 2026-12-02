@@ -34,7 +34,9 @@ vscode.remove-user-data() {
 #
 # The types are the uniform type identifiers that macOS declares for plain
 # text, Markdown, data files such as JSON and CSV, logs, and source code and
-# scripts. Web pages, which belong to the web browser, and Unix executables,
+# scripts. TypeScript's .ts shares its type with MPEG-2 transport stream
+# video, so that type opens in VS Code too. Web pages, which belong to the
+# web browser, and Unix executables,
 # which belong to Terminal, are not among them, so macOS asks nothing. Files
 # whose extension macOS declares no type for, such as .go, cannot be given a
 # default; VS Code opens them when it is the only application that claims
@@ -57,6 +59,7 @@ vscode.set-default-app() {
     com.netscape.javascript-source public.shell-script public.bash-script public.zsh-script
     public.python-script public.ruby-script public.php-script com.sun.java-source public.c-source
     public.c-header public.c-plus-plus-source public.c-plus-plus-header public.source-code
+    public.mpeg-2-transport-stream
   )
   mac.default-app.set com.microsoft.VSCode "${types[@]}" || return "$?"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \

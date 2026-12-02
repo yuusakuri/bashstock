@@ -43,7 +43,9 @@ Set VS Code as the default application for text and source file types on macOS.
 
 The types are the uniform type identifiers that macOS declares for plain
 text, Markdown, data files such as JSON and CSV, logs, and source code and
-scripts. Web pages, which belong to the web browser, and Unix executables,
+scripts. TypeScript's .ts shares its type with MPEG-2 transport stream
+video, so that type opens in VS Code too. Web pages, which belong to the
+web browser, and Unix executables,
 which belong to Terminal, are not among them, so macOS asks nothing. Files
 whose extension macOS declares no type for, such as .go, cannot be given a
 default; VS Code opens them when it is the only application that claims

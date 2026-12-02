@@ -8,7 +8,8 @@
 # @description Set IINA as the default application for video file extensions on macOS.
 #
 # The types are set with mac.default-app.set, so duti is not needed.
-# Extensions that this macOS does not declare are reported and skipped.
+# Extensions that this macOS does not declare are reported and skipped. The
+# .ts extension is left to VS Code, because TypeScript uses it too.
 #
 # @noargs
 # @stderr Each skipped extension.
@@ -24,7 +25,7 @@ iina.set-default-app() {
   _package.require-platform darwin || return "$?"
   local bundle='com.colliderli.iina'
   local extensions=(
-    mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx
+    mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp m2ts mts ogv vob asf f4v rmvb divx
   )
   mac.default-app.set "${bundle}" "${extensions[@]}"
 }
