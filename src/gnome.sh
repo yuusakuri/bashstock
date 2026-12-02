@@ -160,9 +160,9 @@ gnome.input-source.set-shortcuts() {
 #
 # keyboard.setup-ime-keys maps USB Convert/LANG1 to Henkan_Mode and
 # Nonconvert/LANG2 to Muhenkan. These shortcuts select the same source on
-# every press. The HHKB US ANSI (hhkb/ansi) alt_convert_non_convert and
-# alt_lang keymaps in https://github.com/yuusakuri/qmk_firmware send these
-# events on Alt taps: English on the left and Japanese on the right.
+# every press. The HHKB US ANSI (hhkb/ansi) alt_convert_non_convert keymap
+# in https://github.com/yuusakuri/qmk_firmware sends these events on Alt
+# taps: English on the left and Japanese on the right.
 # Held Alt keys keep their normal shortcuts. Mozc should use
 # mozc.ibus.set-hiragana-as-default to start in Hiragana mode.
 #

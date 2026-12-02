@@ -38,8 +38,8 @@ keyboard.system-layout.set() {
 #
 # KC_INT4 (Convert) and KC_LNG1 become henkan; KC_INT5 (Nonconvert) and
 # KC_LNG2 become muhenkan. This supports the HHKB US ANSI (hhkb/ansi)
-# alt_convert_non_convert and alt_lang keymaps in
-# https://github.com/yuusakuri/qmk_firmware without remapping held Alt keys.
+# alt_convert_non_convert keymap in https://github.com/yuusakuri/qmk_firmware
+# without remapping held Alt keys.
 # The hwdb entry applies to every USB keyboard, or only to VENDOR_ID and
 # PRODUCT_ID. Use gnome.input-source.setup-ime-keys to bind the keys to
 # US and Mozc.
