@@ -4,16 +4,16 @@
 キーボードはUS ANSI配列で、交換用コントローラーのHHKB Alternate Controllerを搭載した構成です。
 QMKでのキーボード識別子は`hhkb/ansi`です。
 
-[コミットdff041c2f65a5d734a84d313821c8d13424d67d1](https://github.com/yuusakuri/qmk_firmware/commit/dff041c2f65a5d734a84d313821c8d13424d67d1)にある次のキーマップに対応します。
+[コミットdff041c2f65a5d734a84d313821c8d13424d67d1](https://github.com/yuusakuri/qmk_firmware/commit/dff041c2f65a5d734a84d313821c8d13424d67d1)にある`alt_convert_non_convert`キーマップを使います。
+同じフォルダにあるほかのキーマップは、このHHKB向けには保守していません。
 
 | キーマップ | Windows／Linux用レイヤーの左Altの単押し | Windows／Linux用レイヤーの右Altの単押し |
 | --- | --- | --- |
 | [`alt_convert_non_convert`](https://github.com/yuusakuri/qmk_firmware/tree/dff041c2f65a5d734a84d313821c8d13424d67d1/keyboards/hhkb/ansi/keymaps/alt_convert_non_convert) | 無変換（`KC_INT5`）で英数入力 | 変換（`KC_INT4`）で日本語入力 |
-| [`alt_lang`](https://github.com/yuusakuri/qmk_firmware/tree/dff041c2f65a5d734a84d313821c8d13424d67d1/keyboards/hhkb/ansi/keymaps/alt_lang) | LANG2（`KC_LNG2`）で英数入力 | LANG1（`KC_LNG1`）で日本語入力 |
 
 ## レイヤーを切り替える
 
-どちらのキーマップにも、Windows／Linux用（`WIN`）とmacOS用（`MAC`）の2つのレイヤーがあります。
+このキーマップには、Windows／Linux用（`WIN`）とmacOS用（`MAC`）の2つのレイヤーがあります。
 使うOSに合わせて、次のキーで切り替えてください。
 
 | キー | 選ばれるレイヤー |
@@ -29,7 +29,7 @@ macOS用のレイヤーでは、スペースの左のキーがControlになり�
 
 ## Windows／Linuxで使う
 
-Ubuntu／FedoraのGNOMEとIBus Mozcでは、どちらのキーマップも左Altの単押しを英数入力、右Altの単押しを日本語入力に設定できます。
+Ubuntu／FedoraのGNOMEとIBus Mozcでは、左Altの単押しを英数入力、右Altの単押しを日本語入力に設定できます。
 単押しと長押しの判定はキーボードが行い、長押しでは通常のAltキーとしてショートカットを使えます。
 
 IBus Mozcを導入済みのGNOMEセッションでBashStockを読み込み、次の順番で実行してください。
@@ -67,7 +67,7 @@ Aの左をCommand、スペースの左をControlにしているため、Command�
 | 左Alt | 英数（`KC_LNG2`） | Option |
 | 右Alt | かな（`KC_LNG1`） | Option |
 
-どちらのキーマップでも、macOS用のレイヤーの左右Altは英数キーとかなキーとして動きます。
+macOS用のレイヤーの左右Altは英数キーとかなキーとして動きます。
 macOSは英数キーとかなキーで入力ソースを切り替えるため、追加の設定は不要です。
 
 Karabiner-ElementsでCommandやControlの配置を変えている場合は、HHKBを対象外にしてください。
