@@ -32,12 +32,15 @@ vscode.remove-user-data() {
 
 # @description Set VS Code as the default application for text and source file types on macOS.
 #
-# The types are set with mac.default-app.set, so duti is not needed.
-# Extensions and UTIs that this macOS does not declare are reported and
-# skipped; any other failure returns its status.
+# The types are the uniform type identifiers that macOS declares for plain
+# text, Markdown, data files such as JSON and CSV, logs, and source code and
+# scripts. Web pages, which belong to the web browser, and Unix executables,
+# which belong to Terminal, are not among them, so macOS asks nothing. Files
+# whose extension macOS declares no type for, such as .go, cannot be given a
+# default; VS Code opens them when it is the only application that claims
+# them. The types are set with mac.default-app.set, so duti is not needed.
 #
 # @noargs
-# @stderr Each skipped extension or UTI.
 # @exitcode 0 VS Code opens the listed types.
 # @exitcode 1 Launch Services refused a type.
 # @exitcode 64 An argument was given.
@@ -48,19 +51,14 @@ vscode.remove-user-data() {
 vscode.set-default-app() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  local bundle='com.microsoft.VSCode'
-  local extensions=(
-    txt text md markdown mdown mkd json jsonc yaml yml toml ini conf config env log csv tsv
-    xml html htm css scss sass js jsx ts tsx mjs cjs sh bash zsh fish py rb php java c h cpp
-    hpp cs go rs sql graphql gql Dockerfile gitignore
-  )
   local types=(
-    public.plain-text public.text public.utf8-plain-text public.unix-executable
-    public.shell-script net.daringfireball.markdown public.json public.yaml public.xml
-    public.html public.css public.javascript public.comma-separated-values-text
-    public.tab-separated-values-text public.source-code
+    public.plain-text net.daringfireball.markdown public.json public.yaml public.xml com.apple.log
+    public.comma-separated-values-text public.tab-separated-values-text public.css
+    com.netscape.javascript-source public.shell-script public.bash-script public.zsh-script
+    public.python-script public.ruby-script public.php-script com.sun.java-source public.c-source
+    public.c-header public.c-plus-plus-source public.c-plus-plus-header public.source-code
   )
-  mac.default-app.set "${bundle}" "${extensions[@]/#/.}" "${types[@]}" || return "$?"
+  mac.default-app.set com.microsoft.VSCode "${types[@]}" || return "$?"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -kill -r -domain local -domain system -domain user >/dev/null 2>&1
   killall Finder >/dev/null 2>&1 || true
