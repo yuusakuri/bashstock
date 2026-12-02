@@ -1681,14 +1681,14 @@ set Desk-02' ]
     done
   }
 
+  # One call carries every declared text and source type, and nothing is skipped.
   run --separate-stderr vscode.set-default-app
   [ "${status}" -eq 0 ]
-  [[ "${stderr}" == *'Skipped .gitignore, which this macOS does not declare as a file type.'* ]]
-  [[ "${stderr}" == *'Skipped public.javascript, which this macOS does not declare as a file type.'* ]]
-  # One call carries every extension with its dot and then every UTI.
+  [ -z "${stderr}" ]
   [ "$(wc -l <"${LS_LOG}" | tr -d ' ')" -eq 1 ]
-  [[ "$(<"${LS_LOG}")" == 'set com.microsoft.VSCode .txt .text .md '* ]]
-  [[ "$(<"${LS_LOG}")" == *' .Dockerfile .gitignore public.plain-text '*' public.source-code' ]]
+  [[ "$(<"${LS_LOG}")" == 'set com.microsoft.VSCode public.plain-text net.daringfireball.markdown '*' public.source-code' ]]
+  # Web pages stay with the browser and Unix executables with Terminal, so macOS asks nothing.
+  [[ "$(<"${LS_LOG}")" != *public.html* && "$(<"${LS_LOG}")" != *public.unix-executable* ]]
 
   : >"${LS_LOG}"
   run --separate-stderr iina.set-default-app
@@ -1696,10 +1696,10 @@ set Desk-02' ]
   [[ "${stderr}" == *'Skipped mkv'* ]]
   [ "$(<"${LS_LOG}")" = 'set com.colliderli.iina mp4 mkv mov avi wmv flv webm m4v mpg mpeg 3gp ts m2ts mts ogv vob asf f4v rmvb divx' ]
 
-  LS_REFUSED=.json
+  LS_REFUSED=public.json
   run --separate-stderr vscode.set-default-app
   [ "${status}" -eq 1 ]
-  [[ "${stderr}" == *'Cannot make com.microsoft.VSCode the default for .json: Launch Services error -54.'* ]]
+  [[ "${stderr}" == *'Cannot make com.microsoft.VSCode the default for public.json: Launch Services error -54.'* ]]
 
   use_platform ubuntu 24.04 noble
   : >"${LS_LOG}"

@@ -41,9 +41,13 @@ vscode.remove-user-data
 
 Set VS Code as the default application for text and source file types on macOS.
 
-The types are set with mac.default-app.set, so duti is not needed.
-Extensions and UTIs that this macOS does not declare are reported and
-skipped; any other failure returns its status.
+The types are the uniform type identifiers that macOS declares for plain
+text, Markdown, data files such as JSON and CSV, logs, and source code and
+scripts. Web pages, which belong to the web browser, and Unix executables,
+which belong to Terminal, are not among them, so macOS asks nothing. Files
+whose extension macOS declares no type for, such as .go, cannot be given a
+default; VS Code opens them when it is the only application that claims
+them. The types are set with mac.default-app.set, so duti is not needed.
 
 #### Example
 
@@ -60,10 +64,6 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS, or osascript is unavailable.
 * other The status of osascript.
-
-#### Output on stderr
-
-* Each skipped extension or UTI.
 
 ### vscode.versions
 
