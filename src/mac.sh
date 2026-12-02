@@ -563,9 +563,10 @@ mac.finder.set-show-path-in-title() {
 
 # @description Show or hide the tab bar of Terminal windows, even when a window has one tab.
 #
-# Terminal keeps the setting for its windows and in full screen, and both
-# get the value. Terminal is not restarted, because the setup itself may run
-# in it, so new Terminal windows and the next launch show the change.
+# macOS keeps this as the View > Show Tab Bar state of AppKit window tabbing,
+# under a key that keeps AppKit's spelling "Shoud". Terminal is not
+# restarted, because the setup itself may run in it, so new Terminal windows
+# and the next launch show the change.
 #
 # @arg $1 boolean Optional value, true or false. Defaults to true.
 # @exitcode 0 The settings were written.
@@ -580,8 +581,7 @@ mac.terminal.set-show-tab-bar() {
   local show="${1:-true}"
   [[ "${show}" == true || "${show}" == false ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write com.apple.Terminal ShowTabBar -bool "${show}" || return "$?"
-  defaults write com.apple.Terminal ShowTabBarInFullScreen -bool "${show}"
+  defaults write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS -bool "${show}"
 }
 
 # @description Show or hide the Tags section of the Finder sidebar.
