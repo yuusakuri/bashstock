@@ -167,7 +167,8 @@ ubuntu.setup-external() {
 #
 # After ubuntu.setup, mozc.ibus.upgrade installs IBus Mozc or upgrades it
 # when the release offers a newer version, and the IME keys, Mozc and US input
-# sources, and Hiragana start are set. Nonconvert/LANG2 selects US, and Convert/LANG1
+# sources, a half-width Space (Shift+Space types a full-width one), and
+# Hiragana start are set. Nonconvert/LANG2 selects US, and Convert/LANG1
 # selects Mozc through GNOME shortcuts. The GNOME title-bar layout is also set.
 # Electron applications prefer native Wayland rendering in supported Wayland
 # sessions. The GNOME animations are turned off last.
@@ -188,6 +189,7 @@ ubuntu.setup-desktop() {
   _command.run-step keyboard.setup-ime-keys || return "$?"
   _command.run-step gnome.input-source.set-mozc-first || return "$?"
   _command.run-step gnome.keyboard-layout.set-us || return "$?"
+  _command.run-step mozc.config.set-half-width-space || return "$?"
   _command.run-step mozc.ibus.set-hiragana-as-default || return "$?"
   _command.run-step gnome.input-source.setup-ime-keys || return "$?"
   _command.run-step gnome.window.set-button-layout || return "$?"

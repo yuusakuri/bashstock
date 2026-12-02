@@ -233,6 +233,86 @@ active_on_launch: False
 '
 }
 
+# @description Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
+#
+# This is the space input setting of Mozc (space_character_form) set to
+# half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
+# other width with Shift+Space. The other settings in the file stay as they
+# are; a missing file gets only this setting, and Mozc uses its defaults for
+# the rest. The Mozc server is stopped so that it reads the file when it
+# starts again.
+#
+# @noargs
+# @exitcode 0 Space types a half-width space from the next Mozc start.
+# @exitcode 64 An argument was given.
+# @exitcode 65 The existing file is not a Mozc configuration.
+# @exitcode 69 Python 3 is unavailable.
+# @exitcode 74 The file could not be written.
+# @example
+#   mozc.config.set-half-width-space
+mozc.config.set-half-width-space() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local file="${HOME}/.config/mozc/config1.db"
+  mkdir -p -- "$(path.directory-name "${file}")" || return 74
+  # The file is a serialized protocol buffer. Field 47 is space_character_form,
+  # and 2 is FUNDAMENTAL_HALF_WIDTH; earlier values of the field are dropped,
+  # and the other fields are copied byte for byte.
+  python.run -c '
+import os
+import sys
+path = sys.argv[1]
+try:
+    with open(path, "rb") as stream:
+        data = stream.read()
+except FileNotFoundError:
+    data = b""
+def varint(position):
+    value = shift = 0
+    while True:
+        if position >= len(data):
+            raise ValueError
+        byte = data[position]
+        position += 1
+        value |= (byte & 0x7F) << shift
+        shift += 7
+        if byte < 0x80:
+            return value, position
+kept = bytearray()
+position = 0
+try:
+    while position < len(data):
+        start = position
+        key, position = varint(position)
+        wire = key & 7
+        if wire == 0:
+            _, position = varint(position)
+        elif wire == 1:
+            position += 8
+        elif wire == 2:
+            length, position = varint(position)
+            position += length
+        elif wire == 5:
+            position += 4
+        else:
+            raise ValueError
+        if position > len(data) or key >> 3 == 0:
+            raise ValueError
+        if key >> 3 != 47:
+            kept += data[start:position]
+except ValueError:
+    sys.exit(65)
+kept += bytes([0xF8, 0x02, 0x02])
+temporary = path + ".bashstock"
+try:
+    with open(temporary, "wb") as stream:
+        stream.write(kept)
+    os.replace(temporary, path)
+except OSError:
+    sys.exit(74)
+' "${file}" || return "$?"
+  pkill -x mozc_server >/dev/null 2>&1 || true
+}
+
 # @description Start Mozc in Hiragana mode and restart IBus.
 #
 # active_on_launch is set to True in ~/.config/mozc/ibus_config.textproto. A

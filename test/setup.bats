@@ -1176,6 +1176,38 @@ gsettings_value() {
   [ ! -e "${PARAMETERS}" ]
 }
 
+@test "Mozc Space becomes half-width by rewriting only its field in config1.db" {
+  HOME="${BATS_TEST_TMPDIR}/home"
+  local file="${HOME}/.config/mozc/config1.db"
+  PKILL_LOG="${BATS_TEST_TMPDIR}/pkill.log"
+  pkill() { printf '%s\n' "$*" >>"${PKILL_LOG}"; return 1; }
+  hex() { od -An -tx1 "$1" | tr -d ' \n'; }
+
+  # A missing file gets only field 47 (space_character_form) set to 2 (half-width).
+  run mozc.config.set-half-width-space
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = f80202 ]
+  [ "$(<"${PKILL_LOG}")" = '-x mozc_server' ]
+
+  # Other fields stay byte for byte, an earlier value is dropped, and a rerun changes nothing.
+  # 0x08 0x01 is field 1 = 1, 0xf8 0x02 0x01 is field 47 = 1, 0x12 0x02 "ab" is field 2 = "ab".
+  printf '\x08\x01\xf8\x02\x01\x12\x02ab' >"${file}"
+  run mozc.config.set-half-width-space
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = 080112026162f80202 ]
+  run mozc.config.set-half-width-space
+  [ "$(hex "${file}")" = 080112026162f80202 ]
+
+  # A file that is not a protocol buffer is left alone.
+  printf '\x12\x09ab' >"${file}"
+  run mozc.config.set-half-width-space
+  [ "${status}" -eq 65 ]
+  [ "$(hex "${file}")" = 12096162 ]
+
+  run mozc.config.set-half-width-space extra
+  [ "${status}" -eq 64 ]
+}
+
 @test "Mozc starts in Hiragana mode by updating the IBus textproto setting" {
   HOME="${BATS_TEST_TMPDIR}/home"
   local file="${HOME}/.config/mozc/ibus_config.textproto"
@@ -1418,6 +1450,8 @@ gsettings_value() {
   }
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 0 ]
+  # Space becomes half-width before Mozc restarts in Hiragana mode.
+  grep -A1 -x mozc.config.set-half-width-space "${STEP_LOG}" | tail -n 1 | grep -qx mozc.ibus.set-hiragana-as-default
   [ "$(tail -n 2 "${STEP_LOG}")" = 'gnome.window.set-button-layout
 gnome.animation.set' ]
   [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]

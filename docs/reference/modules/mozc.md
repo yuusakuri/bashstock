@@ -16,6 +16,7 @@ Mozc is installed from the platform package source.
 * [mozc.ibus.upgrade](#mozcibusupgrade)
 * [mozc.tool.versions](#mozctoolversions)
 * [mozc.tool.install](#mozctoolinstall)
+* [mozc.config.set-half-width-space](#mozcconfigset-half-width-space)
 * [mozc.ibus.set-hiragana-as-default](#mozcibusset-hiragana-as-default)
 
 ### mozc.config.open
@@ -194,6 +195,33 @@ mozc.config.open
 * **64**: The argument count is wrong.
 * **69**: The platform is unsupported, or the version is unavailable.
 * other The status of the package manager.
+
+### mozc.config.set-half-width-space
+
+Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
+
+This is the space input setting of Mozc (space_character_form) set to
+half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
+other width with Shift+Space. The other settings in the file stay as they
+are; a missing file gets only this setting, and Mozc uses its defaults for
+the rest. The Mozc server is stopped so that it reads the file when it
+starts again.
+
+#### Example
+
+```bash
+mozc.config.set-half-width-space
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Space types a half-width space from the next Mozc start.
+* **64**: An argument was given.
+* **65**: The existing file is not a Mozc configuration.
+* **69**: Python 3 is unavailable.
+* **74**: The file could not be written.
 
 ### mozc.ibus.set-hiragana-as-default
 
