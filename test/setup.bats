@@ -1895,6 +1895,7 @@ mac.keyboard.use-function-keys
 mac.keyboard.disable-option-t
 mac.keyboard.set-repeat
 mac.keyboard.set-globe-key
+mac.japanese-input.set-windows-keys
 mac.dock.set-autohide-instant
 mac.trackpad.disable-smart-zoom
 mac.trackpad.enable-tap-to-click
@@ -2432,6 +2433,31 @@ write NSGlobalDomain com.apple.swipescrolldirection -bool false' ]
   run mac.natural-scrolling.disable
   [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "Windows-like Japanese input keys are written for both Japanese input domains" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+
+  run mac.japanese-input.set-windows-keys
+  [ "${status}" -eq 0 ]
+  run mac.japanese-input.set-windows-keys false
+  [ "${status}" -eq 0 ]
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.inputmethod.Kotoeri JIMPrefWindowsModeKey -bool true
+write com.apple.inputmethod.Kotoeri.RomajiTyping JIMPrefWindowsModeKey -bool true
+write com.apple.inputmethod.Kotoeri JIMPrefWindowsModeKey -bool false
+write com.apple.inputmethod.Kotoeri.RomajiTyping JIMPrefWindowsModeKey -bool false' ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac.japanese-input.set-windows-keys yes
+  [ "${status}" -eq 64 ]
+  run mac.japanese-input.set-windows-keys true false
+  [ "${status}" -eq 64 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+  use_platform ubuntu 24.04 noble
+  run mac.japanese-input.set-windows-keys
+  [ "${status}" -eq 69 ]
 }
 
 @test "The Globe key setting maps named actions and does nothing by default" {

@@ -726,6 +726,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.software-update.disable-automatic-install`](modules/mac.md#macsoftware-updatedisable-automatic-install) | Keep macOS updates downloading but stop their automatic installation. |
 | [`mac.keyboard.use-function-keys`](modules/mac.md#mackeyboarduse-function-keys) | Make F1 to F12 act as function keys without the fn key. |
 | [`mac.keyboard.set-repeat`](modules/mac.md#mackeyboardset-repeat) | Set the delay before key repeat starts and the repeat interval. |
+| [`mac.japanese-input.set-windows-keys`](modules/mac.md#macjapanese-inputset-windows-keys) | Turn the Windows-like key operation of the macOS Japanese input on or off. |
 | [`mac.keyboard.set-globe-key`](modules/mac.md#mackeyboardset-globe-key) | Choose what pressing the Globe (fn) key alone does. |
 | [`mac.pointer.set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed of the mouse and the trackpad, and apply it now. |
