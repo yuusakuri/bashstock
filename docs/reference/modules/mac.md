@@ -1385,14 +1385,15 @@ quarantine and without asking for confirmation, installed, updated, and
 upgraded, and Python is installed. Neither the Homebrew installer nor brew
 waits for Return or y.
 The host name is set from HOST_NAME or the terminal, where Enter keeps it,
-and Git is configured next. Automatic system sleep and the automatic
+and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
+in the global ignore file. Automatic system sleep and the automatic
 installation of macOS updates are turned off; the keyboard, Dock, trackpad,
 pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
 tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
-reduce motion and Mail need: it opens the setting and waits for Enter, and
-stops when the terminal must be reopened. Gatekeeper is then disabled, and
+reduce motion and Mail need: without it, the setup opens the setting and
+stops, because the terminal must be reopened. Gatekeeper is then disabled, and
 the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
 scrolling stays unchanged; the setup ends with a hint on the functions that
@@ -1426,8 +1427,7 @@ Install Xcode and the external applications and tools on macOS, stopping at the 
 Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
-missing, and the global Git ignore file gets .DS_Store, xcuserdata/, and
-DerivedData/. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
+missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, and the Supabase CLI follow,
 each as its own step. Without Hypervisor.framework, as in a virtual machine
 without nested virtualization, Colima and the Docker CLI are installed but

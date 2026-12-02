@@ -1853,6 +1853,7 @@ brew install python
 system.setup-host-name
 git.config.setup
 git.config.use-osx-keychain
+git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
 mac.wake-on-lan.enable
 mac.sleep.disable-automatic
 mac.software-update.disable-automatic-install
@@ -1934,7 +1935,6 @@ mac.keyboard.add-shortcut" ]
   [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
 xcode.install
-git.global-ignore.add .DS_Store xcuserdata/ DerivedData/
 brew install sqlite
 brew install postgresql
 brew install rustup
@@ -1956,11 +1956,13 @@ docker.install
 rancher-desktop.install
 brew install --cask google-chrome
 brew install --cask brave-browser
+brew install --cask firefox
 brew install --cask obs
 brew install --cask zoom
 brew install --cask webex
 vscode.install
 brew install --cask android-studio
+brew install --cask sourcetree
 brew install --cask thunderbird
 brew install --cask discord
 brew install --cask google-drive
