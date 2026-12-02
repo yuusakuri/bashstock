@@ -719,25 +719,26 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`mac.wake-on-lan.enable`](modules/mac.md#macwake-on-lanenable) | Let the Mac wake from sleep through the network (Wake on LAN). |
-| [`mac.sleep.disable-automatic`](modules/mac.md#macsleepdisable-automatic) | Disable automatic system sleep while preserving display sleep timers. |
-| [`mac.sleep.enable-automatic`](modules/mac.md#macsleepenable-automatic) | Enable automatic system sleep after ten minutes while preserving display sleep timers. |
-| [`mac.software-update.enable-automatic-install`](modules/mac.md#macsoftware-updateenable-automatic-install) | Let macOS updates install automatically. |
-| [`mac.software-update.disable-automatic-install`](modules/mac.md#macsoftware-updatedisable-automatic-install) | Keep macOS updates downloading but stop their automatic installation. |
+| [`mac.power.wake-on-lan.enable`](modules/mac.md#macpowerwake-on-lanenable) | Let the Mac wake from sleep through the network (Wake on LAN). |
+| [`mac.power.wake-on-lan.disable`](modules/mac.md#macpowerwake-on-landisable) | Stop the Mac from waking from sleep through the network (Wake on LAN). |
+| [`mac.power.sleep.disable`](modules/mac.md#macpowersleepdisable) | Disable automatic system sleep while preserving display sleep timers. |
+| [`mac.power.sleep.enable`](modules/mac.md#macpowersleepenable) | Enable automatic system sleep after ten minutes while preserving display sleep timers. |
+| [`mac.system.software-update.enable-automatic-install`](modules/mac.md#macsystemsoftware-updateenable-automatic-install) | Let macOS updates install automatically. |
+| [`mac.system.software-update.disable-automatic-install`](modules/mac.md#macsystemsoftware-updatedisable-automatic-install) | Keep macOS updates downloading but stop their automatic installation. |
 | [`mac.keyboard.use-function-keys`](modules/mac.md#mackeyboarduse-function-keys) | Make F1 to F12 act as function keys without the fn key. |
 | [`mac.keyboard.set-repeat`](modules/mac.md#mackeyboardset-repeat) | Set the delay before key repeat starts and the repeat interval. |
-| [`mac.japanese-input.set-windows-keys`](modules/mac.md#macjapanese-inputset-windows-keys) | Turn the Windows-like key operation of the macOS Japanese input on or off. |
+| [`mac.keyboard.use-windows-keys`](modules/mac.md#mackeyboarduse-windows-keys) | Turn the Windows-like key operation of the macOS Japanese input on or off. |
 | [`mac.keyboard.set-globe-key`](modules/mac.md#mackeyboardset-globe-key) | Choose what pressing the Globe (fn) key alone does. |
 | [`mac.pointer.set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed of the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
 | [`mac.pointer.set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration, and apply it now. |
 | [`mac.pointer.set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now. |
-| [`mac.natural-scrolling.enable`](modules/mac.md#macnatural-scrollingenable) | Turn on natural scrolling, where the content follows the fingers. |
-| [`mac.natural-scrolling.disable`](modules/mac.md#macnatural-scrollingdisable) | Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel. |
-| [`mac.trackpad.disable-smart-zoom`](modules/mac.md#mactrackpaddisable-smart-zoom) | Turn off smart zoom, the two-finger double tap, on built-in and external trackpads. |
-| [`mac.trackpad.enable-tap-to-click`](modules/mac.md#mactrackpadenable-tap-to-click) | Let a tap on built-in and external trackpads act as a click. |
-| [`mac.trackpad.disable-tap-to-click`](modules/mac.md#mactrackpaddisable-tap-to-click) | Make built-in and external trackpads click only when pressed, not when tapped. |
+| [`mac.pointer.natural-scrolling.enable`](modules/mac.md#macpointernatural-scrollingenable) | Turn on natural scrolling, where the content follows the fingers. |
+| [`mac.pointer.natural-scrolling.disable`](modules/mac.md#macpointernatural-scrollingdisable) | Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel. |
+| [`mac.pointer.smart-zoom.disable`](modules/mac.md#macpointersmart-zoomdisable) | Turn off smart zoom, the two-finger double tap, on built-in and external trackpads. |
+| [`mac.pointer.tap-to-click.enable`](modules/mac.md#macpointertap-to-clickenable) | Let a tap on built-in and external trackpads act as a click. |
+| [`mac.pointer.tap-to-click.disable`](modules/mac.md#macpointertap-to-clickdisable) | Make built-in and external trackpads click only when pressed, not when tapped. |
 | [`mac.dock.set-autohide-instant`](modules/mac.md#macdockset-autohide-instant) | Show and hide the Dock immediately, without a delay or an animation. |
 | [`mac.menu-bar.show-sound`](modules/mac.md#macmenu-barshow-sound) | Always show Sound in the menu bar, so one click chooses the output device. |
 | [`mac.dock.hide-recent-applications`](modules/mac.md#macdockhide-recent-applications) | Hide recently used applications in the Dock. |
@@ -746,7 +747,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-show-hidden-files`](modules/mac.md#macfinderset-show-hidden-files) | Show or hide hidden files in Finder. |
 | [`mac.finder.set-show-extensions`](modules/mac.md#macfinderset-show-extensions) | Show or hide every file name extension. |
 | [`mac.finder.set-show-path-in-title`](modules/mac.md#macfinderset-show-path-in-title) | Show or hide the full POSIX path in the Finder window title. |
-| [`mac.terminal.set-show-tab-bar`](modules/mac.md#macterminalset-show-tab-bar) | Show or hide the tab bar of Terminal windows, even when a window has one tab. |
+| [`mac.app.terminal.set-show-tab-bar`](modules/mac.md#macappterminalset-show-tab-bar) | Show or hide the tab bar of Terminal windows, even when a window has one tab. |
 | [`mac.finder.set-show-sidebar-tags`](modules/mac.md#macfinderset-show-sidebar-tags) | Show or hide the Tags section of the Finder sidebar. |
 | [`mac.finder.set-show-tab-bar`](modules/mac.md#macfinderset-show-tab-bar) | Show or hide the tab bar of Finder windows, even when a window has one tab. |
 | [`mac.finder.set-show-path-bar`](modules/mac.md#macfinderset-show-path-bar) | Show or hide the path bar at the bottom of Finder windows. |
@@ -757,27 +758,27 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-usb-ds-store`](modules/mac.md#macfinderset-usb-ds-store) | Let Finder write .DS_Store files on USB volumes, or stop it. |
 | [`mac.finder.set-search-scope`](modules/mac.md#macfinderset-search-scope) | Choose where a Finder search looks first. |
 | [`mac.finder.set-view-style`](modules/mac.md#macfinderset-view-style) | Choose the view that new Finder windows use. |
-| [`mac.applications.remove-bundled`](modules/mac.md#macapplicationsremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
-| [`mac.quarantine.remove-applications`](modules/mac.md#macquarantineremove-applications) | Remove the quarantine attribute from the applications below /Applications that carry it. |
-| [`mac.full-disk-access.target-paths`](modules/mac.md#macfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
-| [`mac.full-disk-access.show-hint`](modules/mac.md#macfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
-| [`mac.full-disk-access.open`](modules/mac.md#macfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
-| [`mac.full-disk-access.is-granted`](modules/mac.md#macfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
-| [`mac.full-disk-access.require`](modules/mac.md#macfull-disk-accessrequire) | Make sure the terminal has Full Disk Access, and stop with a guide when it does not. |
-| [`mac.gatekeeper.disable`](modules/mac.md#macgatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
-| [`mac.motion.set-reduce`](modules/mac.md#macmotionset-reduce) | Reduce motion across macOS, or stop reducing it. |
-| [`mac.window.set-animations`](modules/mac.md#macwindowset-animations) | Turn the window animations on or off. |
-| [`mac.window.set-resize-time`](modules/mac.md#macwindowset-resize-time) | Set how long windows and sheets take to resize. |
-| [`mac.scroll.set-animation`](modules/mac.md#macscrollset-animation) | Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off. |
-| [`mac.quick-look.set-animation`](modules/mac.md#macquick-lookset-animation) | Turn the zoom of Quick Look previews on or off. |
-| [`mac.dock.set-launch-animation`](modules/mac.md#macdockset-launch-animation) | Turn the bounce of Dock icons on or off while apps launch. |
-| [`mac.mission-control.set-animation-duration`](modules/mac.md#macmission-controlset-animation-duration) | Set how long Mission Control takes to open and close. |
-| [`mac.finder.set-animations`](modules/mac.md#macfinderset-animations) | Turn the Finder animations on or off. |
-| [`mac.mail.set-animations`](modules/mac.md#macmailset-animations) | Turn the reply and send animations of Mail on or off. |
+| [`mac.app.remove-bundled`](modules/mac.md#macappremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
+| [`mac.security.quarantine.remove`](modules/mac.md#macsecurityquarantineremove) | Remove the quarantine attribute from the applications below /Applications that carry it. |
+| [`mac.security.full-disk-access.target-paths`](modules/mac.md#macsecurityfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
+| [`mac.security.full-disk-access.show-hint`](modules/mac.md#macsecurityfull-disk-accessshow-hint) | Tell which programs need Full Disk Access in System Settings. |
+| [`mac.security.full-disk-access.open`](modules/mac.md#macsecurityfull-disk-accessopen) | Open Full Disk Access in System Settings and show the programs to add in Finder. |
+| [`mac.security.full-disk-access.is-granted`](modules/mac.md#macsecurityfull-disk-accessis-granted) | Test whether the application that runs the current shell has Full Disk Access. |
+| [`mac.security.full-disk-access.require`](modules/mac.md#macsecurityfull-disk-accessrequire) | Make sure the terminal has Full Disk Access, and stop with a guide when it does not. |
+| [`mac.security.gatekeeper.disable`](modules/mac.md#macsecuritygatekeeperdisable) | Ask macOS to allow applications from anywhere and open Privacy & Security. |
+| [`mac.animation.reduce`](modules/mac.md#macanimationreduce) | Reduce motion across macOS, or stop reducing it. |
+| [`mac.animation.set-window`](modules/mac.md#macanimationset-window) | Turn the window animations on or off. |
+| [`mac.animation.set-window-resize-time`](modules/mac.md#macanimationset-window-resize-time) | Set how long windows and sheets take to resize. |
+| [`mac.animation.set-scroll`](modules/mac.md#macanimationset-scroll) | Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off. |
+| [`mac.animation.set-quick-look`](modules/mac.md#macanimationset-quick-look) | Turn the zoom of Quick Look previews on or off. |
+| [`mac.animation.set-dock-launch`](modules/mac.md#macanimationset-dock-launch) | Turn the bounce of Dock icons on or off while apps launch. |
+| [`mac.animation.set-mission-control-duration`](modules/mac.md#macanimationset-mission-control-duration) | Set how long Mission Control takes to open and close. |
+| [`mac.animation.set-finder`](modules/mac.md#macanimationset-finder) | Turn the Finder animations on or off. |
+| [`mac.animation.set-mail`](modules/mac.md#macanimationset-mail) | Turn the reply and send animations of Mail on or off. |
 | [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, stopping at the first failure. |
 | [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, stopping at the first failure. |
-| [`mac.default-app.set`](modules/mac.md#macdefault-appset) | Make an application the default for file types on macOS, without duti. |
-| [`mac.default-app.get`](modules/mac.md#macdefault-appget) | Write the bundle identifier of the default application for a file type on macOS. |
+| [`mac.app.default.set`](modules/mac.md#macappdefaultset) | Make an application the default for file types on macOS, without duti. |
+| [`mac.app.default.get`](modules/mac.md#macappdefaultget) | Write the bundle identifier of the default application for a file type on macOS. |
 | [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 

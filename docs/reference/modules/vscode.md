@@ -49,7 +49,7 @@ web browser, and Unix executables,
 which belong to Terminal, are not among them, so macOS asks nothing. Files
 whose extension macOS declares no type for, such as .go, cannot be given a
 default; VS Code opens them when it is the only application that claims
-them. The types are set with mac.default-app.set, so duti is not needed.
+them. The types are set with mac.app.default.set, so duti is not needed.
 
 #### Example
 

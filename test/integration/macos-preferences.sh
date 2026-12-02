@@ -56,14 +56,14 @@ apply_settings() {
   # Git uses the runner's Command Line Tools.
   check git.config.setup
   check git.config.use-osx-keychain
-  check mac.wake-on-lan.enable
+  check mac.power.wake-on-lan.enable
   check mac.keyboard.use-function-keys
   check mac.keyboard.disable-option-t
   check mac.keyboard.set-repeat
   check mac.keyboard.set-globe-key
   check mac.dock.set-autohide-instant
-  check mac.trackpad.disable-smart-zoom
-  check mac.trackpad.enable-tap-to-click
+  check mac.pointer.smart-zoom.disable
+  check mac.pointer.tap-to-click.enable
   check display.set-mode
   check mac.menu-bar.show-sound
   check mac.dock.hide-recent-applications
@@ -82,26 +82,25 @@ apply_settings() {
   check mac.finder.set-network-ds-store
   check mac.finder.set-usb-ds-store
   check mac.finder.set-extension-change-warning
-  check mac.terminal.set-show-tab-bar
-  check mac.applications.remove-bundled
-  check mac.full-disk-access.show-hint
+  check mac.app.terminal.set-show-tab-bar
+  check mac.app.remove-bundled
+  check mac.security.full-disk-access.show-hint
   # The access cannot be granted unattended, so the steps that need it run only on a
-  # runner that already has it; mac.full-disk-access.require would stop to ask for it.
-  if mac.full-disk-access.is-granted; then
-    check mac.full-disk-access.require
-    check mac.motion.set-reduce
-    check mac.mail.set-animations
+  # runner that already has it; mac.security.full-disk-access.require would stop to ask for it.
+  if mac.security.full-disk-access.is-granted; then
+    check mac.security.full-disk-access.require
+    check mac.animation.set-mail
   else
-    printf 'No Full Disk Access on this runner: skipping reduce motion and Mail\n'
+    printf 'No Full Disk Access on this runner: skipping Mail\n'
   fi
-  check mac.window.set-animations
-  check mac.window.set-resize-time
-  check mac.scroll.set-animation
-  check mac.quick-look.set-animation
-  check mac.dock.set-launch-animation
-  check mac.mission-control.set-animation-duration
-  check mac.finder.set-animations
-  check mac.gatekeeper.disable
+  check mac.animation.set-window
+  check mac.animation.set-window-resize-time
+  check mac.animation.set-scroll
+  check mac.animation.set-quick-look
+  check mac.animation.set-dock-launch
+  check mac.animation.set-mission-control-duration
+  check mac.animation.set-finder
+  check mac.security.gatekeeper.disable
   check mac.keyboard.add-shortcut
   # mac.setup-external writes this before it installs anything.
   check shell.editor.set-default 'code --wait' bash,zsh
@@ -179,10 +178,7 @@ check output_is 0 defaults read com.apple.AppleMultitouchMouse MouseMomentumScro
 check output_is 0 defaults read com.apple.AppleMultitouchTrackpad TrackpadMomentumScroll
 
 printf '== animations\n'
-# apply_settings ran the animation steps of mac.setup.
-if mac.full-disk-access.is-granted; then
-  check output_is 1 defaults read com.apple.universalaccess reduceMotion
-fi
+# apply_settings ran the animation steps of mac.setup, which leave reduce motion alone.
 check output_is 0 defaults read NSGlobalDomain NSAutomaticWindowAnimationsEnabled
 check output_is 0.001 defaults read NSGlobalDomain NSWindowResizeTime
 check output_is 0 defaults read NSGlobalDomain NSScrollAnimationEnabled
@@ -190,18 +186,18 @@ check output_is 0 defaults read com.apple.dock launchanim
 check output_is 0 defaults read com.apple.dock expose-animation-duration
 check output_is 1 defaults read com.apple.finder DisableAllAnimations
 # enabled returns to the macOS default, and a second call finds nothing to delete.
-check mac.window.set-animations enabled
-check mac.window.set-animations enabled
-check mac.window.set-resize-time default
+check mac.animation.set-window enabled
+check mac.animation.set-window enabled
+check mac.animation.set-window-resize-time default
 if defaults read NSGlobalDomain NSWindowResizeTime >/dev/null 2>&1; then
   printf 'NSWindowResizeTime is still set\n' >&2
   exit 1
 fi
 
 printf '== natural scrolling and displays\n'
-check mac.natural-scrolling.enable
+check mac.pointer.natural-scrolling.enable
 check output_is 1 defaults read NSGlobalDomain com.apple.swipescrolldirection
-check mac.natural-scrolling.disable
+check mac.pointer.natural-scrolling.disable
 check output_is 0 defaults read NSGlobalDomain com.apple.swipescrolldirection
 # Each mode runs the Core Graphics script; a runner with one display stays unchanged.
 check display.set-mode extend

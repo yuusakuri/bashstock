@@ -34,7 +34,7 @@ check() {
 
 # @description Write the bundle identifier that opens files with an extension.
 handler_of() {
-  mac.default-app.get "$1"
+  mac.app.default.get "$1"
 }
 
 # @description Compare a command's output with the expected text.

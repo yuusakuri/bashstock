@@ -8,25 +8,26 @@ Settings are written with defaults and take effect after the related process res
 
 ## Index
 
-* [mac.wake-on-lan.enable](#macwake-on-lanenable)
-* [mac.sleep.disable-automatic](#macsleepdisable-automatic)
-* [mac.sleep.enable-automatic](#macsleepenable-automatic)
-* [mac.software-update.enable-automatic-install](#macsoftware-updateenable-automatic-install)
-* [mac.software-update.disable-automatic-install](#macsoftware-updatedisable-automatic-install)
+* [mac.power.wake-on-lan.enable](#macpowerwake-on-lanenable)
+* [mac.power.wake-on-lan.disable](#macpowerwake-on-landisable)
+* [mac.power.sleep.disable](#macpowersleepdisable)
+* [mac.power.sleep.enable](#macpowersleepenable)
+* [mac.system.software-update.enable-automatic-install](#macsystemsoftware-updateenable-automatic-install)
+* [mac.system.software-update.disable-automatic-install](#macsystemsoftware-updatedisable-automatic-install)
 * [mac.keyboard.use-function-keys](#mackeyboarduse-function-keys)
 * [mac.keyboard.set-repeat](#mackeyboardset-repeat)
-* [mac.japanese-input.set-windows-keys](#macjapanese-inputset-windows-keys)
+* [mac.keyboard.use-windows-keys](#mackeyboarduse-windows-keys)
 * [mac.keyboard.set-globe-key](#mackeyboardset-globe-key)
 * [mac.pointer.set-tracking-speed](#macpointerset-tracking-speed)
 * [mac.pointer.set-scrolling-speed](#macpointerset-scrolling-speed)
 * [mac.pointer.set-double-click-speed](#macpointerset-double-click-speed)
 * [mac.pointer.set-acceleration](#macpointerset-acceleration)
 * [mac.pointer.set-momentum-scrolling](#macpointerset-momentum-scrolling)
-* [mac.natural-scrolling.enable](#macnatural-scrollingenable)
-* [mac.natural-scrolling.disable](#macnatural-scrollingdisable)
-* [mac.trackpad.disable-smart-zoom](#mactrackpaddisable-smart-zoom)
-* [mac.trackpad.enable-tap-to-click](#mactrackpadenable-tap-to-click)
-* [mac.trackpad.disable-tap-to-click](#mactrackpaddisable-tap-to-click)
+* [mac.pointer.natural-scrolling.enable](#macpointernatural-scrollingenable)
+* [mac.pointer.natural-scrolling.disable](#macpointernatural-scrollingdisable)
+* [mac.pointer.smart-zoom.disable](#macpointersmart-zoomdisable)
+* [mac.pointer.tap-to-click.enable](#macpointertap-to-clickenable)
+* [mac.pointer.tap-to-click.disable](#macpointertap-to-clickdisable)
 * [mac.dock.set-autohide-instant](#macdockset-autohide-instant)
 * [mac.menu-bar.show-sound](#macmenu-barshow-sound)
 * [mac.dock.hide-recent-applications](#macdockhide-recent-applications)
@@ -35,7 +36,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-show-hidden-files](#macfinderset-show-hidden-files)
 * [mac.finder.set-show-extensions](#macfinderset-show-extensions)
 * [mac.finder.set-show-path-in-title](#macfinderset-show-path-in-title)
-* [mac.terminal.set-show-tab-bar](#macterminalset-show-tab-bar)
+* [mac.app.terminal.set-show-tab-bar](#macappterminalset-show-tab-bar)
 * [mac.finder.set-show-sidebar-tags](#macfinderset-show-sidebar-tags)
 * [mac.finder.set-show-tab-bar](#macfinderset-show-tab-bar)
 * [mac.finder.set-show-path-bar](#macfinderset-show-path-bar)
@@ -46,38 +47,38 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-usb-ds-store](#macfinderset-usb-ds-store)
 * [mac.finder.set-search-scope](#macfinderset-search-scope)
 * [mac.finder.set-view-style](#macfinderset-view-style)
-* [mac.applications.remove-bundled](#macapplicationsremove-bundled)
-* [mac.quarantine.remove-applications](#macquarantineremove-applications)
-* [mac.full-disk-access.target-paths](#macfull-disk-accesstarget-paths)
-* [mac.full-disk-access.show-hint](#macfull-disk-accessshow-hint)
-* [mac.full-disk-access.open](#macfull-disk-accessopen)
-* [mac.full-disk-access.is-granted](#macfull-disk-accessis-granted)
-* [mac.full-disk-access.require](#macfull-disk-accessrequire)
-* [mac.gatekeeper.disable](#macgatekeeperdisable)
-* [mac.motion.set-reduce](#macmotionset-reduce)
-* [mac.window.set-animations](#macwindowset-animations)
-* [mac.window.set-resize-time](#macwindowset-resize-time)
-* [mac.scroll.set-animation](#macscrollset-animation)
-* [mac.quick-look.set-animation](#macquick-lookset-animation)
-* [mac.dock.set-launch-animation](#macdockset-launch-animation)
-* [mac.mission-control.set-animation-duration](#macmission-controlset-animation-duration)
-* [mac.finder.set-animations](#macfinderset-animations)
-* [mac.mail.set-animations](#macmailset-animations)
+* [mac.app.remove-bundled](#macappremove-bundled)
+* [mac.security.quarantine.remove](#macsecurityquarantineremove)
+* [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
+* [mac.security.full-disk-access.show-hint](#macsecurityfull-disk-accessshow-hint)
+* [mac.security.full-disk-access.open](#macsecurityfull-disk-accessopen)
+* [mac.security.full-disk-access.is-granted](#macsecurityfull-disk-accessis-granted)
+* [mac.security.full-disk-access.require](#macsecurityfull-disk-accessrequire)
+* [mac.security.gatekeeper.disable](#macsecuritygatekeeperdisable)
+* [mac.animation.reduce](#macanimationreduce)
+* [mac.animation.set-window](#macanimationset-window)
+* [mac.animation.set-window-resize-time](#macanimationset-window-resize-time)
+* [mac.animation.set-scroll](#macanimationset-scroll)
+* [mac.animation.set-quick-look](#macanimationset-quick-look)
+* [mac.animation.set-dock-launch](#macanimationset-dock-launch)
+* [mac.animation.set-mission-control-duration](#macanimationset-mission-control-duration)
+* [mac.animation.set-finder](#macanimationset-finder)
+* [mac.animation.set-mail](#macanimationset-mail)
 * [mac.setup](#macsetup)
 * [mac.setup-external](#macsetup-external)
-* [mac.default-app.set](#macdefault-appset)
-* [mac.default-app.get](#macdefault-appget)
+* [mac.app.default.set](#macappdefaultset)
+* [mac.app.default.get](#macappdefaultget)
 * [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 
-### mac.wake-on-lan.enable
+### mac.power.wake-on-lan.enable
 
 Let the Mac wake from sleep through the network (Wake on LAN).
 
 #### Example
 
 ```bash
-mac.wake-on-lan.enable
+mac.power.wake-on-lan.enable
 ```
 
 _Function has no arguments._
@@ -89,14 +90,33 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of pmset.
 
-### mac.sleep.disable-automatic
+### mac.power.wake-on-lan.disable
+
+Stop the Mac from waking from sleep through the network (Wake on LAN).
+
+#### Example
+
+```bash
+mac.power.wake-on-lan.disable
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Wake on LAN is disabled.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of pmset.
+
+### mac.power.sleep.disable
 
 Disable automatic system sleep while preserving display sleep timers.
 
 #### Example
 
 ```bash
-mac.sleep.disable-automatic
+mac.power.sleep.disable
 ```
 
 _Function has no arguments._
@@ -109,14 +129,14 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of pmset.
 
-### mac.sleep.enable-automatic
+### mac.power.sleep.enable
 
 Enable automatic system sleep after ten minutes while preserving display sleep timers.
 
 #### Example
 
 ```bash
-mac.sleep.enable-automatic
+mac.power.sleep.enable
 ```
 
 _Function has no arguments._
@@ -129,7 +149,7 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of pmset.
 
-### mac.software-update.enable-automatic-install
+### mac.system.software-update.enable-automatic-install
 
 Let macOS updates install automatically.
 
@@ -139,7 +159,7 @@ The automatic macOS installation preference is enabled for all users.
 #### Example
 
 ```bash
-mac.software-update.enable-automatic-install
+mac.system.software-update.enable-automatic-install
 ```
 
 _Function has no arguments._
@@ -151,7 +171,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or the root command.
 
-### mac.software-update.disable-automatic-install
+### mac.system.software-update.disable-automatic-install
 
 Keep macOS updates downloading but stop their automatic installation.
 
@@ -161,7 +181,7 @@ The automatic macOS installation preference is disabled for all users.
 #### Example
 
 ```bash
-mac.software-update.disable-automatic-install
+mac.system.software-update.disable-automatic-install
 ```
 
 _Function has no arguments._
@@ -216,7 +236,7 @@ mac.keyboard.set-repeat 15 2
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.japanese-input.set-windows-keys
+### mac.keyboard.use-windows-keys
 
 Turn the Windows-like key operation of the macOS Japanese input on or off.
 
@@ -229,8 +249,8 @@ Romaji typing input source, which keep their own preferences.
 #### Example
 
 ```bash
-mac.japanese-input.set-windows-keys
-mac.japanese-input.set-windows-keys false
+mac.keyboard.use-windows-keys
+mac.keyboard.use-windows-keys false
 ```
 
 #### Arguments
@@ -388,7 +408,7 @@ mac.pointer.set-momentum-scrolling false
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 
-### mac.natural-scrolling.enable
+### mac.pointer.natural-scrolling.enable
 
 Turn on natural scrolling, where the content follows the fingers.
 
@@ -397,7 +417,7 @@ macOS keeps one scroll direction for the mouse and the trackpad, so both change.
 #### Example
 
 ```bash
-mac.natural-scrolling.enable
+mac.pointer.natural-scrolling.enable
 ```
 
 _Function has no arguments._
@@ -409,7 +429,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 
-### mac.natural-scrolling.disable
+### mac.pointer.natural-scrolling.disable
 
 Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel.
 
@@ -418,7 +438,7 @@ macOS keeps one scroll direction for the mouse and the trackpad, so both change.
 #### Example
 
 ```bash
-mac.natural-scrolling.disable
+mac.pointer.natural-scrolling.disable
 ```
 
 _Function has no arguments._
@@ -430,14 +450,14 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 
-### mac.trackpad.disable-smart-zoom
+### mac.pointer.smart-zoom.disable
 
 Turn off smart zoom, the two-finger double tap, on built-in and external trackpads.
 
 #### Example
 
 ```bash
-mac.trackpad.disable-smart-zoom
+mac.pointer.smart-zoom.disable
 ```
 
 _Function has no arguments._
@@ -449,7 +469,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.trackpad.enable-tap-to-click
+### mac.pointer.tap-to-click.enable
 
 Let a tap on built-in and external trackpads act as a click.
 
@@ -458,7 +478,7 @@ The setting applies after logging in again.
 #### Example
 
 ```bash
-mac.trackpad.enable-tap-to-click
+mac.pointer.tap-to-click.enable
 ```
 
 _Function has no arguments._
@@ -470,7 +490,7 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.trackpad.disable-tap-to-click
+### mac.pointer.tap-to-click.disable
 
 Make built-in and external trackpads click only when pressed, not when tapped.
 
@@ -479,7 +499,7 @@ The setting applies after logging in again.
 #### Example
 
 ```bash
-mac.trackpad.disable-tap-to-click
+mac.pointer.tap-to-click.disable
 ```
 
 _Function has no arguments._
@@ -670,7 +690,7 @@ mac.finder.set-show-path-in-title false
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.terminal.set-show-tab-bar
+### mac.app.terminal.set-show-tab-bar
 
 Show or hide the tab bar of Terminal windows, even when a window has one tab.
 
@@ -682,8 +702,8 @@ and the next launch show the change.
 #### Example
 
 ```bash
-mac.terminal.set-show-tab-bar
-mac.terminal.set-show-tab-bar false
+mac.app.terminal.set-show-tab-bar
+mac.app.terminal.set-show-tab-bar false
 ```
 
 #### Arguments
@@ -945,7 +965,7 @@ mac.finder.set-view-style column
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.applications.remove-bundled
+### mac.app.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 
@@ -954,7 +974,7 @@ GarageBand's sound library is removed with it. Missing applications are skipped.
 #### Example
 
 ```bash
-mac.applications.remove-bundled
+mac.app.remove-bundled
 ```
 
 _Function has no arguments._
@@ -967,7 +987,7 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of rm.
 
-### mac.quarantine.remove-applications
+### mac.security.quarantine.remove
 
 Remove the quarantine attribute from the applications below /Applications that carry it.
 
@@ -981,7 +1001,7 @@ ignored.
 #### Example
 
 ```bash
-mac.quarantine.remove-applications
+mac.security.quarantine.remove
 ```
 
 _Function has no arguments._
@@ -992,7 +1012,7 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
-### mac.full-disk-access.target-paths
+### mac.security.full-disk-access.target-paths
 
 Write the programs that Full Disk Access must list for a command, a path, or an application.
 
@@ -1006,8 +1026,8 @@ in /Applications, /System/Applications, their Utilities folders, and
 #### Example
 
 ```bash
-mac.full-disk-access.target-paths python3.12
-mac.full-disk-access.target-paths Terminal
+mac.security.full-disk-access.target-paths python3.12
+mac.security.full-disk-access.target-paths Terminal
 ```
 
 #### Arguments
@@ -1026,14 +1046,14 @@ mac.full-disk-access.target-paths Terminal
 
 * The absolute paths to add to Full Disk Access, one per line.
 
-### mac.full-disk-access.show-hint
+### mac.security.full-disk-access.show-hint
 
 Tell which programs need Full Disk Access in System Settings.
 
 #### Example
 
 ```bash
-mac.full-disk-access.show-hint
+mac.security.full-disk-access.show-hint
 ```
 
 _Function has no arguments._
@@ -1048,7 +1068,7 @@ _Function has no arguments._
 
 * The programs to add in Privacy & Security.
 
-### mac.full-disk-access.open
+### mac.security.full-disk-access.open
 
 Open Full Disk Access in System Settings and show the programs to add in Finder.
 
@@ -1060,7 +1080,7 @@ update replaces it, which the function reports.
 #### Example
 
 ```bash
-mac.full-disk-access.open python3.12 Terminal
+mac.security.full-disk-access.open python3.12 Terminal
 ```
 
 #### Arguments
@@ -1080,7 +1100,7 @@ mac.full-disk-access.open python3.12 Terminal
 
 * Each program to add and a note for each ad hoc signed program.
 
-### mac.full-disk-access.is-granted
+### mac.security.full-disk-access.is-granted
 
 Test whether the application that runs the current shell has Full Disk Access.
 
@@ -1091,7 +1111,7 @@ test opens the system privacy database, which only Full Disk Access permits.
 #### Example
 
 ```bash
-mac.full-disk-access.is-granted || mac.full-disk-access.open Terminal
+mac.security.full-disk-access.is-granted || mac.security.full-disk-access.open Terminal
 ```
 
 _Function has no arguments._
@@ -1103,7 +1123,7 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 
-### mac.full-disk-access.require
+### mac.security.full-disk-access.require
 
 Make sure the terminal has Full Disk Access, and stop with a guide when it does not.
 
@@ -1116,7 +1136,7 @@ fails without waiting.
 #### Example
 
 ```bash
-mac.full-disk-access.require
+mac.security.full-disk-access.require
 ```
 
 _Function has no arguments._
@@ -1133,7 +1153,7 @@ _Function has no arguments._
 
 * What to turn on, and that the terminal must reopen.
 
-### mac.gatekeeper.disable
+### mac.security.gatekeeper.disable
 
 Ask macOS to allow applications from anywhere and open Privacy & Security.
 
@@ -1148,7 +1168,7 @@ the function opens Privacy & Security in it. The settings URL needs the
 #### Example
 
 ```bash
-mac.gatekeeper.disable
+mac.security.gatekeeper.disable
 ```
 
 _Function has no arguments._
@@ -1164,7 +1184,7 @@ _Function has no arguments._
 
 * The step to take in System Settings.
 
-### mac.motion.set-reduce
+### mac.animation.reduce
 
 Reduce motion across macOS, or stop reducing it.
 
@@ -1176,13 +1196,13 @@ the function explains where to change it instead.
 #### Example
 
 ```bash
-mac.motion.set-reduce
-mac.motion.set-reduce off
+mac.animation.reduce on
+mac.animation.reduce
 ```
 
 #### Arguments
 
-* **$1** (string): Optional on or off. Defaults to on.
+* **$1** (string): Optional on or off. Defaults to off, which keeps the motion.
 
 #### Exit codes
 
@@ -1195,7 +1215,7 @@ mac.motion.set-reduce off
 
 * Where to change the setting when macOS refuses it.
 
-### mac.window.set-animations
+### mac.animation.set-window
 
 Turn the window animations on or off.
 
@@ -1206,8 +1226,8 @@ default. Apps apply the change when they open again.
 #### Example
 
 ```bash
-mac.window.set-animations
-mac.window.set-animations enabled
+mac.animation.set-window
+mac.animation.set-window enabled
 ```
 
 #### Arguments
@@ -1221,7 +1241,7 @@ mac.window.set-animations enabled
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.window.set-resize-time
+### mac.animation.set-window-resize-time
 
 Set how long windows and sheets take to resize.
 
@@ -1231,9 +1251,9 @@ change when they open again.
 #### Example
 
 ```bash
-mac.window.set-resize-time
-mac.window.set-resize-time 0.1
-mac.window.set-resize-time default
+mac.animation.set-window-resize-time
+mac.animation.set-window-resize-time 0.1
+mac.animation.set-window-resize-time default
 ```
 
 #### Arguments
@@ -1247,7 +1267,7 @@ mac.window.set-resize-time default
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.scroll.set-animation
+### mac.animation.set-scroll
 
 Turn the smooth scrolling of Page Down, Space, and scroll bar clicks on or off.
 
@@ -1257,8 +1277,8 @@ Apps apply the change when they open again.
 #### Example
 
 ```bash
-mac.scroll.set-animation
-mac.scroll.set-animation enabled
+mac.animation.set-scroll
+mac.animation.set-scroll enabled
 ```
 
 #### Arguments
@@ -1272,15 +1292,15 @@ mac.scroll.set-animation enabled
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.quick-look.set-animation
+### mac.animation.set-quick-look
 
 Turn the zoom of Quick Look previews on or off.
 
 #### Example
 
 ```bash
-mac.quick-look.set-animation
-mac.quick-look.set-animation enabled
+mac.animation.set-quick-look
+mac.animation.set-quick-look enabled
 ```
 
 #### Arguments
@@ -1294,7 +1314,7 @@ mac.quick-look.set-animation enabled
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.dock.set-launch-animation
+### mac.animation.set-dock-launch
 
 Turn the bounce of Dock icons on or off while apps launch.
 
@@ -1303,8 +1323,8 @@ The Dock restarts to apply the change.
 #### Example
 
 ```bash
-mac.dock.set-launch-animation
-mac.dock.set-launch-animation enabled
+mac.animation.set-dock-launch
+mac.animation.set-dock-launch enabled
 ```
 
 #### Arguments
@@ -1318,19 +1338,19 @@ mac.dock.set-launch-animation enabled
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.mission-control.set-animation-duration
+### mac.animation.set-mission-control-duration
 
 Set how long Mission Control takes to open and close.
 
-Switching Spaces still slides; mac.motion.set-reduce turns it into a fade.
+Switching Spaces still slides; mac.animation.reduce turns it into a fade.
 The Dock restarts to apply the change.
 
 #### Example
 
 ```bash
-mac.mission-control.set-animation-duration
-mac.mission-control.set-animation-duration 0.1
-mac.mission-control.set-animation-duration default
+mac.animation.set-mission-control-duration
+mac.animation.set-mission-control-duration 0.1
+mac.animation.set-mission-control-duration default
 ```
 
 #### Arguments
@@ -1344,7 +1364,7 @@ mac.mission-control.set-animation-duration default
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.finder.set-animations
+### mac.animation.set-finder
 
 Turn the Finder animations on or off.
 
@@ -1355,8 +1375,8 @@ default. Finder restarts to apply the change.
 #### Example
 
 ```bash
-mac.finder.set-animations
-mac.finder.set-animations enabled
+mac.animation.set-finder
+mac.animation.set-finder enabled
 ```
 
 #### Arguments
@@ -1370,7 +1390,7 @@ mac.finder.set-animations enabled
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.mail.set-animations
+### mac.animation.set-mail
 
 Turn the reply and send animations of Mail on or off.
 
@@ -1381,8 +1401,8 @@ or Mail may not read it.
 #### Example
 
 ```bash
-mac.mail.set-animations
-mac.mail.set-animations enabled
+mac.animation.set-mail
+mac.animation.set-mail enabled
 ```
 
 #### Arguments
@@ -1422,7 +1442,7 @@ pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
 tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
-reduce motion and Mail need: without it, the setup opens the setting and
+Mail needs: without it, the setup opens the setting and
 stops, because the terminal must be reopened. Gatekeeper is then disabled, and
 the Shortcuts app opens with the keyboard shortcuts to create.
 mac.setup-external installs the other applications and tools. Natural
@@ -1488,7 +1508,7 @@ _Function has no arguments._
 
 * The failed step, what to do in the App Store, a note when Colima cannot start, and what to do while Xcode is missing.
 
-### mac.default-app.set
+### mac.app.default.set
 
 Make an application the default for file types on macOS, without duti.
 
@@ -1503,7 +1523,7 @@ Launch Services refuses stops the call.
 #### Example
 
 ```bash
-mac.default-app.set com.microsoft.VSCode .md public.json
+mac.app.default.set com.microsoft.VSCode .md public.json
 ```
 
 #### Arguments
@@ -1523,16 +1543,16 @@ mac.default-app.set com.microsoft.VSCode .md public.json
 
 * Each skipped type, and the type that Launch Services refused.
 
-### mac.default-app.get
+### mac.app.default.get
 
 Write the bundle identifier of the default application for a file type on macOS.
 
-The type is read like the types of mac.default-app.set.
+The type is read like the types of mac.app.default.set.
 
 #### Example
 
 ```bash
-mac.default-app.get md
+mac.app.default.get md
 ```
 
 #### Arguments
