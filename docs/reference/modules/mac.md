@@ -487,8 +487,9 @@ _Function has no arguments._
 
 Always show Sound in the menu bar, so one click chooses the output device.
 
-The menu bar key of Control Center is written, and Control Center restarts
-to apply it.
+This is the Always Show choice for Sound in System Settings > Menu Bar,
+which macOS keeps as 16 under Sound in the current host's Control Center
+settings. Control Center restarts to apply it.
 
 #### Example
 

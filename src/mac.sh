@@ -423,8 +423,9 @@ mac.dock.set-autohide-instant() {
 
 # @description Always show Sound in the menu bar, so one click chooses the output device.
 #
-# The menu bar key of Control Center is written, and Control Center restarts
-# to apply it.
+# This is the Always Show choice for Sound in System Settings > Menu Bar,
+# which macOS keeps as 16 under Sound in the current host's Control Center
+# settings. Control Center restarts to apply it.
 #
 # @noargs
 # @exitcode 0 The settings were applied.
@@ -436,7 +437,7 @@ mac.dock.set-autohide-instant() {
 mac.menu-bar.show-sound() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  defaults write com.apple.controlcenter 'NSStatusItem VisibleCC Sound' -bool true || return "$?"
+  defaults -currentHost write com.apple.controlcenter Sound -int 16 || return "$?"
   killall ControlCenter >/dev/null 2>&1 || true
 }
 
