@@ -1572,7 +1572,7 @@ mac.setup-external() {
   _command.run-step brew install --cask adobe-acrobat-reader || return "$?"
   _command.run-step brew install --cask iina || return "$?"
   _command.run-step brew install --cask karabiner-elements || return "$?"
-  _command.run-step brew install --cask google-japanese-ime || return "$?"
+  _command.run-step google-japanese-input.install || return "$?"
   _command.run-step google-japanese-input.set-half-width-space || return "$?"
   _command.run-step google-japanese-input.use-windows-keys || return "$?"
   _command.run-step google-japanese-input.enable || return "$?"
