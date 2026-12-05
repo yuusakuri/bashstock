@@ -595,6 +595,14 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`go.repository.register`](modules/go.md#gorepositoryregister) | Register the official Go package source for the current platform. |
 | [`go.install`](modules/go.md#goinstall) | Install Go from the platform package source. |
 
+## [`google-japanese-input`](modules/google-japanese-input.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`google-japanese-input.set-half-width-space`](modules/google-japanese-input.md#google-japanese-inputset-half-width-space) | Make Space type a half-width space in Google Japanese Input, and Shift+Space a full-width one. |
+| [`google-japanese-input.use-windows-keys`](modules/google-japanese-input.md#google-japanese-inputuse-windows-keys) | Use the key settings of Windows Japanese input (MS-IME) in Google Japanese Input. |
+| [`google-japanese-input.enable`](modules/google-japanese-input.md#google-japanese-inputenable) | Enable Google Japanese Input as an input source. |
+
 ## [`gpg`](modules/gpg.md)
 
 | 関数 | 説明 |

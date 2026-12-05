@@ -1208,6 +1208,95 @@ gsettings_value() {
   [ "${status}" -eq 64 ]
 }
 
+@test "Google Japanese Input settings rewrite only their fields and restart the converter" {
+  use_platform darwin
+  HOME="${BATS_TEST_TMPDIR}/home"
+  local file="${HOME}/Library/Application Support/Google/JapaneseInput/config1.db"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; return 1; }
+  hex() { od -An -tx1 "$1" | tr -d ' \n'; }
+
+  # Field 47 (space_character_form) = 2 (half-width), then field 41 (session_keymap) = 2 (MSIME).
+  run google-japanese-input.set-half-width-space
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = f80202 ]
+  run google-japanese-input.use-windows-keys
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = f80202c80202 ]
+  # A rerun changes nothing but the order of the rewritten field.
+  run google-japanese-input.use-windows-keys
+  [ "$(hex "${file}")" = f80202c80202 ]
+  [ "$(<"${KILLALL_LOG}")" = 'GoogleJapaneseInputConverter
+GoogleJapaneseInputConverter
+GoogleJapaneseInputConverter' ]
+
+  run google-japanese-input.set-half-width-space extra
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run google-japanese-input.use-windows-keys
+  [ "${status}" -eq 69 ]
+}
+
+@test "Google Japanese Input is added to the enabled third-party input sources once" {
+  use_platform darwin
+  APP="${BATS_TEST_TMPDIR}/GoogleJapaneseInput.app"
+  STORE="${BATS_TEST_TMPDIR}/inputsources.plist"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  _google-japanese-input.app-path() { printf '%s\n' "${APP}"; }
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
+  # The mock keeps the domain in a file; a missing file is a missing domain.
+  defaults() {
+    case "$1 $2 $3" in
+      'export com.apple.inputsources -') [ -f "${STORE}" ] && cat "${STORE}" ;;
+      'import com.apple.inputsources -') cat >"${STORE}" ;;
+      *) return 99 ;;
+    esac
+  }
+  count() { python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(len(d["AppleEnabledThirdPartyInputSources"]))' "${STORE}"; }
+
+  # Not installed: nothing is written.
+  run --separate-stderr google-japanese-input.enable
+  [ "${status}" -eq 69 ]
+  [[ "${stderr}" == *'brew install --cask google-japanese-ime'* ]]
+  [ ! -e "${STORE}" ]
+
+  # A missing domain gets the input method and its Hiragana mode.
+  mkdir -p "${APP}"
+  run --separate-stderr google-japanese-input.enable
+  [ "${status}" -eq 0 ]
+  [ "$(count)" -eq 2 ]
+  grep -q '<string>Keyboard Input Method</string>' "${STORE}"
+  grep -q '<string>com.apple.inputmethod.Japanese</string>' "${STORE}"
+  [ "$(<"${KILLALL_LOG}")" = TextInputMenuAgent ]
+  [[ "${stderr}" == *'log out and in again.' ]]
+
+  # A rerun adds nothing, and other input methods and settings stay.
+  python3 -c '
+import plistlib, sys
+path = sys.argv[1]
+d = plistlib.load(open(path, "rb"))
+d["AppleEnabledThirdPartyInputSources"].insert(0, {"Bundle ID": "com.example.other", "InputSourceKind": "Keyboard Input Method"})
+d["Other"] = 1
+plistlib.dump(d, open(path, "wb"))' "${STORE}"
+  run google-japanese-input.enable
+  [ "${status}" -eq 0 ]
+  [ "$(count)" -eq 3 ]
+  grep -q com.example.other "${STORE}"
+  grep -q '<key>Other</key>' "${STORE}"
+
+  # A setting that is not a property list is left alone.
+  printf 'broken' >"${STORE}"
+  run google-japanese-input.enable
+  [ "${status}" -eq 74 ]
+  [ "$(<"${STORE}")" = broken ]
+
+  run google-japanese-input.enable extra
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run google-japanese-input.enable
+  [ "${status}" -eq 69 ]
+}
+
 @test "Mozc starts in Hiragana mode by updating the IBus textproto setting" {
   HOME="${BATS_TEST_TMPDIR}/home"
   local file="${HOME}/.config/mozc/ibus_config.textproto"
@@ -2002,6 +2091,10 @@ brew install --cask gimp
 brew install --cask adobe-acrobat-reader
 brew install --cask iina
 brew install --cask karabiner-elements
+brew install --cask google-japanese-ime
+google-japanese-input.set-half-width-space
+google-japanese-input.use-windows-keys
+google-japanese-input.enable
 brew install --cask marta
 brew install --cask antigravity
 brew install --cask antigravity-ide
