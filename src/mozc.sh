@@ -233,34 +233,27 @@ active_on_launch: False
 '
 }
 
-# @description Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
+# @description Set integer fields of a Mozc configuration file, keeping its other fields.
 #
-# This is the space input setting of Mozc (space_character_form) set to
-# half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
-# other width with Shift+Space. The other settings in the file stay as they
-# are; a missing file gets only this setting, and Mozc uses its defaults for
-# the rest. The Mozc server is stopped so that it reads the file when it
-# starts again.
-#
-# @noargs
-# @exitcode 0 Space types a half-width space from the next Mozc start.
-# @exitcode 64 An argument was given.
-# @exitcode 65 The existing file is not a Mozc configuration.
-# @exitcode 69 Python 3 is unavailable.
-# @exitcode 74 The file could not be written.
-# @example
-#   mozc.config.set-half-width-space
-mozc.config.set-half-width-space() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local file="${HOME}/.config/mozc/config1.db"
+# The file is a serialized protocol buffer (mozc.config.Config). Earlier
+# values of each field are dropped and the new ones are appended; the other
+# fields are copied byte for byte. A missing file gets only these fields, and
+# Mozc uses its defaults for the rest.
+# @internal
+# @arg $1 string Configuration file.
+# @arg $@ string FIELD=VALUE pairs of field numbers and non-negative integers.
+_mozc.config.set-fields() {
+  [[ "$#" -ge 2 && -n "$1" ]] || return 64
+  local file="$1" pair=''
+  for pair in "${@:2}"; do
+    ( [[ "${pair}" =~ ^[1-9][0-9]*=[0-9]+$ ]] ) || return 64
+  done
   mkdir -p -- "$(path.directory-name "${file}")" || return 74
-  # The file is a serialized protocol buffer. Field 47 is space_character_form,
-  # and 2 is FUNDAMENTAL_HALF_WIDTH; earlier values of the field are dropped,
-  # and the other fields are copied byte for byte.
   python.run -c '
 import os
 import sys
 path = sys.argv[1]
+fields = dict((int(number), int(value)) for number, value in (pair.split("=") for pair in sys.argv[2:]))
 try:
     with open(path, "rb") as stream:
         data = stream.read()
@@ -277,6 +270,16 @@ def varint(position):
         shift += 7
         if byte < 0x80:
             return value, position
+def encode(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
 kept = bytearray()
 position = 0
 try:
@@ -297,11 +300,12 @@ try:
             raise ValueError
         if position > len(data) or key >> 3 == 0:
             raise ValueError
-        if key >> 3 != 47:
+        if key >> 3 not in fields:
             kept += data[start:position]
 except ValueError:
     sys.exit(65)
-kept += bytes([0xF8, 0x02, 0x02])
+for number, value in sorted(fields.items()):
+    kept += encode(number << 3) + encode(value)
 temporary = path + ".bashstock"
 try:
     with open(temporary, "wb") as stream:
@@ -309,7 +313,30 @@ try:
     os.replace(temporary, path)
 except OSError:
     sys.exit(74)
-' "${file}" || return "$?"
+' "${file}" "${@:2}"
+}
+
+# @description Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
+#
+# This is the space input setting of Mozc (space_character_form) set to
+# half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
+# other width with Shift+Space. The other settings in the file stay as they
+# are; a missing file gets only this setting, and Mozc uses its defaults for
+# the rest. The Mozc server is stopped so that it reads the file when it
+# starts again.
+#
+# @noargs
+# @exitcode 0 Space types a half-width space from the next Mozc start.
+# @exitcode 64 An argument was given.
+# @exitcode 65 The existing file is not a Mozc configuration.
+# @exitcode 69 Python 3 is unavailable.
+# @exitcode 74 The file could not be written.
+# @example
+#   mozc.config.set-half-width-space
+mozc.config.set-half-width-space() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  # Field 47 is space_character_form, and 2 is FUNDAMENTAL_HALF_WIDTH.
+  _mozc.config.set-fields "${HOME}/.config/mozc/config1.db" 47=2 || return "$?"
   pkill -x mozc_server >/dev/null 2>&1 || true
 }
 
