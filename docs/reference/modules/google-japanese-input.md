@@ -1,6 +1,6 @@
 # google-japanese-input
 
-Google Japanese Input settings on macOS.
+Google Japanese Input installation and settings on macOS.
 
 ## Overview
 
@@ -8,9 +8,34 @@ Google Japanese Input is installed with Homebrew (the google-japanese-ime cask).
 
 ## Index
 
+* [google-japanese-input.install](#google-japanese-inputinstall)
 * [google-japanese-input.set-half-width-space](#google-japanese-inputset-half-width-space)
 * [google-japanese-input.use-windows-keys](#google-japanese-inputuse-windows-keys)
 * [google-japanese-input.enable](#google-japanese-inputenable)
+
+### google-japanese-input.install
+
+Install Google Japanese Input with Homebrew on macOS.
+
+The input method goes to /Library/Input Methods. macOS registers it at the
+next login; google-japanese-input.enable then adds it to the input sources.
+
+#### Example
+
+```bash
+google-japanese-input.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional Google Japanese Input version; only the current Homebrew version is accepted.
+
+#### Exit codes
+
+* **0**: Google Japanese Input is installed.
+* **64**: The argument count is wrong.
+* **69**: The system is not macOS, or the version is not the current one.
+* other The status of brew.
 
 ### google-japanese-input.set-half-width-space
 

@@ -135,7 +135,7 @@ for formula in sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python sh
 done
 for cask in google-chrome brave-browser obs zoom webex visual-studio-code android-studio thunderbird \
   discord google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements \
-  marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic; do
+  google-japanese-ime marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic; do
   check brew list --cask "${cask}"
 done
 for command in node pnpm java ruby opencode qmk supabase code; do

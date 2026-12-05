@@ -599,6 +599,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
+| [`google-japanese-input.install`](modules/google-japanese-input.md#google-japanese-inputinstall) | Install Google Japanese Input with Homebrew on macOS. |
 | [`google-japanese-input.set-half-width-space`](modules/google-japanese-input.md#google-japanese-inputset-half-width-space) | Make Space type a half-width space in Google Japanese Input, and Shift+Space a full-width one. |
 | [`google-japanese-input.use-windows-keys`](modules/google-japanese-input.md#google-japanese-inputuse-windows-keys) | Use the key settings of Windows Japanese input (MS-IME) in Google Japanese Input. |
 | [`google-japanese-input.enable`](modules/google-japanese-input.md#google-japanese-inputenable) | Enable Google Japanese Input as an input source. |

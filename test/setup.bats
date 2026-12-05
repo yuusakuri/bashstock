@@ -1208,6 +1208,23 @@ gsettings_value() {
   [ "${status}" -eq 64 ]
 }
 
+@test "Google Japanese Input installs the google-japanese-ime cask on macOS" {
+  use_platform darwin
+  BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
+  brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
+  command.require() { :; }
+
+  run google-japanese-input.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BREW_LOG}")" = 'install --cask google-japanese-ime' ]
+
+  run google-japanese-input.install 1 2
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run google-japanese-input.install
+  [ "${status}" -eq 69 ]
+}
+
 @test "Google Japanese Input settings rewrite only their fields and restart the converter" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
@@ -1257,7 +1274,7 @@ GoogleJapaneseInputConverter' ]
   # Not installed: nothing is written.
   run --separate-stderr google-japanese-input.enable
   [ "${status}" -eq 69 ]
-  [[ "${stderr}" == *'brew install --cask google-japanese-ime'* ]]
+  [[ "${stderr}" == *'google-japanese-input.install'* ]]
   [ ! -e "${STORE}" ]
 
   # A missing domain gets the input method and its Hiragana mode.
@@ -2091,7 +2108,7 @@ brew install --cask gimp
 brew install --cask adobe-acrobat-reader
 brew install --cask iina
 brew install --cask karabiner-elements
-brew install --cask google-japanese-ime
+google-japanese-input.install
 google-japanese-input.set-half-width-space
 google-japanese-input.use-windows-keys
 google-japanese-input.enable

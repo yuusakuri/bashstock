@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @file google-japanese-input
-# @brief Google Japanese Input settings on macOS.
+# @brief Google Japanese Input installation and settings on macOS.
 # @description Google Japanese Input is installed with Homebrew (the google-japanese-ime cask). It is based on Mozc and keeps its settings in a Mozc configuration file.
 
 # shellcheck disable=SC2119,SC2120
@@ -15,6 +15,23 @@ _google-japanese-input.app-path() {
 # @internal
 _google-japanese-input.config-file() {
   printf '%s\n' "${HOME}/Library/Application Support/Google/JapaneseInput/config1.db"
+}
+
+# @description Install Google Japanese Input with Homebrew on macOS.
+#
+# The input method goes to /Library/Input Methods. macOS registers it at the
+# next login; google-japanese-input.enable then adds it to the input sources.
+#
+# @arg $1 string Optional Google Japanese Input version; only the current Homebrew version is accepted.
+# @exitcode 0 Google Japanese Input is installed.
+# @exitcode 64 The argument count is wrong.
+# @exitcode 69 The system is not macOS, or the version is not the current one.
+# @exitcode other The status of brew.
+# @example
+#   google-japanese-input.install
+google-japanese-input.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.install-cask google-japanese-ime "${1:-}"
 }
 
 # @description Set fields of the Google Japanese Input configuration and restart its converter.
@@ -91,7 +108,7 @@ google-japanese-input.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   if [[ ! -d "$(_google-japanese-input.app-path)" ]]; then
-    _console.write-error 'Google Japanese Input is not installed; install it with brew install --cask google-japanese-ime.'
+    _console.write-error 'Google Japanese Input is not installed; install it with google-japanese-input.install.'
     return 69
   fi
   local current='' updated=''
