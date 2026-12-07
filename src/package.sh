@@ -344,6 +344,9 @@ _package.refresh() {
 # A Homebrew version that differs from the stable formula version selects
 # the versioned formula NAME@VERSION.
 # APT permits downgrades only when a version is explicitly requested.
+# When apt-get install fails, the APT package lists are refreshed and the
+# installation runs once more, because lists older than the mirror name
+# package versions the mirror no longer serves.
 # @internal
 _package.install() {
   [[ "$#" -ge 1 ]] || return 64
@@ -379,6 +382,9 @@ _package.install() {
       ;;
     ubuntu)
       command.require apt-get || return "$?"
+      command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}" && return 0
+      _console.write-error 'Refreshing the APT package lists and installing again.'
+      _package.refresh || return "$?"
       command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}"
       ;;
     fedora)
