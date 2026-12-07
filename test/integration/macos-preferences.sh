@@ -147,7 +147,7 @@ check output_is 1 defaults read NSGlobalDomain com.apple.mouse.tapBehavior
 check output_is 1 defaults read com.apple.finder AppleShowAllFiles
 check output_is 1 defaults read NSGlobalDomain AppleShowAllExtensions
 check output_is 1 defaults read com.apple.finder _FXShowPosixPathInTitle
-check output_is 1 defaults read com.apple.finder ShowTabView
+check output_is 1 defaults read com.apple.finder NSWindowTabbingShoudShowTabBarKey-com.apple.finder.TBrowserWindow
 check output_is 0 defaults read com.apple.finder ShowRecentTags
 check output_is 1 defaults read com.apple.finder ShowPathbar
 check output_is 1 defaults read com.apple.finder ShowStatusBar
@@ -157,8 +157,7 @@ check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
-check output_is 1 defaults read com.apple.Terminal ShowTabBar
-check output_is 1 defaults read com.apple.Terminal ShowTabBarInFullScreen
+check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
 printf '== pointer\n'
