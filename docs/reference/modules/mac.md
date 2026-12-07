@@ -47,7 +47,9 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-usb-ds-store](#macfinderset-usb-ds-store)
 * [mac.finder.set-search-scope](#macfinderset-search-scope)
 * [mac.finder.set-view-style](#macfinderset-view-style)
-* [mac.finder.set-shortcuts](#macfinderset-shortcuts)
+* [mac.finder.set-open-shortcut](#macfinderset-open-shortcut)
+* [mac.finder.set-trash-shortcut](#macfinderset-trash-shortcut)
+* [mac.finder.set-back-forward-shortcuts](#macfinderset-back-forward-shortcuts)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -966,36 +968,75 @@ mac.finder.set-view-style column
 * **69**: The system is not macOS.
 * other The status of defaults.
 
-### mac.finder.set-shortcuts
+### mac.finder.set-open-shortcut
 
-Assign keyboard shortcuts to Finder menu items.
+Open the selected Finder items with Command + Return.
 
-The shortcuts suit the macOS layer of the HHKB firmware, whose key overrides
-change what some keys send:
-
-* Open: Command + Return.
-* Move to Trash: the Delete key alone, which sends forward delete.
-* Back and Forward: Command + Fn + ; and ', which the firmware sends as
-Option + Left and Option + Right.
-
-Each menu item holds one shortcut, so these replace Command + O, Command +
-Delete, and Command + [ and ]. While a name is being edited, forward delete
-still deletes text, but Option + Left and Right go back and forward instead
-of moving by word. The items are named in Japanese and English, the
-languages that Finder may show; other shortcuts assigned to Finder menu
-items stay. Finder restarts to apply the change.
+The key replaces Command + O; Command + Down still opens. The File menu item
+is named in Japanese and English, the languages that Finder may show.
+Finder restarts to apply the change.
 
 #### Example
 
 ```bash
-mac.finder.set-shortcuts
+mac.finder.set-open-shortcut
 ```
 
 _Function has no arguments._
 
 #### Exit codes
 
-* **0**: The shortcuts were assigned.
+* **0**: The key was assigned.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.finder.set-trash-shortcut
+
+Move the selected Finder items to the Trash with the forward delete key.
+
+On the HHKB firmware, the Delete key alone sends forward delete. The key
+replaces Command + Delete. While a name is being edited, forward delete still
+deletes text. The File menu item is named in Japanese and English, the
+languages that Finder may show. Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac.finder.set-trash-shortcut
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The key was assigned.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
+### mac.finder.set-back-forward-shortcuts
+
+Go back and forward in Finder with Option + Left and Option + Right.
+
+The macOS layer of the HHKB firmware sends these keys for Command + Fn + ;
+and '. They replace Command + [ and ], and the list view no longer closes and
+opens folders with them. While a name is being edited, they go back and
+forward instead of moving by word. The Go menu items are named in Japanese
+and English, the languages that Finder may show. Finder restarts to apply
+the change.
+
+#### Example
+
+```bash
+mac.finder.set-back-forward-shortcuts
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The keys were assigned.
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of defaults.

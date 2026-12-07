@@ -767,7 +767,9 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-usb-ds-store`](modules/mac.md#macfinderset-usb-ds-store) | Let Finder write .DS_Store files on USB volumes, or stop it. |
 | [`mac.finder.set-search-scope`](modules/mac.md#macfinderset-search-scope) | Choose where a Finder search looks first. |
 | [`mac.finder.set-view-style`](modules/mac.md#macfinderset-view-style) | Choose the view that new Finder windows use. |
-| [`mac.finder.set-shortcuts`](modules/mac.md#macfinderset-shortcuts) | Assign keyboard shortcuts to Finder menu items. |
+| [`mac.finder.set-open-shortcut`](modules/mac.md#macfinderset-open-shortcut) | Open the selected Finder items with Command + Return. |
+| [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the forward delete key. |
+| [`mac.finder.set-back-forward-shortcuts`](modules/mac.md#macfinderset-back-forward-shortcuts) | Go back and forward in Finder with Option + Left and Option + Right. |
 | [`mac.app.remove-bundled`](modules/mac.md#macappremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac.security.quarantine.remove`](modules/mac.md#macsecurityquarantineremove) | Remove the quarantine attribute from the applications below /Applications that carry it. |
 | [`mac.security.full-disk-access.target-paths`](modules/mac.md#macsecurityfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
