@@ -2056,6 +2056,7 @@ mac.finder.set-view-style
 mac.finder.set-network-ds-store
 mac.finder.set-usb-ds-store
 mac.finder.set-extension-change-warning
+mac.finder.set-shortcuts
 mac.app.terminal.set-show-tab-bar
 mac.app.remove-bundled
 mac.security.quarantine.remove
@@ -2741,6 +2742,28 @@ write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
     run "mac.finder.${function}"
     [ "${status}" -eq 69 ]
   done
+  [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "Finder shortcuts are assigned to the menu items in Japanese and English" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; return 1; }
+
+  run mac.finder.set-shortcuts
+  [ "${status}" -eq 0 ]
+  # The escapes reach defaults as written, and one call adds every item.
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder NSUserKeyEquivalents -dict-add 開く @\U21A9 Open @\U21A9 ゴミ箱に入れる \UF728 Move to Trash \UF728 戻る ~\UF702 Back ~\UF702 進む ~\UF703 Forward ~\UF703' ]
+  [ "$(<"${KILLALL_LOG}")" = Finder ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac.finder.set-shortcuts extra
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.finder.set-shortcuts
+  [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 

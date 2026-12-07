@@ -47,6 +47,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-usb-ds-store](#macfinderset-usb-ds-store)
 * [mac.finder.set-search-scope](#macfinderset-search-scope)
 * [mac.finder.set-view-style](#macfinderset-view-style)
+* [mac.finder.set-shortcuts](#macfinderset-shortcuts)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -965,6 +966,40 @@ mac.finder.set-view-style column
 * **69**: The system is not macOS.
 * other The status of defaults.
 
+### mac.finder.set-shortcuts
+
+Assign keyboard shortcuts to Finder menu items.
+
+The shortcuts suit the macOS layer of the HHKB firmware, whose key overrides
+change what some keys send:
+
+* Open: Command + Return.
+* Move to Trash: the Delete key alone, which sends forward delete.
+* Back and Forward: Command + Fn + ; and ', which the firmware sends as
+Option + Left and Option + Right.
+
+Each menu item holds one shortcut, so these replace Command + O, Command +
+Delete, and Command + [ and ]. While a name is being edited, forward delete
+still deletes text, but Option + Left and Right go back and forward instead
+of moving by word. The items are named in Japanese and English, the
+languages that Finder may show; other shortcuts assigned to Finder menu
+items stay. Finder restarts to apply the change.
+
+#### Example
+
+```bash
+mac.finder.set-shortcuts
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The shortcuts were assigned.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults.
+
 ### mac.app.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -1438,8 +1473,8 @@ and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
 in the global ignore file. Automatic system sleep and the automatic
 installation of macOS updates are turned off; the keyboard, Windows-like
 Japanese input keys, Dock, trackpad,
-pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
-tab bar settings follow. The bundled applications and the quarantine
+pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
+shortcuts, and Terminal tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
 Mail needs: without it, the setup opens the setting and
