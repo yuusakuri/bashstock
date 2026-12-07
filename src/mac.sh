@@ -828,6 +828,43 @@ mac.finder.set-view-style() {
   _mac.finder.restart
 }
 
+# @description Assign keyboard shortcuts to Finder menu items.
+#
+# The shortcuts suit the macOS layer of the HHKB firmware, whose key overrides
+# change what some keys send:
+#
+# * Open: Command + Return.
+# * Move to Trash: the Delete key alone, which sends forward delete.
+# * Back and Forward: Command + Fn + ; and ', which the firmware sends as
+#   Option + Left and Option + Right.
+#
+# Each menu item holds one shortcut, so these replace Command + O, Command +
+# Delete, and Command + [ and ]. While a name is being edited, forward delete
+# still deletes text, but Option + Left and Right go back and forward instead
+# of moving by word. The items are named in Japanese and English, the
+# languages that Finder may show; other shortcuts assigned to Finder menu
+# items stay. Finder restarts to apply the change.
+#
+# @noargs
+# @exitcode 0 The shortcuts were assigned.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults.
+# @example
+#   mac.finder.set-shortcuts
+mac.finder.set-shortcuts() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  # defaults reads \U as a Unicode escape: 21A9 is Return, F728 forward delete,
+  # and F702 and F703 Left and Right. @ is Command and ~ is Option.
+  defaults write com.apple.finder NSUserKeyEquivalents -dict-add \
+    '開く' '@\U21A9' 'Open' '@\U21A9' \
+    'ゴミ箱に入れる' '\UF728' 'Move to Trash' '\UF728' \
+    '戻る' '~\UF702' 'Back' '~\UF702' \
+    '進む' '~\UF703' 'Forward' '~\UF703' || return "$?"
+  _mac.finder.restart
+}
+
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -1398,8 +1435,8 @@ mac.animation.set-mail() {
 # in the global ignore file. Automatic system sleep and the automatic
 # installation of macOS updates are turned off; the keyboard, Windows-like
 # Japanese input keys, Dock, trackpad,
-# pointer and scrolling speed, display, menu bar Sound, Finder, and Terminal
-# tab bar settings follow. The bundled applications and the quarantine
+# pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
+# shortcuts, and Terminal tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # Mail needs: without it, the setup opens the setting and
@@ -1472,6 +1509,7 @@ mac.setup() {
   _command.run-step mac.finder.set-network-ds-store || return "$?"
   _command.run-step mac.finder.set-usb-ds-store || return "$?"
   _command.run-step mac.finder.set-extension-change-warning || return "$?"
+  _command.run-step mac.finder.set-shortcuts || return "$?"
   _command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
   _command.run-step mac.app.remove-bundled || return "$?"
   _command.run-step mac.security.quarantine.remove || return "$?"

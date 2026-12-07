@@ -32,6 +32,11 @@ check() {
   fi
 }
 
+# @description Check the key of a Finder menu item, as defaults read writes it with \U escapes.
+finder_shortcut_is() {
+  defaults read com.apple.finder NSUserKeyEquivalents | grep -Fqx -- "    $1 = \"$2\";"
+}
+
 # @description Compare a command's output with the expected text.
 output_is() {
   local expected="$1" actual=''
@@ -82,6 +87,7 @@ apply_settings() {
   check mac.finder.set-network-ds-store
   check mac.finder.set-usb-ds-store
   check mac.finder.set-extension-change-warning
+  check mac.finder.set-shortcuts
   check mac.app.terminal.set-show-tab-bar
   check mac.app.remove-bundled
   check mac.security.full-disk-access.show-hint
@@ -157,6 +163,8 @@ check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
+check finder_shortcut_is Open '@\U21a9'
+check finder_shortcut_is Back '~\Uf702'
 check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
