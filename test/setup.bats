@@ -2056,7 +2056,9 @@ mac.finder.set-view-style
 mac.finder.set-network-ds-store
 mac.finder.set-usb-ds-store
 mac.finder.set-extension-change-warning
-mac.finder.set-shortcuts
+mac.finder.set-open-shortcut
+mac.finder.set-trash-shortcut
+mac.finder.set-back-forward-shortcuts
 mac.app.terminal.set-show-tab-bar
 mac.app.remove-bundled
 mac.security.quarantine.remove
@@ -2751,19 +2753,31 @@ write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
   killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; return 1; }
+  local function=''
+  local functions=(set-open-shortcut set-trash-shortcut set-back-forward-shortcuts)
 
-  run mac.finder.set-shortcuts
-  [ "${status}" -eq 0 ]
-  # The escapes reach defaults as written, and one call adds every item.
-  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder NSUserKeyEquivalents -dict-add 開く @\U21A9 Open @\U21A9 ゴミ箱に入れる \UF728 Move to Trash \UF728 戻る ~\UF702 Back ~\UF702 進む ~\UF703 Forward ~\UF703' ]
-  [ "$(<"${KILLALL_LOG}")" = Finder ]
+  for function in "${functions[@]}"; do
+    run "mac.finder.${function}"
+    [ "${status}" -eq 0 ]
+  done
+  # The escapes reach defaults as written, and each function adds its own items.
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder NSUserKeyEquivalents -dict-add 開く @\U21A9 Open @\U21A9
+write com.apple.finder NSUserKeyEquivalents -dict-add ゴミ箱に入れる \UF728 Move to Trash \UF728
+write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF702 進む ~\UF703 Forward ~\UF703' ]
+  [ "$(grep -c '^Finder$' "${KILLALL_LOG}")" -eq 3 ]
 
   rm -f "${DEFAULTS_LOG}"
-  run mac.finder.set-shortcuts extra
+  for function in "${functions[@]}"; do
+    run "mac.finder.${function}" extra
+    [ "${status}" -eq 64 ]
+  done
+  run _mac.finder.add-shortcuts Open
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run mac.finder.set-shortcuts
-  [ "${status}" -eq 69 ]
+  for function in "${functions[@]}"; do
+    run "mac.finder.${function}"
+    [ "${status}" -eq 69 ]
+  done
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 
