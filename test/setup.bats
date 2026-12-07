@@ -86,6 +86,42 @@ use_fake_curl() {
   [ "$(<"${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades ibus-mozc=2.26.4220.100+dfsg-5.2 mozc-server=2.26.4220.100+dfsg-5.2' ]
 }
 
+@test "APT installation refreshes the package lists and installs once more after a failure" {
+  use_platform ubuntu 24.04 noble
+  ROOT_LOG="${BATS_TEST_TMPDIR}/root.log"
+  INSTALL_FAILURES="${BATS_TEST_TMPDIR}/install-failures"
+  apt-get() { :; }
+  command.run-as-root() {
+    printf '%s\n' "$*" >>"${ROOT_LOG}"
+    if [[ "$*" == *'apt-get install'* && -s "${INSTALL_FAILURES}" ]]; then
+      sed -i.bak 1d "${INSTALL_FAILURES}"
+      return 100
+    fi
+  }
+
+  # A stale list fails once; the refreshed one succeeds.
+  printf 'fail\n' >"${INSTALL_FAILURES}"
+  run --separate-stderr _package.install libsndfile1
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1
+apt-get update
+env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
+  [[ "${stderr}" == *'Refreshing the APT package lists'* ]]
+
+  # A current list installs without a refresh.
+  : >"${ROOT_LOG}"
+  run _package.install libsndfile1
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
+
+  # A second failure returns its status without a third attempt.
+  : >"${ROOT_LOG}"
+  printf 'fail\nfail\n' >"${INSTALL_FAILURES}"
+  run _package.install libsndfile1
+  [ "${status}" -eq 100 ]
+  [ "$(grep -c 'apt-get install' "${ROOT_LOG}")" -eq 2 ]
+}
+
 @test "package installers use the package manager of each platform" {
   use_platform fedora 44
   record_root_commands
