@@ -29,10 +29,26 @@ macOS用のレイヤーでは、スペースの左のキーがControlになり�
 
 ## Windows／Linuxで使う
 
-Ubuntu／FedoraのGNOMEとIBus Mozcでは、左Altの単押しを英数入力、右Altの単押しを日本語入力に設定できます。
+Ubuntu／FedoraのIBus Mozcでは、左Altの単押しを英数入力、右Altの単押しを日本語入力に設定できます。
 単押しと長押しの判定はキーボードが行い、長押しでは通常のAltキーとしてショートカットを使えます。
 
-IBus Mozcを導入済みのGNOMEセッションでBashStockを読み込み、次の順番で実行してください。
+変換と無変換でIMEを切り替える方法は2つあります。
+どちらか一方を選んでください。
+
+| 関数 | 変換 | 無変換 | 使える環境 |
+| --- | --- | --- | --- |
+| `gnome.input-source.setup-ime-keys` | 入力ソースをMozcにする | 入力ソースをUSにする | GNOME |
+| `mozc.config.set-ime-keys` | Mozcをオンにする | Mozcをオフにする | Mozcを使うすべてのデスクトップ |
+
+GNOMEのショートカットはMozcより先にキーを受け取ります。
+`gnome.input-source.setup-ime-keys`を設定すると、`mozc.config.set-ime-keys`の設定は働きません。
+
+`mozc.config.set-ime-keys`は、Mozcのキー設定をMS-IMEの設定をもとにしたカスタムのキー設定にします。
+入力中や変換中でも、変換でオン、無変換でオフになります。
+以前に選んでいたキー設定は置き換わります。
+
+IBus Mozcを導入済みのセッションでBashStockを読み込み、次の順番で実行してください。
+最後の行は、選んだ方法の関数にしてください。
 
 ```bash
 gnome.keyboard-layout.set-us
@@ -52,7 +68,9 @@ GNOMEとMozcの設定は、普段デスクトップを使用する利用者の�
 keyboard.setup-ime-keys 4653 0001
 ```
 
-Ubuntuでは、`ubuntu.setup-desktop`でも一連の設定を行えます。
+Ubuntuでは、`ubuntu.setup-desktop`でも変換と無変換以外の設定を行えます。
+`ubuntu.setup-desktop`は、変換と無変換でIMEを切り替える2つの関数をまだ実行しません。
+設定の後で、選んだ方法の関数を実行してください。
 
 ## macOSで使う
 

@@ -34,7 +34,17 @@ check() {
 
 # @description Check the key of a Finder menu item, as defaults read writes it with \U escapes.
 finder_shortcut_is() {
-  defaults read com.apple.finder NSUserKeyEquivalents | grep -Fqx -- "    $1 = \"$2\";"
+  # Python's ascii() writes the key equivalent with \u escapes, whatever the
+  # format of defaults read. The expected value is single-quoted, because the
+  # Bash of macOS turns \u in double quotes into the character.
+  local actual=''
+  actual="$(defaults export com.apple.finder - | python3 -c '
+import plistlib
+import sys
+value = plistlib.loads(sys.stdin.buffer.read()).get("NSUserKeyEquivalents", {}).get(sys.argv[1])
+print(ascii(value)[1:-1] if isinstance(value, str) else "(missing)")
+' "$1")"
+  [[ "$actual" == "$2" ]] || { mismatch="    actual: $actual"; return 1; }
 }
 
 # @description Compare a command's output with the expected text.
@@ -165,9 +175,9 @@ check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
-check finder_shortcut_is Open '@\U21a9'
-check finder_shortcut_is '"Move to Trash"' '\Uf728'
-check finder_shortcut_is Back '~\Uf702'
+check finder_shortcut_is Open '@\u21a9'
+check finder_shortcut_is 'Move to Trash' '\uf728'
+check finder_shortcut_is Back '~\uf702'
 check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 

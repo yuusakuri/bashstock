@@ -830,6 +830,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mozc.tool.versions`](modules/mozc.md#mozctoolversions) | Write Mozc GUI tool versions provided for the running operating-system release. |
 | [`mozc.tool.install`](modules/mozc.md#mozctoolinstall) | Install the Mozc GUI tools. |
 | [`mozc.config.set-half-width-space`](modules/mozc.md#mozcconfigset-half-width-space) | Make Space type a half-width space in Mozc, and Shift+Space a full-width one. |
+| [`mozc.config.set-ime-keys`](modules/mozc.md#mozcconfigset-ime-keys) | Make Convert turn Mozc on and Nonconvert turn it off. |
 | [`mozc.ibus.set-hiragana-as-default`](modules/mozc.md#mozcibusset-hiragana-as-default) | Start Mozc in Hiragana mode and restart IBus. |
 
 ## [`net`](modules/net.md)

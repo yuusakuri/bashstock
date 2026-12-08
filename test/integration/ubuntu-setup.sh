@@ -102,7 +102,9 @@ grep -Fx 'KEYBOARD_KEY_70090=henkan' <<<"$query"
 grep -Fx 'KEYBOARD_KEY_70091=muhenkan' <<<"$query"
 
 printf '== IME shortcuts in a new session\n'
-# Reapplying the shortcuts keeps a single entry for each direction.
+# ubuntu.setup-desktop leaves the shortcuts out, and applying them twice keeps
+# a single entry for each direction.
+in_session gnome.input-source.setup-ime-keys
 in_session gnome.input-source.setup-ime-keys
 schema='org.gnome.settings-daemon.plugins.media-keys'
 base='/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings'
@@ -115,9 +117,56 @@ bindings="$(in_session gsettings get "$schema" custom-keybindings)"
 [[ "$(in_session gsettings get "$schema.custom-keybinding:$base/bashstock-ime-on/" command)" == "\"ibus engine 'mozc-jp'\"" ]]
 
 printf '== Mozc\n'
-grep -Fx 'active_on_launch: True' "$HOME/.config/mozc/ibus_config.textproto"
+# Mozc before 2.26, in Ubuntu 18.04 and 20.04, keeps its settings in ~/.mozc.
+mozc_directory="$(_mozc.profile-directory)"
+printf '%s\n' "${mozc_directory/#$HOME/\~}"
+if dpkg --compare-versions "$(dpkg-query -W -f='${Version}' mozc-server)" lt 2.26; then
+  [[ "$mozc_directory" == "$HOME/.mozc" ]]
+else
+  [[ "$mozc_directory" == "$HOME/.config/mozc" ]]
+fi
+grep -Fx 'active_on_launch: True' "$mozc_directory/ibus_config.textproto"
 # Without its engines block, Mozc offers IBus no engine at all.
-grep -Fx '  name : "mozc-jp"' "$HOME/.config/mozc/ibus_config.textproto"
+grep -Fx '  name : "mozc-jp"' "$mozc_directory/ibus_config.textproto"
+
+printf '== Mozc IME keys\n'
+# mozc_emacs_helper sends keys to the Mozc server without a desktop session.
+# It needs the server version that mozc.ibus.upgrade installed, which can come
+# from the release's backports.
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  "emacs-mozc-bin=$(dpkg-query -W -f='${Version}' mozc-server)" >/dev/null
+mozc.config.set-ime-keys
+mozc.config.set-ime-keys
+# The half-width Space from ubuntu.setup-desktop (field 47 = 2) is kept.
+od -An -tx1 "$(_mozc.config-file)" | tr -d ' \n' | grep -q f80202
+# 32 is Space, and 97 is a. Each pair is the key and the input mode after it:
+# Muhenkan turns Mozc off with no text, while typing, and while converting;
+# Henkan turns it on, and keeps it on while typing; Hankaku/Zenkaku and Space
+# keep their MS-IME commands.
+modes="$(mozc_modes muhenkan henkan 97 muhenkan henkan 97 henkan 32 muhenkan hankaku/zenkaku 97 32 hankaku/zenkaku)"
+printf '%s\n' "$modes"
+[[ "$modes" == 'muhenkan:direct henkan:hiragana 97:hiragana muhenkan:direct henkan:hiragana 97:hiragana henkan:hiragana 32:hiragana muhenkan:direct hankaku/zenkaku:hiragana 97:hiragana 32:hiragana hankaku/zenkaku:direct' ]]
+)
+
+# @description Send keys to a new Mozc session and write each key with the input mode after it.
+mozc_modes() (
+local output="$HOME/mozc-helper.log" number=2 key=''
+# The server is started apart so that it does not hold the helper's output open.
+setsid /usr/lib/mozc/mozc_server </dev/null >/dev/null 2>&1 &
+sleep 1
+{
+  printf '(1 CreateSession)\n'
+  for key in "$@"; do
+    printf '(%d SendKey 1 %s)\n' "$number" "$key"
+    number=$((number + 1))
+  done
+} | timeout 60 mozc_emacs_helper >"$output"
+pkill -x mozc_server || true
+number=2
+for key in "$@"; do
+  printf '%s:%s\n' "$key" "$(grep -F "(emacs-event-id . ${number})" "$output" | grep -o '(mode \. [a-z-]*)' | head -n 1 | sed 's/(mode \. \(.*\))/\1/')"
+  number=$((number + 1))
+done | paste -sd ' ' -
 )
 
 printf '== ubuntu.setup\n'
