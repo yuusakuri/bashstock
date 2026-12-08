@@ -138,7 +138,7 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommen
 mozc.config.set-ime-keys
 mozc.config.set-ime-keys
 # The half-width Space from ubuntu.setup-desktop (field 47 = 2) is kept.
-od -An -tx1 "$mozc_directory/config1.db" | tr -d ' \n' | grep -q f80202
+od -An -tx1 "$(_mozc.config-file)" | tr -d ' \n' | grep -q f80202
 # 32 is Space, and 97 is a. Each pair is the key and the input mode after it:
 # Muhenkan turns Mozc off with no text, while typing, and while converting;
 # Henkan turns it on, and keeps it on while typing; Hankaku/Zenkaku and Space

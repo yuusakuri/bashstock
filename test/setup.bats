@@ -1268,6 +1268,8 @@ gsettings_value() {
   mkdir "${HOME}/.mozc"
   XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _mozc.profile-directory
   [ "${output}" = "${HOME}/.mozc" ]
+  run _mozc.config-file
+  [ "${output}" = "${HOME}/.mozc/config1.db" ]
 
   pkill() { :; }
   run mozc.config.set-half-width-space

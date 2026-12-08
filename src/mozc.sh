@@ -253,6 +253,15 @@ _mozc.profile-directory() {
   fi
 }
 
+# @description Write the path of the Mozc configuration file, config1.db in Mozc's settings directory.
+# @internal
+_mozc.config-file() {
+  [[ "$#" -eq 0 ]] || return 64
+  local directory=''
+  directory="$(_mozc.profile-directory)" || return "$?"
+  printf '%s\n' "${directory}/config1.db"
+}
+
 # @description Set integer and text fields of a Mozc configuration file, keeping its other fields.
 #
 # The file is a serialized protocol buffer (mozc.config.Config). Earlier
@@ -368,9 +377,9 @@ except OSError:
 mozc.config.set-half-width-space() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   # Field 47 is space_character_form, and 2 is FUNDAMENTAL_HALF_WIDTH.
-  local directory=''
-  directory="$(_mozc.profile-directory)" || return "$?"
-  _mozc.config.set-fields "${directory}/config1.db" 47=2 || return "$?"
+  local file=''
+  file="$(_mozc.config-file)" || return "$?"
+  _mozc.config.set-fields "${file}" 47=2 || return "$?"
   pkill -x mozc_server >/dev/null 2>&1 || true
 }
 
@@ -572,11 +581,11 @@ KEYMAP
 #   mozc.config.set-ime-keys
 mozc.config.set-ime-keys() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local directory='' keymap=''
-  directory="$(_mozc.profile-directory)" || return "$?"
+  local file='' keymap=''
+  file="$(_mozc.config-file)" || return "$?"
   keymap="$(_mozc.config.ime-keymap)" || return "$?"
   # Field 41 is session_keymap, 0 is CUSTOM, and field 42 is custom_keymap_table.
-  _mozc.config.set-fields "${directory}/config1.db" 41=0 "42:${keymap}"$'\n' || return "$?"
+  _mozc.config.set-fields "${file}" 41=0 "42:${keymap}"$'\n' || return "$?"
   pkill -x mozc_server >/dev/null 2>&1 || true
 }
 
