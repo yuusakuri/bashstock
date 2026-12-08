@@ -233,7 +233,27 @@ active_on_launch: False
 '
 }
 
-# @description Set integer fields of a Mozc configuration file, keeping its other fields.
+# @description Write the directory where Mozc keeps the user's settings.
+#
+# Mozc before 2.26 always uses ~/.mozc. Later Mozc keeps using ~/.mozc when it
+# exists, and otherwise uses $XDG_CONFIG_HOME/mozc, or ~/.config/mozc when
+# XDG_CONFIG_HOME is unset or empty. The Mozc version is read from the Ubuntu
+# package; other platforms have Mozc 2.26 or later.
+# @internal
+_mozc.profile-directory() {
+  [[ "$#" -eq 0 ]] || return 64
+  local version=''
+  if [[ ! -d "${HOME}/.mozc" ]] && command.exists dpkg-query; then
+    version="$(dpkg-query -W -f='${Version}' mozc-server 2>/dev/null)" || version=''
+  fi
+  if [[ -d "${HOME}/.mozc" ]] || { [[ -n "${version}" ]] && dpkg --compare-versions "${version}" lt 2.26; }; then
+    printf '%s\n' "${HOME}/.mozc"
+  else
+    printf '%s\n' "${XDG_CONFIG_HOME:-${HOME}/.config}/mozc"
+  fi
+}
+
+# @description Set integer and text fields of a Mozc configuration file, keeping its other fields.
 #
 # The file is a serialized protocol buffer (mozc.config.Config). Earlier
 # values of each field are dropped and the new ones are appended; the other
@@ -241,19 +261,26 @@ active_on_launch: False
 # Mozc uses its defaults for the rest.
 # @internal
 # @arg $1 string Configuration file.
-# @arg $@ string FIELD=VALUE pairs of field numbers and non-negative integers.
+# @arg $@ string FIELD=INTEGER pairs of field numbers and non-negative integers, or FIELD:TEXT pairs of field numbers and UTF-8 text.
 _mozc.config.set-fields() {
   [[ "$#" -ge 2 && -n "$1" ]] || return 64
   local file="$1" pair=''
   for pair in "${@:2}"; do
-    ( [[ "${pair}" =~ ^[1-9][0-9]*=[0-9]+$ ]] ) || return 64
+    ( [[ "${pair}" =~ ^[1-9][0-9]*(=[0-9]+$|:) ]] ) || return 64
   done
   mkdir -p -- "$(path.directory-name "${file}")" || return 74
   python.run -c '
 import os
 import sys
 path = sys.argv[1]
-fields = dict((int(number), int(value)) for number, value in (pair.split("=") for pair in sys.argv[2:]))
+fields = {}
+for pair in sys.argv[2:]:
+    number, separator, value = pair.partition(":")
+    if separator and "=" not in number:
+        fields[int(number)] = value.encode("utf-8")
+    else:
+        number, value = pair.split("=")
+        fields[int(number)] = int(value)
 try:
     with open(path, "rb") as stream:
         data = stream.read()
@@ -305,7 +332,10 @@ try:
 except ValueError:
     sys.exit(65)
 for number, value in sorted(fields.items()):
-    kept += encode(number << 3) + encode(value)
+    if isinstance(value, bytes):
+        kept += encode(number << 3 | 2) + encode(len(value)) + value
+    else:
+        kept += encode(number << 3) + encode(value)
 temporary = path + ".bashstock"
 try:
     with open(temporary, "wb") as stream:
@@ -319,7 +349,9 @@ except OSError:
 # @description Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
 #
 # This is the space input setting of Mozc (space_character_form) set to
-# half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
+# half-width, stored in config1.db in Mozc's settings directory
+# (~/.config/mozc, or ~/.mozc when it exists or Mozc is older than 2.26).
+# Mozc's key maps insert the
 # other width with Shift+Space. The other settings in the file stay as they
 # are; a missing file gets only this setting, and Mozc uses its defaults for
 # the rest. The Mozc server is stopped so that it reads the file when it
@@ -336,13 +368,222 @@ except OSError:
 mozc.config.set-half-width-space() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   # Field 47 is space_character_form, and 2 is FUNDAMENTAL_HALF_WIDTH.
-  _mozc.config.set-fields "${HOME}/.config/mozc/config1.db" 47=2 || return "$?"
+  local directory=''
+  directory="$(_mozc.profile-directory)" || return "$?"
+  _mozc.config.set-fields "${directory}/config1.db" 47=2 || return "$?"
+  pkill -x mozc_server >/dev/null 2>&1 || true
+}
+
+# @description Write Mozc's MS-IME key settings with Convert turning Mozc on and Nonconvert turning it off.
+#
+# The rows are Mozc's MS-IME key map, which has not changed since Mozc 2.26
+# apart from command names. The older names are used because every later
+# Mozc still accepts them. Henkan and Muhenkan follow Mozc's own overlay for
+# these keys (overlay_henkan_muhenkan_to_ime_on_off.tsv), which was added to
+# Mozc in 2023, so older Mozc does not have it.
+# @internal
+_mozc.config.ime-keymap() {
+  [[ "$#" -eq 0 ]] || return 64
+  cat <<'KEYMAP'
+status	key	command
+Composition	ASCII	InsertCharacter
+Composition	Backspace	Backspace
+Composition	Ctrl a	MoveCursorToBeginning
+Composition	Ctrl Backspace	Backspace
+Composition	Ctrl d	MoveCursorRight
+Composition	Ctrl Down	MoveCursorToEnd
+Composition	Ctrl e	MoveCursorToBeginning
+Composition	Ctrl Enter	Commit
+Composition	Ctrl f	MoveCursorToEnd
+Composition	Ctrl g	Delete
+Composition	Ctrl h	Backspace
+Composition	Ctrl i	ConvertToFullKatakana
+Composition	Ctrl k	MoveCursorLeft
+Composition	Ctrl l	MoveCursorRight
+Composition	Ctrl Left	MoveCursorToBeginning
+Composition	Ctrl m	Commit
+Composition	Ctrl n	MoveCursorToEnd
+Composition	Ctrl o	ConvertToHalfWidth
+Composition	Ctrl p	ConvertToFullAlphanumeric
+Composition	Ctrl Right	MoveCursorToEnd
+Composition	Ctrl s	MoveCursorLeft
+Composition	Ctrl Shift Space	InsertFullSpace
+Composition	Ctrl Space	InsertHalfSpace
+Composition	Ctrl t	ConvertToHalfAlphanumeric
+Composition	Ctrl u	ConvertToHiragana
+Composition	Ctrl Up	MoveCursorToBeginning
+Composition	Ctrl x	MoveCursorToEnd
+Composition	Ctrl z	Cancel
+Composition	Delete	Delete
+Composition	Down	MoveCursorToEnd
+Composition	Eisu	ToggleAlphanumericMode
+Composition	End	MoveCursorToEnd
+Composition	Enter	Commit
+Composition	ESC	Cancel
+Composition	F10	ConvertToHalfAlphanumeric
+Composition	F2	ConvertWithoutHistory
+Composition	F6	ConvertToHiragana
+Composition	F7	ConvertToFullKatakana
+Composition	F8	ConvertToHalfWidth
+Composition	F9	ConvertToFullAlphanumeric
+Composition	Hankaku/Zenkaku	IMEOff
+Composition	Henkan	IMEOn
+Composition	Hiragana	InputModeHiragana
+Composition	Home	MoveCursorToBeginning
+Composition	Kanji	IMEOff
+Composition	Katakana	InputModeFullKatakana
+Composition	Left	MoveCursorLeft
+Composition	Muhenkan	IMEOff
+Composition	OFF	IMEOff
+Composition	ON	IMEOn
+Composition	Right	MoveCursorRight
+Composition	Shift Backspace	Backspace
+Composition	Shift ESC	Cancel
+Composition	Shift Left	MoveCursorLeft
+Composition	Shift Muhenkan	ConvertToFullAlphanumeric
+Composition	Shift Right	MoveCursorRight
+Composition	Shift Space	Convert
+Composition	Space	Convert
+Composition	Tab	PredictAndConvert
+Composition	VirtualLeft	MoveCursorLeft
+Composition	VirtualRight	MoveCursorRight
+Composition	VirtualEnter	Commit
+Conversion	Backspace	Cancel
+Conversion	Ctrl a	SegmentFocusFirst
+Conversion	Ctrl Backspace	Cancel
+Conversion	Ctrl d	SegmentFocusRight
+Conversion	Ctrl Down	CommitOnlyFirstSegment
+Conversion	Ctrl e	ConvertPrev
+Conversion	Ctrl Enter	Commit
+Conversion	Ctrl f	SegmentFocusLast
+Conversion	Ctrl g	Cancel
+Conversion	Ctrl h	Cancel
+Conversion	Ctrl i	ConvertToFullKatakana
+Conversion	Ctrl k	SegmentWidthShrink
+Conversion	Ctrl l	SegmentWidthExpand
+Conversion	Ctrl Left	SegmentFocusFirst
+Conversion	Ctrl m	Commit
+Conversion	Ctrl n	CommitOnlyFirstSegment
+Conversion	Ctrl o	ConvertToHalfWidth
+Conversion	Ctrl p	ConvertToFullAlphanumeric
+Conversion	Ctrl Right	SegmentFocusLast
+Conversion	Ctrl s	SegmentFocusLeft
+Conversion	Ctrl Shift Space	InsertFullSpace
+Conversion	Ctrl Space	InsertHalfSpace
+Conversion	Ctrl t	ConvertToHalfAlphanumeric
+Conversion	Ctrl u	ConvertToHiragana
+Conversion	Ctrl Up	ConvertPrev
+Conversion	Ctrl x	ConvertNext
+Conversion	Ctrl z	Cancel
+Conversion	Delete	Cancel
+Conversion	Down	ConvertNext
+Conversion	Eisu	ToggleAlphanumericMode
+Conversion	End	SegmentFocusLast
+Conversion	Enter	Commit
+Conversion	ESC	Cancel
+Conversion	F1	ReportBug
+Conversion	F10	ConvertToHalfAlphanumeric
+Conversion	F3	ReportBug
+Conversion	F6	ConvertToHiragana
+Conversion	F7	ConvertToFullKatakana
+Conversion	F8	ConvertToHalfWidth
+Conversion	F9	ConvertToFullAlphanumeric
+Conversion	Hankaku/Zenkaku	IMEOff
+Conversion	Henkan	IMEOn
+Conversion	Hiragana	InputModeHiragana
+Conversion	Home	SegmentFocusFirst
+Conversion	Kanji	IMEOff
+Conversion	Katakana	InputModeFullKatakana
+Conversion	Left	SegmentFocusLeft
+Conversion	Muhenkan	IMEOff
+Conversion	OFF	IMEOff
+Conversion	ON	IMEOn
+Conversion	PageDown	ConvertNextPage
+Conversion	PageUp	ConvertPrevPage
+Conversion	Right	SegmentFocusRight
+Conversion	Shift Backspace	Cancel
+Conversion	Shift Down	ConvertNextPage
+Conversion	Shift ESC	Cancel
+Conversion	Shift Henkan	ConvertPrev
+Conversion	Shift Left	SegmentWidthShrink
+Conversion	Shift Muhenkan	ConvertToFullAlphanumeric
+Conversion	Shift Right	SegmentWidthExpand
+Conversion	Shift Space	ConvertPrev
+Conversion	Shift Tab	ConvertPrev
+Conversion	Shift Up	ConvertPrevPage
+Conversion	Space	ConvertNext
+Conversion	Tab	PredictAndConvert
+Conversion	Up	ConvertPrev
+Conversion	VirtualLeft	SegmentWidthShrink
+Conversion	VirtualRight	SegmentWidthExpand
+Conversion	VirtualEnter	CommitOnlyFirstSegment
+DirectInput	Eisu	IMEOn
+DirectInput	F13	IMEOn
+DirectInput	Hankaku/Zenkaku	IMEOn
+DirectInput	Henkan	IMEOn
+DirectInput	Hiragana	IMEOn
+DirectInput	Kanji	IMEOn
+DirectInput	Katakana	IMEOn
+DirectInput	ON	IMEOn
+Precomposition	ASCII	InsertCharacter
+Precomposition	Backspace	Revert
+Precomposition	Ctrl Backspace	Undo
+Precomposition	Ctrl Shift Space	InsertFullSpace
+Precomposition	Eisu	ToggleAlphanumericMode
+Precomposition	Hankaku/Zenkaku	IMEOff
+Precomposition	Hiragana	InputModeHiragana
+Precomposition	Henkan	IMEOn
+Precomposition	Kanji	IMEOff
+Precomposition	Katakana	InputModeFullKatakana
+Precomposition	Muhenkan	IMEOff
+Precomposition	OFF	IMEOff
+Precomposition	ON	IMEOn
+Precomposition	Shift Muhenkan	ToggleAlphanumericMode
+Precomposition	Shift Space	InsertAlternateSpace
+Precomposition	Space	InsertSpace
+Prediction	Ctrl Delete	DeleteSelectedCandidate
+Suggestion	Down	PredictAndConvert
+Suggestion	Shift Enter	CommitFirstSuggestion
+KEYMAP
+}
+
+# @description Make Convert turn Mozc on and Nonconvert turn it off.
+#
+# Mozc's MS-IME key settings, which Linux uses by default, reconvert text on
+# Convert and switch between Hiragana and Katakana on Nonconvert. This
+# function stores those key settings as custom key settings in config1.db
+# in Mozc's settings directory (~/.config/mozc, or ~/.mozc when it exists or
+# Mozc is older than 2.26), with Convert (Henkan) turning Mozc on and
+# Nonconvert (Muhenkan) turning it off, in every input state. This matches
+# the setting that newer Mozc offers for these keys. Custom key settings
+# chosen earlier are replaced, and the other settings stay as they are. The
+# Mozc server is stopped so that it reads the file when it starts again.
+#
+# GNOME shortcuts on the same keys, such as gnome.input-source.setup-ime-keys,
+# take the keys before Mozc does, so the keys reach Mozc only without them.
+#
+# @noargs
+# @exitcode 0 Convert turns Mozc on and Nonconvert turns it off from the next Mozc start.
+# @exitcode 64 An argument was given.
+# @exitcode 65 The existing file is not a Mozc configuration.
+# @exitcode 69 Python 3 is unavailable.
+# @exitcode 74 The file could not be written.
+# @example
+#   mozc.config.set-ime-keys
+mozc.config.set-ime-keys() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local directory='' keymap=''
+  directory="$(_mozc.profile-directory)" || return "$?"
+  keymap="$(_mozc.config.ime-keymap)" || return "$?"
+  # Field 41 is session_keymap, 0 is CUSTOM, and field 42 is custom_keymap_table.
+  _mozc.config.set-fields "${directory}/config1.db" 41=0 "42:${keymap}"$'\n' || return "$?"
   pkill -x mozc_server >/dev/null 2>&1 || true
 }
 
 # @description Start Mozc in Hiragana mode and restart IBus.
 #
-# active_on_launch is set to True in ~/.config/mozc/ibus_config.textproto. A
+# active_on_launch is set to True in ibus_config.textproto in Mozc's settings
+# directory (~/.config/mozc, or ~/.mozc when it exists). A
 # missing file, or one without Mozc's engine list, first gets Mozc's defaults,
 # because IBus offers no Mozc engine without that list. The IBus cache is then
 # rewritten so that IBus reads the engine list again.
@@ -357,7 +598,8 @@ mozc.config.set-half-width-space() {
 #   mozc.ibus.set-hiragana-as-default
 mozc.ibus.set-hiragana-as-default() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local file="${HOME}/.config/mozc/ibus_config.textproto"
+  local file=''
+  file="$(_mozc.profile-directory)/ibus_config.textproto" || return "$?"
   mkdir -p -- "$(path.directory-name "${file}")" || return 74
   _mozc.ibus.ensure-engines "${file}" || return "$?"
   textproto.set-scalar "${file}" active_on_launch True || return "$?"

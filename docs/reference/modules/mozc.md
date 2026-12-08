@@ -17,6 +17,7 @@ Mozc is installed from the platform package source.
 * [mozc.tool.versions](#mozctoolversions)
 * [mozc.tool.install](#mozctoolinstall)
 * [mozc.config.set-half-width-space](#mozcconfigset-half-width-space)
+* [mozc.config.set-ime-keys](#mozcconfigset-ime-keys)
 * [mozc.ibus.set-hiragana-as-default](#mozcibusset-hiragana-as-default)
 
 ### mozc.config.open
@@ -201,7 +202,9 @@ mozc.config.open
 Make Space type a half-width space in Mozc, and Shift+Space a full-width one.
 
 This is the space input setting of Mozc (space_character_form) set to
-half-width, stored in ~/.config/mozc/config1.db. Mozc's key maps insert the
+half-width, stored in config1.db in Mozc's settings directory
+(~/.config/mozc, or ~/.mozc when it exists or Mozc is older than 2.26).
+Mozc's key maps insert the
 other width with Shift+Space. The other settings in the file stay as they
 are; a missing file gets only this setting, and Mozc uses its defaults for
 the rest. The Mozc server is stopped so that it reads the file when it
@@ -223,11 +226,45 @@ _Function has no arguments._
 * **69**: Python 3 is unavailable.
 * **74**: The file could not be written.
 
+### mozc.config.set-ime-keys
+
+Make Convert turn Mozc on and Nonconvert turn it off.
+
+Mozc's MS-IME key settings, which Linux uses by default, reconvert text on
+Convert and switch between Hiragana and Katakana on Nonconvert. This
+function stores those key settings as custom key settings in config1.db
+in Mozc's settings directory (~/.config/mozc, or ~/.mozc when it exists or
+Mozc is older than 2.26), with Convert (Henkan) turning Mozc on and
+Nonconvert (Muhenkan) turning it off, in every input state. This matches
+the setting that newer Mozc offers for these keys. Custom key settings
+chosen earlier are replaced, and the other settings stay as they are. The
+Mozc server is stopped so that it reads the file when it starts again.
+
+GNOME shortcuts on the same keys, such as gnome.input-source.setup-ime-keys,
+take the keys before Mozc does, so the keys reach Mozc only without them.
+
+#### Example
+
+```bash
+mozc.config.set-ime-keys
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Convert turns Mozc on and Nonconvert turns it off from the next Mozc start.
+* **64**: An argument was given.
+* **65**: The existing file is not a Mozc configuration.
+* **69**: Python 3 is unavailable.
+* **74**: The file could not be written.
+
 ### mozc.ibus.set-hiragana-as-default
 
 Start Mozc in Hiragana mode and restart IBus.
 
-active_on_launch is set to True in ~/.config/mozc/ibus_config.textproto. A
+active_on_launch is set to True in ibus_config.textproto in Mozc's settings
+directory (~/.config/mozc, or ~/.mozc when it exists). A
 missing file, or one without Mozc's engine list, first gets Mozc's defaults,
 because IBus offers no Mozc engine without that list. The IBus cache is then
 rewritten so that IBus reads the engine list again.

@@ -1214,6 +1214,7 @@ gsettings_value() {
 
 @test "Mozc Space becomes half-width by rewriting only its field in config1.db" {
   HOME="${BATS_TEST_TMPDIR}/home"
+  unset XDG_CONFIG_HOME
   local file="${HOME}/.config/mozc/config1.db"
   PKILL_LOG="${BATS_TEST_TMPDIR}/pkill.log"
   pkill() { printf '%s\n' "$*" >>"${PKILL_LOG}"; return 1; }
@@ -1241,6 +1242,100 @@ gsettings_value() {
   [ "$(hex "${file}")" = 12096162 ]
 
   run mozc.config.set-half-width-space extra
+  [ "${status}" -eq 64 ]
+}
+
+@test "Mozc settings go to the directory that the installed Mozc reads" {
+  HOME="${BATS_TEST_TMPDIR}/home"
+  mkdir -p "${HOME}"
+  unset XDG_CONFIG_HOME
+  command.exists() { [[ "$1" == dpkg-query && -n "${MOZC_VERSION:-}" ]]; }
+  dpkg-query() { printf '%s' "${MOZC_VERSION}"; }
+  dpkg() { [[ "$1 $3 $4" == '--compare-versions lt 2.26' ]] && [[ "$2" == 2.2[0-5].* ]]; }
+
+  run _mozc.profile-directory
+  [ "${output}" = "${HOME}/.config/mozc" ]
+  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _mozc.profile-directory
+  [ "${output}" = "${BATS_TEST_TMPDIR}/xdg/mozc" ]
+  XDG_CONFIG_HOME='' run _mozc.profile-directory
+  [ "${output}" = "${HOME}/.config/mozc" ]
+  MOZC_VERSION=2.28.4715.102+dfsg-2.2~bpo22.04.1 run _mozc.profile-directory
+  [ "${output}" = "${HOME}/.config/mozc" ]
+
+  # Mozc before 2.26 always uses ~/.mozc, and later Mozc keeps using it when it exists.
+  MOZC_VERSION=2.23.2815.102+dfsg-8ubuntu1 run _mozc.profile-directory
+  [ "${output}" = "${HOME}/.mozc" ]
+  mkdir "${HOME}/.mozc"
+  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _mozc.profile-directory
+  [ "${output}" = "${HOME}/.mozc" ]
+
+  pkill() { :; }
+  run mozc.config.set-half-width-space
+  [ "${status}" -eq 0 ]
+  [ -f "${HOME}/.mozc/config1.db" ]
+  [ ! -e "${HOME}/.config/mozc" ]
+}
+
+@test "Mozc IME keys become custom key settings with Henkan on and Muhenkan off" {
+  HOME="${BATS_TEST_TMPDIR}/home"
+  unset XDG_CONFIG_HOME
+  local file="${HOME}/.config/mozc/config1.db"
+  PKILL_LOG="${BATS_TEST_TMPDIR}/pkill.log"
+  pkill() { printf '%s\n' "$*" >>"${PKILL_LOG}"; return 1; }
+  hex() { od -An -tx1 "$1" | tr -d ' \n'; }
+
+  # The table is Mozc's MS-IME key map, with Henkan turning Mozc on and Muhenkan
+  # turning it off in the states of Mozc's own overlay for these keys.
+  run _mozc.config.ime-keymap
+  [ "${status}" -eq 0 ]
+  [ "${lines[0]}" = $'status\tkey\tcommand' ]
+  [ "${#lines[@]}" -eq 159 ]
+  [ "$(grep -E $'\t(Henkan|Muhenkan)\t' <<<"${output}")" = $'Composition\tHenkan\tIMEOn\nComposition\tMuhenkan\tIMEOff\nConversion\tHenkan\tIMEOn\nConversion\tMuhenkan\tIMEOff\nDirectInput\tHenkan\tIMEOn\nPrecomposition\tHenkan\tIMEOn\nPrecomposition\tMuhenkan\tIMEOff' ]
+  grep -Fqx $'DirectInput\tHankaku/Zenkaku\tIMEOn' <<<"${output}"
+  grep -Fqx $'Composition\tSpace\tConvert' <<<"${output}"
+
+  # Field 41 (session_keymap) becomes 0 (CUSTOM), and field 42 holds the table with a final newline.
+  # The earlier field 41 = 2 (MSIME) is dropped, and field 47 = 2 (half-width Space) is kept.
+  mkdir -p "${file%/*}"
+  printf '\xf8\x02\x02\xc8\x02\x02' >"${file}"
+  run mozc.config.set-ime-keys
+  [ "${status}" -eq 0 ]
+  [ "$(<"${PKILL_LOG}")" = '-x mozc_server' ]
+  local table='' length=''
+  table="$(_mozc.config.ime-keymap)"$'\n'
+  length="$(printf '%s' "${table}" | wc -c | tr -d ' ')"
+  # 0xf8 0x02 0x02 is field 47 = 2, kept; 0xc8 0x02 0x00 is field 41 = 0; 0xd2 0x02 starts field 42.
+  [ "$(hex "${file}" | cut -c1-18)" = f80202c80200d202"$(printf '%02x' $((length % 128 + 128)))" ]
+  [ "$(tail -c "${length}" "${file}")" = "${table%$'\n'}" ]
+  [ "$(wc -c <"${file}" | tr -d ' ')" -eq $((3 + 3 + 2 + 2 + length)) ]
+  local first=''
+  first="$(hex "${file}")"
+  run mozc.config.set-ime-keys
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = "${first}" ]
+
+  run mozc.config.set-ime-keys extra
+  [ "${status}" -eq 64 ]
+}
+
+@test "Mozc field writer takes integer and text fields and rejects malformed pairs" {
+  local file="${BATS_TEST_TMPDIR}/config1.db"
+  hex() { od -An -tx1 "$1" | tr -d ' \n'; }
+
+  run _mozc.config.set-fields "${file}" 47=2 '42:a=b:c'
+  [ "${status}" -eq 0 ]
+  # Fields are written in field-number order: 42 is text "a=b:c", 47 is 2.
+  [ "$(hex "${file}")" = d20205613d623a63f80202 ]
+
+  run _mozc.config.set-fields "${file}" 42:
+  [ "${status}" -eq 0 ]
+  [ "$(hex "${file}")" = f80202d20200 ]
+
+  run _mozc.config.set-fields "${file}" 42=x
+  [ "${status}" -eq 64 ]
+  run _mozc.config.set-fields "${file}" 0:x
+  [ "${status}" -eq 64 ]
+  run _mozc.config.set-fields "${file}" x:42
   [ "${status}" -eq 64 ]
 }
 
@@ -1352,6 +1447,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 
 @test "Mozc starts in Hiragana mode by updating the IBus textproto setting" {
   HOME="${BATS_TEST_TMPDIR}/home"
+  unset XDG_CONFIG_HOME
   local file="${HOME}/.config/mozc/ibus_config.textproto"
   mkdir -p "$(dirname "${file}")"
   printf 'engines {\n  name : "mozc-jp"\n}\nactive_on_launch: False\nother: 1\n' >"${file}"
@@ -1390,6 +1486,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 
 @test "Mozc engine defaults come from Mozc only when its IBus component lists engines by a command" {
   HOME="${BATS_TEST_TMPDIR}/home"
+  unset XDG_CONFIG_HOME
   local file="${HOME}/.config/mozc/ibus_config.textproto" component="${BATS_TEST_TMPDIR}/mozc.xml"
   local engine="${BATS_TEST_TMPDIR}/ibus-engine-mozc"
   mkdir -p "$(dirname "${file}")"

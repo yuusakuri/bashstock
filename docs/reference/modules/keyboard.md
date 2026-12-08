@@ -45,7 +45,7 @@ alt_convert_non_convert keymap in https://github.com/yuusakuri/qmk_firmware
 without remapping held Alt keys.
 The hwdb entry applies to every USB keyboard, or only to VENDOR_ID and
 PRODUCT_ID. Use gnome.input-source.setup-ime-keys to bind the keys to
-US and Mozc.
+US and Mozc, or mozc.config.set-ime-keys to make them turn Mozc off and on.
 
 #### Example
 
