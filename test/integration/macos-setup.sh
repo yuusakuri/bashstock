@@ -133,7 +133,7 @@ for formula in sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python sh
   pipx colima rbenv; do
   check brew list --formula "${formula}"
 done
-for cask in google-chrome brave-browser obs zoom webex visual-studio-code android-studio thunderbird \
+for cask in google-chrome brave-browser obs zoom webex visual-studio-code android-studio sourcetree thunderbird \
   discord google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements \
   google-japanese-ime marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic; do
   check brew list --cask "${cask}"

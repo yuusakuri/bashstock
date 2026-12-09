@@ -2235,7 +2235,7 @@ brew install --cask zoom
 brew install --cask webex
 vscode.install
 brew install --cask android-studio
-brew install --cask sourcetree
+sourcetree.install
 brew install --cask thunderbird
 brew install --cask discord
 brew install --cask google-drive
@@ -3717,6 +3717,23 @@ use_fake_sudoers() {
   [ ! -e "${destination}/unpacked" ]
   [ ! -e "${destination}/lib" ]
   [ "$(readlink "${HOME}/.local/lib/node/current")" = "${destination}" ]
+}
+
+@test "Sourcetree installs the sourcetree cask on macOS only" {
+  use_platform darwin
+  BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
+  brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
+  command.require() { :; }
+
+  run sourcetree.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BREW_LOG}")" = 'install --cask sourcetree' ]
+
+  run sourcetree.install 1 2
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run sourcetree.install
+  [ "${status}" -eq 69 ]
 }
 
 @test "Thunderbird uses the Homebrew cask on macOS and the system package on Linux" {

@@ -985,6 +985,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`sound.open-settings`](modules/sound.md#soundopen-settings) | Open the sound settings, after reporting the current output and input devices. |
 
+## [`sourcetree`](modules/sourcetree.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`sourcetree.install`](modules/sourcetree.md#sourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
+
 ## [`ssh`](modules/ssh.md)
 
 | 関数 | 説明 |
