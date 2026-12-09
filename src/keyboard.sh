@@ -51,7 +51,7 @@ keyboard.system-layout.set() {
 # @exitcode 69 The system is not Linux, or systemd-hwdb or udevadm is unavailable.
 # @exitcode other The status of the file write, systemd-hwdb, or udevadm.
 # @example
-#   keyboard.setup-ime-keys 4653 0001
+#   keyboard.setup-ime-keys 4848 0001
 keyboard.setup-ime-keys() {
   [[ "$#" -eq 0 || "$#" -eq 2 ]] || { _arg.invalid; return 64; }
   local match='evdev:input:b0003v*p*' content=''

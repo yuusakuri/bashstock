@@ -50,7 +50,7 @@ US and Mozc, or mozc.config.set-ime-keys to make them turn Mozc off and on.
 #### Example
 
 ```bash
-keyboard.setup-ime-keys 4653 0001
+keyboard.setup-ime-keys 4848 0001
 ```
 
 #### Arguments

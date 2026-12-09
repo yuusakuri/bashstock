@@ -172,7 +172,7 @@ gnome.input-source.set-shortcuts() {
 # @exitcode 69 The system is not Linux, or gsettings or ibus is unavailable.
 # @exitcode other The status of the shortcut registration.
 # @example
-#   keyboard.setup-ime-keys 4653 0001
+#   keyboard.setup-ime-keys 4848 0001
 #   gnome.input-source.setup-ime-keys
 gnome.input-source.setup-ime-keys() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }

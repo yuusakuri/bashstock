@@ -63,9 +63,10 @@ GNOMEとMozcの設定は、普段デスクトップを使用する利用者の�
 
 `keyboard.setup-ime-keys`はすべてのUSBキーボードを対象にします。
 特定のキーボードだけを対象にする場合は、ベンダーIDと製品IDをそれぞれ4桁の16進数で指定します。
+このHHKBのベンダーIDは`4848`、製品IDは`0001`です。
 
 ```bash
-keyboard.setup-ime-keys 4653 0001
+keyboard.setup-ime-keys 4848 0001
 ```
 
 Ubuntuでは、`ubuntu.setup-desktop`でも変換と無変換以外の設定を行えます。
