@@ -156,7 +156,7 @@ mozc.ibus.set-hiragana-as-default to start in Hiragana mode.
 #### Example
 
 ```bash
-keyboard.setup-ime-keys 4653 0001
+keyboard.setup-ime-keys 4848 0001
 gnome.input-source.setup-ime-keys
 ```
 
