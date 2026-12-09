@@ -134,11 +134,9 @@ Apply the Ubuntu user configuration and desktop settings, stopping at the first 
 After ubuntu.setup, mozc.ibus.upgrade installs IBus Mozc or upgrades it
 when the release offers a newer version, and the IME keys, Mozc and US input
 sources, a half-width Space (Shift+Space types a full-width one), and
-Hiragana start are set. Nothing binds Convert/LANG1 and Nonconvert/LANG2 to
-the IME yet: gnome.input-source.setup-ime-keys (GNOME shortcuts that select
-Mozc and US) and mozc.config.set-ime-keys (Mozc key settings that turn Mozc
-on and off) are left out until one of them is chosen. The GNOME title-bar
-layout is also set.
+Hiragana start are set. gnome.input-source.setup-ime-keys then binds
+Convert/LANG1 to Mozc and Nonconvert/LANG2 to US with GNOME shortcuts. The
+GNOME title-bar layout is also set.
 Electron applications prefer native Wayland rendering in supported Wayland
 sessions. The GNOME animations are turned off last.
 

@@ -33,7 +33,8 @@ Ubuntu／FedoraのIBus Mozcでは、左Altの単押しを英数入力、右Alt�
 単押しと長押しの判定はキーボードが行い、長押しでは通常のAltキーとしてショートカットを使えます。
 
 変換と無変換でIMEを切り替える方法は2つあります。
-どちらか一方を選んでください。
+GNOMEでは`gnome.input-source.setup-ime-keys`を使います。
+GNOME以外のデスクトップでは`mozc.config.set-ime-keys`を使います。
 
 | 関数 | 変換 | 無変換 | 使える環境 |
 | --- | --- | --- | --- |
@@ -48,7 +49,7 @@ GNOMEのショートカットはMozcより先にキーを受け取ります。
 以前に選んでいたキー設定は置き換わります。
 
 IBus Mozcを導入済みのセッションでBashStockを読み込み、次の順番で実行してください。
-最後の行は、選んだ方法の関数にしてください。
+GNOME以外のデスクトップでは、最後の行を`mozc.config.set-ime-keys`にしてください。
 
 ```bash
 gnome.keyboard-layout.set-us
@@ -69,9 +70,8 @@ GNOMEとMozcの設定は、普段デスクトップを使用する利用者の�
 keyboard.setup-ime-keys 4848 0001
 ```
 
-Ubuntuでは、`ubuntu.setup-desktop`でも変換と無変換以外の設定を行えます。
-`ubuntu.setup-desktop`は、変換と無変換でIMEを切り替える2つの関数をまだ実行しません。
-設定の後で、選んだ方法の関数を実行してください。
+Ubuntuでは、`ubuntu.setup-desktop`でも同じ設定を行えます。
+`ubuntu.setup-desktop`は、変換と無変換の切り替えに`gnome.input-source.setup-ime-keys`を使います。
 
 ## macOSで使う
 
