@@ -1639,7 +1639,7 @@ mac.setup-external() {
   _command.run-step brew install --cask webex || return "$?"
   _command.run-step vscode.install || return "$?"
   _command.run-step brew install --cask android-studio || return "$?"
-  _command.run-step brew install --cask sourcetree || return "$?"
+  _command.run-step sourcetree.install || return "$?"
   _command.run-step brew install --cask thunderbird || return "$?"
   _command.run-step brew install --cask discord || return "$?"
   _command.run-step brew install --cask google-drive || return "$?"
