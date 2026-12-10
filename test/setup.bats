@@ -1693,6 +1693,9 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   [ "${status}" -eq 0 ]
   # Space becomes half-width before Mozc restarts in Hiragana mode.
   grep -A1 -x mozc.config.set-half-width-space "${STEP_LOG}" | tail -n 1 | grep -qx mozc.ibus.set-hiragana-as-default
+  # Convert and Nonconvert select the input sources with GNOME shortcuts, not Mozc key settings.
+  grep -A1 -x mozc.ibus.set-hiragana-as-default "${STEP_LOG}" | tail -n 1 | grep -qx gnome.input-source.setup-ime-keys
+  ! grep -qx mozc.config.set-ime-keys "${STEP_LOG}"
   [ "$(tail -n 2 "${STEP_LOG}")" = 'gnome.window.set-button-layout
 gnome.animation.set' ]
   [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]

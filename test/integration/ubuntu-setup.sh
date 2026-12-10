@@ -102,9 +102,8 @@ grep -Fx 'KEYBOARD_KEY_70090=henkan' <<<"$query"
 grep -Fx 'KEYBOARD_KEY_70091=muhenkan' <<<"$query"
 
 printf '== IME shortcuts in a new session\n'
-# ubuntu.setup-desktop leaves the shortcuts out, and applying them twice keeps
-# a single entry for each direction.
-in_session gnome.input-source.setup-ime-keys
+# ubuntu.setup-desktop applies the shortcuts, and applying them again keeps a
+# single entry for each direction.
 in_session gnome.input-source.setup-ime-keys
 schema='org.gnome.settings-daemon.plugins.media-keys'
 base='/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings'
