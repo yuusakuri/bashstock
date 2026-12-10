@@ -27,7 +27,7 @@ SH
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" zsh -f -c '
     _bashstock_file="$1"
     _bashstock() { bash -c '\''source "$1" && "${@:2}"'\'' bashstock "${_bashstock_file}" "$@"; }
-    _bashstock command.run-as-root printf "<%s>" "literal value"
+    _bashstock shell.command.run-as-root printf "<%s>" "literal value"
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = '<literal value>' ]
@@ -39,7 +39,7 @@ SH
   export SUDO_VALIDATION_STATUS=1
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     source "$1"
-    command.run-as-root touch "$2"
+    shell.command.run-as-root touch "$2"
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh" "${BATS_TEST_TMPDIR}/protected"
   [ "${status}" -eq 77 ]
   [[ "${output}" == *'sudo authentication failed'* ]]
@@ -51,7 +51,7 @@ SH
   prepare_sudo
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     source "$1"
-    command.run-as-root printf "%s" value </dev/null
+    shell.command.run-as-root printf "%s" value </dev/null
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = value ]
@@ -63,7 +63,7 @@ SH
   export SUDO_NOPASSWD=1
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     source "$1"
-    command.run-as-root printf "%s" value
+    shell.command.run-as-root printf "%s" value
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = value ]
@@ -94,7 +94,7 @@ SH
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     source "$1"
     _platform.identifier() { printf "darwin\n"; }
-    certificate.install-ca "$2" "$3"
+    security.certificate.install-ca "$2" "$3"
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh" "${certificate}" "${keychain}"
   [ "${status}" -eq 0 ]
   [ "$(sed -n 2p "${SUDO_LOG}")" = '<-v>' ]
@@ -115,7 +115,7 @@ exec "$@"
 SH
   run python3 "${PROJECT_ROOT}/test/run-with-terminal.py" bash -c '
     sudo -v
-    bash -c '\''source "$1"; command.run-as-root printf "%s" scoped'\'' _ "$1" </dev/null
+    bash -c '\''source "$1"; shell.command.run-as-root printf "%s" scoped'\'' _ "$1" </dev/null
   ' _ "${PROJECT_ROOT}/dist/bashstock.sh"
   [ "${status}" -eq 0 ]
   [ "${output}" = scoped ]
@@ -124,25 +124,25 @@ SH
 
 @test "keep-alive renews credentials while the Zsh caller runs, not only its own Bash process" {
   local log="${BATS_TEST_TMPDIR}/kill.log"
-  command.require() { return 0; }
-  command.run-as-root() { return 0; }
+  shell.command.require() { return 0; }
+  shell.command.run-as-root() { return 0; }
   kill() { printf '%s\n' "$*" >>"${log}"; return 1; }
-  BASHSTOCK_CALLER_PID=4242 sudo.start-keep-alive
+  BASHSTOCK_CALLER_PID=4242 security.sudo.start-keep-alive
   wait
   [ "$(<"${log}")" = '-0 4242' ]
   : >"${log}"
-  sudo.start-keep-alive
+  security.sudo.start-keep-alive
   wait
   [ "$(<"${log}")" = "-0 $$" ]
 }
 
 @test "administrator operations share the root runner and keep-alive propagates denied authentication" {
-  command.require() { return 0; }
-  command.run-as-root() { printf '<%s>' "$@"; return 77; }
+  shell.command.require() { return 0; }
+  shell.command.run-as-root() { printf '<%s>' "$@"; return 77; }
   run system.enable-sleep
   [ "${status}" -eq 77 ]
   [[ "${output}" == *'<pmset>'* || "${output}" == *'<systemctl>'* ]]
-  run sudo.start-keep-alive
+  run security.sudo.start-keep-alive
   [ "${status}" -eq 77 ]
   [ "${output}" = '<true>' ]
   tcpdump() { return 1; }

@@ -7,27 +7,27 @@ bats_require_minimum_version 1.5.0
   sample.command() {
     :
   }
-  command.exists printf
-  command.exists sample.command
-  ! command.exists command-that-does-not-exist || false
+  shell.command.exists printf
+  shell.command.exists sample.command
+  ! shell.command.exists command-that-does-not-exist || false
 
-  run command.exists ''
+  run shell.command.exists ''
   [ "${status}" -eq 64 ]
 }
 
 @test "command requirement returns unavailable status with a diagnosis" {
-  run command.require command-that-does-not-exist
+  run shell.command.require command-that-does-not-exist
   [ "${status}" -eq 69 ]
   [[ "${output}" == *'Required command is unavailable'* ]]
 }
 
 @test "run-as-root validates an empty command" {
-  run command.run-as-root
+  run shell.command.run-as-root
   [ "${status}" -eq 64 ]
 }
 
 @test "root variants pass exact argument values to the standalone file" {
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$@"
   }
 
@@ -93,7 +93,7 @@ bats_require_minimum_version 1.5.0
   terminal.is-available() {
     return 0
   }
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$@"
   }
 

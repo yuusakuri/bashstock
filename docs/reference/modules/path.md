@@ -228,7 +228,7 @@ Test whether the current user may write a path.
 #### Example
 
 ```bash
-path.is-writable /etc/hosts || command.run-as-root cp hosts /etc/hosts
+path.is-writable /etc/hosts || shell.command.run-as-root cp hosts /etc/hosts
 ```
 
 #### Arguments

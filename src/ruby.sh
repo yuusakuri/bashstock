@@ -64,7 +64,7 @@ _ruby.install-rbenv() {
     done <<<"${outdated}"
     return 0
   fi
-  command.require git || return "$?"
+  shell.command.require git || return "$?"
   root="$(_ruby.rbenv-root)"
   if [[ -d "${root}/.git" ]]; then
     git -C "${root}" pull --ff-only || return "$?"

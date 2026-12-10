@@ -21,9 +21,9 @@
 ltrace.attach-pid() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
-  command.require ltrace || return "$?"
+  shell.command.require ltrace || return "$?"
   if _process.trace-needs-root "$1"; then
-    command.run-as-root ltrace -p "$1"
+    shell.command.run-as-root ltrace -p "$1"
   else
     ltrace -p "$1"
   fi

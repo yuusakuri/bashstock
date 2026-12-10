@@ -49,7 +49,7 @@ utm.versions() {
 utm.install() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require hdiutil || return "$?"
+  shell.command.require hdiutil || return "$?"
   local version="${1:-}" applications="${2:-/Applications}" directory='' mount='' status=0
   [[ -d "${applications}" ]] || return 66
   if [[ -z "${version}" ]]; then
@@ -84,7 +84,7 @@ _utm.copy-application() {
   target="$2/${name}"
   staged="$2/.${name}.bashstock-new"
   previous="$2/.${name}.bashstock-old"
-  [[ -w "$2" ]] || runner=(command.run-as-root)
+  [[ -w "$2" ]] || runner=(shell.command.run-as-root)
   ${runner[@]+"${runner[@]}"} rm -rf -- "${staged}" "${previous}" || return 74
   if ! ${runner[@]+"${runner[@]}"} cp -R -- "$1" "${staged}"; then
     ${runner[@]+"${runner[@]}"} rm -rf -- "${staged}"

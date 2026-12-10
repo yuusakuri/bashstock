@@ -62,7 +62,7 @@ run_install() {
     cd "$1" || exit
     export GONE=1
     env.dotenv.import .env || exit
-    adb.device.set-default emulator-5554 || exit
+    android.device.set-default emulator-5554 || exit
     _bashstock unset GONE
     _bashstock cd sub
     print -r -- "$FOO|$BAR|$ANDROID_SERIAL|${GONE-unset}|${PWD:t}|$(string.upper out)"
@@ -133,6 +133,23 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   run env HOME="${INSTALL_HOME}" ZDOTDIR="${INSTALL_HOME}/zsh" zsh -d -ic 'string.upper earlier'
   [ "${status}" -eq 0 ]
   [ "${output}" = EARLIER ]
+}
+
+@test "installation accepts a release from before the namespace reorganization and rejects a library without either name" {
+  prepare_install
+  INSTALL_SOURCE="${BATS_TEST_TMPDIR}/earlier.sh"
+  # Releases before the reorganization name these functions command.run-as-root and help.show.
+  sed -e 's/shell\.command\.run-as-root/command.run-as-root/g' -e 's/bashstock\.help\.show/help.show/g' \
+    "${PROJECT_ROOT}/dist/bashstock.sh" >"${INSTALL_SOURCE}"
+  run grep -c 'shell\.command\.run-as-root\|bashstock\.help\.show' "${INSTALL_SOURCE}"
+  [ "${output}" = 0 ]
+  run run_install --version 0.8.0
+  [ "${status}" -eq 0 ]
+
+  sed -e 's/command\.run-as-root/command.missing-name/g' "${INSTALL_SOURCE}" >"${BATS_TEST_TMPDIR}/neither.sh"
+  INSTALL_SOURCE="${BATS_TEST_TMPDIR}/neither.sh"
+  run run_install --version 0.8.0
+  [ "${status}" -ne 0 ]
 }
 
 @test "reinstallation updates the library without duplicating startup lines and preserves existing settings" {

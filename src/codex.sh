@@ -38,7 +38,7 @@ codex.install() {
       ;;
   esac
   # The installer unpacks the release with tar.
-  command.require tar || return "$?"
+  shell.command.require tar || return "$?"
   mkdir -p -- "${HOME}/.local/bin" || return 74
   env.add-path "${HOME}/.local/bin" || return "$?"
   directory="$(_package.temporary-directory)" || return "$?"

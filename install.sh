@@ -40,7 +40,10 @@ main() (
   }
   bash -n "${temporary}/bashstock.sh"
   # Validate the expected library interface before replacing an existing install.
-  bash -c 'source "$1" && declare -F command.run-as-root >/dev/null && declare -F help.show >/dev/null' \
+  # Releases before the namespace reorganization name them command.run-as-root and help.show.
+  bash -c 'source "$1" &&
+    { declare -F shell.command.run-as-root >/dev/null || declare -F command.run-as-root >/dev/null; } &&
+    { declare -F bashstock.help.show >/dev/null || declare -F help.show >/dev/null; }' \
     bashstock-install "${temporary}/bashstock.sh"
   cat >"${temporary}/bashstock.zsh" <<'ZSH'
 _bashstock_file="${${(%):-%x}:A:h}/bashstock.sh"

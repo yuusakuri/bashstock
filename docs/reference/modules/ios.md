@@ -1,6 +1,6 @@
 # ios
 
-iOS app builds, tests, runs, archives, and uploads.
+iOS app builds, tests, runs, archives, uploads, and simulator runtimes.
 
 ## Overview
 
@@ -27,6 +27,7 @@ The functions wrap xcodebuild, simctl, devicectl, and altool for the project in 
 * [ios.device.files](#iosdevicefiles)
 * [ios.device.pull](#iosdevicepull)
 * [ios.device.push](#iosdevicepush)
+* [ios.simulator.install](#iossimulatorinstall)
 
 ### ios.schemes
 
@@ -505,4 +506,27 @@ IOS_DEVICE="Alex's iPhone" ios.device.push com.example.MyApp ./seed.sqlite Docum
 * **66**: The source does not exist.
 * **69**: The system is not macOS, or xcrun is unavailable.
 * other The status of devicectl.
+
+### ios.simulator.install
+
+Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
+
+The runtime is a download of several gigabytes. An available iOS runtime is
+left unchanged, so running it again downloads nothing; one that the selected
+Xcode cannot use does not count.
+
+#### Example
+
+```bash
+xcode.install && ios.simulator.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: An iOS Simulator runtime is installed.
+* **64**: An argument was given.
+* **69**: The system is not macOS, or xcrun or xcodebuild is unavailable.
+* other The status of xcodebuild.
 

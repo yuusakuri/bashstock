@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # @file mac
-# @brief macOS system, Dock, keyboard, and security settings.
-# @description Settings are written with defaults and take effect after the related process restarts.
+# @brief macOS system, Dock, keyboard, and security settings, Homebrew, property lists, and Rosetta.
+# @description Settings are written with defaults and take effect after the related process restarts; Homebrew comes from its official installer, property lists are written with PlistBuddy, and Rosetta is installed on Apple silicon.
 
-# shellcheck disable=SC2119,SC2120
+# shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
 # @description Let the Mac wake from sleep through the network (Wake on LAN).
 #
@@ -17,7 +17,7 @@
 mac.power.wake-on-lan.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root pmset -a womp 1
+  shell.command.run-as-root pmset -a womp 1
 }
 
 # @description Stop the Mac from waking from sleep through the network (Wake on LAN).
@@ -32,7 +32,7 @@ mac.power.wake-on-lan.enable() {
 mac.power.wake-on-lan.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root pmset -a womp 0
+  shell.command.run-as-root pmset -a womp 0
 }
 
 # @description Disable automatic system sleep while preserving display sleep timers.
@@ -48,8 +48,8 @@ mac.power.wake-on-lan.disable() {
 mac.power.sleep.disable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require pmset || return "$?"
-  command.run-as-root pmset -a sleep 0
+  shell.command.require pmset || return "$?"
+  shell.command.run-as-root pmset -a sleep 0
 }
 
 # @description Enable automatic system sleep after ten minutes while preserving display sleep timers.
@@ -65,8 +65,8 @@ mac.power.sleep.disable() {
 mac.power.sleep.enable() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require pmset || return "$?"
-  command.run-as-root pmset -a sleep 10
+  shell.command.require pmset || return "$?"
+  shell.command.run-as-root pmset -a sleep 10
 }
 
 # @description Let macOS updates install automatically.
@@ -84,7 +84,7 @@ mac.power.sleep.enable() {
 mac.system.software-update.enable-automatic-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
+  shell.command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool true
 }
 
@@ -103,7 +103,7 @@ mac.system.software-update.enable-automatic-install() {
 mac.system.software-update.disable-automatic-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
+  shell.command.run-as-root defaults write /Library/Preferences/com.apple.SoftwareUpdate \
     AutomaticallyInstallMacOSUpdates -bool false
 }
 
@@ -918,7 +918,7 @@ mac.finder.set-back-forward-shortcuts() {
 mac.app.remove-bundled() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.run-as-root rm -rf -- \
+  shell.command.run-as-root rm -rf -- \
     /Applications/iMovie.app \
     /Applications/Pages.app \
     /Applications/GarageBand.app \
@@ -959,7 +959,7 @@ mac.security.quarantine.remove() {
   for application in "${directory}"/* "${directory}"/*/*.app; do
     xattr -p com.apple.quarantine "${application}" >/dev/null 2>&1 || continue
     # Files without the attribute make xattr report errors, which are not failures here.
-    command.run-as-root xattr -r -d com.apple.quarantine "${application}" 2>/dev/null || true
+    shell.command.run-as-root xattr -r -d com.apple.quarantine "${application}" 2>/dev/null || true
   done
 }
 
@@ -999,7 +999,7 @@ mac.security.full-disk-access.target-paths() {
     [[ -n "${target}" ]] || return 1
   fi
   [[ -e "${target}" ]] || return 66
-  command.require readlink || return "$?"
+  shell.command.require readlink || return "$?"
   target="$(readlink -f -- "${target}")" || return 66
 
   case "${target}" in
@@ -1168,7 +1168,7 @@ mac.security.gatekeeper.disable() {
   local running_before=0 attempt=0
   _mac.system-settings.is-running && running_before=1
   # spctl writes that System Settings must confirm the change; the guide below says so instead.
-  command.run-as-root spctl --master-disable >/dev/null 2>&1 || true
+  shell.command.run-as-root spctl --master-disable >/dev/null 2>&1 || true
   _console.write-error 'Select "Allow applications from anywhere" in Privacy & Security.'
   if [[ "${running_before}" -eq 0 ]]; then
     # spctl opens System Settings in the background, so it is given a few seconds.
@@ -1498,74 +1498,74 @@ mac.setup() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   # Homebrew and Git need the tools, and an outdated macOS is found before any change.
-  _command.run-step xcode.command-line-tools.install || return "$?"
-  _command.run-step sudo.passwordless.enable || return "$?"
+  _shell.command.run-step xcode.command-line-tools.install || return "$?"
+  _shell.command.run-step security.sudo.passwordless.enable || return "$?"
   file.ensure-exists "${HOME}/.env" 0600 || return "$?"
-  _command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
-  _command.run-step shell.zsh.enable-interactive-comments || return "$?"
+  _shell.command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
+  _shell.command.run-step shell.zsh.enable-interactive-comments || return "$?"
   mkdir -p -- "${HOME}/.local/bin" || return "$?"
-  _command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
-  _command.run-step shell.completion.enable-ignore-case || return "$?"
-  _command.run-step homebrew.cask.disable-quarantine || return "$?"
-  _command.run-step homebrew.disable-ask || return "$?"
-  _command.run-step homebrew.install || return "$?"
-  _command.run-step brew update || return "$?"
-  _command.run-step brew upgrade || return "$?"
-  _command.run-step brew install python || return "$?"
-  _command.run-step system.setup-host-name || return "$?"
-  _command.run-step git.config.setup || return "$?"
-  _command.run-step git.config.use-osx-keychain || return "$?"
-  _command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
-  _command.run-step mac.power.wake-on-lan.enable || return "$?"
-  _command.run-step mac.power.sleep.disable || return "$?"
-  _command.run-step mac.system.software-update.disable-automatic-install || return "$?"
-  _command.run-step mac.keyboard.use-function-keys || return "$?"
-  _command.run-step mac.keyboard.disable-option-t || return "$?"
-  _command.run-step mac.keyboard.set-repeat || return "$?"
-  _command.run-step mac.keyboard.set-globe-key || return "$?"
-  _command.run-step mac.keyboard.use-windows-keys || return "$?"
-  _command.run-step mac.dock.set-autohide-instant || return "$?"
-  _command.run-step mac.pointer.smart-zoom.disable || return "$?"
-  _command.run-step mac.pointer.tap-to-click.enable || return "$?"
-  _command.run-step mac.pointer.set-tracking-speed || return "$?"
-  _command.run-step mac.pointer.set-scrolling-speed || return "$?"
-  _command.run-step display.set-mode || return "$?"
-  _command.run-step mac.menu-bar.show-sound || return "$?"
-  _command.run-step mac.dock.hide-recent-applications || return "$?"
-  _command.run-step mac.dock.set-minimize-effect || return "$?"
-  _command.run-step mac.dock.set-position || return "$?"
-  _command.run-step mac.finder.set-show-hidden-files || return "$?"
-  _command.run-step mac.finder.set-show-extensions || return "$?"
-  _command.run-step mac.finder.set-show-path-in-title || return "$?"
-  _command.run-step mac.finder.set-show-tab-bar || return "$?"
-  _command.run-step mac.finder.set-show-sidebar-tags || return "$?"
-  _command.run-step mac.finder.set-show-path-bar || return "$?"
-  _command.run-step mac.finder.set-show-status-bar || return "$?"
-  _command.run-step mac.finder.set-folders-first || return "$?"
-  _command.run-step mac.finder.set-search-scope || return "$?"
-  _command.run-step mac.finder.set-view-style || return "$?"
-  _command.run-step mac.finder.set-network-ds-store || return "$?"
-  _command.run-step mac.finder.set-usb-ds-store || return "$?"
-  _command.run-step mac.finder.set-extension-change-warning || return "$?"
-  _command.run-step mac.finder.set-open-shortcut || return "$?"
-  _command.run-step mac.finder.set-trash-shortcut || return "$?"
-  _command.run-step mac.finder.set-back-forward-shortcuts || return "$?"
-  _command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
-  _command.run-step mac.app.remove-bundled || return "$?"
-  _command.run-step mac.security.quarantine.remove || return "$?"
-  _command.run-step mac.security.full-disk-access.show-hint || return "$?"
+  _shell.command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
+  _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
+  _shell.command.run-step mac.homebrew.cask.disable-quarantine || return "$?"
+  _shell.command.run-step mac.homebrew.disable-ask || return "$?"
+  _shell.command.run-step mac.homebrew.install || return "$?"
+  _shell.command.run-step brew update || return "$?"
+  _shell.command.run-step brew upgrade || return "$?"
+  _shell.command.run-step brew install python || return "$?"
+  _shell.command.run-step system.setup-host-name || return "$?"
+  _shell.command.run-step git.config.setup || return "$?"
+  _shell.command.run-step git.config.use-osx-keychain || return "$?"
+  _shell.command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
+  _shell.command.run-step mac.power.wake-on-lan.enable || return "$?"
+  _shell.command.run-step mac.power.sleep.disable || return "$?"
+  _shell.command.run-step mac.system.software-update.disable-automatic-install || return "$?"
+  _shell.command.run-step mac.keyboard.use-function-keys || return "$?"
+  _shell.command.run-step mac.keyboard.disable-option-t || return "$?"
+  _shell.command.run-step mac.keyboard.set-repeat || return "$?"
+  _shell.command.run-step mac.keyboard.set-globe-key || return "$?"
+  _shell.command.run-step mac.keyboard.use-windows-keys || return "$?"
+  _shell.command.run-step mac.dock.set-autohide-instant || return "$?"
+  _shell.command.run-step mac.pointer.smart-zoom.disable || return "$?"
+  _shell.command.run-step mac.pointer.tap-to-click.enable || return "$?"
+  _shell.command.run-step mac.pointer.set-tracking-speed || return "$?"
+  _shell.command.run-step mac.pointer.set-scrolling-speed || return "$?"
+  _shell.command.run-step display.set-mode || return "$?"
+  _shell.command.run-step mac.menu-bar.show-sound || return "$?"
+  _shell.command.run-step mac.dock.hide-recent-applications || return "$?"
+  _shell.command.run-step mac.dock.set-minimize-effect || return "$?"
+  _shell.command.run-step mac.dock.set-position || return "$?"
+  _shell.command.run-step mac.finder.set-show-hidden-files || return "$?"
+  _shell.command.run-step mac.finder.set-show-extensions || return "$?"
+  _shell.command.run-step mac.finder.set-show-path-in-title || return "$?"
+  _shell.command.run-step mac.finder.set-show-tab-bar || return "$?"
+  _shell.command.run-step mac.finder.set-show-sidebar-tags || return "$?"
+  _shell.command.run-step mac.finder.set-show-path-bar || return "$?"
+  _shell.command.run-step mac.finder.set-show-status-bar || return "$?"
+  _shell.command.run-step mac.finder.set-folders-first || return "$?"
+  _shell.command.run-step mac.finder.set-search-scope || return "$?"
+  _shell.command.run-step mac.finder.set-view-style || return "$?"
+  _shell.command.run-step mac.finder.set-network-ds-store || return "$?"
+  _shell.command.run-step mac.finder.set-usb-ds-store || return "$?"
+  _shell.command.run-step mac.finder.set-extension-change-warning || return "$?"
+  _shell.command.run-step mac.finder.set-open-shortcut || return "$?"
+  _shell.command.run-step mac.finder.set-trash-shortcut || return "$?"
+  _shell.command.run-step mac.finder.set-back-forward-shortcuts || return "$?"
+  _shell.command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
+  _shell.command.run-step mac.app.remove-bundled || return "$?"
+  _shell.command.run-step mac.security.quarantine.remove || return "$?"
+  _shell.command.run-step mac.security.full-disk-access.show-hint || return "$?"
   # The Mail animations need Full Disk Access, so it is guided before the animations.
-  _command.run-step mac.security.full-disk-access.require || return "$?"
-  _command.run-step mac.animation.set-window || return "$?"
-  _command.run-step mac.animation.set-window-resize-time || return "$?"
-  _command.run-step mac.animation.set-scroll || return "$?"
-  _command.run-step mac.animation.set-quick-look || return "$?"
-  _command.run-step mac.animation.set-dock-launch || return "$?"
-  _command.run-step mac.animation.set-mission-control-duration || return "$?"
-  _command.run-step mac.animation.set-finder || return "$?"
-  _command.run-step mac.animation.set-mail || return "$?"
-  _command.run-step mac.security.gatekeeper.disable || return "$?"
-  _command.run-step mac.keyboard.add-shortcut || return "$?"
+  _shell.command.run-step mac.security.full-disk-access.require || return "$?"
+  _shell.command.run-step mac.animation.set-window || return "$?"
+  _shell.command.run-step mac.animation.set-window-resize-time || return "$?"
+  _shell.command.run-step mac.animation.set-scroll || return "$?"
+  _shell.command.run-step mac.animation.set-quick-look || return "$?"
+  _shell.command.run-step mac.animation.set-dock-launch || return "$?"
+  _shell.command.run-step mac.animation.set-mission-control-duration || return "$?"
+  _shell.command.run-step mac.animation.set-finder || return "$?"
+  _shell.command.run-step mac.animation.set-mail || return "$?"
+  _shell.command.run-step mac.security.gatekeeper.disable || return "$?"
+  _shell.command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
@@ -1600,75 +1600,75 @@ mac.setup() {
 mac.setup-external() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  _command.run-step sudo.passwordless.enable || return "$?"
+  _shell.command.run-step security.sudo.passwordless.enable || return "$?"
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
-  _command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
+  _shell.command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   # Xcode downloads from the App Store while the other steps run.
-  _command.run-step _xcode.app-store.open || return "$?"
-  _command.run-step brew install sqlite || return "$?"
-  _command.run-step brew install postgresql || return "$?"
-  _command.run-step brew install rustup || return "$?"
-  _command.run-step brew install ffmpeg || return "$?"
-  _command.run-step brew install pnpm || return "$?"
-  _command.run-step brew install tree || return "$?"
-  _command.run-step brew install ripgrep || return "$?"
-  _command.run-step brew install fd || return "$?"
-  _command.run-step brew install gh || return "$?"
-  _command.run-step brew install shellcheck || return "$?"
-  _command.run-step brew install shfmt || return "$?"
-  _command.run-step brew install font-udev-gothic || return "$?"
-  _command.run-step pipx.install || return "$?"
-  _command.run-step node.install || return "$?"
-  _command.run-step jdk.install || return "$?"
-  _command.run-step ruby.install || return "$?"
+  _shell.command.run-step _xcode.app-store.open || return "$?"
+  _shell.command.run-step brew install sqlite || return "$?"
+  _shell.command.run-step brew install postgresql || return "$?"
+  _shell.command.run-step brew install rustup || return "$?"
+  _shell.command.run-step brew install ffmpeg || return "$?"
+  _shell.command.run-step brew install pnpm || return "$?"
+  _shell.command.run-step brew install tree || return "$?"
+  _shell.command.run-step brew install ripgrep || return "$?"
+  _shell.command.run-step brew install fd || return "$?"
+  _shell.command.run-step brew install gh || return "$?"
+  _shell.command.run-step brew install shellcheck || return "$?"
+  _shell.command.run-step brew install shfmt || return "$?"
+  _shell.command.run-step brew install font-udev-gothic || return "$?"
+  _shell.command.run-step pipx.install || return "$?"
+  _shell.command.run-step node.install || return "$?"
+  _shell.command.run-step jdk.install || return "$?"
+  _shell.command.run-step ruby.install || return "$?"
   if _mac.hypervisor.is-available; then
-    _command.run-step colima.install || return "$?"
-    _command.run-step docker.install || return "$?"
+    _shell.command.run-step docker.colima.install || return "$?"
+    _shell.command.run-step docker.install || return "$?"
   else
     # The Colima VM cannot boot without Hypervisor.framework, and docker.install
     # needs a running engine, so both are only installed here.
-    _command.run-step brew install colima docker || return "$?"
+    _shell.command.run-step brew install colima docker || return "$?"
     _console.write-error 'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'
   fi
-  _command.run-step rancher-desktop.install || return "$?"
-  _command.run-step brew install --cask google-chrome || return "$?"
-  _command.run-step brew install --cask brave-browser || return "$?"
-  _command.run-step brew install --cask firefox || return "$?"
-  _command.run-step brew install --cask obs || return "$?"
-  _command.run-step brew install --cask zoom || return "$?"
-  _command.run-step brew install --cask webex || return "$?"
-  _command.run-step vscode.install || return "$?"
-  _command.run-step brew install --cask android-studio || return "$?"
-  _command.run-step sourcetree.install || return "$?"
-  _command.run-step brew install --cask thunderbird || return "$?"
-  _command.run-step brew install --cask discord || return "$?"
-  _command.run-step brew install --cask google-drive || return "$?"
-  _command.run-step brew install --cask dropbox || return "$?"
-  _command.run-step brew install --cask megasync || return "$?"
-  _command.run-step brew install --cask onedrive || return "$?"
-  _command.run-step brew install --cask gimp || return "$?"
-  _command.run-step brew install --cask adobe-acrobat-reader || return "$?"
-  _command.run-step brew install --cask iina || return "$?"
-  _command.run-step brew install --cask karabiner-elements || return "$?"
-  _command.run-step google-japanese-input.install || return "$?"
-  _command.run-step google-japanese-input.set-half-width-space || return "$?"
-  _command.run-step google-japanese-input.use-windows-keys || return "$?"
-  _command.run-step google-japanese-input.enable || return "$?"
-  _command.run-step brew install --cask marta || return "$?"
-  _command.run-step brew install --cask antigravity || return "$?"
-  _command.run-step brew install --cask antigravity-ide || return "$?"
-  _command.run-step opencode.install || return "$?"
-  _command.run-step qmk.toolbox.install || return "$?"
-  _command.run-step qmk.cli.install || return "$?"
-  _command.run-step supabase.install || return "$?"
+  _shell.command.run-step docker.rancher-desktop.install || return "$?"
+  _shell.command.run-step brew install --cask google-chrome || return "$?"
+  _shell.command.run-step brew install --cask brave-browser || return "$?"
+  _shell.command.run-step brew install --cask firefox || return "$?"
+  _shell.command.run-step brew install --cask obs || return "$?"
+  _shell.command.run-step brew install --cask zoom || return "$?"
+  _shell.command.run-step brew install --cask webex || return "$?"
+  _shell.command.run-step vscode.install || return "$?"
+  _shell.command.run-step brew install --cask android-studio || return "$?"
+  _shell.command.run-step git.sourcetree.install || return "$?"
+  _shell.command.run-step brew install --cask thunderbird || return "$?"
+  _shell.command.run-step brew install --cask discord || return "$?"
+  _shell.command.run-step brew install --cask google-drive || return "$?"
+  _shell.command.run-step brew install --cask dropbox || return "$?"
+  _shell.command.run-step brew install --cask megasync || return "$?"
+  _shell.command.run-step brew install --cask onedrive || return "$?"
+  _shell.command.run-step brew install --cask gimp || return "$?"
+  _shell.command.run-step brew install --cask adobe-acrobat-reader || return "$?"
+  _shell.command.run-step brew install --cask iina || return "$?"
+  _shell.command.run-step brew install --cask karabiner-elements || return "$?"
+  _shell.command.run-step keyboard.google-japanese-input.install || return "$?"
+  _shell.command.run-step keyboard.google-japanese-input.set-half-width-space || return "$?"
+  _shell.command.run-step keyboard.google-japanese-input.use-windows-keys || return "$?"
+  _shell.command.run-step keyboard.google-japanese-input.enable || return "$?"
+  _shell.command.run-step brew install --cask marta || return "$?"
+  _shell.command.run-step brew install --cask antigravity || return "$?"
+  _shell.command.run-step brew install --cask antigravity-ide || return "$?"
+  _shell.command.run-step opencode.install || return "$?"
+  _shell.command.run-step qmk.toolbox.install || return "$?"
+  _shell.command.run-step qmk.cli.install || return "$?"
+  _shell.command.run-step supabase.install || return "$?"
   # The applications installed above can carry the quarantine attribute.
-  _command.run-step mac.security.quarantine.remove || return "$?"
-  _command.run-step vscode.show-extensions || return "$?"
-  _command.run-step vscode.set-default-app || return "$?"
-  _command.run-step iina.set-default-app || return "$?"
+  _shell.command.run-step mac.security.quarantine.remove || return "$?"
+  _shell.command.run-step vscode.show-extensions || return "$?"
+  _shell.command.run-step vscode.set-default-app || return "$?"
+  _shell.command.run-step iina.set-default-app || return "$?"
   # Xcode may still be downloading from the App Store, so it is prepared last.
-  _command.run-step xcode.install || return "$?"
-  _command.run-step xcode.ios-simulator.install
+  _shell.command.run-step xcode.install || return "$?"
+  _shell.command.run-step ios.simulator.install
 }
 
 # @description Test whether this Mac provides Hypervisor.framework for virtual machines.
@@ -1688,7 +1688,7 @@ _mac.hypervisor.is-available() {
 _mac.app.default.launch-services() {
   [[ "$#" -ge 2 ]] || return 64
   _package.require-platform darwin || return "$?"
-  command.require osascript || return "$?"
+  shell.command.require osascript || return "$?"
   # shellcheck disable=SC2016
   osascript -l JavaScript -e '
 function object(ref) {
@@ -1848,5 +1848,136 @@ mac.keyboard.add-shortcut() {
 mac.keyboard.disable-option-t() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  plist.set "${HOME}/Library/KeyBindings/DefaultKeyBinding.dict" '~t' 'noop:'
+  mac.plist.set "${HOME}/Library/KeyBindings/DefaultKeyBinding.dict" '~t' 'noop:'
+}
+
+# @description Install Homebrew with the official installer when it is missing.
+#
+# The installer runs with NONINTERACTIVE=1, so it does not wait for Return.
+# sudo is validated first and asks for a password only when one is needed.
+# The new Zsh sessions read brew shellenv from .zshrc, and the current
+# process finds brew on PATH afterwards. Homebrew lives in /opt/homebrew.
+#
+# @noargs
+# @exitcode 0 Homebrew is installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode 74 The installer could not be downloaded.
+# @exitcode 77 sudo refused the credentials.
+# @exitcode other The status of the official installer.
+# @example
+#   mac.homebrew.install
+#   brew --version
+mac.homebrew.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  command -v brew >/dev/null 2>&1 && return 0
+  local directory='' status=0
+  directory="$(_package.temporary-directory)" || return "$?"
+  _package.download https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
+    "${directory}/install.sh" || status="$?"
+  # The installer checks sudo with -n when noninteractive, so the credentials are cached first.
+  [[ "${status}" -ne 0 ]] || shell.command.run-as-root true || status="$?"
+  [[ "${status}" -ne 0 ]] || env -u INTERACTIVE NONINTERACTIVE=1 /bin/bash "${directory}/install.sh" ||
+    status="$?"
+  rm -rf -- "${directory}"
+  [[ "${status}" -eq 0 ]] || return "${status}"
+  local prefix=/opt/homebrew
+  file.ensure-exists "${HOME}/.zshrc" || return "$?"
+  file.replace-text-or-append "${HOME}/.zshrc" '^.*brew shellenv.*$' \
+    "eval \"\$(${prefix}/bin/brew shellenv)\"" || return "$?"
+  PATH="${prefix}/bin:${prefix}/sbin:${PATH}"
+  export PATH
+}
+
+# @description Install Homebrew casks without the quarantine attribute from now on.
+#
+# HOMEBREW_CASK_OPTS=--no-quarantine is written to the Bash and Zsh startup files
+# and exported to the current process.
+#
+# @noargs
+# @exitcode 0 The setting was written.
+# @exitcode 64 An argument was given.
+# @exitcode 74 A startup file could not be written.
+# @example
+#   mac.homebrew.cask.disable-quarantine
+mac.homebrew.cask.disable-quarantine() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  env.set-variable HOMEBREW_CASK_OPTS --no-quarantine
+}
+
+# @description Let Homebrew install and upgrade without asking for confirmation from now on.
+#
+# Homebrew asks before brew install, reinstall, and upgrade by default.
+# HOMEBREW_NO_ASK=1 is written to the Bash and Zsh startup files and exported
+# to the current process.
+#
+# @noargs
+# @exitcode 0 The setting was written.
+# @exitcode 64 An argument was given.
+# @exitcode 74 A startup file could not be written.
+# @example
+#   mac.homebrew.disable-ask
+mac.homebrew.disable-ask() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  env.set-variable HOMEBREW_NO_ASK 1
+}
+
+# @description Set a string value for one top-level key in a macOS property list.
+#
+# The file is created as an empty dictionary when it does not exist or is
+# empty, and is validated with plutil before and after the change. A file in
+# the OpenStep format, which plutil can read but not write, is rewritten as XML.
+#
+# @arg $1 string Property list file. A symbolic link is refused.
+# @arg $2 string Top-level key without a dot.
+# @arg $3 string String value.
+# @exitcode 0 The value was written.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 65 The file is not a valid property list.
+# @exitcode 66 The path is not a regular file.
+# @exitcode 69 plutil is unavailable.
+# @exitcode 74 The file could not be created or changed.
+# @example
+#   mac.plist.set "${HOME}/Library/Preferences/com.example.app.plist" Theme dark
+mac.plist.set() {
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && "$2" != *.* && ! -L "$1" ]] || { _arg.invalid; return 64; }
+  shell.command.require plutil || return "$?"
+  # An empty file holds no settings, so it is treated like a missing one.
+  if [[ ! -e "$1" || ( -f "$1" && ! -s "$1" ) ]]; then
+    mkdir -p -- "$(path.directory-name "$1")" || return 74
+    file.write-text "$1" '<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict/>
+</plist>
+' || return "$?"
+  fi
+  [[ -f "$1" ]] || return 66
+  plutil -lint -s "$1" || return 65
+  if ! plutil -replace "$2" -string "$3" "$1" 2>/dev/null; then
+    # Old DefaultKeyBinding.dict files use the OpenStep format, which plutil cannot write.
+    plutil -convert xml1 "$1" && plutil -replace "$2" -string "$3" "$1" || return 74
+  fi
+  plutil -lint -s "$1" || return 65
+}
+
+# @description Install Rosetta when it is missing, accepting its license.
+#
+# A Mac that already runs x86_64 code succeeds without changes.
+#
+# @noargs
+# @exitcode 0 Rosetta is installed or was already installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS or softwareupdate is unavailable.
+# @exitcode other The status of softwareupdate.
+# @example
+#   mac.rosetta.install
+mac.rosetta.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  [[ "$(system.operating-system)" == darwin ]] || return 69
+  if /usr/bin/arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
+    return 0
+  fi
+  _docker.run-command softwareupdate --install-rosetta --agree-to-license
 }

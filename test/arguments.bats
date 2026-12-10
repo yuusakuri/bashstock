@@ -55,17 +55,17 @@ ARGUMENTS
 EXAMPLE
     string.upper 'Hello World'
     # HELLO WORLD
-Run help.show string.upper for details." ]
+Run bashstock.help.show string.upper for details." ]
 
   run --separate-stderr git.config.enable-prune-fetch extra
   [ "${status}" -eq 64 ]
   [[ "${stderr}" == *$'ARGUMENTS\n    This function takes no arguments.\n'* ]]
 
   # A function that checks its argument with another public function names only itself.
-  run --separate-stderr command.require -x
+  run --separate-stderr shell.command.require -x
   [ "${status}" -eq 64 ]
-  [[ "${stderr}" == 'bashstock: Invalid arguments for command.require.'* ]]
-  [[ "${stderr}" != *command.exists* ]]
+  [[ "${stderr}" == 'bashstock: Invalid arguments for shell.command.require.'* ]]
+  [[ "${stderr}" != *shell.command.exists* ]]
 }
 
 @test "the usage falls back to the function name when it has no documentation" {
@@ -73,7 +73,7 @@ Run help.show string.upper for details." ]
   run --separate-stderr demo.undocumented
   [ "${status}" -eq 64 ]
   [ "${stderr}" = 'bashstock: Invalid arguments for demo.undocumented.
-Run help.show demo.undocumented for details.' ]
+Run bashstock.help.show demo.undocumented for details.' ]
 }
 
 @test "every public library function writes a message before it returns 64" {
@@ -233,10 +233,10 @@ Run help.show demo.undocumented for details.' ]
     target="$(_arg.completion.target-name "${helper}")" || continue
     declare -F "${target}" >/dev/null || missing+=("${helper} has no ${target}")
     while IFS= read -r option; do
-      # help.show completes function names; every other helper lists named arguments.
+      # bashstock.help.show completes function names; every other helper lists named arguments.
       [[ "${option}" == --* ]] || continue
       # Each listed argument must appear in the function or in the parser it delegates to.
-      [[ "$(declare -f "${target}" _ssh.key.generate _adb.run)" == *"${option}"* ]] || missing+=("${target} ${option}")
+      [[ "$(declare -f "${target}" _net.ssh.key.generate _android.adb-run)" == *"${option}"* ]] || missing+=("${target} ${option}")
     done < <("${helper}")
   done < <(declare -F | awk '{ print $3 }' | grep -E '^_[a-z][a-z0-9-]*(\.[a-z0-9-]+)+-args$' | grep -v '^_demo\.')
   [ "${#missing[@]}" -eq 0 ] || { printf '%s\n' "${missing[@]}" >&2; false; }
@@ -247,13 +247,13 @@ Run help.show demo.undocumented for details.' ]
   printf '#!/bin/sh\nprintf "List of devices attached\\nemulator-5554\\tdevice\\nR58M\\tunauthorized\\n"\n' >"${BATS_TEST_TMPDIR}/bin/adb"
   chmod +x "${BATS_TEST_TMPDIR}/bin/adb"
   PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
-  COMP_WORDS=(adb.device.reboot --serial '')
+  COMP_WORDS=(android.device.reboot --serial '')
   COMP_CWORD=2
   arg.completion.dispatch
   [ "${#COMPREPLY[@]}" -eq 1 ]
   [ "${COMPREPLY[0]}" = emulator-5554 ]
 
-  COMP_WORDS=(adb.device.select-and-pull --)
+  COMP_WORDS=(android.device.select-and-pull --)
   COMP_CWORD=1
   arg.completion.dispatch
   [ "${COMPREPLY[*]}" = '--output-directory --serial' ]
@@ -264,7 +264,7 @@ Run help.show demo.undocumented for details.' ]
   local saved_path="${PATH}"
   rm "${BATS_TEST_TMPDIR}/bin/adb"
   PATH="${BATS_TEST_TMPDIR}/bin"
-  COMP_WORDS=(adb.wake.lock --serial '')
+  COMP_WORDS=(android.wake.lock --serial '')
   COMP_CWORD=2
   arg.completion.dispatch || true
   PATH="${saved_path}"

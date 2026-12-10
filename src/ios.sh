@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @file ios
-# @brief iOS app builds, tests, runs, archives, and uploads.
+# @brief iOS app builds, tests, runs, archives, uploads, and simulator runtimes.
 # @description The functions wrap xcodebuild, simctl, devicectl, and altool for the project in the current folder.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
@@ -37,8 +37,8 @@ _ios.project-options() {
 # @internal
 _ios.prepare() {
   _package.require-platform darwin || return "$?"
-  command.require xcodebuild || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcodebuild || return "$?"
+  shell.command.require xcrun || return "$?"
   local line=''
   ios_project=()
   while IFS= read -r line; do
@@ -91,7 +91,7 @@ raise SystemExit(1)
     if [[ -n "${wanted}" ]]; then
       _console.write-error "No available iOS simulator is named ${wanted}."
     else
-      _console.write-error 'No iPhone simulator is available; install one with xcode.ios-simulator.install, or set IOS_SIMULATOR.'
+      _console.write-error 'No iPhone simulator is available; install one with ios.simulator.install, or set IOS_SIMULATOR.'
     fi
     return 69
   }
@@ -252,7 +252,7 @@ ios.simulator.run() {
 ios.device.list() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   xcrun devicectl list devices
 }
 
@@ -341,7 +341,7 @@ ios.archive() {
 ios.export() {
   [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcodebuild || return "$?"
+  shell.command.require xcodebuild || return "$?"
   [[ -d "$1" ]] || { _console.write-error "No archive at $1."; return 66; }
   [[ -f "$2" ]] || { _console.write-error "No export options at $2."; return 66; }
   _ios.xcodebuild -exportArchive -archivePath "$1" -exportOptionsPlist "$2" -exportPath "${3:-build/export}" \
@@ -364,7 +364,7 @@ ios.export() {
 ios.upload() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   [[ -f "$1" ]] || { _console.write-error "No IPA at $1."; return 66; }
   if [[ -z "${ASC_KEY_ID:-}" || -z "${ASC_ISSUER_ID:-}" ]]; then
     _console.write-error 'Set ASC_KEY_ID and ASC_ISSUER_ID to your App Store Connect API key.'
@@ -390,7 +390,7 @@ ios.upload() {
 ios.simulator.container() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   xcrun simctl get_app_container "$(_ios.simulator.target)" "$1" data
 }
 
@@ -446,7 +446,7 @@ ios.simulator.push() {
 ios.simulator.screenshot() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   local file="${1:-simulator-$(date +%Y%m%d-%H%M%S).png}"
   xcrun simctl io "$(_ios.simulator.target)" screenshot "${file}" >/dev/null || return "$?"
   printf '%s\n' "${file}"
@@ -464,7 +464,7 @@ ios.simulator.screenshot() {
 ios.simulator.open-url() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   xcrun simctl openurl "$(_ios.simulator.target)" "$1"
 }
 
@@ -481,7 +481,7 @@ ios.simulator.open-url() {
 ios.simulator.logs() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   if [[ -n "${1:-}" ]]; then
     xcrun simctl spawn "$(_ios.simulator.target)" log stream --style compact --predicate "process == \"$1\""
   else
@@ -504,7 +504,7 @@ ios.device.files() {
   [[ "$#" -ge 1 && "$#" -le 2 && -n "$1" ]] || { _arg.invalid; return 64; }
   local device=''
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   device="$(_ios.device.name "${2:-}")" || return "$?"
   xcrun devicectl device info files --device "${device}" --domain-type appDataContainer --domain-identifier "$1"
 }
@@ -527,7 +527,7 @@ ios.device.pull() {
   [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && -n "$2" ]] || { _arg.invalid; return 64; }
   local device=''
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   device="$(_ios.device.name)" || return "$?"
   xcrun devicectl device copy from --device "${device}" --domain-type appDataContainer \
     --domain-identifier "$1" --source "$2" --destination "${3:-${2##*/}}"
@@ -552,8 +552,31 @@ ios.device.push() {
   local device=''
   [[ -e "$2" ]] || { _console.write-error "No file at $2."; return 66; }
   _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
+  shell.command.require xcrun || return "$?"
   device="$(_ios.device.name)" || return "$?"
   xcrun devicectl device copy to --device "${device}" --domain-type appDataContainer \
     --domain-identifier "$1" --source "$2" --destination "$3"
+}
+
+# @description Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
+#
+# The runtime is a download of several gigabytes. An available iOS runtime is
+# left unchanged, so running it again downloads nothing; one that the selected
+# Xcode cannot use does not count.
+#
+# @noargs
+# @exitcode 0 An iOS Simulator runtime is installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS, or xcrun or xcodebuild is unavailable.
+# @exitcode other The status of xcodebuild.
+# @example
+#   xcode.install && ios.simulator.install
+ios.simulator.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require xcrun || return "$?"
+  shell.command.require xcodebuild || return "$?"
+  # An unavailable runtime, such as one left by an earlier Xcode, does not count.
+  xcrun simctl list runtimes available 2>/dev/null | grep -q '^iOS ' && return 0
+  xcodebuild -downloadPlatform iOS
 }

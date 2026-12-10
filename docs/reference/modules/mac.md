@@ -1,10 +1,10 @@
 # mac
 
-macOS system, Dock, keyboard, and security settings.
+macOS system, Dock, keyboard, and security settings, Homebrew, property lists, and Rosetta.
 
 ## Overview
 
-Settings are written with defaults and take effect after the related process restarts.
+Settings are written with defaults and take effect after the related process restarts; Homebrew comes from its official installer, property lists are written with PlistBuddy, and Rosetta is installed on Apple silicon.
 
 ## Index
 
@@ -73,6 +73,11 @@ Settings are written with defaults and take effect after the related process res
 * [mac.app.default.get](#macappdefaultget)
 * [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
+* [mac.homebrew.install](#machomebrewinstall)
+* [mac.homebrew.cask.disable-quarantine](#machomebrewcaskdisable-quarantine)
+* [mac.homebrew.disable-ask](#machomebrewdisable-ask)
+* [mac.plist.set](#macplistset)
+* [mac.rosetta.install](#macrosettainstall)
 
 ### mac.power.wake-on-lan.enable
 
@@ -1697,4 +1702,124 @@ _Function has no arguments._
 * **65**: The existing DefaultKeyBinding.dict is not a valid property list.
 * **69**: The system is not macOS, or plutil is unavailable.
 * **74**: The property list could not be written.
+
+### mac.homebrew.install
+
+Install Homebrew with the official installer when it is missing.
+
+The installer runs with NONINTERACTIVE=1, so it does not wait for Return.
+sudo is validated first and asks for a password only when one is needed.
+The new Zsh sessions read brew shellenv from .zshrc, and the current
+process finds brew on PATH afterwards. Homebrew lives in /opt/homebrew.
+
+#### Example
+
+```bash
+mac.homebrew.install
+brew --version
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Homebrew is installed.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* **74**: The installer could not be downloaded.
+* **77**: sudo refused the credentials.
+* other The status of the official installer.
+
+### mac.homebrew.cask.disable-quarantine
+
+Install Homebrew casks without the quarantine attribute from now on.
+
+HOMEBREW_CASK_OPTS=--no-quarantine is written to the Bash and Zsh startup files
+and exported to the current process.
+
+#### Example
+
+```bash
+mac.homebrew.cask.disable-quarantine
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: An argument was given.
+* **74**: A startup file could not be written.
+
+### mac.homebrew.disable-ask
+
+Let Homebrew install and upgrade without asking for confirmation from now on.
+
+Homebrew asks before brew install, reinstall, and upgrade by default.
+HOMEBREW_NO_ASK=1 is written to the Bash and Zsh startup files and exported
+to the current process.
+
+#### Example
+
+```bash
+mac.homebrew.disable-ask
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The setting was written.
+* **64**: An argument was given.
+* **74**: A startup file could not be written.
+
+### mac.plist.set
+
+Set a string value for one top-level key in a macOS property list.
+
+The file is created as an empty dictionary when it does not exist or is
+empty, and is validated with plutil before and after the change. A file in
+the OpenStep format, which plutil can read but not write, is rewritten as XML.
+
+#### Example
+
+```bash
+mac.plist.set "${HOME}/Library/Preferences/com.example.app.plist" Theme dark
+```
+
+#### Arguments
+
+* **$1** (string): Property list file. A symbolic link is refused.
+* **$2** (string): Top-level key without a dot.
+* **$3** (string): String value.
+
+#### Exit codes
+
+* **0**: The value was written.
+* **64**: The arguments are invalid.
+* **65**: The file is not a valid property list.
+* **66**: The path is not a regular file.
+* **69**: plutil is unavailable.
+* **74**: The file could not be created or changed.
+
+### mac.rosetta.install
+
+Install Rosetta when it is missing, accepting its license.
+
+A Mac that already runs x86_64 code succeeds without changes.
+
+#### Example
+
+```bash
+mac.rosetta.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Rosetta is installed or was already installed.
+* **64**: An argument was given.
+* **69**: The system is not macOS or softwareupdate is unavailable.
+* other The status of softwareupdate.
 

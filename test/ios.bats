@@ -7,7 +7,7 @@ bats_require_minimum_version 1.5.0
 setup_ios() {
   _platform.identifier() { printf 'darwin\n'; }
   system.operating-system() { printf 'darwin\n'; }
-  command.require() { return 0; }
+  shell.command.require() { return 0; }
   cd "${BATS_TEST_TMPDIR}" || return 1
   mkdir -p MyApp.xcodeproj
   LOG="${BATS_TEST_TMPDIR}/ios.log"

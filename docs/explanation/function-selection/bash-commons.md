@@ -45,14 +45,14 @@ GNU版とBSD版で異なるコマンドのオプションは公開契約に含�
 
 | 参照元 | 本プロジェクトの関数 | 引数 | 機能 | Bash 3.2での実装規則と必須テスト |
 |---|---|---|---|---|
-| `assert_is_installed` | `command.require` | `COMMAND` | コマンドを現在の実行環境から解決できることを検査します。解決できない場合は診断を書き、終了状態69を返します。 | `command.exists`を使用し、入力を実行しません。外部コマンド、組み込み、関数、未知の名前、空文字、引数過多を確認します。 |
+| `assert_is_installed` | `shell.command.require` | `COMMAND` | コマンドを現在の実行環境から解決できることを検査します。解決できない場合は診断を書き、終了状態69を返します。 | `shell.command.exists`を使用し、入力を実行しません。外部コマンド、組み込み、関数、未知の名前、空文字、引数過多を確認します。 |
 | `assert_not_empty` | `string.require-non-empty` | `NAME VALUE` | `VALUE`が空でないことを検査します。空の場合は`NAME`を含む診断を書き、終了状態64を返します。 | `[[ -n ]]`を使用し、値を診断へ出力しません。通常値、空文字、空白、改行、空の名前、引数の不足と過多を確認します。 |
 | `assert_empty` | `string.require-empty` | `NAME VALUE` | `VALUE`が空であることを検査します。空でない場合は`NAME`を含む診断を書き、終了状態64を返します。 | `[[ -z ]]`を使用し、値を診断へ出力しません。空文字、通常値、空白、改行、空の名前、引数の不足と過多を確認します。 |
 | `assert_not_empty_or_null` | `json.require-present` | `NAME VALUE` | JSONから取得した`VALUE`が空文字でも文字列`null`でもないことを検査します。条件を満たさない場合は`NAME`を含む診断を書き、終了状態64を返します。 | 値をコードや正規表現として評価せず、空文字と`null`を完全一致で検査します。通常値、数値、`false`、空文字、`null`、`NULL`、空の名前、引数の不足と過多を確認します。 |
 | `assert_value_in_list` | `string.require-allowed` | `NAME VALUE ALLOWED...` | `VALUE`が一つ以上の`ALLOWED`のいずれかと完全一致することを検査します。一致しない場合は診断を書き、終了状態64を返します。 | `array.contains`を使用し、配列名の間接参照とパターン比較を使用しません。先頭と末尾の一致、不一致、空値、空の許可値、重複、空白、パターン記号、許可値なしを確認します。 |
 | `assert_exactly_one_of` | `option.require-single` | `NAME VALUE [NAME VALUE]...` | 二組以上のオプション名と値を受け取り、空でない値が一つだけであることを検査します。条件を満たさない場合は候補名を含む診断を書き、終了状態64を返します。 | 位置引数を二つずつ処理し、配列名の間接参照を使用しません。一つだけ設定、すべて空、複数設定、空白値、空の名前、奇数個の引数、一組だけ、引数なしを確認します。 |
 
-必須条件を検査する関数は、対象を表す`command`、`string`、`json`、`option`名前空間に置きます。
+必須条件を検査する関数は、対象を表す`shell.command`、`string`、`json`、`option`名前空間に置きます。
 条件を満たす場合は出力せず、終了状態0を返します。
 関数は`exit`を呼び出しません。
 呼び出し側は終了状態を返すか、製品の規則に従って処理を継続します。
@@ -83,7 +83,7 @@ GNU版とBSD版で異なるコマンドのオプションは公開契約に含�
 |---|---|---|---|---|
 | `file_contains_text` | `file.contains-match` | `PATH EXPRESSION` | 読み取れる通常ファイルのいずれかの行がPython `re`正規表現に一致すれば終了状態0、一致しなければ1を返します。標準出力へは書きません。 | Pythonの`re`で式をcompileしてからファイルの各行を調べます。一致、不一致、空ファイル、改行で終わらない最終行、空の式、無効な式、存在しないパス、ディレクトリ、読取不可を確認します。 |
 | `os_validate_checksum` | `file.verify-sha256` | `PATH EXPECTED` | 読み取れる通常ファイルのSHA-256値が64桁の`EXPECTED`と一致すれば終了状態0、一致しなければ1を返します。標準出力へは書きません。 | macOSでは`shasum -a 256`、UbuntuとFedoraでは`sha256sum`を内部アダプターから使用します。一致、不一致、空ファイル、大文字と小文字の期待値、不正な期待値、空白を含むパス、存在しないパス、ディレクトリ、読取不可、実行環境不足を確認します。 |
-| `file_append_text` | `file.append-text` | `FILE TEXT` | `TEXT`を変換せず、`FILE`の末尾へ正確に追記します。fileが存在しない場合は、`umask`と実行者がrootかどうかにかかわらず`0644`で作成します。 | 既存fileの書込permission、または新規fileを作成する親directoryのpermissionを事前確認し、現在の権限で追記できない場合だけ`command.run-as-root`を使用します。組み込みの`printf '%s'`を使用し、`echo -e`と`eval`は使用しません。 |
+| `file_append_text` | `file.append-text` | `FILE TEXT` | `TEXT`を変換せず、`FILE`の末尾へ正確に追記します。fileが存在しない場合は、`umask`と実行者がrootかどうかにかかわらず`0644`で作成します。 | 既存fileの書込permission、または新規fileを作成する親directoryのpermissionを事前確認し、現在の権限で追記できない場合だけ`shell.command.run-as-root`を使用します。組み込みの`printf '%s'`を使用し、`echo -e`と`eval`は使用しません。 |
 | `file_replace_text` | `file.replace-text` | `FILE EXPRESSION REPLACEMENT` | 各行でBash EREに最初に一致する部分を、literalの`REPLACEMENT`へ置換します。一件も一致しない場合はfileを変更せず終了状態1を返します。 | Bash 3.2だけで一行ずつ置換します。permissionを事前確認し、必要な場合だけ管理者権限で、同じdirectoryの一時fileへ書いて原子的に置き換えます。 |
 | `file_replace_text` | `file.replace-all-text` | `FILE EXPRESSION REPLACEMENT` | 各行でBash EREに一致するすべての部分を、literalの`REPLACEMENT`へ置換します。一件も一致しない場合はfileを変更せず終了状態1を返します。 | 空文字列へ一致できる式を拒否し、各行の左から右へ重複しない一致を置換します。permissionを事前確認し、必要な場合だけ管理者権限を使用します。 |
 | `file_replace_text_in_files` | `file.replace-text-in-files` | `EXPRESSION REPLACEMENT FILE...` | 一つ以上のfileについて、各行の最初の一致をliteralの`REPLACEMENT`へ置換します。 | 全入力と正規表現とpermissionを検証してから一時fileを作成します。一つでも管理者権限が必要なら処理全体を同じ権限で実行し、途中失敗時は保存した元fileから復元します。 |
@@ -95,7 +95,7 @@ GNU版とBSD版で異なるコマンドのオプションは公開契約に含�
 空の式、式または置換値の改行、入力fileのNUL文字を、元fileを変更せず終了状態64で拒否します。
 全一致を置換する関数は、空文字列へ一致できる式も終了状態64で拒否します。
 置換値はliteralであり、`$1`、`\1`、`&`を置換式として評価しません。
-更新関数は処理に必要なfileとdirectoryのpermissionを確認し、現在の権限で処理できない場合だけ`command.run-as-root`を使用します。
+更新関数は処理に必要なfileとdirectoryのpermissionを確認し、現在の権限で処理できない場合だけ`shell.command.run-as-root`を使用します。
 すべての更新関数はシンボリックリンクを拒否し、既存fileの所有者、group、mode、ACL、拡張属性を保持します。
 metadataを保持できない場合は元fileを変更せず終了状態74を返します。
 
@@ -135,12 +135,12 @@ macOSでは、sudoで実行した利用者が管理者でSecure Tokenを持つ�
 
 | 参照元 | 本プロジェクトの関数 | 引数 | 機能 | Bash 3.2での実装規則と必須テスト |
 |---|---|---|---|---|
-| `assert_user_has_sudo_perms` | `command.run-as-root` | `COMMAND [ARGUMENT...]` | 実効利用者IDが0ならコマンドを直接実行し、それ以外ならsudoを介して管理者権限で実行します。標準入力、標準出力、標準エラー出力、終了状態を接続したまま保持します。 | コマンドと各引数を配列として渡し、`eval`、文字列連結、暗黙のシェル起動を使用しません。root、sudo成功、認証拒否、sudoなし、未知のコマンド、空白と記号を含む引数を確認します。 |
+| `assert_user_has_sudo_perms` | `shell.command.run-as-root` | `COMMAND [ARGUMENT...]` | 実効利用者IDが0ならコマンドを直接実行し、それ以外ならsudoを介して管理者権限で実行します。標準入力、標準出力、標準エラー出力、終了状態を接続したまま保持します。 | コマンドと各引数を配列として渡し、`eval`、文字列連結、暗黙のシェル起動を使用しません。root、sudo成功、認証拒否、sudoなし、未知のコマンド、空白と記号を含む引数を確認します。 |
 | `os_change_dir_owner` | `path.change-owner-recursively` | `PATH USER [GROUP]` | ディレクトリ自身と同じファイルシステム内の全内容について、所有者を管理者権限で変更します。`GROUP`を省略した場合は`USER`のプライマリーグループを使用します。 | 対象が実在する通常ディレクトリであり、シンボリックリンクでないことを確認します。操作自体に管理者権限が必要なため、公開名へ`-as-root`を付けません。 |
 
 `-as-root`は、同じ処理を通常権限と管理者権限のどちらで実行するかを呼び出し側が明示選択できる場合だけ使用します。
 操作自体が管理者権限を必要とする関数と、permission検査によって必要な場合だけ権限を昇格する関数には付けません。
-`command.run-as-root`は管理者実行を明示選択するため、この名前を維持します。
+`shell.command.run-as-root`は管理者実行を明示選択するため、この名前を維持します。
 sudoが存在しない場合は終了状態69、認証または権限が拒否された場合は77を返します。
 
 公開関数はOSに関係なく一つの名前と契約を持ちます。

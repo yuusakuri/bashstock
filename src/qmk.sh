@@ -47,7 +47,7 @@ qmk.cli.install() {
       return 69
     fi
   fi
-  command.require sh || return "$?"
+  shell.command.require sh || return "$?"
   directory="$(_package.temporary-directory)" || return "$?"
   _package.download https://install.qmk.fm "${directory}/install.sh" || status="$?"
   [[ "${status}" -ne 0 ]] || sh "${directory}/install.sh" || status="$?"
@@ -55,7 +55,7 @@ qmk.cli.install() {
   [[ "${status}" -eq 0 ]] || return "${status}"
   # The installer puts qmk in $HOME/.local/bin and asks for a new shell otherwise.
   env.add-path "${HOME}/.local/bin" || return "$?"
-  command.require qmk || return "$?"
+  shell.command.require qmk || return "$?"
   qmk --version || return "$?"
   # qmk doctor exists only once `qmk setup` has prepared the firmware tree.
   if qmk doctor --help >/dev/null 2>&1; then

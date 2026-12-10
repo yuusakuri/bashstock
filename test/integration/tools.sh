@@ -11,8 +11,8 @@ integration.load-library
 source /etc/os-release
 
 printf '== pass\n'
-pass.install
-pass.install
+security.pass.install
+security.pass.install
 GNUPGHOME="$(mktemp -d)"
 PASSWORD_STORE_DIR="$(mktemp -d)"
 export GNUPGHOME PASSWORD_STORE_DIR
@@ -63,12 +63,12 @@ fi
 if [[ "$ID" == ubuntu ]]; then
   printf '== Debian package from a URL\n'
   # The statically linked fd package runs on every Ubuntu release and CPU.
-  apt.deb.install-from-url "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-musl_10.2.0_$(dpkg --print-architecture).deb"
+  linux.apt.deb.install-from-url "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-musl_10.2.0_$(dpkg --print-architecture).deb"
   fd --version
 fi
 
 printf '== Git Credential Manager\n'
-git-credential-manager.install
-git-credential-manager.install
+git.credential-manager.install
+git.credential-manager.install
 "$HOME/.local/bin/git-credential-manager" --version
 git config --global --get-all credential.helper | grep -F git-credential-manager

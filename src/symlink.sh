@@ -35,7 +35,7 @@ symlink.create() {
   if [[ -w "${parent}" ]]; then
     ln -sfn -- "${source}" "${link}" || return 74
   else
-    command.run-as-root ln -sfn -- "${source}" "${link}" || return 74
+    shell.command.run-as-root ln -sfn -- "${source}" "${link}" || return 74
   fi
 }
 
@@ -54,7 +54,7 @@ symlink.remove() {
   if [[ -w "${parent}" ]]; then
     rm -f -- "${link}" || return 74
   else
-    command.run-as-root rm -f -- "${link}" || return 74
+    shell.command.run-as-root rm -f -- "${link}" || return 74
   fi
 }
 

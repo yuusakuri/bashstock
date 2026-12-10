@@ -217,7 +217,7 @@ path.is-readable() {
 # @exitcode 1 The path is not writable or does not exist.
 # @exitcode 64 The argument count is not one.
 # @example
-#   path.is-writable /etc/hosts || command.run-as-root cp hosts /etc/hosts
+#   path.is-writable /etc/hosts || shell.command.run-as-root cp hosts /etc/hosts
 path.is-writable() {
   if [[ "$#" -ne 1 ]]; then
     _arg.invalid

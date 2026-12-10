@@ -10,8 +10,8 @@ integration.require runner os=ubuntu sudo systemd command=docker
 integration.load-library
 
 printf '== OpenSSH server\n'
-ssh.server.install
-ssh.server.install
+net.ssh.server.install
+net.ssh.server.install
 systemctl is-enabled ssh
 systemctl is-active ssh
 mkdir -p ~/.ssh && chmod 700 ~/.ssh

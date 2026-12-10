@@ -7,19 +7,19 @@
 #
 # Public functions call it just before they return 64 for invalid arguments.
 # The usage is the arguments, options, and example from the documentation that
-# help.show writes, so no function needs its own usage text. When the
+# bashstock.help.show writes, so no function needs its own usage text. When the
 # documentation cannot be read, only the first and last lines are written.
 # @internal
 _arg.invalid() {
   [[ -n "${FUNCNAME[1]:-}" ]] || return 64
   local name="${FUNCNAME[1]}" usage=''
   _console.write-error "Invalid arguments for ${name}."
-  usage="$(help.show "${name}" 2>/dev/null | awk '
+  usage="$(bashstock.help.show "${name}" 2>/dev/null | awk '
     /^[A-Z]/ { keep = ($0 == "ARGUMENTS" || $0 == "OPTIONS" || $0 == "EXAMPLE"); if (keep) print; next }
     keep && NF { print }
   ')" || usage=''
   [[ -z "${usage}" ]] || printf '%s\n' "${usage}" >&2
-  printf 'Run help.show %s for details.\n' "${name}" >&2
+  printf 'Run bashstock.help.show %s for details.\n' "${name}" >&2
 }
 
 # @description Require a value to follow the current named argument.

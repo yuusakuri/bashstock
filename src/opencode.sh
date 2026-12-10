@@ -30,7 +30,7 @@ opencode.install() {
     _package.install anomalyco/tap/opencode || return "$?"
     opencode --version
   else
-    command.require npm || return "$?"
+    shell.command.require npm || return "$?"
     mkdir -p -- "${HOME}/.local" || return 74
     npm install --global --prefix "${HOME}/.local" opencode-ai || return "$?"
     env.add-path "${HOME}/.local/bin" || return "$?"

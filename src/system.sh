@@ -107,7 +107,7 @@ system.set-host-name() {
 # @description Set and verify the Linux host names, restoring saved values after a failure.
 # @internal
 _system.set-linux-host-name() {
-  command.require hostnamectl || return "$?"
+  shell.command.require hostnamectl || return "$?"
   local name="$1" network_name='' expected_name='' kind='' value='' status=0 index=0 hosts='' update_hosts=false
   local host_name_types=(static transient pretty) saved_host_names=()
   network_name="$(string.lower "${name}")" || return "$?"
@@ -190,12 +190,12 @@ system.enable-sleep() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin)
-      command.require pmset || return "$?"
-      command.run-as-root pmset -a sleep 1
+      shell.command.require pmset || return "$?"
+      shell.command.run-as-root pmset -a sleep 1
       ;;
     linux)
-      command.require systemctl || return "$?"
-      command.run-as-root systemctl unmask \
+      shell.command.require systemctl || return "$?"
+      shell.command.run-as-root systemctl unmask \
         sleep.target suspend.target hibernate.target hybrid-sleep.target
       ;;
     *) return 69 ;;
@@ -218,12 +218,12 @@ system.disable-sleep() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(system.operating-system)" in
     darwin)
-      command.require pmset || return "$?"
-      command.run-as-root pmset -a sleep 0
+      shell.command.require pmset || return "$?"
+      shell.command.run-as-root pmset -a sleep 0
       ;;
     linux)
-      command.require systemctl || return "$?"
-      command.run-as-root systemctl mask \
+      shell.command.require systemctl || return "$?"
+      shell.command.run-as-root systemctl mask \
         sleep.target suspend.target hibernate.target hybrid-sleep.target
       ;;
     *) return 69 ;;
@@ -250,11 +250,11 @@ system.disable-auto-lock() {
   local lock_status=''
   case "$(system.operating-system)" in
     linux)
-      command.require gsettings || return "$?"
+      shell.command.require gsettings || return "$?"
       gsettings set org.gnome.desktop.screensaver lock-enabled false || return 74
       ;;
     darwin)
-      command.require sysadminctl || return "$?"
+      shell.command.require sysadminctl || return "$?"
       # sysadminctl changes the setting of the user who runs it, so it must not run through sudo.
       sysadminctl -screenLock off -password - || return 74
       # sysadminctl can exit 0 after a refused password, so the setting is read back.
@@ -287,12 +287,12 @@ system.enable-auto-lock() {
   delay="$((10#${delay}))"
   case "$(system.operating-system)" in
     linux)
-      command.require gsettings || return "$?"
+      shell.command.require gsettings || return "$?"
       gsettings set org.gnome.desktop.screensaver lock-delay "${delay}" || return 74
       gsettings set org.gnome.desktop.screensaver lock-enabled true || return 74
       ;;
     darwin)
-      command.require sysadminctl || return "$?"
+      shell.command.require sysadminctl || return "$?"
       if [[ "${delay}" -eq 0 ]]; then
         expected='screenLock delay is immediate'
         sysadminctl -screenLock immediate -password - || return 74

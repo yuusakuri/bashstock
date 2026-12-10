@@ -27,7 +27,7 @@ jdk.version.list() {
       done <<<"${versions}" | _package.sort-versions
       ;;
     ubuntu)
-      command.require apt-cache || return "$?"
+      shell.command.require apt-cache || return "$?"
       versions="$(apt-cache pkgnames openjdk- 2>/dev/null)" || return 74
       while IFS= read -r name; do
         if [[ "${name}" =~ ^openjdk-([0-9]+)-jdk$ ]]; then
@@ -36,9 +36,10 @@ jdk.version.list() {
       done <<<"${versions}" | _package.sort-versions
       ;;
     fedora)
-      command.require dnf || return "$?"
+      shell.command.require dnf || return "$?"
       versions="$(dnf repoquery --quiet --queryformat $'%{name} %{version}\n' \
         'java-*-openjdk-devel' 2>/dev/null)" || return 74
+      # shellcheck disable=SC2030 # The second field is discarded, so nothing reads _ later.
       while IFS=' ' read -r name _; do
         if [[ "${name}" =~ ^java-([0-9]+)-openjdk-devel$ ]]; then
           printf '%s\n' "${BASH_REMATCH[1]}"
@@ -101,9 +102,9 @@ _jdk.install-darwin() {
   [[ "${stable%%.*}" == "${version}" ]] || formula="openjdk@${version}"
   _package.install "${formula}" >&2 || return "$?"
   prefix="$(brew --prefix)" || return 74
-  command.run-as-root ln -sfn "${prefix}/opt/${formula}/libexec/openjdk.jdk" \
+  shell.command.run-as-root ln -sfn "${prefix}/opt/${formula}/libexec/openjdk.jdk" \
     "/Library/Java/JavaVirtualMachines/openjdk-${version}.jdk" >&2 || return 74
-  command.require /usr/libexec/java_home || return "$?"
+  shell.command.require /usr/libexec/java_home || return "$?"
   /usr/libexec/java_home -v "${version}"
 }
 
@@ -112,10 +113,10 @@ _jdk.install-darwin() {
 _jdk.select-alternatives() {
   [[ "$#" -eq 2 && -d "$2" ]] || return 64
   local tool=''
-  command.require "$1" || return "$?"
+  shell.command.require "$1" || return "$?"
   for tool in java javac; do
     [[ -x "$2/bin/${tool}" ]] || return 74
-    command.run-as-root "$1" --set "${tool}" "$2/bin/${tool}" >&2 || return "$?"
+    shell.command.run-as-root "$1" --set "${tool}" "$2/bin/${tool}" >&2 || return "$?"
   done
 }
 
@@ -137,7 +138,7 @@ _jdk.install-fedora() {
   [[ "$#" -eq 1 ]] || return 64
   local version="$1" home=''
   _package.install "java-${version}-openjdk-devel" >&2 || return "$?"
-  command.require readlink || return "$?"
+  shell.command.require readlink || return "$?"
   home="$(readlink -f "/usr/lib/jvm/java-${version}-openjdk")" || return 74
   _jdk.select-alternatives alternatives "${home}" || return "$?"
   printf '%s\n' "${home}"

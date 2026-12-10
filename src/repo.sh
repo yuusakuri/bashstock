@@ -21,7 +21,7 @@
 repo.init() {
   [[ "$#" -ge 3 && "$#" -le 4 && -n "$1" && -n "$2" && -n "$3" ]] || { _arg.invalid; return 64; }
   local directory="${4:-.}"
-  command.require repo || return "$?"
+  shell.command.require repo || return "$?"
   mkdir -p -- "${directory}" || return 74
   (cd -- "${directory}" && repo init --depth=1 -u "$1" -b "$2" -m "$3")
 }
@@ -41,7 +41,7 @@ repo.sync() {
   [[ "$#" -ge 1 && "$#" -le 3 && -n "$1" ]] || { _arg.invalid; return 64; }
   local jobs="${2:-4}" directory="${3:-.}"
   ( [[ "${jobs}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
-  command.require repo || return "$?"
+  shell.command.require repo || return "$?"
   (cd -- "${directory}" && repo sync --force-sync -j "${jobs}" "$1")
 }
 
@@ -58,7 +58,7 @@ repo.sync() {
 repo.write-manifest() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local output="${1:-./manifest.xml}" directory="${2:-.}"
-  command.require repo || return "$?"
+  shell.command.require repo || return "$?"
   [[ "${output}" == /* ]] || output="${PWD}/${output}"
   (cd -- "${directory}" && repo manifest -r -o "${output}")
 }
@@ -75,7 +75,7 @@ repo.write-manifest() {
 #   repo.check aosp
 repo.check() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  command.require repo || return "$?"
+  shell.command.require repo || return "$?"
   (cd -- "${1:-.}" && repo forall -c 'git fsck')
 }
 
@@ -92,6 +92,6 @@ repo.check() {
 #   repo.reset aosp
 repo.reset() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  command.require repo || return "$?"
+  shell.command.require repo || return "$?"
   (cd -- "${1:-.}" && repo forall -c 'git reset --hard && git clean -fd')
 }

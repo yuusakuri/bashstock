@@ -11,7 +11,7 @@ record_root_commands() {
   ROOT_LOG="${BATS_TEST_TMPDIR}/root.log"
   : >"${ROOT_LOG}"
   # shellcheck disable=SC2317
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
 }
 
 @test "ping uses the documented defaults and the reply timeout unit of each OS" {
@@ -129,10 +129,10 @@ record_root_commands() {
 
 @test "screen kill-all succeeds when no Screen process exists" {
   pkill() { :; }
-  command.run-as-root() { [[ "$1" == pkill ]] && return 1; }
+  shell.command.run-as-root() { [[ "$1" == pkill ]] && return 1; }
   run screen.kill-all
   [ "$status" -eq 0 ]
-  command.run-as-root() { return 2; }
+  shell.command.run-as-root() { return 2; }
   run screen.kill-all
   [ "$status" -eq 2 ]
 }
@@ -205,7 +205,7 @@ record_root_commands() {
   grep -Fqx "rm -f -- ${BATS_TEST_TMPDIR}/swapfile" "${ROOT_LOG}"
 
   : >"${ROOT_LOG}"
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     [[ "$1" != mkswap ]]
   }

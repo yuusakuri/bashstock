@@ -39,7 +39,7 @@ copy_distribution() {
     cd "${1%/*}"
     source "./${1##*/}"
     cd /
-    command.run-as-root() { printf "%s\n" "$@"; }
+    shell.command.run-as-root() { printf "%s\n" "$@"; }
     file.append-text-as-root "/protected file" "text"
   ' _ "${file}"
   [ "${status}" -eq 0 ]

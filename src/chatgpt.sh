@@ -150,19 +150,19 @@ chatgpt.install() {
   fi
   architecture="$(_chatgpt.architecture)" || return "$?"
   if [[ "${platform}" == 'ubuntu' ]]; then
-    apt.deb.install-from-url \
+    linux.apt.deb.install-from-url \
       "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${architecture}.deb" "${architecture}" ||
       return "$?"
     chatgpt.configure-wayland-launchers
     return "$?"
   fi
-  command.require dnf || return "$?"
+  shell.command.require dnf || return "$?"
   directory="$(_package.temporary-directory)" || return "$?"
   file="${directory}/chatgpt.${architecture}.rpm"
   _package.download "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/latest/chatgpt.${architecture}.rpm" \
     "${file}" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root dnf install -y "${file}" || status="$?"
+    shell.command.run-as-root dnf install -y "${file}" || status="$?"
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"

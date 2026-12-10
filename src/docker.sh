@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file docker
-# @brief Docker installation, containers, and volumes.
-# @description Container functions wrap one docker command each and return 69 when docker is unavailable.
+# @brief Docker installation, containers, and volumes, Colima, and Rancher Desktop.
+# @description Container functions wrap one docker command each and return 69 when docker is unavailable; Colima is installed with Homebrew on macOS, and Rancher Desktop from its official releases.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
@@ -136,7 +136,7 @@ docker.container.start() { [[ "$#" -eq 1 ]] || { _arg.invalid; return 64; }; _do
 #   docker.container.stop-all
 docker.container.stop-all() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require docker || return "$?"
+  shell.command.require docker || return "$?"
   local identifier='' identifiers=''
   identifiers="$(docker ps -q)" || return "$?"
   while IFS= read -r identifier; do
@@ -156,7 +156,7 @@ docker.container.stop-all() {
 #   docker.container.remove-all
 docker.container.remove-all() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require docker || return "$?"
+  shell.command.require docker || return "$?"
   local identifier='' identifiers=''
   identifiers="$(docker ps -aq)" || return "$?"
   while IFS= read -r identifier; do
@@ -176,7 +176,7 @@ docker.container.remove-all() {
 #   docker.volume.remove-all
 docker.volume.remove-all() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require docker || return "$?"
+  shell.command.require docker || return "$?"
   local volume='' volumes=''
   volumes="$(docker volume ls -q)" || return "$?"
   while IFS= read -r volume; do
@@ -326,7 +326,7 @@ _docker.install-ubuntu() {
   local version="$1" codename='' architecture='' package=''
   codename="$(_docker.ubuntu-codename)" || return "$?"
   architecture="$(_package.deb-architecture)" || return "$?"
-  command.require curl || return "$?"
+  shell.command.require curl || return "$?"
   if ! curl -fsSI "https://download.docker.com/linux/ubuntu/dists/${codename}/Release" >/dev/null 2>&1; then
     _console.write-error "The Docker repository does not provide Ubuntu ${codename}."
     return 69
@@ -344,7 +344,7 @@ _docker.install-ubuntu() {
   local status=0 removed=()
   for package in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do
     dpkg-query -W -f='${Status}' "${package}" 2>/dev/null | grep -q 'install ok installed' || continue
-    if command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get remove -y "${package}" >/dev/null 2>&1; then
+    if shell.command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get remove -y "${package}" >/dev/null 2>&1; then
       removed+=("${package}")
     fi
   done
@@ -376,7 +376,7 @@ _docker.install-fedora() {
   for package in docker docker-client docker-client-latest docker-common docker-latest \
     docker-latest-logrotate docker-logrotate docker-selinux docker-engine-selinux docker-engine; do
     rpm -q "${package}" >/dev/null 2>&1 || continue
-    if command.run-as-root dnf remove -y "${package}" >/dev/null 2>&1; then
+    if shell.command.run-as-root dnf remove -y "${package}" >/dev/null 2>&1; then
       removed+=("${package}")
     fi
   done
@@ -387,7 +387,7 @@ _docker.install-fedora() {
     return "${status}"
   fi
   if [[ -z "${version}" ]]; then
-    command.run-as-root dnf upgrade -y docker-ce docker-ce-cli containerd.io \
+    shell.command.run-as-root dnf upgrade -y docker-ce docker-ce-cli containerd.io \
       ${buildx_package:+"${buildx_package}"} docker-compose-plugin || return "$?"
   fi
   if [[ -z "${buildx_package}" ]]; then
@@ -413,12 +413,182 @@ _docker.install-buildx-plugin() {
     "https://github.com/docker/buildx/releases/download/v0.10.5/buildx-v0.10.5.linux-${architecture}" \
     "${directory}/docker-buildx" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -d -m 0755 /usr/local/lib/docker/cli-plugins || status=74
+    shell.command.run-as-root install -d -m 0755 /usr/local/lib/docker/cli-plugins || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -m 0755 "${directory}/docker-buildx" \
+    shell.command.run-as-root install -m 0755 "${directory}/docker-buildx" \
       /usr/local/lib/docker/cli-plugins/docker-buildx || status=74
   fi
   rm -rf -- "${directory}"
   return "${status}"
+}
+
+# @description Write Colima versions available from Homebrew.
+#
+# @noargs
+# @stdout Colima versions from Homebrew, one per line.
+# @exitcode 0 The versions were written.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of brew.
+# @example
+#   docker.colima.versions
+docker.colima.versions() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.versions colima
+}
+
+# @description Install Colima with Homebrew on macOS and start it.
+#
+# Colima's Docker runtime needs the docker command before it starts, so the
+# Docker CLI formula is installed with it. Without Hypervisor.framework, as in
+# a virtual machine without nested virtualization, the VM cannot boot, so the
+# function returns 69 instead of starting it.
+#
+# @arg $1 string Optional Colima version; only the current Homebrew version is accepted.
+# @stderr A message when Hypervisor.framework is unavailable.
+# @exitcode 0 Colima is installed and running.
+# @exitcode 64 The argument count is wrong.
+# @exitcode 69 The system is not macOS, the version is not the current one, or Hypervisor.framework is unavailable.
+# @exitcode other The status of brew or colima start.
+# @example
+#   docker.colima.install
+#   docker.install
+docker.colima.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version colima "${1:-}" || return "$?"
+  _package.install docker || return "$?"
+  if colima status >/dev/null 2>&1; then
+    return 0
+  fi
+  if ! _mac.hypervisor.is-available; then
+    _console.write-error 'Colima needs Hypervisor.framework, which this Mac does not provide.'
+    return 69
+  fi
+  colima start
+}
+
+# @description Write Rancher Desktop versions available to the current platform.
+#
+# @noargs
+# @stdout Rancher Desktop versions, one per line.
+# @exitcode 0 The versions were written.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The platform is unsupported.
+# @exitcode 74 The repository index could not be downloaded.
+# @example
+#   docker.rancher-desktop.versions
+docker.rancher-desktop.versions() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local platform='' index_entries=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      _package.cask-versions rancher
+      ;;
+    ubuntu)
+      index_entries="$(_package.deb-index-entries \
+        https://download.opensuse.org/repositories/isv:/Rancher:/stable/deb/Packages rancher-desktop)" || return "$?"
+      printf '%s\n' "${index_entries}" | cut -f 1 | _package.sort-versions
+      ;;
+    fedora)
+      # The rpm repository is built for openSUSE; the fedora one is built for Fedora.
+      _package.rpm-repository-versions \
+        https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/ rancher-desktop
+      ;;
+  esac
+}
+
+# @description Install Rancher Desktop and start it.
+#
+# Rosetta and Colima are installed separately with mac.rosetta.install and docker.colima.install.
+# Ubuntu 22.04 or later and Fedora 35 or later install from Rancher's
+# repository; Fedora uses the packages that Rancher builds for Fedora.
+#
+# @arg $1 string Optional version from docker.rancher-desktop.versions; on macOS only the current version.
+# @stderr On Linux, a reminder to log in again when the user was added to the kvm group.
+# @exitcode 0 Rancher Desktop is installed and was started.
+# @exitcode 64 The argument count is wrong.
+# @exitcode 69 The platform is unsupported, Ubuntu is older than 22.04, Fedora is older than 35, or the version is unavailable.
+# @exitcode 74 The repository or its key could not be downloaded.
+# @exitcode other The status of the package manager.
+# @example
+#   docker.rancher-desktop.install
+docker.rancher-desktop.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local version="${1:-}" platform=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      _package.install-cask rancher "${version}" || return "$?"
+      _docker.rancher-desktop.start-darwin
+      ;;
+    ubuntu | fedora)
+      _docker.rancher-desktop.install-linux "${platform}" "${version}" || return "$?"
+      _docker.rancher-desktop.start-linux
+      ;;
+  esac
+}
+
+# @description Register the Rancher Desktop repository and install the package on Linux.
+# @internal
+_docker.rancher-desktop.install-linux() {
+  [[ "$#" -eq 2 ]] || return 64
+  if [[ "$1" == 'ubuntu' ]]; then
+    # The packages depend on libgdk-pixbuf-2.0-0, which Ubuntu 20.04 and older name differently.
+    _package.require-release ubuntu 22 'Rancher Desktop' || return "$?"
+    _package.apt-register-repository isv-rancher-stable \
+      https://download.opensuse.org/repositories/isv:/Rancher:/stable/deb/Release.key \
+      https://download.opensuse.org/repositories/isv:/Rancher:/stable/deb/ ./ '' || return "$?"
+  else
+    # The bundled rdctl needs glibc 2.34, which Fedora 35 introduced.
+    _package.require-release fedora 35 'Rancher Desktop' || return "$?"
+    # Rancher builds the rpm repository for openSUSE, whose package names Fedora
+    # lacks, so dnf fell back to version 1.2.1; the fedora repository is built for Fedora.
+    _package.dnf-register-repository isv-rancher-stable \
+      "[isv-rancher-stable]
+name=Rancher Desktop
+baseurl=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/
+enabled=1
+gpgcheck=1
+gpgkey=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/repodata/repomd.xml.key
+" || return "$?"
+  fi
+  local version="$2" versions=''
+  if [[ "$1" == fedora && -z "${version}" ]]; then
+    # dnf install keeps an installed older package, so the newest version is named explicitly.
+    versions="$(docker.rancher-desktop.versions)" || return "$?"
+    version="$(_package.select-listed-version "${versions}" '' 'Rancher Desktop')" || return "$?"
+  fi
+  _package.install-version rancher-desktop "${version}" || return "$?"
+  if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+    _package.add-current-user-to-group kvm || return "$?"
+    _console.write-error 'Log in again so that the kvm group membership takes effect.'
+  fi
+}
+
+# @description Start Rancher Desktop in the background on macOS.
+#
+# The path works before LaunchServices has registered the new application.
+# open waits while macOS shows a first-launch confirmation, so it runs in the
+# background and the setup continues, as on Linux.
+# @internal
+_docker.rancher-desktop.start-darwin() {
+  [[ "$#" -eq 0 ]] || return 64
+  local application='/Applications/Rancher Desktop.app'
+  if [[ -d "${application}" ]]; then
+    (open "${application}" >/dev/null 2>&1 &)
+  else
+    (open -a 'Rancher Desktop' >/dev/null 2>&1 &)
+  fi
+}
+
+# @description Start Rancher Desktop in the background on Linux.
+# @internal
+_docker.rancher-desktop.start-linux() {
+  [[ "$#" -eq 0 ]] || return 64
+  shell.command.require rancher-desktop || return "$?"
+  (rancher-desktop >/dev/null 2>&1 &)
 }

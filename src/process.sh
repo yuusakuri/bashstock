@@ -43,7 +43,7 @@ process.ids-by-name-regex() { [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; ret
 #   process.threads-by-pid "$$"
 process.threads-by-pid() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
-  command.require ps || return "$?"
+  shell.command.require ps || return "$?"
   case "$(system.operating-system)" in
     darwin) ps -M -p "$1" ;;
     linux) ps -T -p "$1" ;;

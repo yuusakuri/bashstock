@@ -110,8 +110,8 @@ load test_helper
 @test "sleep controls use the platform root helper" {
   local operating_system='linux'
   system.operating-system() { printf '%s\n' "${operating_system}"; }
-  command.require() { [[ "$1" == systemctl || "$1" == pmset ]]; }
-  command.run-as-root() { printf '%s\n' "$*" >>"${BATS_TEST_TMPDIR}/root-commands"; }
+  shell.command.require() { [[ "$1" == systemctl || "$1" == pmset ]]; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${BATS_TEST_TMPDIR}/root-commands"; }
 
   run system.disable-sleep
   [ "${status}" -eq 0 ]

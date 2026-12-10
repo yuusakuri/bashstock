@@ -74,13 +74,13 @@ _archive.list() {
   local file="$1" format="$2" compressor='' seven='' listing=''
   case "${format}" in
     tar)
-      command.require tar || return "$?"
+      shell.command.require tar || return "$?"
       tar -tf "${file}" 2>/dev/null || return 65
       ;;
     tar.*)
       compressor="$(_archive.compressor "${format}")" || return "$?"
-      command.require "${compressor}" || return "$?"
-      command.require tar || return "$?"
+      shell.command.require "${compressor}" || return "$?"
+      shell.command.require tar || return "$?"
       "${compressor}" -tq -- "${file}" >/dev/null 2>&1 || return 65
       # tar may stop at the end-of-archive blocks, so only its status counts here.
       (
@@ -89,7 +89,7 @@ _archive.list() {
       ) || return 65
       ;;
     zip)
-      command.require unzip || return "$?"
+      shell.command.require unzip || return "$?"
       unzip -Z1 "${file}" 2>/dev/null || return 65
       ;;
     7z)
@@ -128,11 +128,11 @@ _archive.verify-file() {
   case "${format}" in
     gz | xz | bz2 | zst)
       compressor="$(_archive.compressor "${format}")" || return "$?"
-      command.require "${compressor}" || return "$?"
+      shell.command.require "${compressor}" || return "$?"
       "${compressor}" -tq -- "${file}" >/dev/null 2>&1 || return 1
       ;;
     zip)
-      command.require unzip || return "$?"
+      shell.command.require unzip || return "$?"
       information="$(unzip -Zv "${file}" 2>/dev/null)" || return 1
       if grep -Eq 'file security status:[[:space:]]+encrypted' <<<"${information}"; then
         _console.write-error "${file} is encrypted; it cannot be verified without the password."
@@ -263,7 +263,7 @@ _archive.extract-stream() {
   [[ "$#" -eq 4 && -f "$1" ]] || return 64
   local file="$1" format="$2" suffix="$3" directory="$4" compressor='' name='' output='' temporary=''
   compressor="$(_archive.compressor "${format}")" || return "$?"
-  command.require "${compressor}" || return "$?"
+  shell.command.require "${compressor}" || return "$?"
   name="${file##*/}"
   name="${name%"${suffix}"}"
   [[ -n "${name}" ]] || return 64

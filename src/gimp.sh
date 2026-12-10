@@ -148,7 +148,7 @@ gimp.gmic.install() {
       versions="$(printf '%s\n' "${official_entries}" | cut -f 1)"
       version="$(_package.select-listed-version "${versions}" "${version}" "G'MIC")" || return "$?"
       url="$(printf '%s\n' "${official_entries}" | awk -F '\t' -v version="${version}" '$1 == version {print $2; exit}')"
-      apt.deb.install-from-url "${url}"
+      linux.apt.deb.install-from-url "${url}"
       ;;
     *) _arg.invalid; return 64 ;;
   esac

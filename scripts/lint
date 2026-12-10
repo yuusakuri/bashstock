@@ -60,7 +60,7 @@ lint.check-shell() {
 # Every function needs an adjacent comment block with @description. A public
 # library function, one in src/ whose name has a . part, does not start with
 # _, and is not marked @internal, also needs @example, @exitcode, and @arg,
-# @option, or @noargs, so that help.show and docs/reference describe how to
+# @option, or @noargs, so that bashstock.help.show and docs/reference describe how to
 # call it.
 # Each module in src/ starts with @file, @brief, and @description, and no
 # comment block may keep an unfinished to-do marker.

@@ -7,7 +7,7 @@ prepare_names() {
   PLATFORM="$1"
   source "${PROJECT_ROOT}/src/os-${PLATFORM}.sh"
   _platform.identifier() { printf '%s\n' "${PLATFORM}"; }
-  command.run-as-root() { "$@"; }
+  shell.command.run-as-root() { "$@"; }
   _bashstock.run-as-root() { _bashstock.dispatch-root "$@"; }
   export NAME_STATE="${BATS_TEST_TMPDIR}/names"
   mkdir -p "${NAME_STATE}"
@@ -120,7 +120,7 @@ prepare_names() {
   run system.set-host-name workstation-01
   [ "${status}" -eq 69 ]
   prepare_names darwin
-  command.require() { return 69; }
+  shell.command.require() { return 69; }
   run system.set-host-name workstation-01
   [ "${status}" -eq 69 ]
   prepare_names ubuntu

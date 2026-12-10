@@ -165,12 +165,14 @@ ubuntu.setup-external() {
 
 # @description Apply the Ubuntu user configuration and desktop settings, stopping at the first failure.
 #
-# After ubuntu.setup, mozc.ibus.upgrade installs IBus Mozc or upgrades it
-# when the release offers a newer version, and the IME keys, Mozc and US input
-# sources, a half-width Space (Shift+Space types a full-width one), and
-# Hiragana start are set. gnome.input-source.setup-ime-keys then binds
-# Convert/LANG1 to Mozc and Nonconvert/LANG2 to US with GNOME shortcuts. The
-# GNOME title-bar layout is also set.
+# After ubuntu.setup, keyboard.mozc.ibus.upgrade installs IBus Mozc or upgrades
+# it when the release offers a newer version, and Mozc and US input sources,
+# the US system XKB layout, a half-width Space (Shift+Space types a full-width
+# one), and Hiragana start are set.
+# linux.gnome.input-source.set-henkan-mozc-muhenkan-us then binds Convert to
+# Mozc and Nonconvert to US with GNOME shortcuts. Keyboards that send them,
+# such as the Windows/Linux layer of the HHKB, need no key mapping; LANG1 and
+# LANG2 stay unmapped. The GNOME title-bar layout is also set.
 # Electron applications prefer native Wayland rendering in supported Wayland
 # sessions. The GNOME animations are turned off last.
 #
@@ -186,14 +188,14 @@ ubuntu.setup-desktop() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
   ubuntu.setup || return "$?"
-  _command.run-step mozc.ibus.upgrade || return "$?"
-  _command.run-step keyboard.setup-ime-keys || return "$?"
-  _command.run-step gnome.input-source.set-mozc-first || return "$?"
-  _command.run-step gnome.keyboard-layout.set-us || return "$?"
-  _command.run-step mozc.config.set-half-width-space || return "$?"
-  _command.run-step mozc.ibus.set-hiragana-as-default || return "$?"
-  _command.run-step gnome.input-source.setup-ime-keys || return "$?"
-  _command.run-step gnome.window.set-button-layout || return "$?"
-  _command.run-step gnome.animation.set || return "$?"
+  _shell.command.run-step keyboard.mozc.ibus.upgrade || return "$?"
+  _shell.command.run-step linux.gnome.input-source.set-mozc-first || return "$?"
+  _shell.command.run-step linux.gnome.input-source.set-layout us || return "$?"
+  _shell.command.run-step linux.keyboard.set-system-xkb-layout us || return "$?"
+  _shell.command.run-step keyboard.mozc.config.set-half-width-space || return "$?"
+  _shell.command.run-step keyboard.mozc.ibus.set-hiragana-as-default || return "$?"
+  _shell.command.run-step linux.gnome.input-source.set-henkan-mozc-muhenkan-us || return "$?"
+  _shell.command.run-step linux.gnome.window.set-button-layout || return "$?"
+  _shell.command.run-step linux.gnome.animation.set || return "$?"
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.'
 }

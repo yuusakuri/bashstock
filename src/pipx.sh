@@ -9,7 +9,7 @@
 # @internal
 _pipx.python-version() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require python3 || return "$?"
+  shell.command.require python3 || return "$?"
   python3 -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' || return 74
 }
 

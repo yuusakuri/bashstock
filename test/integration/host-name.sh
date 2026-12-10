@@ -40,14 +40,14 @@ restore_names() {
   local index=0 key=''
   for key in "${keys[@]}"; do
     if [[ "${platform}" == darwin ]]; then
-      command.run-as-root scutil --set "${key}" "${previous[index]}"
+      shell.command.run-as-root scutil --set "${key}" "${previous[index]}"
     else
-      command.run-as-root hostnamectl "--${key}" set-hostname "${previous[index]}"
+      shell.command.run-as-root hostnamectl "--${key}" set-hostname "${previous[index]}"
     fi
     index=$((index + 1))
   done
   if [[ -n "${hosts_backup}" ]]; then
-    command.run-as-root cp "${hosts_backup}" /etc/hosts
+    shell.command.run-as-root cp "${hosts_backup}" /etc/hosts
     rm -f -- "${hosts_backup}"
   fi
 }
@@ -70,7 +70,7 @@ for attempt in 1 2; do
   printf 'PASS: device names on %s, attempt %s\n' "${platform}" "${attempt}"
 done
 if [[ "${platform}" != darwin ]]; then
-  command.run-as-root systemctl restart systemd-hostnamed
+  shell.command.run-as-root systemctl restart systemd-hostnamed
   [[ "$(hostnamectl --static)" == bashstock-test-01 ]]
   [[ "$(hostnamectl --pretty)" == BashStock-Test-01 ]]
   [[ "$(cat /etc/hostname)" == bashstock-test-01 ]]

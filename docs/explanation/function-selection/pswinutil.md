@@ -8,7 +8,7 @@ Windowsのwinget、レジストリ、実行ファイル形式はそのまま使�
 | --- | --- |
 | `node.versions`、`node.install` | `SOURCE`でOS標準か公式配布物を選び、完全な版番号を指定します。選んだ取得元に要求版がなければエラーを返します。Corepackとpnpmの起動に必要なNode.jsの版も検査します。 |
 | `docker.versions`、`docker.install` | 各OSの公式リポジトリからEngineまたはCLIを導入します。Linuxではサービスを有効にし、CLI、Compose、Buildxを使える状態にします。 |
-| `ruby.install`、`go.install`、`git-credential-manager.install`、`opencode.install` | OS別の依存関係と配布物を選びます。Git Credential ManagerはCPUに対応する公式配布物を使い、OpenCodeは公式npmパッケージを利用者の領域に導入します。 |
+| `ruby.install`、`go.install`、`git.credential-manager.install`、`opencode.install` | OS別の依存関係と配布物を選びます。Git Credential ManagerはCPUに対応する公式配布物を使い、OpenCodeは公式npmパッケージを利用者の領域に導入します。 |
 | `flutter.install` | SDKの取得と既存の作業内容の保全を扱い、FlutterとDartの起動を検査します。 |
 | JDK、pipx、GUIアプリなどの導入関数 | 対象OSの提供パッケージとCPUを確認します。対象外のOS・CPUや要求版がない場合は、別の製品や版へ黙って切り替えません。 |
 | `android.cli.install`、`android.sdk.install` | Android CLIの公式配布物をOS・CPUで選びます。LinuxではAndroid Studioと同じ`$HOME/Android/Sdk`、macOSでは`$HOME/Library/Android/sdk`を使います。 |

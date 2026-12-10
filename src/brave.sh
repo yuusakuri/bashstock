@@ -16,10 +16,10 @@ _brave.register-repository() {
       https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg \
       "${directory}/brave-browser-archive-keyring.gpg" || status="$?"
     if [[ "${status}" -eq 0 ]]; then
-      command.run-as-root install -d -m 0755 /usr/share/keyrings || status=74
+      shell.command.run-as-root install -d -m 0755 /usr/share/keyrings || status=74
     fi
     if [[ "${status}" -eq 0 ]]; then
-      command.run-as-root install -m 0644 "${directory}/brave-browser-archive-keyring.gpg" \
+      shell.command.run-as-root install -m 0644 "${directory}/brave-browser-archive-keyring.gpg" \
         /usr/share/keyrings/brave-browser-archive-keyring.gpg || status=74
     fi
     rm -rf -- "${directory}"
