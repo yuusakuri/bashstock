@@ -20,6 +20,22 @@ cat ~/.ssh/bashstock-ci.pub >>~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 [[ "$(ssh -i ~/.ssh/bashstock-ci -o BatchMode=yes -o StrictHostKeyChecking=accept-new localhost 'printf connected')" == connected ]]
 
+printf '== Samba\n'
+samba.client.install
+samba.server.install
+samba.server.install
+systemctl is-enabled smbd
+systemctl is-active smbd
+# The server answers an anonymous listing of its shares.
+smbclient --list localhost --no-pass | grep -F 'IPC$'
+
+printf '== Wireshark\n'
+wireshark.install
+wireshark.install
+getent group wireshark | cut -d: -f4 | tr ',' '\n' | grep -Fx "$(id -un)"
+# A new login applies the group, and dumpcap then lists the interfaces without sudo.
+sudo -n -u "$(id -un)" -i dumpcap -D | grep -F lo
+
 printf '== Supabase CLI\n'
 supabase.install
 supabase.install

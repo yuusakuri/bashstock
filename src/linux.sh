@@ -56,7 +56,7 @@ linux.setup() {
   _shell.command.run-step net.ssh.setup-directory
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are not already available.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and the Samba client.
 #
 # Git Credential Manager is configured as Git's credential helper after it is
 # installed.
@@ -73,7 +73,9 @@ _linux.setup-external() {
   if ! shell.command.exists git-credential-manager; then
     _shell.command.run-step git.credential-manager.install || return "$?"
   fi
-  _shell.command.run-step git.config.use-credential-manager
+  _shell.command.run-step git.config.use-credential-manager || return "$?"
+  _shell.command.run-step wireshark.install || return "$?"
+  _shell.command.run-step samba.client.install
 }
 
 # @description Require a keyboard layout name accepted by XKB.
