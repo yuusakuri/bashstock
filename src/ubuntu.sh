@@ -143,14 +143,17 @@ ubuntu.setup() {
   linux.setup || return "$?"
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are not already available.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and Samba.
 #
 # GitHub CLI is installed from its official Ubuntu APT repository after checking
 # the repository key against GitHub's published fingerprints. Git is configured
 # to use Git Credential Manager after the missing external tools are installed.
+# Wireshark is installed with packet capture allowed for the current user from
+# the next login, and Samba with its file server started; see wireshark.install
+# and samba.install. The first failing step stops the setup.
 #
 # @noargs
-# @exitcode 0 The missing tools were installed or were already available.
+# @exitcode 0 Every tool was installed or was already available.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not Ubuntu, or a required command is missing.
 # @exitcode 77 sudo refused the credentials.

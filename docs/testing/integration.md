@@ -54,7 +54,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | P02 | P01の後にdefaults（アニメーションの設定関数で書いた値を含む）、`DefaultKeyBinding.dict`、起動ファイル、Git設定を読む | 各値が設定どおりで（起動ファイルには`HOMEBREW_NO_ASK`も一行ずつある）、新しいZshとBashのセッションで`.env`の値、`EDITOR`、`HOMEBREW_CASK_OPTS`が有効になる | 同上 |
 | M01 | 使い捨てのmacOS実行環境で`mac.setup`と`mac.setup-external`を順に二度実行する | どちらもすべての手順が成功し、終了状態0を返す。Command Line Toolsが導入済みの実行環境では、最初の手順は何もしない。Hypervisor.frameworkがない実行環境では、`mac.setup-external`がColimaとDocker CLIを起動せずに導入だけして先へ進む。`mac.setup-external`の最後でXcodeが選ばれ、iOSシミュレーターの実行環境がある | `test/integration/macos-setup.sh` |
 | M02 | M01の後に設定と起動ファイルを読む | キー・Dock・trackpadのdefaults、`DefaultKeyBinding.dict`のOption+T、Gitの設定が変わり、新しいZshとBashのセッションで`.env`の値と`EDITOR`が有効になる。起動ファイルの各行は一つだけ | 同上 |
-| M03 | M01の後に導入物と既定アプリを確認する | 各formulaとcaskが導入済みで、標準アプリが削除され、アプリにquarantine属性が残らない。既定アプリのなかったMarkdown・JSON・シェルスクリプトはVS Code、MKVはIINAで開く設定になる（txtやmp4のように既定アプリがある種類は、LaunchServicesが設定を受け付けても確認する人がいない実行環境では変わらないため記録だけにする）。QMK ToolboxとIINAが起動する | 同上 |
+| M03 | M01の後に導入物と既定アプリを確認する | 各formulaとcaskが導入済みで、標準アプリが削除され、アプリにquarantine属性が残らない。既定アプリのなかったMarkdown・JSON・シェルスクリプトはVS Code、MKVはIINA、RARはKekaで開く設定になる（txtやmp4、PNGのように既定アプリがある種類は、LaunchServicesが設定を受け付けても確認する人がいない実行環境では変わらないため記録だけにする）。QMK ToolboxとIINAが起動する | 同上 |
 | M04 | QMK Toolboxを現在の版・古い版で指定し、Command Line Toolsを更新し、Rosettaを導入する | 現在の版は成功し、古い版は終了状態69。clangでCプログラムをビルドして実行でき、x86_64のコマンドが動く | 同上 |
 | J01 | 公式配布物からNode.js 16.20.2を導入し、同じ版で再実行する | 両方成功し、Node.js、npm、Corepack、pnpmが起動する | `test/integration/languages.sh` |
 | J04 | J01のNode.jsでOpenCodeを二度導入する | 両方成功し、`$HOME/.local/bin/opencode --version`が版番号を表示する | 同上 |
@@ -94,6 +94,10 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | F03 | Linux向けアプリを作り、テストを実行し、リリースビルドして仮想ディスプレイで起動する | テストとビルドが成功し、アプリが終了せずに動き続ける。FlutterがLinuxデスクトップに対応しないUbuntu 18.04ではテストまで行う | 同上 |
 | F04 | arm64のUbuntu 18.04、20.04とFedora 34で導入する | 最新版のDart SDKがglibc 2.34を必要とするため、必要なglibcの版を表示して終了状態69を返し、PATHへ追加しない | 同上 |
 | T09 | QMK CLIを二度導入し、ファームウェアの作業ツリーを用意して小さなキーボードのファームウェアをビルドする | 導入と起動確認が成功し、HEXファイルが作られる | `test/integration/tools-host.sh` |
+| T10 | 各OSのコンテナでWiresharkを二度導入する | `tshark`が動き、`dumpcap`が`wireshark`グループのもので、現在の利用者がそのグループに入る。Ubuntuでは一般利用者のキャプチャーを許す答えが保存されている | `test/integration/tools.sh` |
+| T11 | 各OSのコンテナでSambaを二度導入する（systemdがないため、`systemctl`は呼び出しを記録するだけにする） | 両方の導入でファイルサーバー（Ubuntuは`smbd`、Fedoraは`smb`）の有効化と起動を求め、`smbclient`と`testparm`が動き、サーバーとクライアントの版が一致する | 同上 |
+| T12 | Ubuntuの実行環境でSambaを二度導入し、`smbclient`で匿名で共有の一覧を取る | `smbd`が有効かつ起動中で、一覧に`IPC$`が含まれる | `test/integration/tools-host.sh` |
+| T13 | Ubuntuの実行環境でWiresharkを二度導入し、新しいログインで`dumpcap -D`を実行する | 現在の利用者が`wireshark`グループに入り、sudoを使わずにインターフェースの一覧が出る | 同上 |
 | A01 | 専用のホームとSDKにAndroid CLI、Platform Tools、SDK Platform、Build Tools、Command-line Tools、Emulatorを導入する | 各実行ファイルが起動し、`android.jar`が存在する | `test/integration/android-macos.sh`、`test/integration/android-linux.sh`、`test/integration/android-container.sh` |
 | A02 | Platform ToolsとBuild Toolsの導入を繰り返す | 二度目も成功し、実行ファイルが使える | 同上 |
 | A03 | API 35のAVDを作り、同名でもう一度作る | 初回は成功し、二度目は既存のAVDを保持して失敗する | 同上 |

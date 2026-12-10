@@ -130,15 +130,16 @@ check output_is osxkeychain git config --global credential.helper
 printf '== packages\n'
 # The QMK CLI comes from its official installer, not Homebrew, and is checked below.
 for formula in sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python shellcheck shfmt \
-  pipx colima rbenv; do
+  pipx colima rbenv samba; do
   check brew list --formula "${formula}"
 done
 for cask in google-chrome brave-browser obs zoom webex visual-studio-code android-studio sourcetree thunderbird \
   discord google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements \
-  google-japanese-ime marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic; do
+  google-japanese-ime marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic picview keka \
+  wireshark-app; do
   check brew list --cask "${cask}"
 done
-for command in node pnpm java ruby opencode qmk supabase code; do
+for command in node pnpm java ruby opencode qmk supabase code tshark smbclient; do
   check command -v "${command}"
 done
 check qmk --version
@@ -165,6 +166,11 @@ for extension in md json sh; do
   check output_is com.microsoft.VSCode handler_of "${extension}"
 done
 check output_is com.colliderli.iina handler_of mkv
+# PNG and JPEG already open in Preview on the runner, so only the archives are checked.
+for extension in png jpg; do
+  printf '%s: %s\n' "${extension}" "$(handler_of "${extension}")"
+done
+check output_is com.aone.keka handler_of rar
 check vscode.set-default-app
 check iina.set-default-app
 check output_is com.microsoft.VSCode handler_of md

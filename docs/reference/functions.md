@@ -428,7 +428,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
-| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are not already available. |
+| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and Samba. |
 
 ## [`flutter`](modules/flutter.md)
 
@@ -614,6 +614,13 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`jfrog.config.clear-all`](modules/jfrog.md#jfrogconfigclear-all) | Remove every JFrog CLI server configuration. |
 | [`jfrog.config.list`](modules/jfrog.md#jfrogconfiglist) | Display JFrog CLI server configurations. |
 | [`jfrog.setup`](modules/jfrog.md#jfrogsetup) | Register and verify a JFrog CLI server. |
+
+## [`keka`](modules/keka.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`keka.install`](modules/keka.md#kekainstall) | Install the Keka file archiver with Homebrew on macOS. |
+| [`keka.set-default-app`](modules/keka.md#kekaset-default-app) | Set Keka as the default application for RAR, 7-Zip, LHA, and ZIPX archives on macOS. |
 
 ## [`keyboard`](modules/keyboard.md)
 
@@ -827,6 +834,13 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`pci.device.list`](modules/pci.md#pcidevicelist) | Write the PCI devices with lspci. |
 
+## [`picview`](modules/picview.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`picview.install`](modules/picview.md#picviewinstall) | Install PicView with Homebrew on macOS. |
+| [`picview.set-default-app`](modules/picview.md#picviewset-default-app) | Set PicView as the default application for PNG and JPEG images on macOS. |
+
 ## [`pipx`](modules/pipx.md)
 
 | 関数 | 説明 |
@@ -881,6 +895,13 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`rust.install`](modules/rust.md#rustinstall) | Install Rust using rustup and an optional toolchain version. |
 | [`rust.versions`](modules/rust.md#rustversions) | Write the stable Rust versions, oldest first, from the rust-lang/rust releases. |
+
+## [`samba`](modules/samba.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`samba.versions`](modules/samba.md#sambaversions) | Write Samba versions available to the current platform. |
+| [`samba.install`](modules/samba.md#sambainstall) | Install Samba's file server and client, and on Linux start the file server. |
 
 ## [`screen`](modules/screen.md)
 
@@ -974,7 +995,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ubuntu.server-iso-versions`](modules/ubuntu.md#ubuntuserver-iso-versions) | Write the Ubuntu Server LTS versions whose live server ISO is published for an architecture. |
 | [`ubuntu.download-server-iso`](modules/ubuntu.md#ubuntudownload-server-iso) | Download an Ubuntu Server live ISO and check it against the official SHA256SUMS. |
 | [`ubuntu.setup`](modules/ubuntu.md#ubuntusetup) | Apply the common Ubuntu user configuration, stopping at the first failure. |
-| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are not already available. |
+| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and Samba. |
 | [`ubuntu.setup-desktop`](modules/ubuntu.md#ubuntusetup-desktop) | Apply the Ubuntu user configuration and desktop settings, stopping at the first failure. |
 
 ## [`usb`](modules/usb.md)
@@ -1022,6 +1043,13 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`vscode.versions`](modules/vscode.md#vscodeversions) | Write VS Code versions available to the current platform. |
 | [`vscode.show-extensions`](modules/vscode.md#vscodeshow-extensions) | Open the Extensions view in VS Code. |
 | [`vscode.install`](modules/vscode.md#vscodeinstall) | Install VS Code from the Microsoft repository or Homebrew. |
+
+## [`wireshark`](modules/wireshark.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`wireshark.versions`](modules/wireshark.md#wiresharkversions) | Write Wireshark versions available to the current platform. |
+| [`wireshark.install`](modules/wireshark.md#wiresharkinstall) | Install Wireshark and let the current user capture packets. |
 
 ## [`xcode`](modules/xcode.md)
 

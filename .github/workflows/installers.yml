@@ -207,7 +207,7 @@ jobs:
 
   tools-host:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
-    name: OpenSSH, Supabase, Ubuntu ISO, and QMK on ubuntu-24.04
+    name: OpenSSH, Samba, Wireshark, Supabase, Ubuntu ISO, and QMK on ubuntu-24.04
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -216,7 +216,7 @@ jobs:
           submodules: recursive
       - name: Build the standalone library
         run: ./scripts/build
-      - name: Verify the SSH server, the Supabase local stack, and the ISO checksum
+      - name: Verify the SSH and Samba servers, Wireshark capture, the Supabase local stack, and the ISO checksum
         shell: bash
         run: bash ./test/integration/tools-host.sh
 

@@ -72,3 +72,35 @@ git.credential-manager.install
 git.credential-manager.install
 "$HOME/.local/bin/git-credential-manager" --version
 git config --global --get-all credential.helper | grep -F git-credential-manager
+
+printf '== Wireshark\n'
+wireshark.install
+wireshark.install
+tshark --version | head -n 1
+# Members of the wireshark group may run dumpcap, and the current user is one.
+[[ "$(stat -c %G "$(command -v dumpcap)")" == wireshark ]]
+getent group wireshark | cut -d: -f4 | tr ',' '\n' | grep -Fx "$(id -un)"
+if [[ "$ID" == ubuntu ]]; then
+  [[ "$(debconf-show wireshark-common | grep -F install-setuid)" == *': true' ]]
+fi
+
+printf '== Samba\n'
+# The container has no systemd, so systemctl only records the service request.
+mkdir -p /tmp/bashstock-samba-bin
+cat >/tmp/bashstock-samba-bin/systemctl <<'SYSTEMCTL'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>/tmp/bashstock-samba-systemctl.log
+SYSTEMCTL
+chmod +x /tmp/bashstock-samba-bin/systemctl
+PATH="/tmp/bashstock-samba-bin:$PATH" samba.install
+PATH="/tmp/bashstock-samba-bin:$PATH" samba.install
+if [[ "$ID" == ubuntu ]]; then service=smbd; else service=smb; fi
+[[ "$(grep -Fxc -- "enable --now $service" /tmp/bashstock-samba-systemctl.log)" -eq 2 ]]
+smbclient --version
+testparm --suppress-prompt /dev/null >/dev/null
+# The server and the client come from the same build.
+if [[ "$ID" == ubuntu ]]; then
+  [[ "$(dpkg-query -W -f '${Version}' samba)" == "$(dpkg-query -W -f '${Version}' smbclient)" ]]
+else
+  [[ "$(rpm -q --qf '%{EVR}' samba)" == "$(rpm -q --qf '%{EVR}' samba-client)" ]]
+fi

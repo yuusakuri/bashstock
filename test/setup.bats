@@ -1744,7 +1744,9 @@ linux.gnome.animation.set' ]
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
   grep -Fqx 'gh.install' "${STEP_LOG}"
-  [ "$(tail -n 1 "${STEP_LOG}")" = 'git.config.use-credential-manager' ]
+  [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
+wireshark.install
+samba.install' ]
 }
 
 @test "setup host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
@@ -1811,7 +1813,15 @@ set Desk-02' ]
   run fedora.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg2' "${STEP_LOG}"
-  [ "$(sed -n '$p' "${STEP_LOG}")" = 'git.config.use-credential-manager' ]
+  [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
+wireshark.install
+samba.install' ]
+  # A failed step stops the setup.
+  : >"${STEP_LOG}"
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" != wireshark.install ]] || return 75; }
+  run fedora.setup-external
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = wireshark.install ]
 
   use_platform ubuntu 24.04 noble
   run --separate-stderr fedora.setup
@@ -1981,6 +1991,50 @@ set Desk-02' ]
   run vscode.set-default-app
   [ "${status}" -eq 69 ]
   run iina.set-default-app
+  [ "${status}" -eq 69 ]
+  [ ! -s "${LS_LOG}" ]
+}
+
+@test "PicView and Keka install from Homebrew casks and become defaults only for types no other application opens" {
+  use_platform darwin
+  BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
+  LS_LOG="${BATS_TEST_TMPDIR}/launch-services.log"
+  brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
+  _mac.app.default.launch-services() { printf '%s\n' "$*" >>"${LS_LOG}"; }
+
+  run picview.install
+  [ "${status}" -eq 0 ]
+  run keka.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BREW_LOG}")" = 'install --cask picview
+install --cask keka' ]
+
+  run --separate-stderr picview.set-default-app
+  [ "${status}" -eq 0 ]
+  # Preview already opens these types, so macOS asks before the change applies.
+  [[ "${stderr}" == *'choose PicView.'* ]]
+  run --separate-stderr keka.set-default-app
+  [ "${status}" -eq 0 ]
+  [[ "${stderr}" == *'choose Keka.'* ]]
+  [ "$(<"${LS_LOG}")" = 'set com.ruben2776.picview png jpg jpeg
+set com.aone.keka rar 7z lzh lha zipx' ]
+  # ZIP and the compressed tar formats stay with Archive Utility.
+  ! grep -Eq ' (zip|tar|gz|tgz|bz2|xz|dmg|iso|exe|cbz)( |$)' "${LS_LOG}" || false
+
+  run picview.install 1 2
+  [ "${status}" -eq 64 ]
+  run keka.set-default-app now
+  [ "${status}" -eq 64 ]
+
+  use_platform ubuntu 24.04 noble
+  : >"${LS_LOG}"
+  run picview.install
+  [ "${status}" -eq 69 ]
+  run keka.install
+  [ "${status}" -eq 69 ]
+  run picview.set-default-app
+  [ "${status}" -eq 69 ]
+  run keka.set-default-app
   [ "${status}" -eq 69 ]
   [ ! -s "${LS_LOG}" ]
 }
@@ -2245,6 +2299,8 @@ brew install --cask onedrive
 brew install --cask gimp
 brew install --cask adobe-acrobat-reader
 brew install --cask iina
+picview.install
+keka.install
 brew install --cask karabiner-elements
 keyboard.google-japanese-input.install
 keyboard.google-japanese-input.set-half-width-space
@@ -2257,10 +2313,14 @@ opencode.install
 qmk.toolbox.install
 qmk.cli.install
 supabase.install
+wireshark.install
+samba.install
 mac.security.quarantine.remove
 vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app
+picview.set-default-app
+keka.set-default-app
 xcode.install
 ios.simulator.install' ]
 
@@ -3759,6 +3819,91 @@ use_fake_sudoers() {
   run thunderbird.install 1:140.0-1.fc44
   [ "${status}" -eq 0 ]
   grep -Fq 'thunderbird-1:140.0-1.fc44' "${ROOT_LOG}"
+}
+
+@test "Wireshark uses the Homebrew cask on macOS and lets the current user capture on Linux" {
+  use_platform darwin
+  BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
+  brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
+  _package.add-current-user-to-group() { printf 'group %s\n' "$*" >>"${BREW_LOG}"; }
+  run wireshark.install
+  [ "${status}" -eq 0 ]
+  # The cask's ChmodBPF package grants capture on macOS, so no group is changed here.
+  [ "$(<"${BREW_LOG}")" = 'install --cask wireshark-app' ]
+  run wireshark.install current extra
+  [ "${status}" -eq 64 ]
+
+  use_platform ubuntu 24.04 noble
+  record_root_commands
+  SELECTIONS="${BATS_TEST_TMPDIR}/selections"
+  debconf-set-selections() { cat >"${SELECTIONS}"; }
+  # Only the answer is run, so that its standard input can be checked.
+  shell.command.run-as-root() {
+    printf '%s\n' "$*" >>"${ROOT_LOG}"
+    [[ "$1" != debconf-set-selections ]] || "$@"
+  }
+  apt-get() { :; }
+  dpkg-reconfigure() { :; }
+  _package.add-current-user-to-group() { printf 'group %s\n' "$*" >>"${ROOT_LOG}"; }
+  run wireshark.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${SELECTIONS}")" = 'wireshark-common wireshark-common/install-setuid boolean true' ]
+  # The answer is set before the installation and applied again after it.
+  [ "$(sed -n 1p "${ROOT_LOG}")" = debconf-set-selections ]
+  [[ "$(sed -n 2p "${ROOT_LOG}")" == *'apt-get install -y wireshark' ]]
+  [ "$(sed -n 3p "${ROOT_LOG}")" = 'dpkg-reconfigure -f noninteractive wireshark-common' ]
+  [ "$(sed -n 4p "${ROOT_LOG}")" = 'group wireshark' ]
+
+  : >"${ROOT_LOG}"
+  use_platform fedora 44
+  dnf() { :; }
+  run wireshark.install 1:4.4.9-1.fc44
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'dnf install -y wireshark-1:4.4.9-1.fc44
+group wireshark' ]
+
+  # A failed installation leaves the group alone.
+  : >"${ROOT_LOG}"
+  _package.install-version() { return 100; }
+  run wireshark.install
+  [ "${status}" -eq 100 ]
+  ! grep -Fq 'group wireshark' "${ROOT_LOG}" || false
+}
+
+@test "Samba installs the client tools on macOS and starts the file server on Linux" {
+  use_platform darwin
+  BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
+  brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
+  _package.enable-service() { printf 'service %s\n' "$*" >>"${BREW_LOG}"; }
+  run samba.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${BREW_LOG}")" = 'install samba' ]
+  run samba.install 4 extra
+  [ "${status}" -eq 64 ]
+
+  use_platform ubuntu 24.04 noble
+  record_root_commands
+  apt-get() { :; }
+  _package.enable-service() { printf 'service %s\n' "$*" >>"${ROOT_LOG}"; }
+  run samba.install 2:4.19.5+dfsg-4ubuntu9
+  [ "${status}" -eq 0 ]
+  # The client is pinned to the server's version, since both come from one source package.
+  grep -Fq 'samba=2:4.19.5+dfsg-4ubuntu9 smbclient=2:4.19.5+dfsg-4ubuntu9' "${ROOT_LOG}"
+  [ "$(tail -n 1 "${ROOT_LOG}")" = 'service smbd' ]
+
+  : >"${ROOT_LOG}"
+  use_platform fedora 44
+  dnf() { :; }
+  run samba.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'dnf install -y samba samba-client
+service smb' ]
+
+  : >"${ROOT_LOG}"
+  _package.install() { return 1; }
+  run samba.install
+  [ "${status}" -eq 1 ]
+  ! grep -Fq 'service' "${ROOT_LOG}" || false
 }
 
 @test "macOS setups stop at denied sudo authentication before touching settings" {
