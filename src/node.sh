@@ -161,10 +161,10 @@ for formula in data["formulae"][:1]:
 _node.enable-corepack() {
   [[ "$#" -eq 2 ]] || return 64
   local runner=() options=()
-  [[ "$1" == 'darwin' || "$2" == official ]] || runner=(command.run-as-root)
+  [[ "$1" == 'darwin' || "$2" == official ]] || runner=(shell.command.run-as-root)
   [[ "$1" != 'darwin' || "$2" == official ]] || options=(--force)
   if ! command -v corepack >/dev/null 2>&1; then
-    command.require npm || return "$?"
+    shell.command.require npm || return "$?"
     ${runner[@]+"${runner[@]}"} npm install --global ${options[@]+"${options[@]}"} corepack@0.20.0 ||
       return "$?"
   fi

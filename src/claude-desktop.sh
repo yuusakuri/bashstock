@@ -46,10 +46,10 @@ _claude-desktop.register-repository() {
   directory="$(_package.temporary-directory)" || return "$?"
   _anthropic.download-signing-key https://downloads.claude.ai/claude-desktop/key.asc "${directory}/key.asc" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -d -m 0755 /usr/share/keyrings || status=74
+    shell.command.run-as-root install -d -m 0755 /usr/share/keyrings || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -m 0644 "${directory}/key.asc" "${keyring}" || status=74
+    shell.command.run-as-root install -m 0644 "${directory}/key.asc" "${keyring}" || status=74
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"

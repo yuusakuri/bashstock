@@ -197,7 +197,7 @@ clang --version
 printf '#include <stdio.h>\nint main(void) { puts("built"); return 0; }\n' >"${RUNNER_TEMP}/hello.c"
 check clang -o "${RUNNER_TEMP}/hello" "${RUNNER_TEMP}/hello.c"
 check output_is built "${RUNNER_TEMP}/hello"
-check rosetta.install
+check mac.rosetta.install
 check /usr/bin/arch -x86_64 /usr/bin/true
 
 # The log is long, so the output before each failed setup step is repeated here.

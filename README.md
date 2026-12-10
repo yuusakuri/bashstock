@@ -24,9 +24,9 @@ Bashの通常起動とログイン起動、Zshの起動に必要な読み込み�
 ログイン用の`.bash_profile`を新しく作る場合は、`.profile`と`.bashrc`も読み込むようにします。
 `.profile`がすでに`.bashrc`を読み込んでいれば、二度は読み込みません。
 Zshの関数は別プロセスのBashで動作します。
-関数が変更・追加・削除したエクスポート済みの環境変数とカレントディレクトリは、呼び出しの後にZshへ反映されるため、`env.dotenv.import`や`adb.device.set-default`もBashと同じ結果になります。
+関数が変更・追加・削除したエクスポート済みの環境変数とカレントディレクトリは、呼び出しの後にZshへ反映されるため、`env.dotenv.import`や`android.device.set-default`もBashと同じ結果になります。
 エクスポートしないシェル変数やシェルのオプションは反映されません。
-Zshから`sudo.start-keep-alive`を呼び出すと、そのZshが終了するまで認証を更新し続けます。
+Zshから`security.sudo.start-keep-alive`を呼び出すと、そのZshが終了するまで認証を更新し続けます。
 端末から管理者権限が必要な関数を呼び出すと、BashとZshのどちらでも必要に応じてsudoのパスワード入力を求めます。
 標準入力がパイプでも、制御端末があれば認証入力を利用できます。
 制御端末がない場合は、認証が必要なら入力を待たず終了状態77を返します。
@@ -59,20 +59,20 @@ regex.is-match 'v1.2.3' '^v[0-9]+' && printf 'version tag\n'
 archive.compress-tar-gzip --output backup.tar.gz Documents Pictures
 ```
 
-関数の説明、引数、終了状態、例は、読み込んだ後に`help.show`で表示できます。
+関数の説明、引数、終了状態、例は、読み込んだ後に`bashstock.help.show`で表示できます。
 
 ```bash
-help.show string.trim
+bashstock.help.show string.trim
 ```
 
-実装のコードは`help.source`で、説明のコメントごと表示できます。
+実装のコードは`bashstock.help.source`で、説明のコメントごと表示できます。
 1行目に、定義のあるファイルと行番号が出ます。
-ファイルと行番号だけが必要なときは`help.location`を使い、エディターでその場所を開けます。
-Zshでは関数がBashを呼び出すだけなので、`type`では中身が見えませんが、`help.source`ならBashで動くコードを表示します。
+ファイルと行番号だけが必要なときは`bashstock.help.location`を使い、エディターでその場所を開けます。
+Zshでは関数がBashを呼び出すだけなので、`type`では中身が見えませんが、`bashstock.help.source`ならBashで動くコードを表示します。
 
 ```bash
-help.source mac.setup | less
-code -g "$(help.location mac.setup)"
+bashstock.help.source mac.setup | less
+code -g "$(bashstock.help.location mac.setup)"
 ```
 
 ## デバイス名
@@ -166,10 +166,10 @@ ios.device.push com.example.MyApp seed.sqlite Documents/app.sqlite   # adb push
 ## macOSの初期設定とアカウント作成
 
 組織のCA証明書が必要なネットワークでは、管理者から受け取った信頼できる証明書を登録してからセットアップを実行します。
-`certificate.install-ca`は必要に応じてsudoの認証を求め、macOSのシステムキーチェーンへ登録します。
+`security.certificate.install-ca`は必要に応じてsudoの認証を求め、macOSのシステムキーチェーンへ登録します。
 
 ```bash
-certificate.install-ca ./organization-root-ca.crt
+security.certificate.install-ca ./organization-root-ca.crt
 mac.setup
 ```
 

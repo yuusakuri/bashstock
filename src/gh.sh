@@ -9,7 +9,7 @@
 # @internal
 _gh.register-repository() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require gpg || return "$?"
+  shell.command.require gpg || return "$?"
   local platform='' key_url='' keyring='' directory='' status=0 fingerprints='' architecture=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
@@ -42,10 +42,10 @@ _gh.register-repository() {
     status=65
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -d -m 0755 "${keyring%/*}" || status=74
+    shell.command.run-as-root install -d -m 0755 "${keyring%/*}" || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -m 0644 "${directory}/key" "${keyring}" || status=74
+    shell.command.run-as-root install -m 0644 "${directory}/key" "${keyring}" || status=74
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"

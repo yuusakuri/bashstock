@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file android
-# @brief Android SDK installation and virtual device control.
-# @description The SDK directory is ANDROID_HOME, then ANDROID_SDK_ROOT, then the Android Studio default.
+# @brief Android SDK installation, virtual devices, and devices over ADB and fastboot.
+# @description The SDK directory is ANDROID_HOME, then ANDROID_SDK_ROOT, then the Android Studio default; device functions select a device by serial number and wrap one adb or fastboot command each.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
@@ -279,7 +279,7 @@ android.command-line-tools.install() {
   directory="$(android.sdk.directory)" || return "$?"
   [[ -x "${directory}/cmdline-tools/latest/bin/sdkmanager" &&
     -x "${directory}/cmdline-tools/latest/bin/avdmanager" ]] || return 69
-  if [[ ! -x "${JAVA_HOME:-/nonexistent}/bin/java" ]] && ! command.exists java; then
+  if [[ ! -x "${JAVA_HOME:-/nonexistent}/bin/java" ]] && ! shell.command.exists java; then
     jdk.install || return "$?"
   fi
   env.add-path "${directory}/cmdline-tools/latest/bin"
@@ -759,7 +759,7 @@ android.build-tools.versions() {
     [[ -z "${ANDROID_HOME:-}" ]] || arguments+=("--sdk=${ANDROID_HOME}")
     listing="$(android "${arguments[@]}" sdk list 'build-tools/*' --all --all-versions)" || return "$?"
   else
-    command.require sdkmanager || return "$?"
+    shell.command.require sdkmanager || return "$?"
     listing="$(sdkmanager --list --channel=0)" || return "$?"
   fi
   versions="$(printf '%s\n' "${listing}" | python.run -c '
@@ -792,3 +792,719 @@ android.build-tools.latest-version() {
   versions="$(android.build-tools.versions)" || return "$?"
   printf '%s\n' "${versions##*$'\n'}"
 }
+
+# @description Run an ADB command with an optional serial number.
+# @internal
+_android.adb-run() {
+  [[ "$#" -ge 1 ]] || return 64
+  local serial='' seen_serial=0
+  local args=()
+  while [[ "$#" -gt 0 ]]; do
+    if [[ "$1" == '--serial' ]]; then
+      [[ "$#" -ge 2 && -n "$2" && "$seen_serial" -eq 0 ]] || return 64
+      serial="$2"
+      seen_serial=1
+      shift 2
+    else
+      args+=("$1")
+      shift
+    fi
+  done
+  [[ "$seen_serial" -eq 0 ]] || args=(-s "$serial" "${args[@]}")
+  _docker.run-command adb "${args[@]}"
+}
+
+# @description List --serial and, after it, the serials of the connected devices for Tab completion.
+# @internal
+_android.complete-serial() {
+  case "${1-}" in
+    --serial) android.device.list 2>/dev/null || true ;;
+    '') printf '%s\n' --serial ;;
+  esac
+}
+
+# @description List the named arguments and value candidates of android.device.wait.
+# @internal
+_android.device.wait-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.pull.
+# @internal
+_android.device.pull-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.push.
+# @internal
+_android.device.push-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.logcat.clear.
+# @internal
+_android.logcat.clear-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.logcat.once.
+# @internal
+_android.logcat.once-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.logcat.continuous.
+# @internal
+_android.logcat.continuous-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.reboot.
+# @internal
+_android.device.reboot-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.wait-for-path.
+# @internal
+_android.device.wait-for-path-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.screen.capture-once.
+# @internal
+_android.device.screen.capture-once-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.bootloader.enter.
+# @internal
+_android.device.bootloader.enter-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.bootloader.unlock.
+# @internal
+_android.device.bootloader.unlock-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.verity.disable.
+# @internal
+_android.device.verity.disable-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.partition.remount.
+# @internal
+_android.device.partition.remount-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.build.fingerprint.
+# @internal
+_android.device.build.fingerprint-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.build.date.
+# @internal
+_android.device.build.date-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.slot.suffix.
+# @internal
+_android.device.slot.suffix-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.build.kernel-version.
+# @internal
+_android.device.build.kernel-version-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.screen.capture-continuous.
+# @internal
+_android.device.screen.capture-continuous-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.partition.sha256.
+# @internal
+_android.device.partition.sha256-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.wake.lock.
+# @internal
+_android.wake.lock-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.wake.unlock.
+# @internal
+_android.wake.unlock-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.wake.list.
+# @internal
+_android.wake.list-args() { _android.complete-serial "$@"; }
+
+# @description List the named arguments and value candidates of android.device.select-and-pull.
+# @internal
+_android.device.select-and-pull-args() {
+  case "${1-}" in
+    --serial) android.device.list 2>/dev/null || true ;;
+    '') printf '%s\n' --output-directory --serial ;;
+  esac
+}
+
+# @description Wait for an ADB device to connect, optionally selected with --serial.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The device is connected.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb wait-for-device.
+# @example
+#   android.device.wait --serial emulator-5554
+android.device.wait() { _android.adb-run wait-for-device "$@"; }
+
+# @description Copy files from an ADB device to the host.
+#
+# @arg $@ string Device paths followed by an optional host destination.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The files were copied.
+# @exitcode 64 No path was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb pull.
+# @example
+#   android.device.pull /sdcard/DCIM/Camera ./camera --serial emulator-5554
+android.device.pull() { [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }; _android.adb-run pull "$@"; }
+
+# @description Copy files from the host to an ADB device.
+#
+# @arg $@ string Host paths followed by the device destination.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The files were copied.
+# @exitcode 64 No path was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb push.
+# @example
+#   android.device.push app-debug.apk /data/local/tmp/
+android.device.push() { [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }; _android.adb-run push "$@"; }
+
+# @description Clear the selected device log buffers.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The log buffers were cleared.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb logcat.
+# @example
+#   android.logcat.clear --serial emulator-5554
+android.logcat.clear() { _android.adb-run logcat -c "$@"; }
+
+# @description Write the selected device log buffers once.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The current log buffers.
+# @exitcode 0 The log was written.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb logcat.
+# @example
+#   android.logcat.once > device.log
+android.logcat.once() { _android.adb-run logcat -d "$@"; }
+
+# @description Stream logs from the selected device.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The device log, streamed until interrupted.
+# @exitcode 0 adb logcat ended successfully.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb logcat.
+# @example
+#   android.logcat.continuous | grep -i crash
+android.logcat.continuous() { _android.adb-run logcat "$@"; }
+
+# @description Reboot the selected device.
+#
+# The function returns after the device has disconnected and connected again.
+#
+# @arg $1 integer Optional seconds to wait for the device to come back. Defaults to 60.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The device rebooted and reconnected.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 adb is unavailable.
+# @exitcode 74 The clock or sleep failed.
+# @exitcode 75 The device did not reconnect in time.
+# @exitcode other The status of adb reboot.
+# @example
+#   android.device.reboot 120 --serial emulator-5554
+android.device.reboot() {
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
+  local timeout=60 serial='' start='' state='' disconnected=0
+  local serial_args=()
+  if [[ "$#" -ge 1 && "$1" != '--serial' ]]; then timeout="$1"; shift; fi
+  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
+  if [[ "$#" -gt 0 ]]; then
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
+    serial="$2"
+    serial_args=(--serial "$serial")
+  fi
+  _android.adb-run reboot "${serial_args[@]}" || return "$?"
+  start="$(date +%s)" || return 74
+  while (( $(date +%s) - start < timeout )); do
+    state="$(_android.adb-run get-state "${serial_args[@]}" 2>/dev/null)" || state=''
+    if [[ "$state" == device ]]; then
+      [[ "$disconnected" -eq 0 ]] || return 0
+    else
+      disconnected=1
+    fi
+    sleep 1 || return 74
+  done
+  return 75
+}
+
+# @description Write the first connected ADB device serial.
+#
+# @noargs
+# @stdout The serial of the first connected device.
+# @exitcode 0 The serial was written.
+# @exitcode 1 No device is connected.
+# @exitcode 64 An argument was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb devices.
+# @example
+#   serial="$(android.device.first)"
+android.device.first() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local devices=''
+  devices="$(android.device.list)" || return "$?"
+  [[ -n "$devices" ]] || return 1
+  printf '%s\n' "${devices%%$'\n'*}"
+}
+
+# @description List connected ADB device serials.
+#
+# @noargs
+# @stdout One serial per line for devices in the device state.
+# @exitcode 0 The serials were written; there may be none.
+# @exitcode 64 An argument was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb devices.
+# @example
+#   android.device.list
+android.device.list() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local devices=''
+  devices="$(_android.adb-run devices)" || return "$?"
+  printf '%s\n' "$devices" | awk 'NR>1 && $2=="device" {print $1}'
+}
+
+# @description Wait up to TIMEOUT_SECONDS for a path on the device; return 75 on timeout.
+#
+# @arg $1 string Path on the device.
+# @arg $2 integer Optional seconds to wait. Defaults to 30.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The path exists.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 74 The clock or sleep failed.
+# @exitcode 75 The path did not appear in time.
+# @example
+#   android.device.wait-for-path /sdcard/Download/report.json 60
+android.device.wait-for-path() {
+  [[ "$#" -ge 1 && "$#" -le 4 && -n "$1" ]] || { _arg.invalid; return 64; }
+  local path="$1" timeout=30 start='' quoted=''
+  local serial_args=()
+  shift
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then timeout="$1"; shift; fi
+  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
+  if [[ "$#" -gt 0 ]]; then
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
+    serial_args=(--serial "$2")
+  fi
+  [[ "$path" != *$'\n'* && "$path" != *$'\r'* ]] || { _arg.invalid; return 64; }
+  printf -v quoted '%q' "$path"
+  start="$(date +%s)" || return 74
+  while (( $(date +%s) - start < timeout )); do
+    _android.adb-run shell "test -e $quoted" "${serial_args[@]}" >/dev/null 2>&1 && return 0
+    sleep 1 || return 74
+  done
+  return 75
+}
+
+# @description Save one screenshot atomically and print its path.
+#
+# @arg $1 string Optional output PNG file. Defaults to ${WORK_DIR:-.}/STAMP/STAMP-adb-image.png.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The path of the saved screenshot.
+# @exitcode 0 The screenshot was saved.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 74 The file could not be written.
+# @exitcode 75 The device returned no image.
+# @example
+#   android.device.screen.capture-once ./screen.png --serial emulator-5554
+android.device.screen.capture-once() {
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
+  local output='' stamp='' directory='' temporary=''
+  local serial_args=()
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then output="$1"; shift; fi
+  if [[ "$#" -gt 0 ]]; then
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
+    serial_args=(--serial "$2")
+  fi
+  if [[ -z "$output" ]]; then
+    stamp="$(date +%Y%m%dT%H%M%S)" || return 74
+    output="${WORK_DIR:-.}/$stamp/$stamp-adb-image.png"
+  fi
+  directory="$(dirname -- "$output")" || return 74
+  mkdir -p -- "$directory" || return 74
+  temporary="$(mktemp "$directory/.bashstock-image.XXXXXX")" || return 74
+  if ! _android.adb-run exec-out screencap -p "${serial_args[@]}" >"$temporary" || [[ ! -s "$temporary" ]]; then
+    rm -f -- "$temporary"
+    return 75
+  fi
+  mv -f -- "$temporary" "$output" || { rm -f -- "$temporary"; return 74; }
+  printf '%s\n' "$output"
+}
+
+# @description Select one requested device path and pull it to the host.
+#
+# @arg $@ string Device paths to choose from.
+# @option --output-directory <DIRECTORY> Host directory to copy to. Defaults to the current directory.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The selected path was copied.
+# @exitcode 64 No path was given or an option has no value.
+# @exitcode 74 The output directory could not be created.
+# @exitcode other The status of the prompt or of adb pull.
+# @example
+#   android.device.select-and-pull /sdcard/Download /sdcard/DCIM --output-directory ./device
+android.device.select-and-pull() {
+  [[ "$#" -ge 1 ]] || { _arg.invalid; return 64; }
+  local output='.' serial='' selected=''
+  local paths=() serial_args=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --output-directory) [[ "$#" -ge 2 && -n "$2" ]] || { _arg.invalid; return 64; }; output="$2"; shift 2 ;;
+      --serial) [[ "$#" -ge 2 && -n "$2" && -z "$serial" ]] || { _arg.invalid; return 64; }; serial="$2"; shift 2 ;;
+      --) shift; paths+=("$@"); break ;;
+      *) paths+=("$1"); shift ;;
+    esac
+  done
+  [[ "${#paths[@]}" -gt 0 ]] || { _arg.invalid; return 64; }
+  [[ -z "$serial" ]] || serial_args=(--serial "$serial")
+  selected="$(shell.choose-one 'Select a device path' "${paths[@]}")" || return "$?"
+  mkdir -p -- "$output" || return 74
+  _android.adb-run pull "$selected" "$output" "${serial_args[@]}"
+}
+
+# @description Reboot the selected device into its bootloader.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The device is rebooting into its bootloader.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb reboot.
+# @example
+#   android.device.bootloader.enter --serial 0123456789ABCDEF
+# shellcheck disable=SC2329
+android.device.bootloader.enter() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.adb-run reboot bootloader "$@"
+}
+
+# @description Request bootloader unlocking and wait for the device to reconnect.
+#
+# The unlock must be confirmed on the device. Unlocking erases user data. A
+# device that stays in fastboot afterwards is rebooted.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The bootloader was unlocked and ADB reconnected.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 fastboot or adb is unavailable.
+# @exitcode 74 The clock or sleep failed.
+# @exitcode 75 The device did not reach fastboot or ADB in time.
+# @exitcode other The status of the adb or fastboot command that failed.
+# @example
+#   android.device.bootloader.unlock --serial 0123456789ABCDEF
+android.device.bootloader.unlock() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  command -v fastboot >/dev/null 2>&1 || return 69
+  local start='' ready=0
+  local fastboot_args=()
+  [[ "$#" -eq 0 ]] || fastboot_args=(-s "$2")
+  android.device.bootloader.enter "$@" || return "$?"
+  start="$(date +%s)" || return 74
+  while (( $(date +%s) - start < 30 )); do
+    if fastboot ${fastboot_args[@]+"${fastboot_args[@]}"} getvar version >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    sleep 0.25 || return 74
+  done
+  [[ "$ready" -eq 1 ]] || return 75
+  fastboot ${fastboot_args[@]+"${fastboot_args[@]}"} flashing unlock || return "$?"
+  # Some bootloaders stay in fastboot after the unlock. fastboot reboot waits
+  # forever for a missing device, so it is sent only while the device is listed.
+  if _android.fastboot-listed "$@"; then
+    fastboot ${fastboot_args[@]+"${fastboot_args[@]}"} reboot || return "$?"
+  fi
+  _android.wait-device 60 "$@"
+}
+
+# @description Succeed when fastboot lists the selected device, or any device without --serial.
+# @internal
+_android.fastboot-listed() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || return 64
+  local devices=''
+  devices="$(fastboot devices 2>/dev/null)" || return 1
+  if [[ "$#" -eq 0 ]]; then
+    [[ -n "${devices}" ]]
+  else
+    awk -v serial="$2" '$1 == serial { found = 1 } END { exit !found }' <<<"${devices}"
+  fi
+}
+
+# @description Wait for the selected device to return to the connected state.
+# @internal
+_android.wait-device() {
+  [[ "$#" -eq 1 || ( "$#" -eq 3 && "$2" == '--serial' && -n "$3" ) ]] || return 64
+  local timeout="$1" start='' state=''
+  ( [[ "$timeout" =~ ^[1-9][0-9]*$ ]] ) || return 64
+  shift
+  start="$(date +%s)" || return 74
+  while (( $(date +%s) - start < timeout )); do
+    state="$(_android.adb-run get-state "$@" 2>/dev/null)" || state=''
+    [[ "$state" != device ]] || return 0
+    sleep 1 || return 74
+  done
+  return 75
+}
+
+# @description Disable dm-verity on a rooted device, reboot it, and wait until ADB reconnects.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 dm-verity is disabled and ADB reconnected.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 74 sleep failed.
+# @exitcode 75 The device did not reconnect in time.
+# @exitcode other The status of the adb command that failed.
+# @example
+#   android.device.verity.disable && android.device.partition.remount
+android.device.verity.disable() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.adb-run root "$@" || return "$?"
+  _android.wait-device 60 "$@" || return "$?"
+  _android.adb-run disable-verity "$@" || return "$?"
+  _android.adb-run reboot "$@" || return "$?"
+  sleep 5 || return 74
+  _android.wait-device 180 "$@"
+}
+
+# @description Make the system partitions of a rooted device writable.
+#
+# adb root and adb remount run first, and the root file system is then
+# remounted read-write.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The partitions are writable.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 75 The device did not reconnect in time.
+# @exitcode other The status of the adb command that failed.
+# @example
+#   android.device.partition.remount --serial emulator-5554
+android.device.partition.remount() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.adb-run root "$@" || return "$?"
+  _android.wait-device 60 "$@" || return "$?"
+  _android.adb-run remount "$@" || return "$?"
+  _android.adb-run shell 'mount -o rw,remount /' "$@"
+}
+
+# @description Write the selected device build fingerprint.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The value of ro.build.fingerprint.
+# @exitcode 0 The value was written.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb shell.
+# @example
+#   android.device.build.fingerprint
+android.device.build.fingerprint() { _android.adb-run shell getprop ro.build.fingerprint "$@"; }
+
+# @description Write the selected device build timestamp as Unix seconds.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The value of ro.build.date.utc.
+# @exitcode 0 The value was written.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb shell.
+# @example
+#   date -d "@$(android.device.build.date)"
+android.device.build.date() { _android.adb-run shell getprop ro.build.date.utc "$@"; }
+
+# @description Write the selected device active slot suffix.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The value of ro.boot.slot_suffix, such as _a; empty on devices without slots.
+# @exitcode 0 The value was written.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb shell.
+# @example
+#   android.device.slot.suffix
+android.device.slot.suffix() { _android.adb-run shell getprop ro.boot.slot_suffix "$@"; }
+
+# @description Write the selected device kernel release.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The output of uname -r on the device.
+# @exitcode 0 The value was written.
+# @exitcode 64 --serial is repeated or has no value.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb shell.
+# @example
+#   android.device.build.kernel-version
+android.device.build.kernel-version() { _android.adb-run shell uname -r "$@"; }
+
+# @description Save repeated screenshots; MAX_COUNT of zero runs until interrupted.
+#
+# @arg $1 string Optional output directory. Defaults to ./screencap-loop.
+# @arg $2 number Optional seconds between screenshots. Defaults to 1.
+# @arg $3 integer Optional number of screenshots; 0 runs until interrupted. Defaults to 0.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The path of each saved screenshot.
+# @exitcode 0 The requested screenshots were saved.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 74 The directory could not be created or sleep failed.
+# @exitcode other The status of android.device.screen.capture-once.
+# @example
+#   android.device.screen.capture-continuous ./frames 0.5 20
+android.device.screen.capture-continuous() {
+  [[ "$#" -le 5 ]] || { _arg.invalid; return 64; }
+  local directory='./screencap-loop' interval=1 max=0 index=0
+  local serial_args=()
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then directory="$1"; shift; fi
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then interval="$1"; shift; fi
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then max="$1"; shift; fi
+  ( [[ "$interval" =~ ^[0-9]+([.][0-9]+)?$ && "$interval" =~ [1-9] ]] ) || { _arg.invalid; return 64; }
+  ( [[ "$max" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  if [[ "$#" -gt 0 ]]; then
+    [[ "$#" -eq 2 && "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
+    serial_args=(--serial "$2")
+  fi
+  mkdir -p -- "$directory" || return 74
+  while [[ "$max" -eq 0 || "$index" -lt "$max" ]]; do
+    android.device.screen.capture-once "$directory/screen-${index}.png" "${serial_args[@]}" || return "$?"
+    index=$((index+1))
+    [[ "$max" -ne 0 && "$index" -ge "$max" ]] && break
+    sleep "$interval" || return 74
+  done
+}
+
+# @description Write a device partition SHA-256 checksum.
+#
+# @arg $1 string Partition path below /dev/block.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The output of sha256sum on the device.
+# @exitcode 0 The checksum was written.
+# @exitcode 64 The path or options are invalid.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb shell.
+# @example
+#   android.device.partition.sha256 /dev/block/by-name/boot_a
+android.device.partition.sha256() {
+  [[ "$#" -eq 1 || "$#" -eq 3 ]] || { _arg.invalid; return 64; }
+  local path="$1"
+  ( [[ "$path" =~ ^/dev/block/[A-Za-z0-9._/-]+$ && "$path" != *'..'* ]] ) || { _arg.invalid; return 64; }
+  shift
+  if [[ "$#" -gt 0 ]]; then
+    [[ "$1" == '--serial' && -n "$2" ]] || { _arg.invalid; return 64; }
+  fi
+  _android.adb-run shell sha256sum "$path" "$@"
+}
+
+# @description Require a rooted ADB device for sysfs wake lock operations.
+# @internal
+_android.wake.require-root() {
+  _android.adb-run root "$@" || return "$?"
+  _android.wait-device 30 "$@" || return "$?"
+  local user_id=''
+  user_id="$(_android.adb-run shell id -u "$@")" || return "$?"
+  [[ "$user_id" == 0 ]] || return 69
+}
+
+# @description Hold a kernel wake lock using a tag, defaulting to debug.
+#
+# The device must allow adb root.
+#
+# @arg $1 string Optional wake lock tag. Defaults to debug.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The wake lock is held.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 adb root is unavailable or /sys/power/wake_lock is not writable.
+# @exitcode other The status of the adb command that failed.
+# @example
+#   android.wake.lock benchmark
+android.wake.lock() {
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
+  local tag=debug
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then tag="$1"; shift; fi
+  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.wake.require-root "$@" || return "$?"
+  _android.adb-run shell "test -w /sys/power/wake_lock" "$@" || return 69
+  _android.adb-run shell "printf '%s' '$tag' > /sys/power/wake_lock" "$@"
+}
+
+# @description Release a kernel wake lock using the same tag.
+#
+# The device must allow adb root.
+#
+# @arg $1 string Optional wake lock tag. Defaults to debug.
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @exitcode 0 The wake lock was released.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 adb root is unavailable or /sys/power/wake_unlock is not writable.
+# @exitcode other The status of the adb command that failed.
+# @example
+#   android.wake.unlock benchmark
+android.wake.unlock() {
+  [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
+  local tag=debug
+  if [[ "$#" -gt 0 && "$1" != '--serial' ]]; then tag="$1"; shift; fi
+  ( [[ "$tag" =~ ^[A-Za-z0-9_.-]+$ ]] ) || { _arg.invalid; return 64; }
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.wake.require-root "$@" || return "$?"
+  _android.adb-run shell "test -w /sys/power/wake_unlock" "$@" || return 69
+  _android.adb-run shell "printf '%s' '$tag' > /sys/power/wake_unlock" "$@"
+}
+
+# @description Print active kernel wake locks.
+#
+# @option --serial <SERIAL> Device serial. ADB chooses the device when omitted.
+# @stdout The active wake lock tags.
+# @exitcode 0 The tags were written.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 adb root is unavailable or /sys/power/wake_lock is not readable.
+# @exitcode other The status of the adb command that failed.
+# @example
+#   android.wake.list
+android.wake.list() {
+  [[ "$#" -eq 0 || ( "$#" -eq 2 && "$1" == '--serial' && -n "$2" ) ]] || { _arg.invalid; return 64; }
+  _android.wake.require-root "$@" || return "$?"
+  _android.adb-run shell "test -r /sys/power/wake_lock" "$@" || return 69
+  _android.adb-run shell "cat /sys/power/wake_lock" "$@"
+}
+
+# @description Set the default ADB device for later calls in the current shell by exporting ANDROID_SERIAL.
+#
+# @arg $1 string Device serial.
+# @set ANDROID_SERIAL is exported in the current shell.
+# @exitcode 0 The variable was set.
+# @exitcode 64 The argument is not one valid serial.
+# @example
+#   android.device.set-default "$(android.device.first)"
+android.device.set-default() {
+  ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9._:-]+$ ]] ) || { _arg.invalid; return 64; }
+  export ANDROID_SERIAL="$1"
+}
+
+# @description Start the host ADB server.
+#
+# @noargs
+# @exitcode 0 The server is running.
+# @exitcode 64 An argument was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb start-server.
+# @example
+#   android.adb-server.start
+android.adb-server.start() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command adb start-server; }
+
+# @description Stop the host ADB server.
+#
+# @noargs
+# @exitcode 0 The server stopped.
+# @exitcode 64 An argument was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb kill-server.
+# @example
+#   android.adb-server.stop
+android.adb-server.stop() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command adb kill-server; }
+
+# @description Stop and then start the host ADB server.
+#
+# @noargs
+# @exitcode 0 The server was restarted.
+# @exitcode 64 An argument was given.
+# @exitcode 69 adb is unavailable.
+# @exitcode other The status of adb.
+# @example
+#   android.adb-server.restart
+android.adb-server.restart() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; android.adb-server.stop || return "$?"; android.adb-server.start; }

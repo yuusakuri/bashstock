@@ -285,11 +285,11 @@ git_test.create-remote-and-clone() {
   ! git -C "${remote}" rev-parse --verify --quiet refs/heads/topic || false
 
   git -C "${clone}" checkout --quiet main
-  run gerrit.push-review '' '' "${clone}"
+  run git.gerrit.push-review '' '' "${clone}"
   [ "${status}" -eq 0 ]
   git -C "${remote}" rev-parse --verify --quiet refs/for/main
   git_test.commit "${clone}" wip wip >/dev/null
-  run gerrit.push-review-wip stable '' "${clone}"
+  run git.gerrit.push-review-wip stable '' "${clone}"
   [ "${status}" -eq 0 ]
   git -C "${remote}" rev-parse --verify --quiet 'refs/for/stable%wip'
 }

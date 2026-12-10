@@ -21,9 +21,9 @@
 strace.attach-pid() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
-  command.require strace || return "$?"
+  shell.command.require strace || return "$?"
   if _process.trace-needs-root "$1"; then
-    command.run-as-root strace -p "$1"
+    shell.command.run-as-root strace -p "$1"
   else
     strace -p "$1"
   fi

@@ -51,7 +51,7 @@ usb.partition.select() {
 # @internal
 _usb.unmount() {
   [[ "$#" -eq 1 && -b "$1" ]] || return 64
-  command.require findmnt || return "$?"
+  shell.command.require findmnt || return "$?"
   local mount_point='' mount_points='' status=0
   # lsblk's MOUNTPOINT column holds only one location, and MOUNTPOINTS is
   # missing before util-linux 2.37, so findmnt lists every mount of the device.
@@ -64,7 +64,7 @@ _usb.unmount() {
   esac
   while IFS= read -r mount_point; do
     [[ -n "${mount_point}" ]] || continue
-    command.run-as-root umount -- "${mount_point}" || return 74
+    shell.command.run-as-root umount -- "${mount_point}" || return 74
   done <<<"${mount_points}"
   # A second query confirms that nothing is left mounted.
   status=0
@@ -79,7 +79,7 @@ _usb.unmount() {
 _usb.candidates() {
   [[ "$#" -eq 0 ]] || return 64
   [[ "$(system.operating-system)" == linux ]] || return 69
-  command.require lsblk || return "$?"
+  shell.command.require lsblk || return "$?"
   local disk='' name='' type='' fstype='' size='' label='' found=0
   while IFS= read -r disk; do
     found=0
@@ -113,9 +113,9 @@ usb.filesystem.repair() {
   type="$(lsblk -no FSTYPE "${device}" | head -n 1)" || return 74
   _usb.unmount "${device}" || return "$?"
   case "${type}" in
-    vfat | fat | msdos) command.run-as-root fsck.fat -a "${device}" ;;
-    exfat) command.run-as-root fsck.exfat -a "${device}" ;;
-    *) command.run-as-root fsck -y "${device}" ;;
+    vfat | fat | msdos) shell.command.run-as-root fsck.fat -a "${device}" ;;
+    exfat) shell.command.run-as-root fsck.exfat -a "${device}" ;;
+    *) shell.command.run-as-root fsck -y "${device}" ;;
   esac
 }
 
@@ -135,5 +135,5 @@ usb.filesystem.format-fat32() {
   local device=''
   device="$(usb.partition.select)" || return "$?"
   _usb.unmount "${device}" || return "$?"
-  command.run-as-root mkfs.vfat -F 32 "${device}"
+  shell.command.run-as-root mkfs.vfat -F 32 "${device}"
 }

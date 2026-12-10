@@ -1050,8 +1050,8 @@ file.find-by-content() {
     include) binary_option='-a' ;;
     *) _arg.invalid; return 64 ;;
   esac
-  command.require grep || return "$?"
-  command.require xargs || return "$?"
+  shell.command.require grep || return "$?"
+  shell.command.require xargs || return "$?"
   if [[ -z "${processes}" ]]; then
     processes="$(getconf _NPROCESSORS_ONLN 2>/dev/null)" || processes=1
   fi
@@ -1170,14 +1170,14 @@ file.release() {
   start="$(date +%s)" || return 74
   while read -r pid; do
     [[ -n "$pid" ]] || continue
-    kill -TERM "$pid" 2>/dev/null || command.run-as-root kill -TERM "$pid" 2>/dev/null || true
+    kill -TERM "$pid" 2>/dev/null || shell.command.run-as-root kill -TERM "$pid" 2>/dev/null || true
   done < <(lsof -t -- "$1" 2>/dev/null)
   while (( $(date +%s) - start < timeout )); do
     lsof -t -- "$1" >/dev/null 2>&1 || return 0
     sleep 0.1
   done
   while read -r pid; do
-    kill -KILL "$pid" 2>/dev/null || command.run-as-root kill -KILL "$pid" 2>/dev/null || true
+    kill -KILL "$pid" 2>/dev/null || shell.command.run-as-root kill -KILL "$pid" 2>/dev/null || true
   done < <(lsof -t -- "$1" 2>/dev/null)
   if lsof -t -- "$1" >/dev/null 2>&1; then
     return 75
@@ -1205,7 +1205,7 @@ file.tree-with-contents() {
   local path="${1:-.}" minimum="${2:-1}" maximum="${3:-}" entry=''
   [[ -e "${path}" ]] || return 66
   ( [[ "${minimum}" =~ ^[0-9]+$ && ( -z "${maximum}" || "${maximum}" =~ ^[0-9]+$ ) ]] ) || { _arg.invalid; return 64; }
-  command.require file || return "$?"
+  shell.command.require file || return "$?"
   local arguments=("${path}" -mindepth "${minimum}")
   [[ -z "${maximum}" ]] || arguments+=(-maxdepth "${maximum}")
   while IFS= read -r -d '' entry; do
@@ -1243,7 +1243,7 @@ _file.print-text() {
 file.modified-time-unix-seconds() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   [[ -e "$1" || -L "$1" ]] || return 66
-  command.require stat || return "$?"
+  shell.command.require stat || return "$?"
   case "$(system.operating-system)" in
     darwin) stat -f '%m' -- "$1" || return 74 ;;
     linux) stat -c '%Y' -- "$1" || return 74 ;;

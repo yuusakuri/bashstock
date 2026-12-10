@@ -119,7 +119,7 @@ _platform.path-mode() {
 # @description Set and verify all three macOS device names and restore them after a failure.
 # @internal
 _platform.set-host-name() {
-  command.require scutil || return "$?"
+  shell.command.require scutil || return "$?"
   local name="$1" network_name='' expected_name='' key='' value='' index=0 status=0
   local host_name_keys=(ComputerName LocalHostName HostName) saved_host_names=()
   network_name="$(string.lower "${name}")" || return "$?"

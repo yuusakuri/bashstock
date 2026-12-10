@@ -17,7 +17,7 @@
 #   gdb.attach-pid 4242 > backtrace.txt
 gdb.attach-pid() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
-  command.require gdb || return "$?"
+  shell.command.require gdb || return "$?"
   gdb -q -batch -p "$1" -ex 'thread apply all bt'
 }
 

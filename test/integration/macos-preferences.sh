@@ -61,13 +61,13 @@ output_is() {
 
 # @description Apply every step of mac.setup, and the steps of mac.setup-external that download nothing.
 apply_settings() {
-  check sudo.passwordless.enable
+  check security.sudo.passwordless.enable
   check env.dotenv.register "${HOME}/.env"
   check shell.zsh.enable-interactive-comments
   check env.add-path "${HOME}/.local/bin"
   check shell.completion.enable-ignore-case
-  check homebrew.cask.disable-quarantine
-  check homebrew.disable-ask
+  check mac.homebrew.cask.disable-quarantine
+  check mac.homebrew.disable-ask
   # Git uses the runner's Command Line Tools.
   check git.config.setup
   check git.config.use-osx-keychain
@@ -143,7 +143,7 @@ apply_settings
 
 printf '== sudo\n'
 check sudo -n true
-check test -f "$(_sudo.passwordless.file "$(id -un)")"
+check test -f "$(_security.sudo.passwordless.file "$(id -un)")"
 
 printf '== preferences\n'
 check output_is 1 defaults read NSGlobalDomain com.apple.keyboard.fnState

@@ -9,7 +9,7 @@
 # @internal
 # @arg $1 string mirror or extend.
 _display.set-mode.darwin() {
-  command.require osascript || return "$?"
+  shell.command.require osascript || return "$?"
   # shellcheck disable=SC2016
   osascript -l JavaScript -e '
 // Read count little-endian 32-bit values from an NSData through Base64.

@@ -12,7 +12,7 @@
 # @internal
 _xcode.command-line-tools.latest-label() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require softwareupdate || return "$?"
+  shell.command.require softwareupdate || return "$?"
   local listing='' labels=''
   # The listing is read on its own so that its failure is not taken for "no update".
   listing="$(softwareupdate --list 2>&1)" || return 74
@@ -77,7 +77,7 @@ _xcode.open-software-update() {
 xcode.command-line-tools.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcode-select || return "$?"
+  shell.command.require xcode-select || return "$?"
   xcode-select -p >/dev/null 2>&1 && return 0
   local marker='' created=0 label='' found=0 status=0 version=''
   marker="$(_xcode.command-line-tools.marker)" || return 74
@@ -87,7 +87,7 @@ xcode.command-line-tools.install() {
   fi
   label="$(_xcode.command-line-tools.latest-label)" || found="$?"
   if [[ "${found}" -eq 0 ]]; then
-    command.run-as-root softwareupdate --install "${label}" || status="$?"
+    shell.command.run-as-root softwareupdate --install "${label}" || status="$?"
   fi
   [[ "${created}" -eq 0 ]] || rm -f -- "${marker}"
   if [[ "${found}" -eq 1 ]]; then
@@ -119,7 +119,7 @@ xcode.command-line-tools.install() {
 xcode.command-line-tools.upgrade() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  command.require xcode-select || return "$?"
+  shell.command.require xcode-select || return "$?"
   local label='' status=0
   label="$(_xcode.command-line-tools.latest-label)" || status="$?"
   if [[ "${status}" -eq 1 ]]; then
@@ -127,7 +127,7 @@ xcode.command-line-tools.upgrade() {
     return 0
   fi
   [[ "${status}" -eq 0 ]] || return "${status}"
-  command.run-as-root softwareupdate --install "${label}" || return "$?"
+  shell.command.run-as-root softwareupdate --install "${label}" || return "$?"
   xcode-select -p >/dev/null || return 74
   pkgutil --pkg-info=com.apple.pkg.CLTools_Executables
 }
@@ -189,31 +189,8 @@ xcode.install() {
     fi
   fi
   if [[ "$(xcode-select -p 2>/dev/null)" != "${developer}" ]]; then
-    command.run-as-root xcode-select -s "${app}" || return "$?"
+    shell.command.run-as-root xcode-select -s "${app}" || return "$?"
   fi
-  xcodebuild -license check >/dev/null 2>&1 || command.run-as-root xcodebuild -license accept || return "$?"
-  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || command.run-as-root xcodebuild -runFirstLaunch
-}
-
-# @description Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
-#
-# The runtime is a download of several gigabytes. An available iOS runtime is
-# left unchanged, so running it again downloads nothing; one that the selected
-# Xcode cannot use does not count.
-#
-# @noargs
-# @exitcode 0 An iOS Simulator runtime is installed.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS, or xcrun or xcodebuild is unavailable.
-# @exitcode other The status of xcodebuild.
-# @example
-#   xcode.install && xcode.ios-simulator.install
-xcode.ios-simulator.install() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  command.require xcrun || return "$?"
-  command.require xcodebuild || return "$?"
-  # An unavailable runtime, such as one left by an earlier Xcode, does not count.
-  xcrun simctl list runtimes available 2>/dev/null | grep -q '^iOS ' && return 0
-  xcodebuild -downloadPlatform iOS
+  xcodebuild -license check >/dev/null 2>&1 || shell.command.run-as-root xcodebuild -license accept || return "$?"
+  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || shell.command.run-as-root xcodebuild -runFirstLaunch
 }

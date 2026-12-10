@@ -27,17 +27,17 @@ discord.install() {
       _package.install-cask discord
       ;;
     ubuntu)
-      apt.deb.install-from-url \
+      linux.apt.deb.install-from-url \
         'https://discord.com/api/download?platform=linux&format=deb'
       ;;
     fedora)
-      command.require dnf || return "$?"
+      shell.command.require dnf || return "$?"
       directory="$(_package.temporary-directory)" || return "$?"
       file="${directory}/discord.rpm"
       _package.download 'https://discord.com/api/download?platform=linux&format=rpm' \
         "${file}" || status="$?"
       if [[ "${status}" -eq 0 ]]; then
-        command.run-as-root dnf install -y "${file}" || status="$?"
+        shell.command.run-as-root dnf install -y "${file}" || status="$?"
       fi
       rm -rf -- "${directory}"
       return "${status}"

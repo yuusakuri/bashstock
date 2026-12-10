@@ -90,7 +90,7 @@ microsoft-edge.install() {
   case "${platform}" in
     ubuntu)
       url="$(_microsoft-edge.artifact-url "${version}")" || return "$?"
-      apt.deb.install-from-url "${url}"
+      linux.apt.deb.install-from-url "${url}"
       ;;
     fedora)
       _package.dnf-register-repository microsoft-edge "[microsoft-edge]

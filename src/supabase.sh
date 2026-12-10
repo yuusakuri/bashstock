@@ -59,7 +59,7 @@ supabase.install() {
   if [[ "${platform}" == 'ubuntu' ]]; then
     architecture="$(_package.deb-architecture)" || return "$?"
     url="$(_package.github-release-asset-url supabase/cli "${version}" "_linux_${architecture}\\.deb\$")" || return "$?"
-    apt.deb.install-from-url "${url}"
+    linux.apt.deb.install-from-url "${url}"
   else
     architecture="$(_package.rpm-architecture)" || return "$?"
     case "${architecture}" in
@@ -67,6 +67,6 @@ supabase.install() {
       aarch64) architecture='arm64' ;;
     esac
     url="$(_package.github-release-asset-url supabase/cli "${version}" "_linux_${architecture}\\.rpm\$")" || return "$?"
-    command.run-as-root dnf install -y "${url}"
+    shell.command.run-as-root dnf install -y "${url}"
   fi
 }

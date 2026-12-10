@@ -1,7 +1,7 @@
 # 関数リファレンス
 
 BashStockが公開する関数を名前空間ごとに示します。
-各関数の引数、出力、終了状態、例は、名前空間のページと`help.show 関数名`で確認できます。
+各関数の引数、出力、終了状態、例は、名前空間のページと`bashstock.help.show 関数名`で確認できます。
 このファイルと`modules/`は`scripts/docs`が`src/`のshdocコメントから生成します。直接編集しないでください。
 
 関数名と入出力の規則は[ライブラリ仕様](../specifications/library.md)、名前付き引数とTab補完は[名前付き引数とTab補完の仕様](../specifications/named-arguments.md)で定義します。
@@ -82,13 +82,14 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`arg.completion.dispatch`](modules/arg.md#argcompletiondispatch) | Dispatch Tab completion to the target function's completion helper. |
 | [`arg.completion.register-all`](modules/arg.md#argcompletionregister-all) | Register Tab completion for every function that has a completion helper. |
 
-## [`help`](modules/help.md)
+## [`bashstock`](modules/bashstock.md)
 
 | 関数 | 説明 |
 |---|---|
-| [`help.show`](modules/help.md#helpshow) | Show the documentation of a BashStock function, like Get-Help in PowerShell. |
-| [`help.location`](modules/help.md#helplocation) | Write where a BashStock function is defined, as FILE:LINE. |
-| [`help.source`](modules/help.md#helpsource) | Show the source code of a BashStock function, with its documentation comment and location. |
+| [`bashstock.version`](modules/bashstock.md#bashstockversion) | Write the version of the loaded BashStock library. |
+| [`bashstock.help.show`](modules/bashstock.md#bashstockhelpshow) | Show the documentation of a BashStock function, like Get-Help in PowerShell. |
+| [`bashstock.help.location`](modules/bashstock.md#bashstockhelplocation) | Write where a BashStock function is defined, as FILE:LINE. |
+| [`bashstock.help.source`](modules/bashstock.md#bashstockhelpsource) | Show the source code of a BashStock function, with its documentation comment and location. |
 
 ## [`system`](modules/system.md)
 
@@ -105,14 +106,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`system.enable-auto-lock`](modules/system.md#systemenable-auto-lock) | Enable automatic screen locking for the current user. |
 | [`system.setup-host-name`](modules/system.md#systemsetup-host-name) | Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal. |
 
-## [`command`](modules/command.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`command.exists`](modules/command.md#commandexists) | Test whether a command name resolves in the current environment. |
-| [`command.require`](modules/command.md#commandrequire) | Require a command name to resolve in the current environment. |
-| [`command.run-as-root`](modules/command.md#commandrun-as-root) | Run a command directly as root or through validated sudo access. |
-
 ## [`shell`](modules/shell.md)
 
 | 関数 | 説明 |
@@ -126,6 +119,9 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`shell.confirm-or-cancel`](modules/shell.md#shellconfirm-or-cancel) | Read and normalize a yes, no, or cancel answer. |
 | [`shell.choose-one`](modules/shell.md#shellchoose-one) | Display indexed choices and write the selected value. |
 | [`shell.pause`](modules/shell.md#shellpause) | Wait for one line from the controlling terminal. |
+| [`shell.command.exists`](modules/shell.md#shellcommandexists) | Test whether a command name resolves in the current environment. |
+| [`shell.command.require`](modules/shell.md#shellcommandrequire) | Require a command name to resolve in the current environment. |
+| [`shell.command.run-as-root`](modules/shell.md#shellcommandrun-as-root) | Run a command directly as root or through validated sudo access. |
 
 ## [`terminal`](modules/terminal.md)
 
@@ -225,40 +221,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`file.tree-with-contents`](modules/file.md#filetree-with-contents) | Write the directories and text files below a path, with the contents of each text file. |
 | [`file.modified-time-unix-seconds`](modules/file.md#filemodified-time-unix-seconds) | Write the last modification time of a file as Unix seconds. |
 
-## [`adb`](modules/adb.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`adb.device.wait`](modules/adb.md#adbdevicewait) | Wait for an ADB device to connect, optionally selected with --serial. |
-| [`adb.device.pull`](modules/adb.md#adbdevicepull) | Copy files from an ADB device to the host. |
-| [`adb.device.push`](modules/adb.md#adbdevicepush) | Copy files from the host to an ADB device. |
-| [`adb.logcat.clear`](modules/adb.md#adblogcatclear) | Clear the selected device log buffers. |
-| [`adb.logcat.once`](modules/adb.md#adblogcatonce) | Write the selected device log buffers once. |
-| [`adb.logcat.continuous`](modules/adb.md#adblogcatcontinuous) | Stream logs from the selected device. |
-| [`adb.device.reboot`](modules/adb.md#adbdevicereboot) | Reboot the selected device. |
-| [`adb.device.first`](modules/adb.md#adbdevicefirst) | Write the first connected ADB device serial. |
-| [`adb.device.list`](modules/adb.md#adbdevicelist) | List connected ADB device serials. |
-| [`adb.device.wait-for-path`](modules/adb.md#adbdevicewait-for-path) | Wait up to TIMEOUT_SECONDS for a path on the device; return 75 on timeout. |
-| [`adb.device.screen.capture-once`](modules/adb.md#adbdevicescreencapture-once) | Save one screenshot atomically and print its path. |
-| [`adb.device.select-and-pull`](modules/adb.md#adbdeviceselect-and-pull) | Select one requested device path and pull it to the host. |
-| [`adb.device.bootloader.enter`](modules/adb.md#adbdevicebootloaderenter) | Reboot the selected device into its bootloader. |
-| [`adb.device.bootloader.unlock`](modules/adb.md#adbdevicebootloaderunlock) | Request bootloader unlocking and wait for the device to reconnect. |
-| [`adb.device.verity.disable`](modules/adb.md#adbdeviceveritydisable) | Disable dm-verity on a rooted device, reboot it, and wait until ADB reconnects. |
-| [`adb.device.partition.remount`](modules/adb.md#adbdevicepartitionremount) | Make the system partitions of a rooted device writable. |
-| [`adb.device.build.fingerprint`](modules/adb.md#adbdevicebuildfingerprint) | Write the selected device build fingerprint. |
-| [`adb.device.build.date`](modules/adb.md#adbdevicebuilddate) | Write the selected device build timestamp as Unix seconds. |
-| [`adb.device.slot.suffix`](modules/adb.md#adbdeviceslotsuffix) | Write the selected device active slot suffix. |
-| [`adb.device.build.kernel-version`](modules/adb.md#adbdevicebuildkernel-version) | Write the selected device kernel release. |
-| [`adb.device.screen.capture-continuous`](modules/adb.md#adbdevicescreencapture-continuous) | Save repeated screenshots; MAX_COUNT of zero runs until interrupted. |
-| [`adb.device.partition.sha256`](modules/adb.md#adbdevicepartitionsha256) | Write a device partition SHA-256 checksum. |
-| [`adb.wake.lock`](modules/adb.md#adbwakelock) | Hold a kernel wake lock using a tag, defaulting to debug. |
-| [`adb.wake.unlock`](modules/adb.md#adbwakeunlock) | Release a kernel wake lock using the same tag. |
-| [`adb.wake.list`](modules/adb.md#adbwakelist) | Print active kernel wake locks. |
-| [`adb.device.set-default`](modules/adb.md#adbdeviceset-default) | Set the default ADB device for later calls in the current shell by exporting ANDROID_SERIAL. |
-| [`adb.server.start`](modules/adb.md#adbserverstart) | Start the host ADB server. |
-| [`adb.server.stop`](modules/adb.md#adbserverstop) | Stop the host ADB server. |
-| [`adb.server.restart`](modules/adb.md#adbserverrestart) | Stop and then start the host ADB server. |
-
 ## [`android`](modules/android.md)
 
 | 関数 | 説明 |
@@ -282,14 +244,35 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`android.avd.delete`](modules/android.md#androidavddelete) | Delete one named AVD without changing other AVDs. |
 | [`android.build-tools.versions`](modules/android.md#androidbuild-toolsversions) | Write available stable Android Build Tools versions in ascending order. |
 | [`android.build-tools.latest-version`](modules/android.md#androidbuild-toolslatest-version) | Write the newest available stable Android Build Tools version. |
-
-## [`apt`](modules/apt.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`apt.package.candidates`](modules/apt.md#aptpackagecandidates) | Write APT packages whose names start with PREFIX followed by a digit, with candidate versions. |
-| [`apt.package.latest`](modules/apt.md#aptpackagelatest) | Write the APT package name with the newest version suffix after PREFIX. |
-| [`apt.deb.install-from-url`](modules/apt.md#aptdebinstall-from-url) | Download a Debian package and install it with its dependencies through APT. |
+| [`android.device.wait`](modules/android.md#androiddevicewait) | Wait for an ADB device to connect, optionally selected with --serial. |
+| [`android.device.pull`](modules/android.md#androiddevicepull) | Copy files from an ADB device to the host. |
+| [`android.device.push`](modules/android.md#androiddevicepush) | Copy files from the host to an ADB device. |
+| [`android.logcat.clear`](modules/android.md#androidlogcatclear) | Clear the selected device log buffers. |
+| [`android.logcat.once`](modules/android.md#androidlogcatonce) | Write the selected device log buffers once. |
+| [`android.logcat.continuous`](modules/android.md#androidlogcatcontinuous) | Stream logs from the selected device. |
+| [`android.device.reboot`](modules/android.md#androiddevicereboot) | Reboot the selected device. |
+| [`android.device.first`](modules/android.md#androiddevicefirst) | Write the first connected ADB device serial. |
+| [`android.device.list`](modules/android.md#androiddevicelist) | List connected ADB device serials. |
+| [`android.device.wait-for-path`](modules/android.md#androiddevicewait-for-path) | Wait up to TIMEOUT_SECONDS for a path on the device; return 75 on timeout. |
+| [`android.device.screen.capture-once`](modules/android.md#androiddevicescreencapture-once) | Save one screenshot atomically and print its path. |
+| [`android.device.select-and-pull`](modules/android.md#androiddeviceselect-and-pull) | Select one requested device path and pull it to the host. |
+| [`android.device.bootloader.enter`](modules/android.md#androiddevicebootloaderenter) | Reboot the selected device into its bootloader. |
+| [`android.device.bootloader.unlock`](modules/android.md#androiddevicebootloaderunlock) | Request bootloader unlocking and wait for the device to reconnect. |
+| [`android.device.verity.disable`](modules/android.md#androiddeviceveritydisable) | Disable dm-verity on a rooted device, reboot it, and wait until ADB reconnects. |
+| [`android.device.partition.remount`](modules/android.md#androiddevicepartitionremount) | Make the system partitions of a rooted device writable. |
+| [`android.device.build.fingerprint`](modules/android.md#androiddevicebuildfingerprint) | Write the selected device build fingerprint. |
+| [`android.device.build.date`](modules/android.md#androiddevicebuilddate) | Write the selected device build timestamp as Unix seconds. |
+| [`android.device.slot.suffix`](modules/android.md#androiddeviceslotsuffix) | Write the selected device active slot suffix. |
+| [`android.device.build.kernel-version`](modules/android.md#androiddevicebuildkernel-version) | Write the selected device kernel release. |
+| [`android.device.screen.capture-continuous`](modules/android.md#androiddevicescreencapture-continuous) | Save repeated screenshots; MAX_COUNT of zero runs until interrupted. |
+| [`android.device.partition.sha256`](modules/android.md#androiddevicepartitionsha256) | Write a device partition SHA-256 checksum. |
+| [`android.wake.lock`](modules/android.md#androidwakelock) | Hold a kernel wake lock using a tag, defaulting to debug. |
+| [`android.wake.unlock`](modules/android.md#androidwakeunlock) | Release a kernel wake lock using the same tag. |
+| [`android.wake.list`](modules/android.md#androidwakelist) | Print active kernel wake locks. |
+| [`android.device.set-default`](modules/android.md#androiddeviceset-default) | Set the default ADB device for later calls in the current shell by exporting ANDROID_SERIAL. |
+| [`android.adb-server.start`](modules/android.md#androidadb-serverstart) | Start the host ADB server. |
+| [`android.adb-server.stop`](modules/android.md#androidadb-serverstop) | Stop the host ADB server. |
+| [`android.adb-server.restart`](modules/android.md#androidadb-serverrestart) | Stop and then start the host ADB server. |
 
 ## [`archive`](modules/archive.md)
 
@@ -329,24 +312,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`aws.vpn-client.log.clear`](modules/aws.md#awsvpn-clientlogclear) | Remove regular log files below the AWS VPN Client log directory. |
 | [`aws.vpn-client.log.open`](modules/aws.md#awsvpn-clientlogopen) | Open log files with an editor command, passing each path as one argument. |
 
-## [`bashstock`](modules/bashstock.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`bashstock.version`](modules/bashstock.md#bashstockversion) | Write the version of the loaded BashStock library. |
-
 ## [`brave`](modules/brave.md)
 
 | 関数 | 説明 |
 |---|---|
 | [`brave.versions`](modules/brave.md#braveversions) | Write Brave versions available to the current platform. |
 | [`brave.install`](modules/brave.md#braveinstall) | Install Brave from its official repository or Homebrew. |
-
-## [`certificate`](modules/certificate.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`certificate.install-ca`](modules/certificate.md#certificateinstall-ca) | Install a CA certificate into the operating system's trust store. |
 
 ## [`chatgpt`](modules/chatgpt.md)
 
@@ -384,13 +355,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`codex.install`](modules/codex.md#codexinstall) | Install the newest OpenAI Codex CLI. |
-
-## [`colima`](modules/colima.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`colima.versions`](modules/colima.md#colimaversions) | Write Colima versions available from Homebrew. |
-| [`colima.install`](modules/colima.md#colimainstall) | Install Colima with Homebrew on macOS and start it. |
 
 ## [`device-tree`](modules/device-tree.md)
 
@@ -438,6 +402,10 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`docker.login-artifactory`](modules/docker.md#dockerlogin-artifactory) | Log in to an Artifactory Docker registry using a token on standard input. |
 | [`docker.versions`](modules/docker.md#dockerversions) | Write Docker Engine or Docker CLI versions available to the current platform. |
 | [`docker.install`](modules/docker.md#dockerinstall) | Install the Docker CLI, and Docker Engine on Linux. |
+| [`docker.colima.versions`](modules/docker.md#dockercolimaversions) | Write Colima versions available from Homebrew. |
+| [`docker.colima.install`](modules/docker.md#dockercolimainstall) | Install Colima with Homebrew on macOS and start it. |
+| [`docker.rancher-desktop.versions`](modules/docker.md#dockerrancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
+| [`docker.rancher-desktop.install`](modules/docker.md#dockerrancher-desktopinstall) | Install Rancher Desktop and start it. |
 
 ## [`electron`](modules/electron.md)
 
@@ -485,13 +453,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`gdb.run-until`](modules/gdb.md#gdbrun-until) | Run ELF in GDB with optional program arguments and stop at SYMBOL. |
 | [`gdb.core.open`](modules/gdb.md#gdbcoreopen) | Open ELF and a core dump in GDB. |
 | [`gdb.attach-by-name`](modules/gdb.md#gdbattach-by-name) | Attach GDB to the first process whose executable name is NAME. |
-
-## [`gerrit`](modules/gerrit.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`gerrit.push-review`](modules/gerrit.md#gerritpush-review) | Push the current HEAD to a Gerrit review reference. |
-| [`gerrit.push-review-wip`](modules/gerrit.md#gerritpush-review-wip) | Push the current HEAD to a Gerrit review reference as work in progress. |
 
 ## [`gh`](modules/gh.md)
 
@@ -564,27 +525,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.global-ignore.add`](modules/git.md#gitglobal-ignoreadd) | Add patterns to the global Git ignore file that every repository uses. |
 | [`git.config.setup`](modules/git.md#gitconfigsetup) | Apply the user identity and the standard global Git settings. |
 | [`git.stash.list`](modules/git.md#gitstashlist) | List stashes. |
-
-## [`git-credential-manager`](modules/git-credential-manager.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`git-credential-manager.version.list`](modules/git-credential-manager.md#git-credential-managerversionlist) | Write the installed Git Credential Manager version. |
-| [`git-credential-manager.install`](modules/git-credential-manager.md#git-credential-managerinstall) | Install an official Git Credential Manager release for this OS and CPU. |
-
-## [`gnome`](modules/gnome.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`gnome.keybinding.set-custom`](modules/gnome.md#gnomekeybindingset-custom) | Register a GNOME custom keyboard shortcut after removing conflicting shortcuts. |
-| [`gnome.input-source.set-layout`](modules/gnome.md#gnomeinput-sourceset-layout) | Set GNOME input sources to Mozc followed by one XKB layout. |
-| [`gnome.keyboard-layout.set-us`](modules/gnome.md#gnomekeyboard-layoutset-us) | Set GNOME input sources and the system keyboard layout to Mozc and US. |
-| [`gnome.keyboard-layout.set-jp`](modules/gnome.md#gnomekeyboard-layoutset-jp) | Set GNOME input sources and the system keyboard layout to Mozc and JP. |
-| [`gnome.input-source.set-shortcuts`](modules/gnome.md#gnomeinput-sourceset-shortcuts) | Set GNOME input-source switching shortcuts and direct US and Mozc shortcuts. |
-| [`gnome.input-source.setup-ime-keys`](modules/gnome.md#gnomeinput-sourcesetup-ime-keys) | Bind Nonconvert to the US input source and Convert to Mozc. |
-| [`gnome.input-source.set-mozc-first`](modules/gnome.md#gnomeinput-sourceset-mozc-first) | Put Mozc first in GNOME input sources while keeping the current XKB layout. |
-| [`gnome.window.set-button-layout`](modules/gnome.md#gnomewindowset-button-layout) | Set the GNOME window title-bar button layout. |
-| [`gnome.animation.set`](modules/gnome.md#gnomeanimationset) | Turn the GNOME animations on or off. |
+| [`git.gerrit.push-review`](modules/git.md#gitgerritpush-review) | Push the current HEAD to a Gerrit review reference. |
+| [`git.gerrit.push-review-wip`](modules/git.md#gitgerritpush-review-wip) | Push the current HEAD to a Gerrit review reference as work in progress. |
+| [`git.sourcetree.install`](modules/git.md#gitsourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
+| [`git.credential-manager.version.list`](modules/git.md#gitcredential-managerversionlist) | Write the installed Git Credential Manager version. |
+| [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install an official Git Credential Manager release for this OS and CPU. |
 
 ## [`go`](modules/go.md)
 
@@ -594,26 +539,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`go.version.latest`](modules/go.md#goversionlatest) | Write the newest stable Go version from go.version.list. |
 | [`go.repository.register`](modules/go.md#gorepositoryregister) | Register the official Go package source for the current platform. |
 | [`go.install`](modules/go.md#goinstall) | Install Go from the platform package source. |
-
-## [`google-japanese-input`](modules/google-japanese-input.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`google-japanese-input.install`](modules/google-japanese-input.md#google-japanese-inputinstall) | Install Google Japanese Input with Homebrew on macOS. |
-| [`google-japanese-input.set-half-width-space`](modules/google-japanese-input.md#google-japanese-inputset-half-width-space) | Make Space type a half-width space in Google Japanese Input, and Shift+Space a full-width one. |
-| [`google-japanese-input.use-windows-keys`](modules/google-japanese-input.md#google-japanese-inputuse-windows-keys) | Use the key settings of Windows Japanese input (MS-IME) in Google Japanese Input. |
-| [`google-japanese-input.enable`](modules/google-japanese-input.md#google-japanese-inputenable) | Enable Google Japanese Input as an input source. |
-
-## [`gpg`](modules/gpg.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`gpg.decrypt`](modules/gpg.md#gpgdecrypt) | Decrypt a GPG file to standard output without adding a newline. |
-| [`gpg.public-key.armor`](modules/gpg.md#gpgpublic-keyarmor) | Write a public GPG key in ASCII armor. |
-| [`gpg.secret-key.fingerprints`](modules/gpg.md#gpgsecret-keyfingerprints) | Write the fingerprints of every primary secret GPG key, one per line. |
-| [`gpg.secret-key.list`](modules/gpg.md#gpgsecret-keylist) | Write the secret GPG keys in the human-readable GPG format. |
-| [`gpg.setup`](modules/gpg.md#gpgsetup) | Create a GPG key and use it for pass, Git credentials, and Git commit signing. |
-| [`gpg.key.generate`](modules/gpg.md#gpgkeygenerate) | Generate a GPG primary key and an encryption subkey in one operation. |
 
 ## [`gpio`](modules/gpio.md)
 
@@ -628,21 +553,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`graphviz.versions`](modules/graphviz.md#graphvizversions) | Write Graphviz versions available to the current platform. |
 | [`graphviz.install`](modules/graphviz.md#graphvizinstall) | Install Graphviz from the platform package manager. |
-
-## [`gsettings`](modules/gsettings.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`gsettings.string-array.add`](modules/gsettings.md#gsettingsstring-arrayadd) | Add a literal value to a GSettings string array when it is absent. |
-| [`gsettings.string-array.remove`](modules/gsettings.md#gsettingsstring-arrayremove) | Remove every element equal to a literal value from a GSettings string array. |
-
-## [`homebrew`](modules/homebrew.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`homebrew.install`](modules/homebrew.md#homebrewinstall) | Install Homebrew with the official installer when it is missing. |
-| [`homebrew.cask.disable-quarantine`](modules/homebrew.md#homebrewcaskdisable-quarantine) | Install Homebrew casks without the quarantine attribute from now on. |
-| [`homebrew.disable-ask`](modules/homebrew.md#homebrewdisable-ask) | Let Homebrew install and upgrade without asking for confirmation from now on. |
 
 ## [`i2c`](modules/i2c.md)
 
@@ -680,6 +590,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ios.device.files`](modules/ios.md#iosdevicefiles) | List the files in an app's data folder on a device, like adb shell ls. |
 | [`ios.device.pull`](modules/ios.md#iosdevicepull) | Copy a file from an app's data folder on a device to the Mac, like adb pull. |
 | [`ios.device.push`](modules/ios.md#iosdevicepush) | Copy a file from the Mac into an app's data folder on a device, like adb push. |
+| [`ios.simulator.install`](modules/ios.md#iossimulatorinstall) | Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available. |
 
 ## [`jdk`](modules/jdk.md)
 
@@ -708,14 +619,54 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`keyboard.system-layout.set`](modules/keyboard.md#keyboardsystem-layoutset) | Set the system keyboard layout. |
-| [`keyboard.setup-ime-keys`](modules/keyboard.md#keyboardsetup-ime-keys) | Map USB Convert, Nonconvert, LANG1, and LANG2 keys to henkan and muhenkan. |
+| [`keyboard.mozc.config.open`](modules/keyboard.md#keyboardmozcconfigopen) | Open the Mozc settings dialog on a Linux desktop. |
+| [`keyboard.mozc.server.versions`](modules/keyboard.md#keyboardmozcserverversions) | Write Mozc server versions provided for the running operating-system release. |
+| [`keyboard.mozc.server.install`](modules/keyboard.md#keyboardmozcserverinstall) | Install the Mozc server, defaulting to the newest version for the running release. |
+| [`keyboard.mozc.ibus.versions`](modules/keyboard.md#keyboardmozcibusversions) | Write IBus Mozc versions provided for the running operating-system release. |
+| [`keyboard.mozc.ibus.install`](modules/keyboard.md#keyboardmozcibusinstall) | Install IBus Mozc and the Mozc server of the same version. |
+| [`keyboard.mozc.ibus.upgrade`](modules/keyboard.md#keyboardmozcibusupgrade) | Install IBus Mozc on Ubuntu, or upgrade it when the release offers a newer version. |
+| [`keyboard.mozc.tool.versions`](modules/keyboard.md#keyboardmozctoolversions) | Write Mozc GUI tool versions provided for the running operating-system release. |
+| [`keyboard.mozc.tool.install`](modules/keyboard.md#keyboardmozctoolinstall) | Install the Mozc GUI tools. |
+| [`keyboard.mozc.config.set-half-width-space`](modules/keyboard.md#keyboardmozcconfigset-half-width-space) | Make Space type a half-width space in Mozc, and Shift+Space a full-width one. |
+| [`keyboard.mozc.config.ime.set-henkan-on-muhenkan-off`](modules/keyboard.md#keyboardmozcconfigimeset-henkan-on-muhenkan-off) | Make Convert turn Mozc on and Nonconvert turn it off. |
+| [`keyboard.mozc.ibus.set-hiragana-as-default`](modules/keyboard.md#keyboardmozcibusset-hiragana-as-default) | Start Mozc in Hiragana mode and restart IBus. |
+| [`keyboard.google-japanese-input.install`](modules/keyboard.md#keyboardgoogle-japanese-inputinstall) | Install Google Japanese Input with Homebrew on macOS. |
+| [`keyboard.google-japanese-input.set-half-width-space`](modules/keyboard.md#keyboardgoogle-japanese-inputset-half-width-space) | Make Space type a half-width space in Google Japanese Input, and Shift+Space a full-width one. |
+| [`keyboard.google-japanese-input.use-windows-keys`](modules/keyboard.md#keyboardgoogle-japanese-inputuse-windows-keys) | Use the key settings of Windows Japanese input (MS-IME) in Google Japanese Input. |
+| [`keyboard.google-japanese-input.enable`](modules/keyboard.md#keyboardgoogle-japanese-inputenable) | Enable Google Japanese Input as an input source. |
 
 ## [`linux`](modules/linux.md)
 
 | 関数 | 説明 |
 |---|---|
 | [`linux.setup`](modules/linux.md#linuxsetup) | Apply the common Linux user configuration, stopping at the first failure. |
+| [`linux.keyboard.set-system-xkb-layout`](modules/linux.md#linuxkeyboardset-system-xkb-layout) | Set the system keyboard layout. |
+| [`linux.keyboard.map-lang-to-henkan-muhenkan`](modules/linux.md#linuxkeyboardmap-lang-to-henkan-muhenkan) | Map the USB LANG1 key to henkan and LANG2 to muhenkan. |
+| [`linux.systemd.file`](modules/linux.md#linuxsystemdfile) | Write the path of the file that defines a systemd unit. |
+| [`linux.systemd.dependencies`](modules/linux.md#linuxsystemddependencies) | Write the After, Requires, and Wants dependencies of a systemd unit as KEY=VALUE lines. |
+| [`linux.systemd.restart`](modules/linux.md#linuxsystemdrestart) | Restart a systemd unit through administrator execution. |
+| [`linux.systemd.start`](modules/linux.md#linuxsystemdstart) | Start a systemd unit through administrator execution. |
+| [`linux.systemd.stop`](modules/linux.md#linuxsystemdstop) | Stop a systemd unit through administrator execution. |
+| [`linux.systemd.enable`](modules/linux.md#linuxsystemdenable) | Enable a systemd unit at boot through administrator execution. |
+| [`linux.systemd.disable`](modules/linux.md#linuxsystemddisable) | Disable a systemd unit at boot through administrator execution. |
+| [`linux.systemd.status`](modules/linux.md#linuxsystemdstatus) | Write the current state of a systemd unit and return the status of systemctl status. |
+| [`linux.systemd.service.list`](modules/linux.md#linuxsystemdservicelist) | Write every loaded systemd service, including stopped ones. |
+| [`linux.systemd.service.list-running`](modules/linux.md#linuxsystemdservicelist-running) | Write the running systemd services. |
+| [`linux.systemd.service.list-failed`](modules/linux.md#linuxsystemdservicelist-failed) | Write the failed systemd services. |
+| [`linux.systemd.service.list-files`](modules/linux.md#linuxsystemdservicelist-files) | Write every systemd service unit file and its enablement state. |
+| [`linux.selinux.generate-rule`](modules/linux.md#linuxselinuxgenerate-rule) | Generate SELinux allow rules from the AVC denials of an audit log. |
+| [`linux.apt.package.candidates`](modules/linux.md#linuxaptpackagecandidates) | Write APT packages whose names start with PREFIX followed by a digit, with candidate versions. |
+| [`linux.apt.package.latest`](modules/linux.md#linuxaptpackagelatest) | Write the APT package name with the newest version suffix after PREFIX. |
+| [`linux.apt.deb.install-from-url`](modules/linux.md#linuxaptdebinstall-from-url) | Download a Debian package and install it with its dependencies through APT. |
+| [`linux.gnome.keybinding.set-custom`](modules/linux.md#linuxgnomekeybindingset-custom) | Register a GNOME custom keyboard shortcut after removing conflicting shortcuts. |
+| [`linux.gnome.input-source.set-layout`](modules/linux.md#linuxgnomeinput-sourceset-layout) | Set GNOME input sources to Mozc followed by one XKB layout. |
+| [`linux.gnome.input-source.set-shortcuts`](modules/linux.md#linuxgnomeinput-sourceset-shortcuts) | Set GNOME input-source switching shortcuts and direct US and Mozc shortcuts. |
+| [`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`](modules/linux.md#linuxgnomeinput-sourceset-henkan-mozc-muhenkan-us) | Bind Nonconvert to the US input source and Convert to Mozc. |
+| [`linux.gnome.input-source.set-mozc-first`](modules/linux.md#linuxgnomeinput-sourceset-mozc-first) | Put Mozc first in GNOME input sources while keeping the current XKB layout. |
+| [`linux.gnome.window.set-button-layout`](modules/linux.md#linuxgnomewindowset-button-layout) | Set the GNOME window title-bar button layout. |
+| [`linux.gnome.animation.set`](modules/linux.md#linuxgnomeanimationset) | Turn the GNOME animations on or off. |
+| [`linux.gsettings.string-array.add`](modules/linux.md#linuxgsettingsstring-arrayadd) | Add a literal value to a GSettings string array when it is absent. |
+| [`linux.gsettings.string-array.remove`](modules/linux.md#linuxgsettingsstring-arrayremove) | Remove every element equal to a literal value from a GSettings string array. |
 
 ## [`ltrace`](modules/ltrace.md)
 
@@ -793,6 +744,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.app.default.get`](modules/mac.md#macappdefaultget) | Write the bundle identifier of the default application for a file type on macOS. |
 | [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
+| [`mac.homebrew.install`](modules/mac.md#machomebrewinstall) | Install Homebrew with the official installer when it is missing. |
+| [`mac.homebrew.cask.disable-quarantine`](modules/mac.md#machomebrewcaskdisable-quarantine) | Install Homebrew casks without the quarantine attribute from now on. |
+| [`mac.homebrew.disable-ask`](modules/mac.md#machomebrewdisable-ask) | Let Homebrew install and upgrade without asking for confirmation from now on. |
+| [`mac.plist.set`](modules/mac.md#macplistset) | Set a string value for one top-level key in a macOS property list. |
+| [`mac.rosetta.install`](modules/mac.md#macrosettainstall) | Install Rosetta when it is missing, accepting its license. |
 
 ## [`mem`](modules/mem.md)
 
@@ -817,22 +773,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`microsoft-edge.versions`](modules/microsoft-edge.md#microsoft-edgeversions) | Write Microsoft Edge versions available to the current platform. |
 | [`microsoft-edge.install`](modules/microsoft-edge.md#microsoft-edgeinstall) | Install Microsoft Edge from vendor metadata, the vendor repository, or Homebrew. |
 
-## [`mozc`](modules/mozc.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`mozc.config.open`](modules/mozc.md#mozcconfigopen) | Open the Mozc settings dialog on a Linux desktop. |
-| [`mozc.server.versions`](modules/mozc.md#mozcserverversions) | Write Mozc server versions provided for the running operating-system release. |
-| [`mozc.server.install`](modules/mozc.md#mozcserverinstall) | Install the Mozc server, defaulting to the newest version for the running release. |
-| [`mozc.ibus.versions`](modules/mozc.md#mozcibusversions) | Write IBus Mozc versions provided for the running operating-system release. |
-| [`mozc.ibus.install`](modules/mozc.md#mozcibusinstall) | Install IBus Mozc and the Mozc server of the same version. |
-| [`mozc.ibus.upgrade`](modules/mozc.md#mozcibusupgrade) | Install IBus Mozc on Ubuntu, or upgrade it when the release offers a newer version. |
-| [`mozc.tool.versions`](modules/mozc.md#mozctoolversions) | Write Mozc GUI tool versions provided for the running operating-system release. |
-| [`mozc.tool.install`](modules/mozc.md#mozctoolinstall) | Install the Mozc GUI tools. |
-| [`mozc.config.set-half-width-space`](modules/mozc.md#mozcconfigset-half-width-space) | Make Space type a half-width space in Mozc, and Shift+Space a full-width one. |
-| [`mozc.config.set-ime-keys`](modules/mozc.md#mozcconfigset-ime-keys) | Make Convert turn Mozc on and Nonconvert turn it off. |
-| [`mozc.ibus.set-hiragana-as-default`](modules/mozc.md#mozcibusset-hiragana-as-default) | Start Mozc in Hiragana mode and restart IBus. |
-
 ## [`net`](modules/net.md)
 
 | 関数 | 説明 |
@@ -853,6 +793,20 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`net.dns.use-systemd-resolved`](modules/net.md#netdnsuse-systemd-resolved) | Make systemd-resolved manage DNS and /etc/resolv.conf. |
 | [`net.dns.use-network-manager`](modules/net.md#netdnsuse-network-manager) | Make NetworkManager manage DNS and /etc/resolv.conf directly. |
 | [`net.dns.use-google`](modules/net.md#netdnsuse-google) | Configure Google Public DNS while keeping the current DNS manager. |
+| [`net.ssh.setup-directory`](modules/net.md#netsshsetup-directory) | Create $HOME/.ssh and give it and its files the modes SSH expects. |
+| [`net.ssh.config.update`](modules/net.md#netsshconfigupdate) | Update one key in a marker-managed SSH Host block. |
+| [`net.ssh.config.set`](modules/net.md#netsshconfigset) | Create an SSH configuration file when necessary and update one key. |
+| [`net.ssh.config.enable-auto-add-keys`](modules/net.md#netsshconfigenable-auto-add-keys) | Enable AddKeysToAgent for an optional SSH Host pattern. |
+| [`net.ssh.config.disable-host-key-checking`](modules/net.md#netsshconfigdisable-host-key-checking) | Disable SSH host-key checks for an optional Host pattern. |
+| [`net.ssh.key.private-files`](modules/net.md#netsshkeyprivate-files) | List regular files that ssh-keygen can read as private keys. |
+| [`net.ssh.key.add`](modules/net.md#netsshkeyadd) | Add one private key to ssh-agent. |
+| [`net.ssh.key.add-all`](modules/net.md#netsshkeyadd-all) | Add every detected private key in a directory to ssh-agent. |
+| [`net.ssh.key.add-all-private-keys`](modules/net.md#netsshkeyadd-all-private-keys) | Add every detected private key in a directory to ssh-agent. |
+| [`net.ssh.key.generate-rsa4096`](modules/net.md#netsshkeygenerate-rsa4096) | Generate a 4096-bit RSA SSH key and write its public key. |
+| [`net.ssh.key.generate-ed25519`](modules/net.md#netsshkeygenerate-ed25519) | Generate an Ed25519 SSH key and write its public key. |
+| [`net.ssh.kill-all`](modules/net.md#netsshkill-all) | End every SSH process of the current user. |
+| [`net.ssh.server.versions`](modules/net.md#netsshserverversions) | Write OpenSSH server versions available to the current platform. |
+| [`net.ssh.server.install`](modules/net.md#netsshserverinstall) | Install the OpenSSH server, enable it at boot, and start it. |
 
 ## [`node`](modules/node.md)
 
@@ -866,15 +820,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`opencode.install`](modules/opencode.md#opencodeinstall) | Install the newest OpenCode command-line application. |
-
-## [`pass`](modules/pass.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`pass.store.remove`](modules/pass.md#passstoreremove) | Remove a pass store and everything in it. |
-| [`pass.store.init`](modules/pass.md#passstoreinit) | Initialize a pass store for a GPG key without removing an existing store. |
-| [`pass.versions`](modules/pass.md#passversions) | Write pass versions available to the current platform. |
-| [`pass.install`](modules/pass.md#passinstall) | Install pass from the platform package manager. |
 
 ## [`pci`](modules/pci.md)
 
@@ -896,12 +841,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`plantuml.versions`](modules/plantuml.md#plantumlversions) | Write PlantUML versions available to the current platform. |
 | [`plantuml.install`](modules/plantuml.md#plantumlinstall) | Install PlantUML from the platform package manager. |
 
-## [`plist`](modules/plist.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`plist.set`](modules/plist.md#plistset) | Set a string value for one top-level key in a macOS property list. |
-
 ## [`process`](modules/process.md)
 
 | 関数 | 説明 |
@@ -918,13 +857,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`qmk.toolbox.install`](modules/qmk.md#qmktoolboxinstall) | Install QMK Toolbox with Homebrew on macOS. |
 | [`qmk.cli.install`](modules/qmk.md#qmkcliinstall) | Install the QMK CLI with the official installer and diagnose the environment. |
 
-## [`rancher-desktop`](modules/rancher-desktop.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`rancher-desktop.versions`](modules/rancher-desktop.md#rancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
-| [`rancher-desktop.install`](modules/rancher-desktop.md#rancher-desktopinstall) | Install Rancher Desktop and start it. |
-
 ## [`repo`](modules/repo.md)
 
 | 関数 | 説明 |
@@ -934,12 +866,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`repo.write-manifest`](modules/repo.md#repowrite-manifest) | Write the current Google Repo manifest with revisions to a file. |
 | [`repo.check`](modules/repo.md#repocheck) | Run git fsck in every project of a Google Repo workspace. |
 | [`repo.reset`](modules/repo.md#reporeset) | Hard reset every project of a Google Repo workspace and remove untracked files. |
-
-## [`rosetta`](modules/rosetta.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`rosetta.install`](modules/rosetta.md#rosettainstall) | Install Rosetta when it is missing, accepting its license. |
 
 ## [`ruby`](modules/ruby.md)
 
@@ -964,11 +890,24 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`screen.open-serial`](modules/screen.md#screenopen-serial) | Open a serial device in GNU Screen through administrator execution and log the session. |
 | [`screen.kill-all`](modules/screen.md#screenkill-all) | End every GNU Screen process of every user through administrator execution. |
 
-## [`selinux`](modules/selinux.md)
+## [`security`](modules/security.md)
 
 | 関数 | 説明 |
 |---|---|
-| [`selinux.generate-rule`](modules/selinux.md#selinuxgenerate-rule) | Generate SELinux allow rules from the AVC denials of an audit log. |
+| [`security.gpg.decrypt`](modules/security.md#securitygpgdecrypt) | Decrypt a GPG file to standard output without adding a newline. |
+| [`security.gpg.public-key.armor`](modules/security.md#securitygpgpublic-keyarmor) | Write a public GPG key in ASCII armor. |
+| [`security.gpg.secret-key.fingerprints`](modules/security.md#securitygpgsecret-keyfingerprints) | Write the fingerprints of every primary secret GPG key, one per line. |
+| [`security.gpg.secret-key.list`](modules/security.md#securitygpgsecret-keylist) | Write the secret GPG keys in the human-readable GPG format. |
+| [`security.gpg.setup`](modules/security.md#securitygpgsetup) | Create a GPG key and use it for pass, Git credentials, and Git commit signing. |
+| [`security.gpg.key.generate`](modules/security.md#securitygpgkeygenerate) | Generate a GPG primary key and an encryption subkey in one operation. |
+| [`security.pass.store.remove`](modules/security.md#securitypassstoreremove) | Remove a pass store and everything in it. |
+| [`security.pass.store.init`](modules/security.md#securitypassstoreinit) | Initialize a pass store for a GPG key without removing an existing store. |
+| [`security.pass.versions`](modules/security.md#securitypassversions) | Write pass versions available to the current platform. |
+| [`security.pass.install`](modules/security.md#securitypassinstall) | Install pass from the platform package manager. |
+| [`security.certificate.install-ca`](modules/security.md#securitycertificateinstall-ca) | Install a CA certificate into the operating system's trust store. |
+| [`security.sudo.start-keep-alive`](modules/security.md#securitysudostart-keep-alive) | Keep the sudo credentials of the calling process fresh in the background. |
+| [`security.sudo.passwordless.enable`](modules/security.md#securitysudopasswordlessenable) | Let a user run every command through sudo without entering a password. |
+| [`security.sudo.passwordless.disable`](modules/security.md#securitysudopasswordlessdisable) | Remove the passwordless sudo rule that security.sudo.passwordless.enable added. |
 
 ## [`serial`](modules/serial.md)
 
@@ -985,31 +924,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`sound.open-settings`](modules/sound.md#soundopen-settings) | Open the sound settings, after reporting the current output and input devices. |
 
-## [`sourcetree`](modules/sourcetree.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`sourcetree.install`](modules/sourcetree.md#sourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
-
-## [`ssh`](modules/ssh.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`ssh.setup-directory`](modules/ssh.md#sshsetup-directory) | Create $HOME/.ssh and give it and its files the modes SSH expects. |
-| [`ssh.config.update`](modules/ssh.md#sshconfigupdate) | Update one key in a marker-managed SSH Host block. |
-| [`ssh.config.set`](modules/ssh.md#sshconfigset) | Create an SSH configuration file when necessary and update one key. |
-| [`ssh.config.enable-auto-add-keys`](modules/ssh.md#sshconfigenable-auto-add-keys) | Enable AddKeysToAgent for an optional SSH Host pattern. |
-| [`ssh.config.disable-host-key-checking`](modules/ssh.md#sshconfigdisable-host-key-checking) | Disable SSH host-key checks for an optional Host pattern. |
-| [`ssh.key.private-files`](modules/ssh.md#sshkeyprivate-files) | List regular files that ssh-keygen can read as private keys. |
-| [`ssh.key.add`](modules/ssh.md#sshkeyadd) | Add one private key to ssh-agent. |
-| [`ssh.key.add-all`](modules/ssh.md#sshkeyadd-all) | Add every detected private key in a directory to ssh-agent. |
-| [`ssh.key.add-all-private-keys`](modules/ssh.md#sshkeyadd-all-private-keys) | Add every detected private key in a directory to ssh-agent. |
-| [`ssh.key.generate-rsa4096`](modules/ssh.md#sshkeygenerate-rsa4096) | Generate a 4096-bit RSA SSH key and write its public key. |
-| [`ssh.key.generate-ed25519`](modules/ssh.md#sshkeygenerate-ed25519) | Generate an Ed25519 SSH key and write its public key. |
-| [`ssh.kill-all`](modules/ssh.md#sshkill-all) | End every SSH process of the current user. |
-| [`ssh.server.versions`](modules/ssh.md#sshserverversions) | Write OpenSSH server versions available to the current platform. |
-| [`ssh.server.install`](modules/ssh.md#sshserverinstall) | Install the OpenSSH server, enable it at boot, and start it. |
-
 ## [`storage`](modules/storage.md)
 
 | 関数 | 説明 |
@@ -1025,14 +939,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`strace.attach-pid`](modules/strace.md#straceattach-pid) | Attach strace to a process on Linux. |
 | [`strace.attach-name`](modules/strace.md#straceattach-name) | Attach strace to the first process whose executable name is NAME. |
 
-## [`sudo`](modules/sudo.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`sudo.start-keep-alive`](modules/sudo.md#sudostart-keep-alive) | Keep the sudo credentials of the calling process fresh in the background. |
-| [`sudo.passwordless.enable`](modules/sudo.md#sudopasswordlessenable) | Let a user run every command through sudo without entering a password. |
-| [`sudo.passwordless.disable`](modules/sudo.md#sudopasswordlessdisable) | Remove the passwordless sudo rule that sudo.passwordless.enable added. |
-
 ## [`supabase`](modules/supabase.md)
 
 | 関数 | 説明 |
@@ -1047,23 +953,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`symlink.create`](modules/symlink.md#symlinkcreate) | Create or replace a symbolic link that points to the absolute path of an existing SOURCE. |
 | [`symlink.remove`](modules/symlink.md#symlinkremove) | Remove a symbolic link, using administrator execution only when its directory is not writable. |
 | [`symlink.create-in-local-bin`](modules/symlink.md#symlinkcreate-in-local-bin) | Create a symbolic link in a user's local bin directory. |
-
-## [`systemd`](modules/systemd.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`systemd.file`](modules/systemd.md#systemdfile) | Write the path of the file that defines a systemd unit. |
-| [`systemd.dependencies`](modules/systemd.md#systemddependencies) | Write the After, Requires, and Wants dependencies of a systemd unit as KEY=VALUE lines. |
-| [`systemd.restart`](modules/systemd.md#systemdrestart) | Restart a systemd unit through administrator execution. |
-| [`systemd.start`](modules/systemd.md#systemdstart) | Start a systemd unit through administrator execution. |
-| [`systemd.stop`](modules/systemd.md#systemdstop) | Stop a systemd unit through administrator execution. |
-| [`systemd.enable`](modules/systemd.md#systemdenable) | Enable a systemd unit at boot through administrator execution. |
-| [`systemd.disable`](modules/systemd.md#systemddisable) | Disable a systemd unit at boot through administrator execution. |
-| [`systemd.status`](modules/systemd.md#systemdstatus) | Write the current state of a systemd unit and return the status of systemctl status. |
-| [`systemd.service.list`](modules/systemd.md#systemdservicelist) | Write every loaded systemd service, including stopped ones. |
-| [`systemd.service.list-running`](modules/systemd.md#systemdservicelist-running) | Write the running systemd services. |
-| [`systemd.service.list-failed`](modules/systemd.md#systemdservicelist-failed) | Write the failed systemd services. |
-| [`systemd.service.list-files`](modules/systemd.md#systemdservicelist-files) | Write every systemd service unit file and its enablement state. |
 
 ## [`textproto`](modules/textproto.md)
 
@@ -1141,4 +1030,3 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`xcode.command-line-tools.install`](modules/xcode.md#xcodecommand-line-toolsinstall) | Install the Xcode Command Line Tools from Software Update when they are missing. |
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Install Xcode from the App Store and make it ready for command-line builds. |
-| [`xcode.ios-simulator.install`](modules/xcode.md#xcodeios-simulatorinstall) | Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available. |

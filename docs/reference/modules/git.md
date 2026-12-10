@@ -1,10 +1,10 @@
 # git
 
-Git repositories, history, configuration, and remotes.
+Git repositories, history, configuration, remotes, Gerrit uploads, Sourcetree, and Git Credential Manager.
 
 ## Overview
 
-Functions wrap one git command each; git.commit.edit-via-rebase stops an interactive rebase at one commit without an editor.
+Functions wrap one git command each; git.commit.edit-via-rebase stops an interactive rebase at one commit without an editor. Git Credential Manager comes from its GitHub releases, and Sourcetree from Homebrew on macOS.
 
 ## Index
 
@@ -60,6 +60,11 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.global-ignore.add](#gitglobal-ignoreadd)
 * [git.config.setup](#gitconfigsetup)
 * [git.stash.list](#gitstashlist)
+* [git.gerrit.push-review](#gitgerritpush-review)
+* [git.gerrit.push-review-wip](#gitgerritpush-review-wip)
+* [git.sourcetree.install](#gitsourcetreeinstall)
+* [git.credential-manager.version.list](#gitcredential-managerversionlist)
+* [git.credential-manager.install](#gitcredential-managerinstall)
 
 ### git.commit.edit-via-rebase
 
@@ -1099,7 +1104,7 @@ The guidance for initializing the pass store is written to standard error.
 #### Example
 
 ```bash
-git.config.use-gpg-credential-store && pass.store.init
+git.config.use-gpg-credential-store && security.pass.store.init
 ```
 
 _Function has no arguments._
@@ -1125,7 +1130,7 @@ git config refuses to overwrite several values with one.
 #### Example
 
 ```bash
-git-credential-manager.install && git.config.use-credential-manager
+git.credential-manager.install && git.config.use-credential-manager
 ```
 
 _Function has no arguments._
@@ -1226,4 +1231,129 @@ git.stash.list
 #### Output on stdout
 
 * The output of git stash list.
+
+### git.gerrit.push-review
+
+Push the current HEAD to a Gerrit review reference.
+
+#### Example
+
+```bash
+git.gerrit.push-review main
+```
+
+#### Arguments
+
+* **$1** (string): Optional target branch of the review. Defaults to the current branch.
+* **$2** (string): Optional remote. Defaults to origin.
+* **$3** (string): Optional repository directory. Defaults to the current directory.
+
+#### Exit codes
+
+* **0**: The review was pushed.
+* **1**: No branch was given and HEAD is detached.
+* **64**: More than three arguments were given.
+* other The status of git push.
+
+### git.gerrit.push-review-wip
+
+Push the current HEAD to a Gerrit review reference as work in progress.
+
+#### Example
+
+```bash
+git.gerrit.push-review-wip main
+```
+
+#### Arguments
+
+* **$1** (string): Optional target branch of the review. Defaults to the current branch.
+* **$2** (string): Optional remote. Defaults to origin.
+* **$3** (string): Optional repository directory. Defaults to the current directory.
+
+#### Exit codes
+
+* **0**: The review was pushed.
+* **1**: No branch was given and HEAD is detached.
+* **64**: More than three arguments were given.
+* other The status of git push.
+
+### git.sourcetree.install
+
+Install Sourcetree with Homebrew on macOS.
+
+The sourcetree cask installs the application into /Applications, and
+Sourcetree updates itself afterward.
+
+#### Example
+
+```bash
+git.sourcetree.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional Sourcetree version; only the current Homebrew version is accepted.
+
+#### Exit codes
+
+* **0**: Sourcetree is installed.
+* **64**: The argument count is wrong.
+* **69**: The system is not macOS, or the version is not the current one.
+* other The status of brew.
+
+### git.credential-manager.version.list
+
+Write the installed Git Credential Manager version.
+
+#### Example
+
+```bash
+git.credential-manager.version.list
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The version was written.
+* **64**: An argument was given.
+* **69**: git-credential-manager is unavailable.
+* other The status of git-credential-manager.
+
+#### Output on stdout
+
+* The installed version.
+
+### git.credential-manager.install
+
+Install an official Git Credential Manager release for this OS and CPU.
+
+Each release is built for a minimum C library: 3.0 needs glibc 2.34, so
+Ubuntu 18.04 and 20.04 run 2.9. On Linux the ICU library is installed
+first, because the program does not start without it. Without VERSION, releases are tried from
+the newest until one starts on this system. A requested VERSION that does
+not start returns 69 without installing anything.
+
+#### Example
+
+```bash
+git.credential-manager.install 2.6.1
+```
+
+#### Arguments
+
+* **$1** (string): Optional major.minor.patch release. Defaults to the newest release that starts.
+
+#### Exit codes
+
+* **0**: Git Credential Manager was installed and configured.
+* **64**: More than one argument was given or the version is malformed.
+* **69**: The platform or CPU is unsupported, or no release starts.
+* **74**: A download or file operation failed.
+* other The status of the step that failed.
+
+#### Output on stderr
+
+* A message when no release starts on this system.
 

@@ -32,7 +32,7 @@ record_root_commands() {
   ROOT_LOG="${BATS_TEST_TMPDIR}/root.log"
   : >"${ROOT_LOG}"
   # shellcheck disable=SC2317
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
 }
 
 # @description Redirect system file writes below a temporary root directory.
@@ -76,12 +76,12 @@ use_fake_curl() {
     printf ' %s | 2.28.4715.102+dfsg-2.2~bpo22.04.1 | http://archive.ubuntu.com jammy-backports/universe amd64 Packages\n' "$2"
     printf ' %s | 2.26.4220.100+dfsg-5.2 | http://archive.ubuntu.com jammy/universe Sources\n' "$2"
   }
-  run mozc.server.install
+  run keyboard.mozc.server.install
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades mozc-server=2.28.4715.102+dfsg-2.2~bpo22.04.1' ]
 
   : >"${ROOT_LOG}"
-  run mozc.ibus.install 2.26.4220.100+dfsg-5.2
+  run keyboard.mozc.ibus.install 2.26.4220.100+dfsg-5.2
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades ibus-mozc=2.26.4220.100+dfsg-5.2 mozc-server=2.26.4220.100+dfsg-5.2' ]
 }
@@ -91,7 +91,7 @@ use_fake_curl() {
   ROOT_LOG="${BATS_TEST_TMPDIR}/root.log"
   INSTALL_FAILURES="${BATS_TEST_TMPDIR}/install-failures"
   apt-get() { :; }
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     if [[ "$*" == *'apt-get install'* && -s "${INSTALL_FAILURES}" ]]; then
       sed -i.bak 1d "${INSTALL_FAILURES}"
@@ -126,14 +126,14 @@ env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
   use_platform fedora 44
   record_root_commands
   dnf() { :; }
-  run pass.install 1.7.4
+  run security.pass.install 1.7.4
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'dnf install -y pass-1.7.4' ]
 
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
-  run pass.install
+  run security.pass.install
   [ "${status}" -eq 0 ]
   [ "$(<"${BREW_LOG}")" = 'install pass' ]
 }
@@ -147,12 +147,12 @@ env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
   dpkg-deb() { printf '%s\n' "${DEB_ARCHITECTURE}"; }
 
   DEB_ARCHITECTURE='arm64'
-  run --separate-stderr apt.deb.install-from-url https://example.invalid/tool.deb
+  run --separate-stderr linux.apt.deb.install-from-url https://example.invalid/tool.deb
   [ "${status}" -eq 65 ]
   [ ! -s "${ROOT_LOG}" ]
 
   DEB_ARCHITECTURE='amd64'
-  run apt.deb.install-from-url https://example.invalid/tool.deb
+  run linux.apt.deb.install-from-url https://example.invalid/tool.deb
   [ "${status}" -eq 0 ]
   [ "$(sed -n 1p "${ROOT_LOG}")" = 'apt-get update' ]
   local install='' package=''
@@ -163,11 +163,11 @@ env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
 
   : >"${ROOT_LOG}"
   DEB_ARCHITECTURE='all'
-  run apt.deb.install-from-url https://example.invalid/tool.deb
+  run linux.apt.deb.install-from-url https://example.invalid/tool.deb
   [ "${status}" -eq 0 ]
 
   use_platform fedora 44
-  run --separate-stderr apt.deb.install-from-url https://example.invalid/tool.deb
+  run --separate-stderr linux.apt.deb.install-from-url https://example.invalid/tool.deb
   [ "${status}" -eq 69 ]
 }
 
@@ -215,7 +215,7 @@ env DEBIAN_FRONTEND=noninteractive apt-get install -y libsndfile1' ]
   # The installation fails after docker.io was removed, so docker.io returns.
   apt-cache() { :; }
   : >"${ROOT_LOG}"
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     [[ "$*" != *'install -y'*docker-ce* ]]
   }
@@ -671,19 +671,19 @@ chmod +x "${HOME}/.local/bin/codex"'
     esac
   }
   COLIMA_STATUS=0
-  run colima.install
+  run docker.colima.install
   [ "${status}" -eq 0 ]
   [ ! -e "${COLIMA_LOG}" ]
   COLIMA_STATUS=1
   sysctl() { printf '1\n'; }
-  run colima.install
+  run docker.colima.install
   [ "${status}" -eq 0 ]
   [ "$(<"${COLIMA_LOG}")" = 'start' ]
 
   # Without Hypervisor.framework the VM cannot boot, so Colima is not started.
   : >"${COLIMA_LOG}"
   sysctl() { printf '0\n'; }
-  run --separate-stderr colima.install
+  run --separate-stderr docker.colima.install
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'Hypervisor.framework'* ]]
   [ ! -s "${COLIMA_LOG}" ]
@@ -701,10 +701,10 @@ chmod +x "${HOME}/.local/bin/codex"'
     printf '%s\n' "$*" >>"${BREW_LOG}"
   }
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
-  run --separate-stderr rancher-desktop.install 1.19.0
+  run --separate-stderr docker.rancher-desktop.install 1.19.0
   [ "${status}" -eq 69 ]
   [ ! -e "${BREW_LOG}" ]
-  run rancher-desktop.install
+  run docker.rancher-desktop.install
   [ "${status}" -eq 0 ]
   [ "$(<"${BREW_LOG}")" = 'install --cask rancher' ]
   # open runs in the background, so wait briefly for its record.
@@ -719,7 +719,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   # An open that waits for a first-launch confirmation does not block the install.
   open() { sleep 30; }
   SECONDS=0
-  run rancher-desktop.install
+  run docker.rancher-desktop.install
   [ "${status}" -eq 0 ]
   [ "${SECONDS}" -lt 10 ]
 }
@@ -727,14 +727,14 @@ chmod +x "${HOME}/.local/bin/codex"'
 @test "Rancher Desktop refuses Ubuntu and Fedora releases that its packages do not support" {
   use_platform ubuntu 20.04 focal
   record_root_commands
-  run --separate-stderr rancher-desktop.install
+  run --separate-stderr docker.rancher-desktop.install
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'Rancher Desktop requires Ubuntu 22.04 or later.'* ]]
   [ ! -s "${ROOT_LOG}" ]
 
   # Its rdctl needs glibc 2.34, which Fedora 34 lacks.
   use_platform fedora 34
-  run --separate-stderr rancher-desktop.install
+  run --separate-stderr docker.rancher-desktop.install
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'Rancher Desktop requires Fedora 35 or later.'* ]]
   [ ! -s "${ROOT_LOG}" ]
@@ -746,10 +746,10 @@ chmod +x "${HOME}/.local/bin/codex"'
   _package.dnf-register-repository() { printf '%s\n%s' "$1" "$2" >"${write_log}.repo"; }
   _package.rpm-repository-versions() { printf '%s\n' "$1" >"${write_log}.query"; printf '1.23.1-3.1\n1.24.0-2.1\n'; }
   _package.install-version() { printf '%s\n' "$*" >"${write_log}.install"; }
-  _rancher-desktop.start-linux() { :; }
+  _docker.rancher-desktop.start-linux() { :; }
   [[ -w /dev/kvm ]] || _package.add-current-user-to-group() { :; }
 
-  run rancher-desktop.install
+  run docker.rancher-desktop.install
   [ "${status}" -eq 0 ]
   # The rpm repository is built for openSUSE and left Fedora with version 1.2.1.
   grep -Fqx 'baseurl=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/' "${write_log}.repo"
@@ -836,7 +836,7 @@ chmod +x "${HOME}/.local/bin/codex"'
     esac
   }
   dpkg-query() { printf '2.39-0ubuntu8'; }
-  apt.deb.install-from-url() { printf '%s\n' "$*"; }
+  linux.apt.deb.install-from-url() { printf '%s\n' "$*"; }
   run microsoft-edge.versions
   [ "${output}" = $'153.0.1-1\n154.0.2-1' ]
   run microsoft-edge.install
@@ -871,12 +871,12 @@ chmod +x "${HOME}/.local/bin/codex"'
         ;;
     esac
   }
-  run apt.package.latest openjdk-
+  run linux.apt.package.latest openjdk-
   [ "${status}" -eq 0 ]
   [ "${output}" = 'openjdk-21-jdk' ]
 }
 
-@test "keyboard IME keys map Convert, Nonconvert, LANG1, and LANG2 for selected USB keyboards" {
+@test "LANG1 and LANG2 become henkan and muhenkan for selected USB keyboards" {
   use_platform ubuntu 24.04 noble
   record_root_commands
   use_fake_root
@@ -884,29 +884,26 @@ chmod +x "${HOME}/.local/bin/codex"'
   udevadm() { :; }
   local hwdb="${BATS_TEST_TMPDIR}/root/etc/udev/hwdb.d/90-bashstock-ime-keys.hwdb"
 
-  run keyboard.setup-ime-keys
+  run linux.keyboard.map-lang-to-henkan-muhenkan
   [ "${status}" -eq 0 ]
   [ "$(sed -n 2p "${hwdb}")" = 'evdev:input:b0003v*p*' ]
-  grep -Fqx ' KEYBOARD_KEY_7008a=henkan' "${hwdb}"
-  grep -Fqx ' KEYBOARD_KEY_7008b=muhenkan' "${hwdb}"
+  # The kernel already reads Convert and Nonconvert as henkan and muhenkan.
   grep -Fqx ' KEYBOARD_KEY_70090=henkan' "${hwdb}"
   grep -Fqx ' KEYBOARD_KEY_70091=muhenkan' "${hwdb}"
-  [ "$(grep -c '^ KEYBOARD_KEY_' "${hwdb}")" -eq 4 ]
-  [ "$(<"${ROOT_LOG}")" = $'systemd-hwdb update\nudevadm trigger --subsystem-match=input --action=change' ]
+  [ "$(grep -c '^ KEYBOARD_KEY_' "${hwdb}")" -eq 2 ]
+  # udev reloads the new hwdb before connected keyboards are triggered.
+  [ "$(<"${ROOT_LOG}")" = $'systemd-hwdb update\nudevadm control --reload\nudevadm trigger --subsystem-match=input --action=change' ]
 
-  run keyboard.setup-ime-keys 046d c52b
+  run linux.keyboard.map-lang-to-henkan-muhenkan 046d c52b
   [ "${status}" -eq 0 ]
   [ "$(sed -n 2p "${hwdb}")" = 'evdev:input:b0003v046DpC52B*' ]
-  grep -Fqx ' KEYBOARD_KEY_7008a=henkan' "${hwdb}"
-  grep -Fqx ' KEYBOARD_KEY_7008b=muhenkan' "${hwdb}"
-  grep -Fqx ' KEYBOARD_KEY_70090=henkan' "${hwdb}"
-  grep -Fqx ' KEYBOARD_KEY_70091=muhenkan' "${hwdb}"
+  [ "$(grep -c '^ KEYBOARD_KEY_' "${hwdb}")" -eq 2 ]
 
-  run keyboard.setup-ime-keys 46d c52b
+  run linux.keyboard.map-lang-to-henkan-muhenkan 46d c52b
   [ "${status}" -eq 64 ]
-  run keyboard.setup-ime-keys 046d0 c52b
+  run linux.keyboard.map-lang-to-henkan-muhenkan 046d0 c52b
   [ "${status}" -eq 64 ]
-  run keyboard.setup-ime-keys 046d
+  run linux.keyboard.map-lang-to-henkan-muhenkan 046d
   [ "${status}" -eq 64 ]
 }
 
@@ -941,13 +938,13 @@ gsettings_value() {
   gsettings set "${item}:${base}/terminal/" command "'gnome-terminal'"
   gsettings set "${item}:${base}/terminal/" binding "'<Ctrl><Alt>t'"
 
-  run gnome.keybinding.set-custom custom101 'Enable IME (Mozc)' "ibus engine 'mozc-jp'" '<Alt>a'
+  run linux.gnome.keybinding.set-custom custom101 'Enable IME (Mozc)' "ibus engine 'mozc-jp'" '<Alt>a'
   [ "${status}" -eq 0 ]
   [ "$(gsettings_value "${schema}" custom-keybindings)" = "['${base}/terminal/', '${base}/custom101/']" ]
   [ "$(gsettings_value "${item}:${base}/custom101/" command)" = "'ibus engine \\'mozc-jp\\''" ]
   [ "$(gsettings_value "${item}:${base}/custom101/" binding)" = "'<Alt>a'" ]
 
-  run gnome.keybinding.set-custom custom101 'Enable IME (Mozc)' "ibus engine 'mozc-jp'" '<Alt>a'
+  run linux.gnome.keybinding.set-custom custom101 'Enable IME (Mozc)' "ibus engine 'mozc-jp'" '<Alt>a'
   [ "$(gsettings_value "${schema}" custom-keybindings)" = "['${base}/terminal/', '${base}/custom101/']" ]
 }
 
@@ -962,14 +959,14 @@ gsettings_value() {
   gsettings set "${item}:${base}/terminal/" name "'Terminal'"
   gsettings set "${item}:${base}/terminal/" command "'gnome-terminal'"
   gsettings set "${item}:${base}/terminal/" binding "'<Ctrl><Alt>t'"
-  run gnome.input-source.set-shortcuts
+  run linux.gnome.input-source.set-shortcuts
   [ "${status}" -eq 0 ]
   local expected="['${base}/terminal/', '${base}/custom100/', '${base}/custom101/', '${base}/bashstock-ime-off/', '${base}/bashstock-ime-on/']"
 
   local platform=''
   for platform in ubuntu fedora; do
     use_platform "${platform}"
-    run gnome.input-source.setup-ime-keys
+    run linux.gnome.input-source.set-henkan-mozc-muhenkan-us
     [ "${status}" -eq 0 ]
     [ "$(gsettings_value "${schema}" custom-keybindings)" = "${expected}" ]
     [ "$(gsettings_value "${item}:${base}/bashstock-ime-off/" binding)" = "'Muhenkan'" ]
@@ -986,18 +983,18 @@ gsettings_value() {
   use_platform ubuntu 24.04 noble
   use_fake_gsettings
   ibus() { :; }
-  run gnome.input-source.setup-ime-keys unexpected
+  run linux.gnome.input-source.set-henkan-mozc-muhenkan-us unexpected
   [ "${status}" -eq 64 ]
 
   use_platform darwin
-  run gnome.input-source.setup-ime-keys
+  run linux.gnome.input-source.set-henkan-mozc-muhenkan-us
   [ "${status}" -eq 69 ]
 
   use_platform ubuntu
   local missing=''
-  command.require() { [[ "$1" != "${missing}" ]] || return 69; }
+  shell.command.require() { [[ "$1" != "${missing}" ]] || return 69; }
   for missing in gsettings ibus; do
-    run gnome.input-source.setup-ime-keys
+    run linux.gnome.input-source.set-henkan-mozc-muhenkan-us
     [ "${status}" -eq 69 ]
   done
   [ -z "$(find "${GSETTINGS_STORE}" -type f -print)" ]
@@ -1014,19 +1011,19 @@ gsettings_value() {
       set) return 1 ;;
     esac
   }
-  run gnome.input-source.setup-ime-keys
+  run linux.gnome.input-source.set-henkan-mozc-muhenkan-us
   [ "${status}" -eq 74 ]
 }
 
 @test "Mozc becomes the first input source while the keyboard layout is kept" {
   use_fake_gsettings
   gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'jp'), ('ibus', 'mozc-jp')]"
-  run gnome.input-source.set-mozc-first
+  run linux.gnome.input-source.set-mozc-first
   [ "${status}" -eq 0 ]
   [ "$(gsettings_value org.gnome.desktop.input-sources sources)" = "[('ibus', 'mozc-jp'), ('xkb', 'jp')]" ]
 
   gsettings set org.gnome.desktop.input-sources sources "[('ibus', 'mozc-jp')]"
-  run gnome.input-source.set-mozc-first
+  run linux.gnome.input-source.set-mozc-first
   [ "${status}" -eq 1 ]
   [ "$(gsettings_value org.gnome.desktop.input-sources sources)" = "[('ibus', 'mozc-jp')]" ]
 }
@@ -1047,7 +1044,7 @@ gsettings_value() {
       printf '2026-11-01 12:00:00.000 sysadminctl[1:1] %s\n' "${fake_lock_status}" >&2
     fi
   }
-  command.require() { [[ "$1" == gsettings || "$1" == sysadminctl ]]; }
+  shell.command.require() { [[ "$1" == gsettings || "$1" == sysadminctl ]]; }
   operating_system='darwin'
   fake_lock_status='screenLock is off'
   run system.disable-auto-lock
@@ -1089,7 +1086,7 @@ gsettings_value() {
       printf '2026-11-01 12:00:00.000 sysadminctl[1:1] %s\n' "${fake_lock_status}" >&2
     fi
   }
-  command.require() { [[ "$1" == gsettings || "$1" == sysadminctl ]]; }
+  shell.command.require() { [[ "$1" == gsettings || "$1" == sysadminctl ]]; }
   operating_system='darwin'
   fake_lock_status='screenLock delay is immediate'
   run system.enable-auto-lock
@@ -1185,7 +1182,7 @@ gsettings_value() {
     cp -- "${last}" "${PARAMETERS}"
     printf '%s\n' "$*" >"${PARAMETERS}.args"
   }
-  run gpg.key.generate --user-id 'Test User <test@example.invalid>' --expires 1y
+  run security.gpg.key.generate --user-id 'Test User <test@example.invalid>' --expires 1y
   [ "${status}" -eq 0 ]
   grep -Fqx 'Key-Type: eddsa' "${PARAMETERS}"
   grep -Fqx 'Subkey-Curve: cv25519' "${PARAMETERS}"
@@ -1194,20 +1191,20 @@ gsettings_value() {
   grep -Fqx 'Expire-Date: 1y' "${PARAMETERS}"
   grep -Fqx '%no-protection' "${PARAMETERS}"
 
-  run gpg.key.generate --user-id 'Test User <test@example.invalid>' --passphrase-fd 3
+  run security.gpg.key.generate --user-id 'Test User <test@example.invalid>' --passphrase-fd 3
   [ "${status}" -eq 0 ]
   ! grep -Fq '%no-protection' "${PARAMETERS}" || false
   [[ "$(<"${PARAMETERS}.args")" == '--batch --pinentry-mode loopback --passphrase-fd 3 --generate-key '* ]]
 
-  run gpg.key.generate --algorithm dsa --user-id 'Test <test@example.invalid>'
+  run security.gpg.key.generate --algorithm dsa --user-id 'Test <test@example.invalid>'
   [ "${status}" -eq 64 ]
-  run gpg.key.generate --pinentry --passphrase-fd 3 --user-id 'Test <test@example.invalid>'
+  run security.gpg.key.generate --pinentry --passphrase-fd 3 --user-id 'Test <test@example.invalid>'
   [ "${status}" -eq 64 ]
-  run gpg.key.generate --user-id 'no email'
+  run security.gpg.key.generate --user-id 'no email'
   [ "${status}" -eq 64 ]
   # A newline would add a directive such as %no-protection to the parameters.
   rm -f "${PARAMETERS}"
-  run gpg.key.generate --user-id $'Test\n%no-protection <test@example.invalid>' --passphrase-fd 3
+  run security.gpg.key.generate --user-id $'Test\n%no-protection <test@example.invalid>' --passphrase-fd 3
   [ "${status}" -eq 64 ]
   [ ! -e "${PARAMETERS}" ]
 }
@@ -1221,7 +1218,7 @@ gsettings_value() {
   hex() { od -An -tx1 "$1" | tr -d ' \n'; }
 
   # A missing file gets only field 47 (space_character_form) set to 2 (half-width).
-  run mozc.config.set-half-width-space
+  run keyboard.mozc.config.set-half-width-space
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = f80202 ]
   [ "$(<"${PKILL_LOG}")" = '-x mozc_server' ]
@@ -1229,19 +1226,19 @@ gsettings_value() {
   # Other fields stay byte for byte, an earlier value is dropped, and a rerun changes nothing.
   # 0x08 0x01 is field 1 = 1, 0xf8 0x02 0x01 is field 47 = 1, 0x12 0x02 "ab" is field 2 = "ab".
   printf '\x08\x01\xf8\x02\x01\x12\x02ab' >"${file}"
-  run mozc.config.set-half-width-space
+  run keyboard.mozc.config.set-half-width-space
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = 080112026162f80202 ]
-  run mozc.config.set-half-width-space
+  run keyboard.mozc.config.set-half-width-space
   [ "$(hex "${file}")" = 080112026162f80202 ]
 
   # A file that is not a protocol buffer is left alone.
   printf '\x12\x09ab' >"${file}"
-  run mozc.config.set-half-width-space
+  run keyboard.mozc.config.set-half-width-space
   [ "${status}" -eq 65 ]
   [ "$(hex "${file}")" = 12096162 ]
 
-  run mozc.config.set-half-width-space extra
+  run keyboard.mozc.config.set-half-width-space extra
   [ "${status}" -eq 64 ]
 }
 
@@ -1249,30 +1246,30 @@ gsettings_value() {
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
   unset XDG_CONFIG_HOME
-  command.exists() { [[ "$1" == dpkg-query && -n "${MOZC_VERSION:-}" ]]; }
+  shell.command.exists() { [[ "$1" == dpkg-query && -n "${MOZC_VERSION:-}" ]]; }
   dpkg-query() { printf '%s' "${MOZC_VERSION}"; }
   dpkg() { [[ "$1 $3 $4" == '--compare-versions lt 2.26' ]] && [[ "$2" == 2.2[0-5].* ]]; }
 
-  run _mozc.profile-directory
+  run _keyboard.mozc.profile-directory
   [ "${output}" = "${HOME}/.config/mozc" ]
-  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _mozc.profile-directory
+  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _keyboard.mozc.profile-directory
   [ "${output}" = "${BATS_TEST_TMPDIR}/xdg/mozc" ]
-  XDG_CONFIG_HOME='' run _mozc.profile-directory
+  XDG_CONFIG_HOME='' run _keyboard.mozc.profile-directory
   [ "${output}" = "${HOME}/.config/mozc" ]
-  MOZC_VERSION=2.28.4715.102+dfsg-2.2~bpo22.04.1 run _mozc.profile-directory
+  MOZC_VERSION=2.28.4715.102+dfsg-2.2~bpo22.04.1 run _keyboard.mozc.profile-directory
   [ "${output}" = "${HOME}/.config/mozc" ]
 
   # Mozc before 2.26 always uses ~/.mozc, and later Mozc keeps using it when it exists.
-  MOZC_VERSION=2.23.2815.102+dfsg-8ubuntu1 run _mozc.profile-directory
+  MOZC_VERSION=2.23.2815.102+dfsg-8ubuntu1 run _keyboard.mozc.profile-directory
   [ "${output}" = "${HOME}/.mozc" ]
   mkdir "${HOME}/.mozc"
-  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _mozc.profile-directory
+  XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/xdg" run _keyboard.mozc.profile-directory
   [ "${output}" = "${HOME}/.mozc" ]
-  run _mozc.config-file
+  run _keyboard.mozc.config-file
   [ "${output}" = "${HOME}/.mozc/config1.db" ]
 
   pkill() { :; }
-  run mozc.config.set-half-width-space
+  run keyboard.mozc.config.set-half-width-space
   [ "${status}" -eq 0 ]
   [ -f "${HOME}/.mozc/config1.db" ]
   [ ! -e "${HOME}/.config/mozc" ]
@@ -1288,7 +1285,7 @@ gsettings_value() {
 
   # The table is Mozc's MS-IME key map, with Henkan turning Mozc on and Muhenkan
   # turning it off in the states of Mozc's own overlay for these keys.
-  run _mozc.config.ime-keymap
+  run _keyboard.mozc.config.ime-keymap
   [ "${status}" -eq 0 ]
   [ "${lines[0]}" = $'status\tkey\tcommand' ]
   [ "${#lines[@]}" -eq 159 ]
@@ -1300,11 +1297,11 @@ gsettings_value() {
   # The earlier field 41 = 2 (MSIME) is dropped, and field 47 = 2 (half-width Space) is kept.
   mkdir -p "${file%/*}"
   printf '\xf8\x02\x02\xc8\x02\x02' >"${file}"
-  run mozc.config.set-ime-keys
+  run keyboard.mozc.config.ime.set-henkan-on-muhenkan-off
   [ "${status}" -eq 0 ]
   [ "$(<"${PKILL_LOG}")" = '-x mozc_server' ]
   local table='' length=''
-  table="$(_mozc.config.ime-keymap)"$'\n'
+  table="$(_keyboard.mozc.config.ime-keymap)"$'\n'
   length="$(printf '%s' "${table}" | wc -c | tr -d ' ')"
   # 0xf8 0x02 0x02 is field 47 = 2, kept; 0xc8 0x02 0x00 is field 41 = 0; 0xd2 0x02 starts field 42.
   [ "$(hex "${file}" | cut -c1-18)" = f80202c80200d202"$(printf '%02x' $((length % 128 + 128)))" ]
@@ -1312,11 +1309,11 @@ gsettings_value() {
   [ "$(wc -c <"${file}" | tr -d ' ')" -eq $((3 + 3 + 2 + 2 + length)) ]
   local first=''
   first="$(hex "${file}")"
-  run mozc.config.set-ime-keys
+  run keyboard.mozc.config.ime.set-henkan-on-muhenkan-off
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = "${first}" ]
 
-  run mozc.config.set-ime-keys extra
+  run keyboard.mozc.config.ime.set-henkan-on-muhenkan-off extra
   [ "${status}" -eq 64 ]
 }
 
@@ -1324,20 +1321,20 @@ gsettings_value() {
   local file="${BATS_TEST_TMPDIR}/config1.db"
   hex() { od -An -tx1 "$1" | tr -d ' \n'; }
 
-  run _mozc.config.set-fields "${file}" 47=2 '42:a=b:c'
+  run _keyboard.mozc.config.set-fields "${file}" 47=2 '42:a=b:c'
   [ "${status}" -eq 0 ]
   # Fields are written in field-number order: 42 is text "a=b:c", 47 is 2.
   [ "$(hex "${file}")" = d20205613d623a63f80202 ]
 
-  run _mozc.config.set-fields "${file}" 42:
+  run _keyboard.mozc.config.set-fields "${file}" 42:
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = f80202d20200 ]
 
-  run _mozc.config.set-fields "${file}" 42=x
+  run _keyboard.mozc.config.set-fields "${file}" 42=x
   [ "${status}" -eq 64 ]
-  run _mozc.config.set-fields "${file}" 0:x
+  run _keyboard.mozc.config.set-fields "${file}" 0:x
   [ "${status}" -eq 64 ]
-  run _mozc.config.set-fields "${file}" x:42
+  run _keyboard.mozc.config.set-fields "${file}" x:42
   [ "${status}" -eq 64 ]
 }
 
@@ -1345,16 +1342,16 @@ gsettings_value() {
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
-  command.require() { :; }
+  shell.command.require() { :; }
 
-  run google-japanese-input.install
+  run keyboard.google-japanese-input.install
   [ "${status}" -eq 0 ]
   [ "$(<"${BREW_LOG}")" = 'install --cask google-japanese-ime' ]
 
-  run google-japanese-input.install 1 2
+  run keyboard.google-japanese-input.install 1 2
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run google-japanese-input.install
+  run keyboard.google-japanese-input.install
   [ "${status}" -eq 69 ]
 }
 
@@ -1367,23 +1364,23 @@ gsettings_value() {
   hex() { od -An -tx1 "$1" | tr -d ' \n'; }
 
   # Field 47 (space_character_form) = 2 (half-width), then field 41 (session_keymap) = 2 (MSIME).
-  run google-japanese-input.set-half-width-space
+  run keyboard.google-japanese-input.set-half-width-space
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = f80202 ]
-  run google-japanese-input.use-windows-keys
+  run keyboard.google-japanese-input.use-windows-keys
   [ "${status}" -eq 0 ]
   [ "$(hex "${file}")" = f80202c80202 ]
   # A rerun changes nothing but the order of the rewritten field.
-  run google-japanese-input.use-windows-keys
+  run keyboard.google-japanese-input.use-windows-keys
   [ "$(hex "${file}")" = f80202c80202 ]
   [ "$(<"${KILLALL_LOG}")" = 'GoogleJapaneseInputConverter
 GoogleJapaneseInputConverter
 GoogleJapaneseInputConverter' ]
 
-  run google-japanese-input.set-half-width-space extra
+  run keyboard.google-japanese-input.set-half-width-space extra
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run google-japanese-input.use-windows-keys
+  run keyboard.google-japanese-input.use-windows-keys
   [ "${status}" -eq 69 ]
 }
 
@@ -1392,7 +1389,7 @@ GoogleJapaneseInputConverter' ]
   APP="${BATS_TEST_TMPDIR}/GoogleJapaneseInput.app"
   STORE="${BATS_TEST_TMPDIR}/inputsources.plist"
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
-  _google-japanese-input.app-path() { printf '%s\n' "${APP}"; }
+  _keyboard.google-japanese-input.app-path() { printf '%s\n' "${APP}"; }
   killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
   # The mock keeps the domain in a file; a missing file is a missing domain.
   defaults() {
@@ -1405,14 +1402,14 @@ GoogleJapaneseInputConverter' ]
   count() { python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(len(d["AppleEnabledThirdPartyInputSources"]))' "${STORE}"; }
 
   # Not installed: nothing is written.
-  run --separate-stderr google-japanese-input.enable
+  run --separate-stderr keyboard.google-japanese-input.enable
   [ "${status}" -eq 69 ]
-  [[ "${stderr}" == *'google-japanese-input.install'* ]]
+  [[ "${stderr}" == *'keyboard.google-japanese-input.install'* ]]
   [ ! -e "${STORE}" ]
 
   # A missing domain gets the input method and its Hiragana mode.
   mkdir -p "${APP}"
-  run --separate-stderr google-japanese-input.enable
+  run --separate-stderr keyboard.google-japanese-input.enable
   [ "${status}" -eq 0 ]
   [ "$(count)" -eq 2 ]
   grep -q '<string>Keyboard Input Method</string>' "${STORE}"
@@ -1428,7 +1425,7 @@ d = plistlib.load(open(path, "rb"))
 d["AppleEnabledThirdPartyInputSources"].insert(0, {"Bundle ID": "com.example.other", "InputSourceKind": "Keyboard Input Method"})
 d["Other"] = 1
 plistlib.dump(d, open(path, "wb"))' "${STORE}"
-  run google-japanese-input.enable
+  run keyboard.google-japanese-input.enable
   [ "${status}" -eq 0 ]
   [ "$(count)" -eq 3 ]
   grep -q com.example.other "${STORE}"
@@ -1436,14 +1433,14 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 
   # A setting that is not a property list is left alone.
   printf 'broken' >"${STORE}"
-  run google-japanese-input.enable
+  run keyboard.google-japanese-input.enable
   [ "${status}" -eq 74 ]
   [ "$(<"${STORE}")" = broken ]
 
-  run google-japanese-input.enable extra
+  run keyboard.google-japanese-input.enable extra
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run google-japanese-input.enable
+  run keyboard.google-japanese-input.enable
   [ "${status}" -eq 69 ]
 }
 
@@ -1456,7 +1453,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   IBUS_LOG="${BATS_TEST_TMPDIR}/ibus.log"
   ibus-daemon() { printf 'ibus-daemon %s\n' "$*" >>"${IBUS_LOG}"; }
   ibus() { printf 'ibus %s\n' "$*" >>"${IBUS_LOG}"; }
-  run mozc.ibus.set-hiragana-as-default
+  run keyboard.mozc.ibus.set-hiragana-as-default
   [ "${status}" -eq 0 ]
   # IBus reads the engine list again only after its cache is rewritten.
   [ "$(<"${IBUS_LOG}")" = $'ibus write-cache\nibus-daemon -rd' ]
@@ -1466,7 +1463,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   local form=''
   for form in 'engines: {' 'engines <' 'engines: <'; do
     printf '%s\n  layout : "custom"\n%s\nactive_on_launch: False\n' "${form}" "$([[ "${form}" == *'<' ]] && printf '>' || printf '}')" >"${file}"
-    run mozc.ibus.set-hiragana-as-default
+    run keyboard.mozc.ibus.set-hiragana-as-default
     [ "${status}" -eq 0 ]
     grep -Fqx '  layout : "custom"' "${file}"
     grep -Fqx 'active_on_launch: True' "${file}"
@@ -1478,7 +1475,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   for content in '' 'active_on_launch: True'; do
     rm -f "${file}"
     [[ -z "${content}" ]] || printf '%s\n' "${content}" >"${file}"
-    run mozc.ibus.set-hiragana-as-default
+    run keyboard.mozc.ibus.set-hiragana-as-default
     [ "${status}" -eq 0 ]
     grep -Fqx '  name : "mozc-jp"' "${file}"
     [ "$(grep -c '^active_on_launch:' "${file}")" -eq 1 ]
@@ -1497,7 +1494,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   chmod +x "${engine}"
 
   printf '<component><engines exec="%s --xml" /></component>\n' "${engine}" >"${component}"
-  run _mozc.ibus.ensure-engines "${file}" "${component}"
+  run _keyboard.mozc.ibus.ensure-engines "${file}" "${component}"
   [ "${status}" -eq 0 ]
   [ "$(<"${engine}.args")" = --xml ]
   grep -Fqx '  name : "from-mozc"' "${file}"
@@ -1505,7 +1502,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   # Mozc 2.25 on Fedora 34 fixes its engines in the component and would wait if run with --xml.
   rm -f "${file}" "${engine}.args"
   printf '<component><engines><engine><name>mozc-jp</name></engine></engines></component>\n' >"${component}"
-  run _mozc.ibus.ensure-engines "${file}" "${component}"
+  run _keyboard.mozc.ibus.ensure-engines "${file}" "${component}"
   [ "${status}" -eq 0 ]
   [ ! -e "${engine}.args" ]
   grep -Fqx '  name : "mozc-jp"' "${file}"
@@ -1575,7 +1572,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 
   # Missing tools are installed with the offered label, and the marker is removed.
   rm -f "${INSTALLED}"
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; touch "${INSTALLED}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; touch "${INSTALLED}"; }
   run xcode.command-line-tools.install
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'softwareupdate --install Command Line Tools for Xcode 26.10-26.10' ]
@@ -1606,7 +1603,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 
   # A failed installation keeps its status.
   softwareupdate() { [ -e "${MARKER}" ] && printf '%s\n' '* Label: Command Line Tools for Xcode 26.6-26.6'; }
-  command.run-as-root() { return 75; }
+  shell.command.run-as-root() { return 75; }
   run --separate-stderr xcode.command-line-tools.install
   [ "${status}" -eq 75 ]
   [ ! -e "${MARKER}" ]
@@ -1648,7 +1645,7 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   use_platform ubuntu 24.04 noble
   HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}"
-  sudo.passwordless.enable() { :; }
+  security.sudo.passwordless.enable() { :; }
   # The test machine may lack curl, Git, or Python 3; installing them is not under test.
   _linux.setup-prerequisites() { :; }
   env.dotenv.register() { :; }
@@ -1669,11 +1666,11 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
 @test "Linux setup stops before installing anything when passwordless sudo fails" {
   use_platform ubuntu 24.04 noble
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  sudo.passwordless.enable() { return 77; }
+  security.sudo.passwordless.enable() { return 77; }
   _linux.setup-prerequisites() { printf 'unexpected\n' >>"${STEP_LOG}"; }
   run --separate-stderr ubuntu.setup
   [ "${status}" -eq 77 ]
-  [[ "${stderr}" == *'sudo.passwordless.enable'* ]]
+  [[ "${stderr}" == *'security.sudo.passwordless.enable'* ]]
   [ ! -e "${STEP_LOG}" ]
   use_platform fedora 44
   run --separate-stderr fedora.setup
@@ -1685,22 +1682,22 @@ plistlib.dump(d, open(path, "wb"))' "${STORE}"
   use_platform ubuntu 24.04 noble
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   ubuntu.setup() { :; }
-  _command.run-step() {
+  _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]]
   }
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 0 ]
   # Space becomes half-width before Mozc restarts in Hiragana mode.
-  grep -A1 -x mozc.config.set-half-width-space "${STEP_LOG}" | tail -n 1 | grep -qx mozc.ibus.set-hiragana-as-default
+  grep -A1 -x keyboard.mozc.config.set-half-width-space "${STEP_LOG}" | tail -n 1 | grep -qx keyboard.mozc.ibus.set-hiragana-as-default
   # Convert and Nonconvert select the input sources with GNOME shortcuts, not Mozc key settings.
-  grep -A1 -x mozc.ibus.set-hiragana-as-default "${STEP_LOG}" | tail -n 1 | grep -qx gnome.input-source.setup-ime-keys
-  ! grep -qx mozc.config.set-ime-keys "${STEP_LOG}"
-  [ "$(tail -n 2 "${STEP_LOG}")" = 'gnome.window.set-button-layout
-gnome.animation.set' ]
+  grep -A1 -x keyboard.mozc.ibus.set-hiragana-as-default "${STEP_LOG}" | tail -n 1 | grep -qx linux.gnome.input-source.set-henkan-mozc-muhenkan-us
+  ! grep -qx keyboard.mozc.config.ime.set-henkan-on-muhenkan-off "${STEP_LOG}"
+  [ "$(tail -n 2 "${STEP_LOG}")" = 'linux.gnome.window.set-button-layout
+linux.gnome.animation.set' ]
   [[ "${stderr}" == *'press Fn + W for the Windows/Linux layer, or Fn + E for the macOS layer.' ]]
 
-  FAILED_STEP=gnome.animation.set
+  FAILED_STEP=linux.gnome.animation.set
   run --separate-stderr ubuntu.setup-desktop
   [ "${status}" -eq 1 ]
   [[ "${stderr}" != *'Fn + W'* ]]
@@ -1712,8 +1709,8 @@ gnome.animation.set' ]
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   local installed=''
   mkdir -p "${HOME}"
-  command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
-  _command.run-step() {
+  shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
+  _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     if [[ "$1" == _package.install ]]; then
       shift
@@ -1729,18 +1726,18 @@ gnome.animation.set' ]
     printf 'gh.install\n' >>"${STEP_LOG}"
     installed+=' gh'
   }
-  git-credential-manager.install() { installed+=' git-credential-manager'; }
+  git.credential-manager.install() { installed+=' git-credential-manager'; }
 
   run ubuntu.setup
   [ "${status}" -eq 0 ]
-  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'security.sudo.passwordless.enable' ]
   [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
   # The host name is set right before Git.
   [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
   ! grep -Fq 'gh.install' "${STEP_LOG}" || false
-  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
+  ! grep -Fq 'git.credential-manager.install' "${STEP_LOG}" || false
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
 
   run ubuntu.setup-external
@@ -1793,19 +1790,19 @@ set Desk-02' ]
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   local installed='curl git python3'
   mkdir -p "${HOME}"
-  command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
+  shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
   gh.install() { printf 'gh.install\n' >>"${STEP_LOG}"; }
 
   run fedora.setup
   [ "${status}" -eq 0 ]
-  [ "$(sed -n '1p' "${STEP_LOG}")" = 'sudo.passwordless.enable' ]
+  [ "$(sed -n '1p' "${STEP_LOG}")" = 'security.sudo.passwordless.enable' ]
   ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
   # The host name is set right before Git.
   [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
   ! grep -Fq '_package.install gnupg2' "${STEP_LOG}" || false
-  ! grep -Fq 'git-credential-manager.install' "${STEP_LOG}" || false
+  ! grep -Fq 'git.credential-manager.install' "${STEP_LOG}" || false
   case "$(uname -s)" in
     Darwin) [ "$(stat -f '%Lp' "${HOME}/.env")" = 600 ] ;;
     *) [ "$(stat -c '%a' "${HOME}/.env")" = 600 ] ;;
@@ -1826,13 +1823,13 @@ set Desk-02' ]
 @test "IBus Mozc upgrade installs only a missing or older version on Ubuntu" {
   use_platform ubuntu 24.04 noble
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  mozc.ibus.install() { printf 'mozc.ibus.install %s\n' "$*" >>"${STEP_LOG}"; }
-  mozc.ibus.versions() { printf '%s\n' '2.26.4220.100+dfsg-5.2' '2.28.5160.102+dfsg-0ubuntu0.22.04.1'; }
+  keyboard.mozc.ibus.install() { printf 'keyboard.mozc.ibus.install %s\n' "$*" >>"${STEP_LOG}"; }
+  keyboard.mozc.ibus.versions() { printf '%s\n' '2.26.4220.100+dfsg-5.2' '2.28.5160.102+dfsg-0ubuntu0.22.04.1'; }
 
   dpkg-query() { return 1; }
-  run mozc.ibus.upgrade
+  run keyboard.mozc.ibus.upgrade
   [ "${status}" -eq 0 ]
-  [ "$(<"${STEP_LOG}")" = 'mozc.ibus.install 2.28.5160.102+dfsg-0ubuntu0.22.04.1' ]
+  [ "$(<"${STEP_LOG}")" = 'keyboard.mozc.ibus.install 2.28.5160.102+dfsg-0ubuntu0.22.04.1' ]
 
   : >"${STEP_LOG}"
   dpkg-query() { printf 'install ok installed\t2.26.4220.100+dfsg-5.2'; }
@@ -1840,27 +1837,27 @@ set Desk-02' ]
     [[ "$1" == '--compare-versions' && "$2" == '2.28.5160.102+dfsg-0ubuntu0.22.04.1' &&
       "$3" == ge && "$4" == '2.28.5160.102+dfsg-0ubuntu0.22.04.1' ]]
   }
-  run mozc.ibus.upgrade
+  run keyboard.mozc.ibus.upgrade
   [ "${status}" -eq 0 ]
-  [ "$(<"${STEP_LOG}")" = 'mozc.ibus.install 2.28.5160.102+dfsg-0ubuntu0.22.04.1' ]
+  [ "$(<"${STEP_LOG}")" = 'keyboard.mozc.ibus.install 2.28.5160.102+dfsg-0ubuntu0.22.04.1' ]
 
   : >"${STEP_LOG}"
   dpkg-query() { printf 'install ok installed\t2.28.5160.102+dfsg-0ubuntu0.22.04.1'; }
-  run mozc.ibus.upgrade
+  run keyboard.mozc.ibus.upgrade
   [ "${status}" -eq 0 ]
   [ ! -s "${STEP_LOG}" ]
 
-  mozc.ibus.versions() { :; }
-  run --separate-stderr mozc.ibus.upgrade
+  keyboard.mozc.ibus.versions() { :; }
+  run --separate-stderr keyboard.mozc.ibus.upgrade
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'no IBus Mozc version'* ]]
   [ ! -s "${STEP_LOG}" ]
 
-  run mozc.ibus.upgrade extra
+  run keyboard.mozc.ibus.upgrade extra
   [ "${status}" -eq 64 ]
 
   use_platform fedora 40
-  run --separate-stderr mozc.ibus.upgrade
+  run --separate-stderr keyboard.mozc.ibus.upgrade
   [ "${status}" -eq 69 ]
   [ ! -s "${STEP_LOG}" ]
 }
@@ -1869,8 +1866,8 @@ set Desk-02' ]
   use_platform ubuntu 24.04 noble
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   local installed='curl git python3'
-  command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
+  shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
   _package.install() {
     printf '_package.install %s\n' "$*" >>"${STEP_LOG}"
     installed+=" $*"
@@ -1899,7 +1896,7 @@ set Desk-02' ]
     printf 'pub:u:4096:1:old::::::\nfpr:::::::::%s:\npub:u:4096:1:new::::::\nfpr:::::::::%s:\n' \
       "${gpg_fingerprints%% *}" "${gpg_fingerprints##* }"
   }
-  command.require() { [[ "$1" == gpg || "$1" == mktemp ]]; }
+  shell.command.require() { [[ "$1" == gpg || "$1" == mktemp ]]; }
 
   gpg_fingerprints='2C6106201985B60E6C7AC87323F3D4EA75716059 7F38BBB59D064DBCB3D84D725612B36462313325'
   run gh.install
@@ -1929,7 +1926,7 @@ set Desk-02' ]
     printf 'pub:u:4096:1:old::::::\nfpr:::::::::2C6106201985B60E6C7AC87323F3D4EA75716059:\n'
     printf 'pub:u:4096:1:new::::::\nfpr:::::::::7F38BBB59D064DBCB3D84D725612B36462313325:\n'
   }
-  command.require() { [[ "$1" == gpg || "$1" == mktemp ]]; }
+  shell.command.require() { [[ "$1" == gpg || "$1" == mktemp ]]; }
 
   run gh.install
   [ "${status}" -eq 0 ]
@@ -1990,7 +1987,7 @@ set Desk-02' ]
 
 @test "default app functions check their arguments and read the Launch Services output" {
   use_platform darwin
-  command.require() { [ "$1" = osascript ]; }
+  shell.command.require() { [ "$1" = osascript ]; }
   osascript() {
     # The language, the inline script, then the mode and the types.
     [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] || return 99
@@ -2025,11 +2022,11 @@ set Desk-02' ]
   [ "${status}" -eq 64 ]
   [ ! -e "${BATS_TEST_TMPDIR}/set.log" ]
 
-  command.require() { return 69; }
+  shell.command.require() { return 69; }
   run mac.app.default.get md
   [ "${status}" -eq 69 ]
   use_platform ubuntu 24.04 noble
-  command.require() { return 0; }
+  shell.command.require() { return 0; }
   run mac.app.default.set com.example.App md
   [ "${status}" -eq 69 ]
 }
@@ -2080,14 +2077,14 @@ set Desk-02' ]
   run mac.security.full-disk-access.show-hint now
   [ "${status}" -eq 64 ]
 
-  command.require() { [ "$1" = code ]; }
+  shell.command.require() { [ "$1" = code ]; }
   code() { printf '%s\n' "$*" >"${BATS_TEST_TMPDIR}/code.log"; }
   run vscode.show-extensions
   [ "${status}" -eq 0 ]
   [ "$(<"${BATS_TEST_TMPDIR}/code.log")" = '--command workbench.view.extensions' ]
   run vscode.show-extensions now
   [ "${status}" -eq 64 ]
-  command.require() { return 69; }
+  shell.command.require() { return 69; }
   run vscode.show-extensions
   [ "${status}" -eq 69 ]
 
@@ -2101,7 +2098,7 @@ set Desk-02' ]
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   mkdir -p "${HOME}"
-  _command.run-step() {
+  _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
@@ -2112,14 +2109,14 @@ set Desk-02' ]
   # an outdated macOS stops the setup before any change, and natural scrolling
   # is only suggested at the end, in both directions.
   [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
-sudo.passwordless.enable
+security.sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
-homebrew.cask.disable-quarantine
-homebrew.disable-ask
-homebrew.install
+mac.homebrew.cask.disable-quarantine
+mac.homebrew.disable-ask
+mac.homebrew.install
 brew update
 brew upgrade
 brew install python
@@ -2200,7 +2197,7 @@ mac.keyboard.add-shortcut" ]
 @test "macOS external setup installs each tool as its own step and stops at the first failure" {
   use_platform darwin
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  _command.run-step() {
+  _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
@@ -2208,7 +2205,7 @@ mac.keyboard.add-shortcut" ]
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
-  [ "$(<"${STEP_LOG}")" = 'sudo.passwordless.enable
+  [ "$(<"${STEP_LOG}")" = 'security.sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
 _xcode.app-store.open
 brew install sqlite
@@ -2227,9 +2224,9 @@ pipx.install
 node.install
 jdk.install
 ruby.install
-colima.install
+docker.colima.install
 docker.install
-rancher-desktop.install
+docker.rancher-desktop.install
 brew install --cask google-chrome
 brew install --cask brave-browser
 brew install --cask firefox
@@ -2238,7 +2235,7 @@ brew install --cask zoom
 brew install --cask webex
 vscode.install
 brew install --cask android-studio
-sourcetree.install
+git.sourcetree.install
 brew install --cask thunderbird
 brew install --cask discord
 brew install --cask google-drive
@@ -2249,10 +2246,10 @@ brew install --cask gimp
 brew install --cask adobe-acrobat-reader
 brew install --cask iina
 brew install --cask karabiner-elements
-google-japanese-input.install
-google-japanese-input.set-half-width-space
-google-japanese-input.use-windows-keys
-google-japanese-input.enable
+keyboard.google-japanese-input.install
+keyboard.google-japanese-input.set-half-width-space
+keyboard.google-japanese-input.use-windows-keys
+keyboard.google-japanese-input.enable
 brew install --cask marta
 brew install --cask antigravity
 brew install --cask antigravity-ide
@@ -2265,13 +2262,13 @@ vscode.show-extensions
 vscode.set-default-app
 iina.set-default-app
 xcode.install
-xcode.ios-simulator.install' ]
+ios.simulator.install' ]
 
   : >"${STEP_LOG}"
-  FAILED_STEP=colima.install
+  FAILED_STEP=docker.colima.install
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 75 ]
-  [ "$(tail -n 1 "${STEP_LOG}")" = colima.install ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = docker.colima.install ]
 
   # Without Hypervisor.framework, Colima and the Docker CLI are only installed,
   # and the setup continues.
@@ -2283,7 +2280,7 @@ xcode.ios-simulator.install' ]
   [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
 brew install colima docker" ]
   ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
-  [ "$(tail -n 1 "${STEP_LOG}")" = xcode.ios-simulator.install ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = ios.simulator.install ]
   [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
 
   run mac.setup-external now
@@ -2300,7 +2297,7 @@ brew install colima docker" ]
   : >"${LOG}"
   _xcode.app-path() { printf '%s\n' "${APP}"; }
   open() { printf 'open %s\n' "$*" >>"${LOG}"; }
-  command.run-as-root() { printf 'root %s\n' "$*" >>"${LOG}"; }
+  shell.command.run-as-root() { printf 'root %s\n' "$*" >>"${LOG}"; }
   SELECTED=/Library/Developer/CommandLineTools
   xcode-select() { [ "$1" = -p ] && printf '%s\n' "${SELECTED}"; }
   xcodebuild() { printf 'check %s\n' "$*" >>"${LOG}"; return "${CHECK_STATUS:-1}"; }
@@ -2359,7 +2356,7 @@ root xcodebuild -runFirstLaunch" ]
 @test "iOS Simulator runtime downloads only when no iOS runtime is installed" {
   use_platform darwin
   LOG="${BATS_TEST_TMPDIR}/sim.log"
-  command.require() { return 0; }
+  shell.command.require() { return 0; }
   # Like simctl, the available filter drops the runtimes that cannot be used.
   xcrun() {
     [ "$1 $2 $3 $4" = 'simctl list runtimes available' ] || return 99
@@ -2367,20 +2364,20 @@ root xcodebuild -runFirstLaunch" ]
   }
   xcodebuild() { printf '%s\n' "$*" >>"${LOG}"; }
   RUNTIMES=$'== Runtimes ==\niOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2'
-  run xcode.ios-simulator.install
+  run ios.simulator.install
   [ "${status}" -eq 0 ]
   [ ! -e "${LOG}" ]
   RUNTIMES=$'== Runtimes ==\nwatchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2'
-  run xcode.ios-simulator.install
+  run ios.simulator.install
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = '-downloadPlatform iOS' ]
   # An iOS runtime that the selected Xcode cannot use is downloaded again.
   : >"${LOG}"
   RUNTIMES=$'== Runtimes ==\niOS 18.0 (18.0 - 22A3354) - com.apple.CoreSimulator.SimRuntime.iOS-18-0 (unavailable, runtime profile not found)'
-  run xcode.ios-simulator.install
+  run ios.simulator.install
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = '-downloadPlatform iOS' ]
-  run xcode.ios-simulator.install extra
+  run ios.simulator.install extra
   [ "${status}" -eq 64 ]
 }
 
@@ -2446,7 +2443,7 @@ xcuserdata/' ]
 @test "macOS preference functions write the expected defaults and restart the Dock" {
   use_platform darwin
   record_root_commands
-  command.require() { [ "$1" = 'pmset' ]; }
+  shell.command.require() { [ "$1" = 'pmset' ]; }
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
   defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
@@ -2910,7 +2907,7 @@ xattr -r -d com.apple.quarantine ${APPLICATIONS}/Vendor/Vendor App.app" ]
 
   # spctl refuses until the user confirms in System Settings. When spctl does not
   # open System Settings, the function opens Privacy & Security.
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; [[ "$1" != spctl ]]; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; [[ "$1" != spctl ]]; }
   sleep() { :; }
   _mac.system-settings.is-running() { return 1; }
   : >"${OPEN_LOG}"
@@ -3031,14 +3028,14 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   }
   mkdir -p "$(dirname "${file}")"
   : >"${file}"
-  run plist.set "${file}" '~t' 'noop:'
+  run mac.plist.set "${file}" '~t' 'noop:'
   [ "${status}" -eq 0 ]
   grep -q '<dict/>' "${file}"
   grep -qx -- "-replace ~t -string noop: ${file}" "${PLUTIL_LOG}"
 
   printf 'not a property list\n' >"${file}"
   : >"${PLUTIL_LOG}"
-  run plist.set "${file}" '~t' 'noop:'
+  run mac.plist.set "${file}" '~t' 'noop:'
   [ "${status}" -eq 65 ]
   [ "$(<"${file}")" = 'not a property list' ]
   if grep -q -- -replace "${PLUTIL_LOG}"; then return 1; fi
@@ -3053,14 +3050,14 @@ ${root}/Python.framework/Versions/3.12/Resources/Python.app" ]
   }
   printf '{\n    "~t" = ("noop:");\n}\n' >"${file}"
   : >"${PLUTIL_LOG}"
-  run plist.set "${file}" '~t' 'noop:'
+  run mac.plist.set "${file}" '~t' 'noop:'
   [ "${status}" -eq 0 ]
   grep -qx -- "-convert xml1 ${file}" "${PLUTIL_LOG}"
   [ "$(grep -c -- -replace "${PLUTIL_LOG}")" -eq 2 ]
 
   # A file that cannot be converted is reported as not writable.
   plutil() { [[ "$1" == -lint ]]; }
-  run plist.set "${file}" '~t' 'noop:'
+  run mac.plist.set "${file}" '~t' 'noop:'
   [ "${status}" -eq 74 ]
 }
 
@@ -3132,10 +3129,10 @@ write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowCont
   mkdir -p "${HOME}"
   shell.zsh.enable-interactive-comments
   shell.zsh.enable-interactive-comments
-  homebrew.cask.disable-quarantine
-  homebrew.cask.disable-quarantine
-  homebrew.disable-ask
-  homebrew.disable-ask
+  mac.homebrew.cask.disable-quarantine
+  mac.homebrew.cask.disable-quarantine
+  mac.homebrew.disable-ask
+  mac.homebrew.disable-ask
   [ "$(grep -c '^setopt interactivecomments$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.zshrc")" -eq 1 ]
   [ "$(grep -c '^export HOMEBREW_CASK_OPTS=--no-quarantine$' "${HOME}/.bashrc")" -eq 1 ]
@@ -3146,9 +3143,9 @@ write com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowCont
 }
 
 @test "the default ADB device applies to later calls in the same shell" {
-  run adb.device.set-default 'bad serial'
+  run android.device.set-default 'bad serial'
   [ "${status}" -eq 64 ]
-  adb.device.set-default emulator-5554
+  android.device.set-default emulator-5554
   [ "${ANDROID_SERIAL}" = 'emulator-5554' ]
   unset ANDROID_SERIAL
 }
@@ -3162,7 +3159,7 @@ use_fake_sudoers() {
   : >"${ROOT_LOG}"
   user.exists() { [[ "$1" != 'missing' ]]; }
   # shellcheck disable=SC2317
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     case "$1" in
       visudo) return 0 ;;
@@ -3177,7 +3174,7 @@ use_fake_sudoers() {
 
 @test "passwordless sudo is granted through a checked drop-in file without an editor" {
   use_fake_sudoers
-  run sudo.passwordless.enable first.last
+  run security.sudo.passwordless.enable first.last
   [ "${status}" -eq 0 ]
   [ "$(<"${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-first_-last")" = 'first.last ALL=(ALL) NOPASSWD: ALL' ]
   grep -Eq '^visudo -c -q -f .*/rule$' "${ROOT_LOG}"
@@ -3185,7 +3182,7 @@ use_fake_sudoers() {
   grep -Fqx 'sudo -n -u first.last -- sudo -n -k true' "${ROOT_LOG}"
 
   SUDO_USER='invoker'
-  run sudo.passwordless.enable
+  run security.sudo.passwordless.enable
   [ "${status}" -eq 0 ]
   [ "$(<"${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-invoker")" = 'invoker ALL=(ALL) NOPASSWD: ALL' ]
 }
@@ -3193,37 +3190,37 @@ use_fake_sudoers() {
 @test "passwordless sudo leaves no rule when sudo still asks for a password" {
   SUDO_RESULT=1
   use_fake_sudoers
-  run --separate-stderr sudo.passwordless.enable alice
+  run --separate-stderr security.sudo.passwordless.enable alice
   [ "${status}" -eq 69 ]
   [ ! -e "${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-alice" ]
 
   : >"${ROOT_LOG}"
-  run --separate-stderr sudo.passwordless.enable missing
+  run --separate-stderr security.sudo.passwordless.enable missing
   [ "${status}" -eq 64 ]
   [ ! -s "${ROOT_LOG}" ]
 }
 
 @test "passwordless sudo can be revoked again, also when the rule is already gone" {
   use_fake_sudoers
-  run sudo.passwordless.enable first.last
+  run security.sudo.passwordless.enable first.last
   [ "${status}" -eq 0 ]
   [ -e "${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-first_-last" ]
 
-  run sudo.passwordless.enable first_last
+  run security.sudo.passwordless.enable first_last
   [ "${status}" -eq 0 ]
   [ -e "${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-first__last" ]
 
-  run sudo.passwordless.disable first.last
+  run security.sudo.passwordless.disable first.last
   [ "${status}" -eq 0 ]
   [ ! -e "${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-first_-last" ]
   # Another user whose name differs only by . and _ keeps the rule.
   [ -e "${FAKE_ROOT}/etc/sudoers.d/zz-bashstock-passwordless-first__last" ]
 
-  run sudo.passwordless.disable first.last
+  run security.sudo.passwordless.disable first.last
   [ "${status}" -eq 0 ]
 
   : >"${ROOT_LOG}"
-  run sudo.passwordless.disable 'a b'
+  run security.sudo.passwordless.disable 'a b'
   [ "${status}" -eq 64 ]
   [ ! -s "${ROOT_LOG}" ]
 }
@@ -3494,12 +3491,12 @@ use_fake_sudoers() {
     esac
   }
 
-  run git-credential-manager.install
+  run git.credential-manager.install
   [ "${status}" -eq 0 ]
   [ "$("${HOME}/.local/bin/git-credential-manager" --version)" = '2.9.1+abc' ]
   [ ! -e "${HOME}/.local/lib/git-credential-manager/3.0.1" ]
 
-  run --separate-stderr git-credential-manager.install 3.0.1
+  run --separate-stderr git.credential-manager.install 3.0.1
   [ "${status}" -eq 69 ]
   [ ! -e "${HOME}/.local/lib/git-credential-manager/3.0.1" ]
 }
@@ -3661,7 +3658,7 @@ use_fake_sudoers() {
   npm() { printf '%s\n' "$*" >>"${NPM_LOG}"; }
   corepack() { :; }
   command() { if [[ "$1" == -v && "$2" == corepack ]]; then return 1; fi; builtin command "$@"; }
-  command.run-as-root() { "$@"; }
+  shell.command.run-as-root() { "$@"; }
   run _node.enable-corepack darwin os
   [ "${status}" -eq 0 ]
   [ "$(<"${NPM_LOG}")" = 'install --global --force corepack@0.20.0' ]
@@ -3726,16 +3723,16 @@ use_fake_sudoers() {
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
-  command.require() { :; }
+  shell.command.require() { :; }
 
-  run sourcetree.install
+  run git.sourcetree.install
   [ "${status}" -eq 0 ]
   [ "$(<"${BREW_LOG}")" = 'install --cask sourcetree' ]
 
-  run sourcetree.install 1 2
+  run git.sourcetree.install 1 2
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run sourcetree.install
+  run git.sourcetree.install
   [ "${status}" -eq 69 ]
 }
 
@@ -3768,25 +3765,25 @@ use_fake_sudoers() {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" == xcode.command-line-tools.install ]] || return 77; }
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" == xcode.command-line-tools.install ]] || return 77; }
   run mac.setup
   [ "${status}" -eq 77 ]
   [ "$(<"${STEP_LOG}")" = "xcode.command-line-tools.install
-sudo.passwordless.enable" ]
+security.sudo.passwordless.enable" ]
   [ ! -e "${HOME}" ]
 
   # An outdated macOS stops the setup before sudo and the settings change.
   : >"${STEP_LOG}"
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 69; }
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 69; }
   run mac.setup
   [ "${status}" -eq 69 ]
   [ "$(<"${STEP_LOG}")" = xcode.command-line-tools.install ]
   [ ! -e "${HOME}" ]
   : >"${STEP_LOG}"
-  _command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
+  _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; return 77; }
   run mac.setup-external
   [ "${status}" -eq 77 ]
-  [ "$(<"${STEP_LOG}")" = sudo.passwordless.enable ]
+  [ "$(<"${STEP_LOG}")" = security.sudo.passwordless.enable ]
 }
 
 @test "macOS setup stops at a Homebrew download or installer failure before running dependent steps" {
@@ -3794,20 +3791,21 @@ sudo.passwordless.enable" ]
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   mkdir -p "${HOME}"
-  _command.run-step() {
+  _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    [[ "$1" != homebrew.install ]] || return 74
+    [[ "$1" != mac.homebrew.install ]] || return 74
   }
   run mac.setup
   [ "${status}" -eq 74 ]
-  [ "$(tail -n 1 "${STEP_LOG}")" = homebrew.install ]
-  ! grep -Eq '^(brew |git\.|mac\.)' "${STEP_LOG}"
+  [ "$(tail -n 1 "${STEP_LOG}")" = mac.homebrew.install ]
+  # Only the Homebrew steps themselves are in the mac namespace before the failure.
+  ! grep -Ev '^mac\.homebrew\.' "${STEP_LOG}" | grep -Eq '^(brew |git\.|mac\.)'
 }
 
 @test "passwordless sudo preserves authentication failures instead of reporting a write failure" {
   use_fake_sudoers
-  command.run-as-root() { return 77; }
-  run sudo.passwordless.enable alice
+  shell.command.run-as-root() { return 77; }
+  run security.sudo.passwordless.enable alice
   [ "${status}" -eq 77 ]
   [ ! -d "${FAKE_ROOT}/etc/sudoers.d" ]
 }
@@ -3825,9 +3823,9 @@ sudo.passwordless.enable" ]
   _package.download() {
     printf '%s\n' 'printf "installer NONINTERACTIVE=%s INTERACTIVE=%s\n" "${NONINTERACTIVE-}" "${INTERACTIVE-unset}" >>"${LOG}"' >"$2"
   }
-  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; }
+  shell.command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; }
   export LOG INTERACTIVE=1
-  run homebrew.install
+  run mac.homebrew.install
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = "sudo true
 installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
@@ -3835,8 +3833,8 @@ installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
 
   # A refused password stops before the installer runs.
   : >"${LOG}"
-  command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; return 77; }
-  run homebrew.install
+  shell.command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; return 77; }
+  run mac.homebrew.install
   [ "${status}" -eq 77 ]
   [ "$(<"${LOG}")" = 'sudo true' ]
 }
@@ -3853,9 +3851,9 @@ installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
   }
   curl() { printf '%s\n' "$*" >>"${CURL_LOG}"; return 60; }
   sleep() { touch "${BATS_TEST_TMPDIR}/slept"; }
-  run homebrew.install
+  run mac.homebrew.install
   [ "${status}" -eq 74 ]
-  [[ "${output}" == *'Install your trusted CA with certificate.install-ca FILE'* ]]
+  [[ "${output}" == *'Install your trusted CA with security.certificate.install-ca FILE'* ]]
   [ "$(wc -l <"${CURL_LOG}" | tr -d ' ')" -eq 1 ]
   [ ! -e "${BATS_TEST_TMPDIR}/slept" ]
   [ ! -e "${HOME}" ]

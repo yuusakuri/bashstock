@@ -39,8 +39,8 @@ storage.largest-entries() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${1:-.}" max="${2:-10}"
   ( [[ -d "${directory}" && "${max}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
-  command.require du || return "$?"
-  command.require sort || return "$?"
+  shell.command.require du || return "$?"
+  shell.command.require sort || return "$?"
   du -h -a -d 1 -- "${directory}" 2>/dev/null | sort -hr | head -n "${max}"
 }
 
@@ -61,6 +61,6 @@ storage.clear-trash() {
   local trash="${XDG_DATA_HOME:-${HOME}/.local/share}/Trash" part=''
   for part in files info; do
     [[ -d "${trash}/${part}" ]] || continue
-    command.run-as-root find "${trash}/${part}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + || return 74
+    shell.command.run-as-root find "${trash}/${part}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + || return 74
   done
 }

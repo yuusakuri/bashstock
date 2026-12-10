@@ -32,13 +32,13 @@ screen.open-serial() {
   [[ "$#" -ge 1 && "$#" -le 3 && -e "$1" ]] || { _arg.invalid; return 64; }
   local device="$1" baud="${2:-115200}" log="${3:-}" stamp=''
   ( [[ "${baud}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
-  command.require screen || return "$?"
+  shell.command.require screen || return "$?"
   if [[ -z "${log}" ]]; then
     stamp="$(time.local-date-time-seconds-basic)" || return "$?"
     log="${TTY_LOG_DIR:-.}/${stamp}-screen.log"
   fi
   mkdir -p -- "$(path.directory-name "${log}")" || return 74
-  command.run-as-root screen -L -Logfile "${log}" "${device}" "${baud}"
+  shell.command.run-as-root screen -L -Logfile "${log}" "${device}" "${baud}"
 }
 
 # @description End every GNU Screen process of every user through administrator execution.
@@ -54,9 +54,9 @@ screen.open-serial() {
 #   screen.kill-all
 screen.kill-all() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require pkill || return "$?"
+  shell.command.require pkill || return "$?"
   local status=0
-  command.run-as-root pkill screen || status="$?"
+  shell.command.run-as-root pkill screen || status="$?"
   # pkill returns 1 when no process matched.
   [[ "${status}" -eq 1 ]] && return 0
   return "${status}"

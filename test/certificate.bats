@@ -15,7 +15,7 @@ prepare_certificate() {
   printf 'mozilla/Example.crt\n' >"${CONF}"
   printf -- '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
   # shellcheck disable=SC2317
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
   # shellcheck disable=SC2317
   file.replace-or-append-text-as-root() {
     [[ "$1" == /etc/ca-certificates.conf ]] || return 64
@@ -31,7 +31,7 @@ prepare_certificate() {
 @test "CA installation on Ubuntu copies the certificate, selects it once, and shows the browser steps" {
   _package.platform() { printf 'ubuntu\n'; }
   prepare_certificate
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [[ "$(<"${ROOT_LOG}")" == *'install -m 0644 '*'/Organization-Root-CA.crt /usr/share/ca-certificates/organization/Organization-Root-CA.crt'$'\n''update-ca-certificates' ]]
   [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA.crt' ]
@@ -41,26 +41,26 @@ prepare_certificate() {
 
   # A second run and a deselected entry leave one selected entry.
   printf 'mozilla/Example.crt\n!organization/Organization-Root-CA.crt\n' >"${CONF}"
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(<"${CONF}")" = $'mozilla/Example.crt\norganization/Organization-Root-CA.crt' ]
 
   # Replacing an installed certificate rebuilds every hash link, because the
   # file name stays the same and update-ca-certificates would see no change.
   : >"${ROOT_LOG}"
-  _certificate.is-installed() { [ "$1" = /usr/share/ca-certificates/organization/Organization-Root-CA.crt ]; }
-  run certificate.install-ca "${CERTIFICATE}"
+  _security.certificate.is-installed() { [ "$1" = /usr/share/ca-certificates/organization/Organization-Root-CA.crt ]; }
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
   [ "$(grep -c '^update-ca-certificates' "${ROOT_LOG}")" -eq 1 ]
-  _certificate.is-installed() { return 1; }
+  _security.certificate.is-installed() { return 1; }
 
   # /usr/local/share/ca-certificates is read without a configuration entry.
   : >"${ROOT_LOG}"
   printf 'mozilla/Example.crt\n' >"${CONF}"
-  run certificate.install-ca "${CERTIFICATE}" /usr/local/share/ca-certificates/
+  run security.certificate.install-ca "${CERTIFICATE}" /usr/local/share/ca-certificates/
   [ "$status" -eq 0 ]
   [[ "$(<"${ROOT_LOG}")" == *' /usr/local/share/ca-certificates/Organization-Root-CA.crt'$'\n''update-ca-certificates' ]]
   [ "$(<"${CONF}")" = 'mozilla/Example.crt' ]
@@ -69,7 +69,7 @@ prepare_certificate() {
 @test "CA installation on Fedora uses the anchors directory and update-ca-trust" {
   _package.platform() { printf 'fedora\n'; }
   prepare_certificate
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [[ "$(<"${ROOT_LOG}")" == *' /etc/pki/ca-trust/source/anchors/Organization-Root-CA.crt'$'\n''update-ca-trust extract' ]]
   [ "$(<"${CONF}")" = 'mozilla/Example.crt' ]
@@ -77,7 +77,7 @@ prepare_certificate() {
   # update-ca-trust reads every certificate of one anchor file and rebuilds everything.
   : >"${ROOT_LOG}"
   printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(grep -c '^install -m 0644 ' "${ROOT_LOG}")" -eq 1 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-trust extract' ]
@@ -90,7 +90,7 @@ prepare_certificate() {
   : >"${keychain}"
   # shellcheck disable=SC2317
   security() { :; }
-  run certificate.install-ca "${CERTIFICATE}" "${keychain}"
+  run security.certificate.install-ca "${CERTIFICATE}" "${keychain}"
   [ "$status" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = "security add-trusted-cert -d -r trustRoot -k ${keychain} ${CERTIFICATE}" ]
   [[ "$output" == *'Import'* ]]
@@ -106,7 +106,7 @@ prepare_certificate() {
     printf 'openssl %s\n' "$*" >>"${ROOT_LOG}"
     [[ "$*" == *'-inform DER'* ]] && printf -- '-----BEGIN CERTIFICATE-----\nMIIBder\n-----END CERTIFICATE-----\n' >"${*: -1}"
   }
-  run certificate.install-ca "${der}"
+  run security.certificate.install-ca "${der}"
   [ "$status" -eq 0 ]
   [[ "$(sed -n 1p "${ROOT_LOG}")" == "openssl x509 -inform DER -in ${der} -outform PEM -out "*'/bundle.pem' ]]
   grep -Eq '^install -m 0644 .+/root\.crt /usr/share/ca-certificates/organization/root\.crt$' "${ROOT_LOG}"
@@ -114,22 +114,22 @@ prepare_certificate() {
   : >"${ROOT_LOG}"
   # shellcheck disable=SC2317
   openssl() { return 1; }
-  run certificate.install-ca "${der}"
+  run security.certificate.install-ca "${der}"
   [ "$status" -eq 65 ]
-  run certificate.install-ca "${BATS_TEST_TMPDIR}/missing.crt"
+  run security.certificate.install-ca "${BATS_TEST_TMPDIR}/missing.crt"
   [ "$status" -eq 66 ]
-  run certificate.install-ca "${CERTIFICATE}" /etc/ssl/certs
+  run security.certificate.install-ca "${CERTIFICATE}" /etc/ssl/certs
   [ "$status" -eq 64 ]
-  run certificate.install-ca "${CERTIFICATE}" /usr/share/ca-certificates/../../../etc
+  run security.certificate.install-ca "${CERTIFICATE}" /usr/share/ca-certificates/../../../etc
   [ "$status" -eq 64 ]
-  run certificate.install-ca
+  run security.certificate.install-ca
   [ "$status" -eq 64 ]
   [ ! -s "${ROOT_LOG}" ]
 
   unset -f update-ca-certificates
   local saved_path="${PATH}"
   PATH="${BATS_TEST_TMPDIR}/empty"
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   PATH="${saved_path}"
   [ "$status" -eq 69 ]
 }
@@ -139,7 +139,7 @@ prepare_certificate() {
   prepare_certificate
   # Keep what install copies into the trust directory, which everyone can read.
   # shellcheck disable=SC2317
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     if [[ "$1" == install && "$2" == -m ]]; then cp -- "$4" "${BATS_TEST_TMPDIR}/installed-${5##*/}"; fi
   }
@@ -151,7 +151,7 @@ prepare_certificate() {
     '-----BEGIN CERTIFICATE-----' 'MIIBunterminated' >"${combined}"
   chmod 0600 "${combined}"
 
-  run certificate.install-ca "${combined}"
+  run security.certificate.install-ca "${combined}"
   [ "$status" -eq 0 ]
   grep -Fq 'install -m 0644 ' "${ROOT_LOG}"
   # Each complete certificate, with LF line ends, in its own file, and nothing else.
@@ -165,7 +165,7 @@ prepare_certificate() {
   : >"${ROOT_LOG}"
   printf '%s\n' '-----BEGIN PRIVATE KEY-----' 'MIIEsecret' '-----END PRIVATE KEY-----' \
     '-----BEGIN CERTIFICATE-----' 'MIIBunterminated' >"${combined}"
-  run --separate-stderr certificate.install-ca "${combined}"
+  run --separate-stderr security.certificate.install-ca "${combined}"
   [ "$status" -eq 65 ]
   [[ "$stderr" == *'The PEM file has no complete certificate: '* ]]
   [ ! -s "${ROOT_LOG}" ]
@@ -175,13 +175,13 @@ prepare_certificate() {
   _package.platform() { printf 'ubuntu\n'; }
   prepare_certificate
   printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBintermediate\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
-  _certificate.is-installed() { return 1; }
+  _security.certificate.is-installed() { return 1; }
   # shellcheck disable=SC2317
-  command.run-as-root() {
+  shell.command.run-as-root() {
     printf '%s\n' "$*" >>"${ROOT_LOG}"
     if [[ "$1" == install && "$2" == -m ]]; then cp -- "$4" "${BATS_TEST_TMPDIR}/member-${5##*-}"; fi
   }
-  run certificate.install-ca "${CERTIFICATE}"
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   local dir=/usr/share/ca-certificates/organization
   [ "$(grep '^install -m 0644 ' "${ROOT_LOG}" | sed 's/^.* //')" = "${dir}/Organization-Root-CA-1.crt
@@ -194,8 +194,8 @@ ${dir}/Organization-Root-CA-2.crt" ]
   # Overwriting the members rebuilds the hash links, and a different certificate
   # under the same name, such as one installed from NAME-1.pem, is reported.
   : >"${ROOT_LOG}"
-  _certificate.is-installed() { [[ "$1" == "${dir}/Organization-Root-CA-1.crt" ]]; }
-  run --separate-stderr certificate.install-ca "${CERTIFICATE}"
+  _security.certificate.is-installed() { [[ "$1" == "${dir}/Organization-Root-CA-1.crt" ]]; }
+  run --separate-stderr security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(tail -n 1 "${ROOT_LOG}")" = 'update-ca-certificates --fresh' ]
   [[ "$stderr" == *"Replacing ${dir}/Organization-Root-CA-1.crt, which holds a different certificate."* ]]
@@ -204,8 +204,8 @@ ${dir}/Organization-Root-CA-2.crt" ]
   # A single certificate of the same name is written next to the members, which stay.
   : >"${ROOT_LOG}"
   printf -- '-----BEGIN CERTIFICATE-----\nMIIBroot\n-----END CERTIFICATE-----\n' >"${CERTIFICATE}"
-  _certificate.is-installed() { return 1; }
-  run certificate.install-ca "${CERTIFICATE}"
+  _security.certificate.is-installed() { return 1; }
+  run security.certificate.install-ca "${CERTIFICATE}"
   [ "$status" -eq 0 ]
   [ "$(grep '^install -m 0644 ' "${ROOT_LOG}" | sed 's/^.* //')" = "${dir}/Organization-Root-CA.crt" ]
   ! grep -q '^rm ' "${ROOT_LOG}" || false
@@ -217,18 +217,18 @@ ${dir}/Organization-Root-CA-2.crt" ]
   local dir="${BATS_TEST_TMPDIR}/split" pem="${BATS_TEST_TMPDIR}/in.pem"
   mkdir -p "${dir}"
   printf -- '-----BEGIN CERTIFICATE-----\nMIIBone\n-----END CERTIFICATE-----\n' >"${pem}"
-  run _certificate.split-pem "${pem}" "${dir}" org
+  run _security.certificate.split-pem "${pem}" "${dir}" org
   [ "$status" -eq 0 ]
   [ "$output" = org.crt ]
   [ "$(<"${dir}/org.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBone\n-----END CERTIFICATE-----' ]
 
   printf -- '-----BEGIN CERTIFICATE-----\nMIIB%s\n-----END CERTIFICATE-----\n' a b c >"${pem}"
-  run _certificate.split-pem "${pem}" "${dir}" org
+  run _security.certificate.split-pem "${pem}" "${dir}" org
   [ "$status" -eq 0 ]
   [ "$output" = $'org-1.crt\norg-2.crt\norg-3.crt' ]
   [ "$(<"${dir}/org-3.crt")" = $'-----BEGIN CERTIFICATE-----\nMIIBc\n-----END CERTIFICATE-----' ]
 
   : >"${pem}"
-  run _certificate.split-pem "${pem}" "${dir}" org
+  run _security.certificate.split-pem "${pem}" "${dir}" org
   [ "$status" -eq 65 ]
 }

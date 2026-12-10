@@ -1,10 +1,10 @@
 # docker
 
-Docker installation, containers, and volumes.
+Docker installation, containers, and volumes, Colima, and Rancher Desktop.
 
 ## Overview
 
-Container functions wrap one docker command each and return 69 when docker is unavailable.
+Container functions wrap one docker command each and return 69 when docker is unavailable; Colima is installed with Homebrew on macOS, and Rancher Desktop from its official releases.
 
 ## Index
 
@@ -23,6 +23,10 @@ Container functions wrap one docker command each and return 69 when docker is un
 * [docker.login-artifactory](#dockerlogin-artifactory)
 * [docker.versions](#dockerversions)
 * [docker.install](#dockerinstall)
+* [docker.colima.versions](#dockercolimaversions)
+* [docker.colima.install](#dockercolimainstall)
+* [docker.rancher-desktop.versions](#dockerrancher-desktopversions)
+* [docker.rancher-desktop.install](#dockerrancher-desktopinstall)
 
 ### docker.container.list-running
 
@@ -366,4 +370,111 @@ docker run --rm hello-world
 #### Output on stderr
 
 * A message on macOS when no container runtime is running.
+
+### docker.colima.versions
+
+Write Colima versions available from Homebrew.
+
+#### Example
+
+```bash
+docker.colima.versions
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The versions were written.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of brew.
+
+#### Output on stdout
+
+* Colima versions from Homebrew, one per line.
+
+### docker.colima.install
+
+Install Colima with Homebrew on macOS and start it.
+
+Colima's Docker runtime needs the docker command before it starts, so the
+Docker CLI formula is installed with it. Without Hypervisor.framework, as in
+a virtual machine without nested virtualization, the VM cannot boot, so the
+function returns 69 instead of starting it.
+
+#### Example
+
+```bash
+docker.colima.install
+docker.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional Colima version; only the current Homebrew version is accepted.
+
+#### Exit codes
+
+* **0**: Colima is installed and running.
+* **64**: The argument count is wrong.
+* **69**: The system is not macOS, the version is not the current one, or Hypervisor.framework is unavailable.
+* other The status of brew or colima start.
+
+#### Output on stderr
+
+* A message when Hypervisor.framework is unavailable.
+
+### docker.rancher-desktop.versions
+
+Write Rancher Desktop versions available to the current platform.
+
+#### Example
+
+```bash
+docker.rancher-desktop.versions
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The versions were written.
+* **64**: An argument was given.
+* **69**: The platform is unsupported.
+* **74**: The repository index could not be downloaded.
+
+#### Output on stdout
+
+* Rancher Desktop versions, one per line.
+
+### docker.rancher-desktop.install
+
+Install Rancher Desktop and start it.
+
+Rosetta and Colima are installed separately with mac.rosetta.install and docker.colima.install.
+Ubuntu 22.04 or later and Fedora 35 or later install from Rancher's
+repository; Fedora uses the packages that Rancher builds for Fedora.
+
+#### Example
+
+```bash
+docker.rancher-desktop.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional version from docker.rancher-desktop.versions; on macOS only the current version.
+
+#### Exit codes
+
+* **0**: Rancher Desktop is installed and was started.
+* **64**: The argument count is wrong.
+* **69**: The platform is unsupported, Ubuntu is older than 22.04, Fedora is older than 35, or the version is unavailable.
+* **74**: The repository or its key could not be downloaded.
+* other The status of the package manager.
+
+#### Output on stderr
+
+* On Linux, a reminder to log in again when the user was added to the kvm group.
 

@@ -55,7 +55,7 @@ load test_helper
   number.is-integer 12
   env.dotenv.import "${dotenv}"
   git.branch.create -D topic . 2>/dev/null || true
-  ssh.config.update "${BATS_TEST_TMPDIR}/missing" host User x 2>/dev/null || true
+  net.ssh.config.update "${BATS_TEST_TMPDIR}/missing" host User x 2>/dev/null || true
 
   [ "${BASH_REMATCH[0]}" = 'caller-value' ]
   [ "${BASH_REMATCH[2]}" = 'value' ]

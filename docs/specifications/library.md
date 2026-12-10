@@ -63,7 +63,7 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | `path.config-home` | パスとして返す一つの値を表すため、`path`の直下に置きます。 |
 | `git.commit.edit-via-rebase` | Gitが所有するコミットを操作し、ブランチ、差分、stashとは異なる語彙を持つため、`commit`を下位概念にします。 |
 | `arg.completion.dispatch` | 引数処理が所有する補完機構を操作するため、`completion`を下位概念にします。 |
-| `adb.device.bootloader.enter` | 接続した機器が所有するブートローダーを操作し、画面やパーティションとは異なる操作を持つため、`device`の下に`bootloader`を置きます。 |
+| `android.device.bootloader.enter` | 接続した機器が所有するブートローダーを操作し、画面やパーティションとは異なる操作を持つため、`device`の下に`bootloader`を置きます。 |
 
 ### 関数名
 
@@ -71,7 +71,7 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | --- | --- | --- |
 | 値の取得 | `get-`を付けず、値を表す名詞句を使用します。 | `system.host-name` |
 | 状態の述語 | `is-`で始め、終了状態で真偽を返します。 | `path.is-directory` |
-| 存在の述語 | `exists`を使用します。 | `command.exists` |
+| 存在の述語 | `exists`を使用します。 | `shell.command.exists` |
 | 関係の述語 | 関係を表す動詞を使用します。 | `array.contains` |
 | 変換 | 動詞を先頭に置きます。 | `string.encode-url` |
 | 数量 | 要素数と文字数には`length`、バイト数には`byte-length`を使用します。 | `string.byte-length` |
@@ -131,7 +131,7 @@ Docコメントに`TODO`は残しません。
 
 `scripts/docs`は、Docコメントから`docs/reference/functions.md`と`docs/reference/modules/`を生成します。
 `scripts/docs --check`は生成結果とcommit済みのファイルを比較し、`scripts/lint`から実行されます。
-読み込んだ関数のDocコメントは、`help.show 関数名`で端末に表示できます。
+読み込んだ関数のDocコメントは、`bashstock.help.show 関数名`で端末に表示できます。
 
 ## 入出力
 
@@ -140,7 +140,7 @@ Docコメントに`TODO`は残しません。
 利用者が対処できる診断は標準エラー出力へ書きます。
 
 公開関数は引数の個数、形式、組み合わせが不正なとき、終了状態64を返す直前に内部関数`_arg.invalid`を呼び出します。
-`_arg.invalid`は、呼び出した関数の名前、Docコメントの`@arg`、`@option`、`@example`、`help.show`の案内を標準エラー出力へ書きます。
+`_arg.invalid`は、呼び出した関数の名前、Docコメントの`@arg`、`@option`、`@example`、`bashstock.help.show`の案内を標準エラー出力へ書きます。
 そのため、関数ごとに使い方の文面を持つ必要はありません。
 引数以外の理由で64を返す場合や、すでに具体的な診断を書いている場合は、`_arg.invalid`を呼び出しません。
 
@@ -195,7 +195,7 @@ Tab補完の登録は、対話型Bashでの初回読み込み時、または`arg
 ## ファイル更新と権限
 
 通常権限と管理者権限のどちらでも実行できる操作では、管理者権限を使う公開関数を`-as-root`で終わる名前にします。
-管理者権限を使う関数は、`command.run-as-root`から現在のBash実行ファイルを起動し、読み込み時に記録した`bashstock.sh`の絶対パス、`--internal-root`、操作名、引数を渡します。
+管理者権限を使う関数は、`shell.command.run-as-root`から現在のBash実行ファイルを起動し、読み込み時に記録した`bashstock.sh`の絶対パス、`--internal-root`、操作名、引数を渡します。
 同じ配布ファイルを別プロセスで実行するため、配布ファイル自体の実行権限は必要ありません。
 
 実行側は、許可された操作名を固定の一覧で確認し、root権限を確認してから処理を実行します。
@@ -212,7 +212,7 @@ Zshの関数は、インストーラーが作る`bashstock.zsh`から別プロ�
 Bash側は内部関数`_bashstock.run-for-zsh`で関数を実行し、変更・追加・削除されたエクスポート済みの環境変数とカレントディレクトリを、Zshで実行できるコードとして一時ファイルへ書き出します。
 Zshは呼び出しの後にそのファイルを読み込み、ファイルを削除します。
 パイプではなくファイルを使うのは、関数が起動した背景処理が書き出し先を開いたままにして、呼び出しが終わらなくなることを防ぐためです。
-Zshは自身のプロセスIDを`BASHSTOCK_CALLER_PID`で渡し、`sudo.start-keep-alive`はこのプロセスが終了するまで認証を更新します。
+Zshは自身のプロセスIDを`BASHSTOCK_CALLER_PID`で渡し、`security.sudo.start-keep-alive`はこのプロセスが終了するまで認証を更新します。
 
 ファイル更新関数は通常ファイルを同じディレクトリの一時ファイルで置き換え、所有者、グループ、モード、ACL、拡張属性を保持します。
 複数ファイルを更新する関数は、すべての入力を検査してから更新を開始し、途中で失敗した場合は保存した内容を復元します。

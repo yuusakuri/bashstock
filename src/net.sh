@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file net
-# @brief IP addresses, DNS, routes, and connectivity checks.
-# @description Static addresses are written to the Netplan configuration of Ubuntu.
+# @brief IP addresses, DNS, routes, connectivity checks, and SSH.
+# @description Static addresses are written to the Netplan configuration of Ubuntu; SSH keys and host entries live in the user's ~/.ssh directory.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
@@ -188,20 +188,20 @@ _net.install-static-ipv4() {
   local backup="${candidate}.previous"
   local status=0
 
-  command.run-as-root true || return "$?"
-  command.run-as-root cp -p -- "${destination}" "${backup}" || return 74
-  command.run-as-root install -m 600 -- "${candidate}" "${destination}" || return 74
-  command.run-as-root netplan generate || status=65
+  shell.command.run-as-root true || return "$?"
+  shell.command.run-as-root cp -p -- "${destination}" "${backup}" || return 74
+  shell.command.run-as-root install -m 600 -- "${candidate}" "${destination}" || return 74
+  shell.command.run-as-root netplan generate || status=65
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root netplan apply || status=75
+    shell.command.run-as-root netplan apply || status=75
   fi
   if [[ "${status}" -ne 0 ]]; then
-    command.run-as-root cp -p -- "${backup}" "${destination}" &&
-      command.run-as-root netplan generate &&
-      command.run-as-root netplan apply
+    shell.command.run-as-root cp -p -- "${backup}" "${destination}" &&
+      shell.command.run-as-root netplan generate &&
+      shell.command.run-as-root netplan apply
     return "${status}"
   fi
-  command.run-as-root hostnamectl set-hostname "${host_name}" || return 75
+  shell.command.run-as-root hostnamectl set-hostname "${host_name}" || return 75
 }
 
 # @description List the named arguments and value candidates for net.ip.set-static.
@@ -283,7 +283,7 @@ net.ip.set-static() {
   [[ "$(_platform.identifier)" == 'ubuntu' ]] || return 69
   local required_command=''
   for required_command in ip awk netplan hostname hostnamectl mktemp mkdir install cp dirname basename rm; do
-    command.require "${required_command}" || return "$?"
+    shell.command.require "${required_command}" || return "$?"
   done
 
   interface="${interface:-$(_net.default-interface)}" || return 69
@@ -496,7 +496,7 @@ net.ping() {
   [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local host="${1:-google.com}" attempts="${2:-3}" timeout="${3:-5}"
   ( [[ -n "${host}" && "${attempts}" =~ ^[1-9][0-9]*$ && "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
-  command.require ping || return "$?"
+  shell.command.require ping || return "$?"
   case "$(system.operating-system)" in
     # BSD ping takes the reply timeout in milliseconds.
     darwin) ping -c "${attempts}" -W "$((timeout * 1000))" "${host}" ;;
@@ -530,7 +530,7 @@ net.tcp.test() {
   ( [[ "$#" -ge 2 && "$#" -le 3 && -n "$1" && "$2" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   local timeout="${3:-10}"
   ( [[ "${timeout}" =~ ^[1-9][0-9]*$ ]] ) || { _arg.invalid; return 64; }
-  command.require nc || return "$?"
+  shell.command.require nc || return "$?"
   nc -z -w "${timeout}" "$1" "$2" >/dev/null 2>&1
 }
 
@@ -548,7 +548,7 @@ net.tcp.test() {
 # @exitcode other The status of tcpdump.
 # @example
 #   net.capture-host 192.168.1.20 eth0
-net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; command.run-as-root tcpdump -i "$interface" host "$host"; }
+net.capture-host() { [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }; local host="$1" interface="${2:-any}"; if tcpdump -i "$interface" host "$host" 2>/dev/null; then return 0; fi; shell.command.run-as-root tcpdump -i "$interface" host "$host"; }
 
 # @description Write a TCP port number the operating system reports as unused.
 #
@@ -622,7 +622,7 @@ net.dns.servers() {
   local servers=''
   case "$(system.operating-system)" in
     darwin)
-      command.require scutil || return "$?"
+      shell.command.require scutil || return "$?"
       servers="$(scutil --dns | awk '$1 ~ /^nameserver\[/ {print $3}')" || return 74
       ;;
     linux)
@@ -692,7 +692,7 @@ _net.dns.backup-resolv-conf() {
   fi
   local stamp=''
   stamp="$(time.local-date-time-seconds-basic)" || return "$?"
-  command.run-as-root cp -P -- /etc/resolv.conf "/etc/resolv.conf.bashstock-${stamp}" || return 74
+  shell.command.run-as-root cp -P -- /etc/resolv.conf "/etc/resolv.conf.bashstock-${stamp}" || return 74
 }
 
 # @description Write UUIDs of active connections that NetworkManager itself manages, excluding VPNs.
@@ -702,7 +702,7 @@ _net.dns.backup-resolv-conf() {
 # @internal
 _net.dns.active-network-manager-connections() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require nmcli || return "$?"
+  shell.command.require nmcli || return "$?"
   local uuid='' type='' device='' state=''
   while IFS=: read -r uuid type device; do
     [[ -n "${uuid}" && "${type}" != vpn && "${type}" != wireguard && "${type}" != loopback ]] || continue
@@ -718,8 +718,8 @@ _net.dns.active-network-manager-connections() {
 # @internal
 _net.dns.restart-systemd-resolved() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require systemctl || return "$?"
-  command.run-as-root systemctl restart systemd-resolved || return 75
+  shell.command.require systemctl || return "$?"
+  shell.command.run-as-root systemctl restart systemd-resolved || return 75
   systemctl is-active --quiet systemd-resolved || return 75
 }
 
@@ -727,8 +727,8 @@ _net.dns.restart-systemd-resolved() {
 # @internal
 _net.dns.restart-network-manager() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require systemctl || return "$?"
-  command.run-as-root systemctl restart NetworkManager || return 75
+  shell.command.require systemctl || return "$?"
+  shell.command.run-as-root systemctl restart NetworkManager || return 75
   systemctl is-active --quiet NetworkManager || return 75
   local attempt=0
   while [[ ! -f /run/NetworkManager/resolv.conf ]]; do
@@ -786,7 +786,7 @@ net.dns.use-systemd-resolved() {
   local link='/run/systemd/resolve/stub-resolv.conf'
   _package.enable-service systemd-resolved || return "$?"
   _net.dns.backup-resolv-conf "${link}" || return "$?"
-  command.run-as-root ln -sfn "${link}" /etc/resolv.conf || return 74
+  shell.command.run-as-root ln -sfn "${link}" /etc/resolv.conf || return 74
   _net.dns.restart-systemd-resolved || return "$?"
   _net.dns.verify systemd-resolved
 }
@@ -806,13 +806,13 @@ net.dns.use-systemd-resolved() {
 net.dns.use-network-manager() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local link='/run/NetworkManager/resolv.conf'
-  command.require NetworkManager || return "$?"
-  command.run-as-root install -d -m 0755 /etc/NetworkManager/conf.d || return 74
+  shell.command.require NetworkManager || return "$?"
+  shell.command.run-as-root install -d -m 0755 /etc/NetworkManager/conf.d || return 74
   file.write-text /etc/NetworkManager/conf.d/90-bashstock-dns.conf \
     $'[main]\ndns=default\nrc-manager=symlink\n' || return "$?"
   _net.dns.restart-network-manager || return "$?"
   _net.dns.backup-resolv-conf "${link}" || return "$?"
-  command.run-as-root ln -sfn "${link}" /etc/resolv.conf || return 74
+  shell.command.run-as-root ln -sfn "${link}" /etc/resolv.conf || return 74
   _net.dns.verify network-manager
 }
 
@@ -836,7 +836,7 @@ net.dns.use-google() {
   manager="$(_net.dns.manager)" || return "$?"
   case "${manager}" in
     systemd-resolved)
-      command.run-as-root install -d -m 0755 /etc/systemd/resolved.conf.d || return 74
+      shell.command.run-as-root install -d -m 0755 /etc/systemd/resolved.conf.d || return 74
       file.write-text /etc/systemd/resolved.conf.d/90-bashstock-google.conf \
         $'[Resolve]\nDNS=8.8.8.8 8.8.4.4 2001:4860:4860::8888 2001:4860:4860::8844\n' || return "$?"
       _net.dns.restart-systemd-resolved || return "$?"
@@ -852,8 +852,8 @@ net.dns.use-google() {
             settings+=(ipv6.dns '2001:4860:4860::8888 2001:4860:4860::8844' ipv6.ignore-auto-dns yes)
             ;;
         esac
-        command.run-as-root nmcli connection modify "${connection}" "${settings[@]}" || return 74
-        command.run-as-root nmcli connection up "${connection}" >/dev/null || return 75
+        shell.command.run-as-root nmcli connection modify "${connection}" "${settings[@]}" || return 74
+        shell.command.run-as-root nmcli connection up "${connection}" >/dev/null || return 75
       done <<<"${connections}"
       ;;
     *)
@@ -862,4 +862,483 @@ net.dns.use-google() {
       ;;
   esac
   _net.dns.verify "${manager}" 8.8.8.8 8.8.4.4
+}
+
+# @description Create $HOME/.ssh and give it and its files the modes SSH expects.
+#
+# Entries owned by another user are first given back to the current user
+# through administrator execution. Directories become 700 and files 644,
+# except private keys, config, and authorized_keys, which become 600. A
+# private key is recognized by its PEM or OpenSSH header, so no passphrase
+# is ever requested.
+#
+# @noargs
+# @exitcode 0 The directory and its files have the expected modes.
+# @exitcode 64 An argument was given.
+# @exitcode 74 A mode or owner could not be changed.
+# @example
+#   net.ssh.setup-directory
+net.ssh.setup-directory() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local directory="${HOME}/.ssh" path='' header=''
+  mkdir -p -- "${directory}" || return 74
+  if [[ -n "$(find "${directory}" ! -user "$(id -u)" -print 2>/dev/null | head -n 1)" ]]; then
+    shell.command.run-as-root chown -R "$(id -u):$(id -g)" "${directory}" || return 74
+  fi
+  find "${directory}" -type d -exec chmod 700 {} + || return 74
+  while IFS= read -r -d '' path; do
+    header=''
+    IFS= read -r header <"${path}" 2>/dev/null || true
+    case "${path##*/}:${header}" in
+      config:* | authorized_keys:* | *:'-----BEGIN '*'PRIVATE KEY-----') chmod 600 "${path}" || return 74 ;;
+      *) chmod 644 "${path}" || return 74 ;;
+    esac
+  done < <(find "${directory}" -type f -print0)
+}
+
+# @description Replace one marker-managed SSH Host block and validate the resulting configuration.
+#
+# The block is placed first so that its options take precedence, and it ends
+# with Host * so that directives after it still apply to every host. Option
+# names are compared case-insensitively, as SSH does.
+#
+# @internal
+_net.ssh.config.write-block() {
+  [[ "$#" -eq 3 && -n "$1" && -n "$2" && -n "$3" ]] || return 64
+  local file="$1" pattern="$2" host_options="$3" begin='' end='' line='' content='' preserved='' old_content='' keys='' option='' key='' validation_host='localhost' token=''
+  [[ -f "$file" && ! -L "$file" ]] || return 66
+  [[ "$pattern" != *$'\n'* && "$pattern" != *$'\r'* ]] || return 64
+  [[ "$host_options" != *$'\r'* ]] || return 64
+  command -v ssh >/dev/null 2>&1 || return 69
+  old_content="$(<"$file")"
+  while IFS= read -r option || [[ -n "$option" ]]; do
+    [[ "$option" == '  '* ]] || continue
+    key="${option#  }"
+    key="$(string.lower "${key%% *}")"
+    keys+="|$key|"
+  done <<<"$host_options"
+  begin="# bashstock: begin $pattern"
+  end='# bashstock: end'
+  local in_block=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == "$begin" ]]; then
+      in_block=1
+      continue
+    fi
+    if ((in_block)); then
+      [[ "$line" == "$end" ]] && in_block=0
+      if ((in_block)) && [[ "$line" == '  '* ]]; then
+        key="${line#  }"
+        key="$(string.lower "${key%% *}")"
+        [[ "$keys" == *"|$key|"* ]] && continue
+        preserved+="$line"$'\n'
+      fi
+      continue
+    fi
+    content+="$line"$'\n'
+  done <"$file"
+  # Without the end marker every later line would look like part of the block.
+  if ((in_block)); then
+    _console.write-error "$file has '$begin' without '$end'; it is not changed."
+    return 65
+  fi
+  local block=''
+  block="$begin"$'\n'"Host $pattern"$'\n'
+  # Host * ends the managed context so later global directives apply to every host.
+  block+="$preserved$host_options"$'\n'"Host *"$'\n'"$end"$'\n'
+  file.write-text "$file" "$block$content" || return "$?"
+  local pattern_parts=()
+  read -r -a pattern_parts <<<"$pattern"
+  for token in "${pattern_parts[@]}"; do
+    [[ "$token" == '!'* ]] && continue
+    validation_host="$token"
+    break
+  done
+  if ! ssh -G -F "$file" "$validation_host" >/dev/null 2>&1; then
+    file.write-text "$file" "$old_content" >/dev/null 2>&1 || true
+    return 65
+  fi
+}
+
+# @description Update one key in a marker-managed SSH Host block.
+#
+# The Host block is created when missing. Only blocks written by BashStock are changed.
+#
+# @arg $1 string SSH configuration file.
+# @arg $2 string Host pattern.
+# @arg $3 string Key, such as IdentityFile.
+# @arg $4 string Value on one line.
+# @exitcode 0 The key was written.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 65 The file has a begin marker without an end marker, or ssh rejected the result; the file is unchanged.
+# @exitcode other The status of the file update.
+# @example
+#   net.ssh.config.update "${HOME}/.ssh/config" github.com IdentityFile '~/.ssh/github'
+net.ssh.config.update() {
+  ( [[ "$#" -eq 4 && -n "$1" && -n "$2" && "$3" =~ ^[A-Za-z][A-Za-z0-9]*$ && -n "$4" ]] ) || { _arg.invalid; return 64; }
+  [[ "$4" != *$'\n'* && "$4" != *$'\r'* ]] || { _arg.invalid; return 64; }
+  _net.ssh.config.write-block "$1" "$2" "  $3 $4"
+}
+
+# @description Create an SSH configuration file when necessary and update one key.
+#
+# @arg $1 string SSH configuration file. It and its directory are created when missing.
+# @arg $2 string Host pattern.
+# @arg $3 string Key, such as User.
+# @arg $4 string Value on one line.
+# @exitcode 0 The key was written.
+# @exitcode 64 The arguments are invalid or the file is a symbolic link.
+# @exitcode 66 The path exists but is not a regular file.
+# @exitcode 74 The file could not be created.
+# @exitcode other The status of net.ssh.config.update.
+# @example
+#   net.ssh.config.set "${HOME}/.ssh/config" 'build-*' User builder
+net.ssh.config.set() {
+  [[ "$#" -eq 4 && -n "$1" ]] || { _arg.invalid; return 64; }
+  [[ ! -L "$1" ]] || { _arg.invalid; return 64; }
+  if [[ -e "$1" && ! -f "$1" ]]; then return 66; fi
+  if [[ ! -e "$1" ]]; then
+    mkdir -p -- "$(path.directory-name "$1")" || return 74
+    : >"$1" || return 74
+  fi
+  net.ssh.config.update "$@"
+}
+
+# @description Enable AddKeysToAgent for an optional SSH Host pattern.
+#
+# @arg $1 string Optional SSH configuration file. Defaults to $HOME/.ssh/config.
+# @arg $2 string Optional Host pattern. Defaults to *.
+# @exitcode 0 AddKeysToAgent is enabled.
+# @exitcode 64 More than two arguments were given.
+# @exitcode other The status of net.ssh.config.set.
+# @example
+#   net.ssh.config.enable-auto-add-keys
+net.ssh.config.enable-auto-add-keys() {
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
+  local file='' pattern=''
+  if [[ "$#" -ge 1 ]]; then file="$1"; else file="$HOME/.ssh/config"; fi
+  if [[ "$#" -ge 2 ]]; then pattern="$2"; else pattern='*'; fi
+  net.ssh.config.set "$file" "$pattern" AddKeysToAgent yes
+}
+
+# @description Disable SSH host-key checks for an optional Host pattern.
+#
+# Normal use should register the correct host key in known_hosts instead.
+#
+# @arg $1 string Optional SSH configuration file. Defaults to $HOME/.ssh/config.
+# @arg $2 string Optional Host pattern. Defaults to *.
+# @exitcode 0 Host-key checks are disabled for the pattern.
+# @exitcode 64 More than two arguments were given or the file is a symbolic link.
+# @exitcode 66 The path exists but is not a regular file.
+# @exitcode 74 The file could not be created.
+# @exitcode other The status of the file update.
+# @example
+#   net.ssh.config.disable-host-key-checking "${HOME}/.ssh/config" '192.168.56.*'
+net.ssh.config.disable-host-key-checking() {
+  [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
+  local file='' pattern=''
+  if [[ "$#" -ge 1 ]]; then file="$1"; else file="$HOME/.ssh/config"; fi
+  if [[ "$#" -ge 2 ]]; then pattern="$2"; else pattern='*'; fi
+  [[ ! -L "$file" ]] || { _arg.invalid; return 64; }
+  if [[ -e "$file" && ! -f "$file" ]]; then return 66; fi
+  if [[ ! -e "$file" ]]; then
+    mkdir -p -- "$(path.directory-name "$file")" || return 74
+    : >"$file" || return 74
+  fi
+  _net.ssh.config.write-block "$file" "$pattern" $'  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null'
+}
+
+# @description List regular files that ssh-keygen can read as private keys.
+#
+# @arg $1 string Optional directory. Defaults to $HOME/.ssh.
+# @stdout One private key path per line.
+# @exitcode 0 The paths were written; none may match.
+# @exitcode 64 More than one argument was given.
+# @exitcode 66 The directory does not exist or is a symbolic link.
+# @exitcode 69 ssh-keygen is unavailable.
+# @example
+#   net.ssh.key.private-files
+net.ssh.key.private-files() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local directory='' path=''
+  if [[ "$#" -ge 1 ]]; then directory="$1"; else directory="$HOME/.ssh"; fi
+  [[ -d "$directory" && ! -L "$directory" ]] || return 66
+  command -v ssh-keygen >/dev/null 2>&1 || return 69
+  (
+    shopt -s nullglob dotglob
+    for path in "$directory"/*; do
+      [[ -f "$path" && ! -L "$path" ]] || continue
+      ssh-keygen -y -f "$path" </dev/null >/dev/null 2>&1 && printf '%s\n' "$path"
+    done
+    :
+  )
+}
+
+# @description Add one private key to ssh-agent.
+#
+# @arg $1 string Private key file.
+# @exitcode 0 The key was added.
+# @exitcode 64 The argument is not one regular file.
+# @exitcode 69 ssh-add is unavailable.
+# @exitcode other The status of ssh-add.
+# @example
+#   net.ssh.key.add "${HOME}/.ssh/id_ed25519"
+net.ssh.key.add() {
+  [[ "$#" -eq 1 && -f "$1" && ! -L "$1" ]] || { _arg.invalid; return 64; }
+  command -v ssh-add >/dev/null 2>&1 || return 69
+  ssh-add "$1"
+}
+
+# @description Add every detected private key in a directory to ssh-agent.
+#
+# @arg $1 string Optional directory. Defaults to $HOME/.ssh.
+# @exitcode 0 Every key was added.
+# @exitcode 64 More than one argument was given.
+# @exitcode 66 The directory does not exist or is a symbolic link.
+# @exitcode 69 ssh-add or ssh-keygen is unavailable.
+# @exitcode other The status of the last ssh-add that failed.
+# @example
+#   net.ssh.key.add-all
+net.ssh.key.add-all() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local directory='' path='' key_list='' status=0
+  if [[ "$#" -ge 1 ]]; then directory="$1"; else directory="$HOME/.ssh"; fi
+  [[ -d "$directory" && ! -L "$directory" ]] || return 66
+  command -v ssh-add >/dev/null 2>&1 || return 69
+  # The list is read first, so a failure to detect keys is not reported as success.
+  key_list="$(net.ssh.key.private-files "$directory")" || return "$?"
+  while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    net.ssh.key.add "$path" || status="$?"
+  done <<<"$key_list"
+  return "$status"
+}
+
+# @description Add every detected private key in a directory to ssh-agent.
+#
+# This is an alias of net.ssh.key.add-all.
+#
+# @arg $1 string Optional directory. Defaults to $HOME/.ssh.
+# @exitcode 0 Every key was added.
+# @exitcode other The status of net.ssh.key.add-all.
+# @example
+#   net.ssh.key.add-all-private-keys
+net.ssh.key.add-all-private-keys() { net.ssh.key.add-all "$@"; }
+
+# @description Generate a 4096-bit RSA SSH key and write its public key.
+#
+# An existing key is replaced only after confirmation on the controlling
+# terminal; without a terminal it is kept and 73 is returned. The old key
+# stays in place until the new key has been generated.
+#
+# @option --comment <COMMENT> Key comment. Defaults to an empty comment.
+# @option --output <FILE> Private key path. Defaults to $HOME/.ssh/id_rsa.
+# @option --passphrase-fd <FD> File descriptor to read the passphrase from. Defaults to no passphrase.
+# @stdout The public key.
+# @exitcode 0 The key was generated.
+# @exitcode 64 An option is unknown or has an invalid value.
+# @exitcode 66 The passphrase could not be read.
+# @exitcode 69 ssh-keygen is unavailable.
+# @exitcode 73 The key exists and was kept.
+# @exitcode 74 The directory or the temporary key could not be created, or the new key could not replace the old one.
+# @exitcode other The status of ssh-keygen.
+# @example
+#   net.ssh.key.generate-rsa4096 --comment 'build server' --output "${HOME}/.ssh/build_rsa"
+net.ssh.key.generate-rsa4096() {
+  _net.ssh.key.generate rsa id_rsa "$@"
+}
+
+# @description List the named arguments of net.ssh.key.generate-rsa4096.
+# @internal
+_net.ssh.key.generate-rsa4096-args() {
+  if [[ -z "${1-}" ]]; then printf '%s\n' --comment --output --passphrase-fd; fi
+}
+
+# @description Generate an SSH key and write its public key.
+# @internal
+_net.ssh.key.generate() {
+  local type="$1" default_name="$2" comment='' output='' passphrase_fd='' passphrase=''
+  local arguments=()
+  shift 2
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --comment | --output | --passphrase-fd)
+        arg.require-next "$#" "$1" || return "$?"
+        case "$1" in
+          --comment) comment="$2" ;;
+          --output) output="$2" ;;
+          --passphrase-fd) passphrase_fd="$2" ;;
+        esac
+        shift 2
+        ;;
+      *) arg.unknown "$1" || return "$?" ;;
+    esac
+  done
+  ( [[ -z "${passphrase_fd}" || "${passphrase_fd}" =~ ^[0-9]+$ ]] ) || return 64
+  shell.command.require ssh-keygen || return "$?"
+  output="${output:-${HOME}/.ssh/${default_name}}"
+  mkdir -p -- "$(path.directory-name "${output}")" || return 74
+  if [[ -e "${output}" || -e "${output}.pub" ]]; then
+    if ! terminal.is-available; then
+      _console.write-error "${output} exists; run in a terminal to confirm overwriting it."
+      return 73
+    fi
+    [[ "$(shell.confirm "Overwrite ${output}?" no </dev/tty)" == yes ]] || return 73
+  fi
+  case "${type}" in
+    rsa) arguments=(-t rsa -b 4096) ;;
+    ed25519) arguments=(-t ed25519) ;;
+  esac
+  if [[ -n "${passphrase_fd}" ]]; then
+    IFS= read -r -u "${passphrase_fd}" passphrase || [[ -n "${passphrase}" ]] || return 66
+  fi
+  # The pair is generated beside the destination and replaces an existing pair
+  # only after ssh-keygen succeeds.
+  local temporary='' status=0
+  temporary="$(mktemp -d "$(path.directory-name "${output}")/.bashstock-key.XXXXXX")" || return 74
+  if [[ -n "${passphrase_fd}" ]]; then
+    # ssh-keygen reads the passphrase and its confirmation from a standard input that is not a terminal.
+    printf '%s\n%s\n' "${passphrase}" "${passphrase}" |
+      ssh-keygen "${arguments[@]}" -C "${comment}" -f "${temporary}/key" -q || status="$?"
+    passphrase=''
+  else
+    ssh-keygen "${arguments[@]}" -C "${comment}" -f "${temporary}/key" -N '' -q </dev/null || status="$?"
+  fi
+  if [[ "${status}" -eq 0 ]]; then
+    _net.ssh.key.replace-pair "${temporary}" "${output}" || status="$?"
+  fi
+  rm -rf -- "${temporary}"
+  [[ "${status}" -eq 0 ]] || return "${status}"
+  cat -- "${output}.pub"
+}
+
+# @description Move a new key pair from a directory over an existing pair, restoring the old pair on failure.
+#
+# The old files are moved into the directory first, so the private and public
+# keys are either both new or both old when the function returns.
+#
+# @internal
+_net.ssh.key.replace-pair() {
+  [[ "$#" -eq 2 && -f "$1/key" && -f "$1/key.pub" ]] || return 64
+  local directory="$1" output="$2" suffix=''
+  for suffix in '' .pub; do
+    if [[ -e "${output}${suffix}" || -L "${output}${suffix}" ]]; then
+      if ! mv -f -- "${output}${suffix}" "${directory}/old${suffix}"; then
+        _net.ssh.key.restore-pair "${directory}" "${output}"
+        return 74
+      fi
+    fi
+  done
+  if mv -f -- "${directory}/key" "${output}" &&
+    mv -f -- "${directory}/key.pub" "${output}.pub"; then
+    return 0
+  fi
+  rm -f -- "${output}" "${output}.pub"
+  _net.ssh.key.restore-pair "${directory}" "${output}"
+  return 74
+}
+
+# @description Move the old key pair saved by _net.ssh.key.replace-pair back into place.
+# @internal
+_net.ssh.key.restore-pair() {
+  [[ "$#" -eq 2 ]] || return 64
+  local suffix=''
+  for suffix in '' .pub; do
+    if [[ -e "$1/old${suffix}" || -L "$1/old${suffix}" ]]; then
+      mv -f -- "$1/old${suffix}" "$2${suffix}" || return 74
+    fi
+  done
+}
+
+# @description Generate an Ed25519 SSH key and write its public key.
+#
+# An existing key is replaced only after confirmation on the controlling
+# terminal; without a terminal it is kept and 73 is returned. The old key
+# stays in place until the new key has been generated.
+#
+# @option --comment <COMMENT> Key comment. Defaults to an empty comment.
+# @option --output <FILE> Private key path. Defaults to $HOME/.ssh/id_ed25519.
+# @option --passphrase-fd <FD> File descriptor to read the passphrase from. Defaults to no passphrase.
+# @stdout The public key.
+# @exitcode 0 The key was generated.
+# @exitcode 64 An option is unknown or has an invalid value.
+# @exitcode 66 The passphrase could not be read.
+# @exitcode 69 ssh-keygen is unavailable.
+# @exitcode 73 The key exists and was kept.
+# @exitcode 74 The directory or the temporary key could not be created, or the new key could not replace the old one.
+# @exitcode other The status of ssh-keygen.
+# @example
+#   net.ssh.key.generate-ed25519 --comment "$(id -un)@$(hostname)" --passphrase-fd 3 3<passphrase.txt
+net.ssh.key.generate-ed25519() {
+  _net.ssh.key.generate ed25519 id_ed25519 "$@"
+}
+
+# @description List the named arguments of net.ssh.key.generate-ed25519.
+# @internal
+_net.ssh.key.generate-ed25519-args() {
+  if [[ -z "${1-}" ]]; then printf '%s\n' --comment --output --passphrase-fd; fi
+}
+
+# @description End every SSH process of the current user.
+#
+# @noargs
+# @exitcode 0 At least one SSH process was signaled.
+# @exitcode 1 No SSH process was running.
+# @exitcode 64 An argument was given.
+# @exitcode 69 pkill is unavailable.
+# @example
+#   net.ssh.kill-all
+net.ssh.kill-all() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  command -v pkill >/dev/null 2>&1 || return 69
+  pkill -u "$(id -un)" ssh
+}
+
+# @description Write the OpenSSH server package and service names for the current platform.
+# @internal
+_net.ssh.server.names() {
+  [[ "$#" -eq 0 ]] || return 64
+  local platform=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    ubuntu) printf 'openssh-server ssh\n' ;;
+    fedora) printf 'openssh-server sshd\n' ;;
+    *)
+      _console.write-error 'Install the OpenSSH server on Ubuntu or Fedora.'
+      return 69
+      ;;
+  esac
+}
+
+# @description Write OpenSSH server versions available to the current platform.
+#
+# @noargs
+# @stdout OpenSSH server package versions, one per line.
+# @exitcode 0 The versions were written.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The platform is unsupported.
+# @example
+#   net.ssh.server.versions
+net.ssh.server.versions() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local server_names=''
+  server_names="$(_net.ssh.server.names)" || return "$?"
+  _package.versions "${server_names%% *}"
+}
+
+# @description Install the OpenSSH server, enable it at boot, and start it.
+#
+# @arg $1 string Optional version from net.ssh.server.versions. Defaults to the newest one.
+# @exitcode 0 The server is installed, enabled at boot, and running.
+# @exitcode 64 The argument count is wrong.
+# @exitcode 69 The platform is unsupported, or the version is unavailable.
+# @exitcode other The status of the package manager or systemctl.
+# @example
+#   net.ssh.server.install
+net.ssh.server.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local server_names=''
+  server_names="$(_net.ssh.server.names)" || return "$?"
+  _package.install-version "${server_names%% *}" "${1:-}" || return "$?"
+  _package.enable-service "${server_names#* }"
 }

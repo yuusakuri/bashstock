@@ -26,5 +26,5 @@ _Function has no arguments._
 
 * **0**: Jenkins was restarted.
 * **64**: An argument was given.
-* other The status of systemd.restart.
+* other The status of linux.systemd.restart.
 

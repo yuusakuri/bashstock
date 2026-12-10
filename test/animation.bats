@@ -112,7 +112,7 @@ defaults delete com.apple.mail DisableSendAnimations' ]
   mock_defaults
   local function=''
   for function in mac.animation.set-window mac.animation.set-scroll mac.animation.set-quick-look \
-    mac.animation.set-dock-launch mac.animation.set-finder mac.animation.set-mail gnome.animation.set; do
+    mac.animation.set-dock-launch mac.animation.set-finder mac.animation.set-mail linux.gnome.animation.set; do
     run "${function}" reduced
     [ "${status}" -eq 64 ]
     run "${function}" disabled extra
@@ -154,15 +154,15 @@ defaults delete com.apple.mail DisableSendAnimations' ]
 @test "GNOME animations are disabled by default and reset to the GNOME default when enabled" {
   LOG="${BATS_TEST_TMPDIR}/gsettings.log"
   gsettings() { printf '%s\n' "$*" >>"${LOG}"; }
-  run gnome.animation.set
+  run linux.gnome.animation.set
   [ "${status}" -eq 0 ]
-  run gnome.animation.set enabled
+  run linux.gnome.animation.set enabled
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = 'set org.gnome.desktop.interface enable-animations false
 reset org.gnome.desktop.interface enable-animations' ]
 
-  command.require() { return 69; }
-  run gnome.animation.set
+  shell.command.require() { return 69; }
+  run linux.gnome.animation.set
   [ "${status}" -eq 69 ]
   [ "$(wc -l <"${LOG}" | tr -d ' ')" -eq 2 ]
 }

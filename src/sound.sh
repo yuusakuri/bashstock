@@ -69,7 +69,7 @@ sound.open-settings() {
   _package.require-platform darwin ubuntu fedora || return "$?"
   platform="$(_package.platform)" || return "$?"
   if [[ "${platform}" != darwin ]]; then
-    command.require gnome-control-center || return "$?"
+    shell.command.require gnome-control-center || return "$?"
   fi
 
   if [[ "${platform}" == darwin ]]; then

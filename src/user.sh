@@ -170,8 +170,8 @@ user.add-to-group() {
   local user="${2:-}"
   [[ -n "${user}" ]] || user="$(user.name)" || return "$?"
   case "$(system.operating-system)" in
-    darwin) command.require dseditgroup || return "$?"; command.run-as-root dseditgroup -o edit -a "${user}" -t user "$1" ;;
-    linux) command.require usermod || return "$?"; command.run-as-root usermod -a -G "$1" "${user}" ;;
+    darwin) shell.command.require dseditgroup || return "$?"; shell.command.run-as-root dseditgroup -o edit -a "${user}" -t user "$1" ;;
+    linux) shell.command.require usermod || return "$?"; shell.command.run-as-root usermod -a -G "$1" "${user}" ;;
     *) return 69 ;;
   esac
 }
@@ -198,7 +198,7 @@ user.directory.create-english-links() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local home="${1:-${HOME}}" pair='' key='' name='' localized='' english='' status=0
   [[ -d "${home}" ]] || return 66
-  command.require xdg-user-dir || return "$?"
+  shell.command.require xdg-user-dir || return "$?"
   for pair in DESKTOP:Desktop DOWNLOAD:Downloads TEMPLATES:Templates PUBLICSHARE:Public \
     DOCUMENTS:Documents MUSIC:Music PICTURES:Pictures VIDEOS:Videos; do
     key="${pair%%:*}"

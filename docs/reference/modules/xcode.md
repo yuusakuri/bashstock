@@ -11,7 +11,6 @@ The Command Line Tools are installed and upgraded with softwareupdate, and Xcode
 * [xcode.command-line-tools.install](#xcodecommand-line-toolsinstall)
 * [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
 * [xcode.install](#xcodeinstall)
-* [xcode.ios-simulator.install](#xcodeios-simulatorinstall)
 
 ### xcode.command-line-tools.install
 
@@ -106,27 +105,4 @@ _Function has no arguments._
 #### Output on stderr
 
 * What to do in the App Store while Xcode is missing.
-
-### xcode.ios-simulator.install
-
-Install the iOS Simulator runtime of the selected Xcode when no iOS runtime is available.
-
-The runtime is a download of several gigabytes. An available iOS runtime is
-left unchanged, so running it again downloads nothing; one that the selected
-Xcode cannot use does not count.
-
-#### Example
-
-```bash
-xcode.install && xcode.ios-simulator.install
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: An iOS Simulator runtime is installed.
-* **64**: An argument was given.
-* **69**: The system is not macOS, or xcrun or xcodebuild is unavailable.
-* other The status of xcodebuild.
 

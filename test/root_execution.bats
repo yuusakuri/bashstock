@@ -128,11 +128,11 @@ load test_helper
   terminal.is-available() { return 1; }
   sudo() { printf '<%s>' "$@" >>"${BATS_TEST_TMPDIR}/sudo-args"; }
 
-  command.run-as-root printf '%s' value </dev/null
+  shell.command.run-as-root printf '%s' value </dev/null
   [ "$(<"${BATS_TEST_TMPDIR}/sudo-args")" = '<-n><--><true><-n><--><printf><%s><value>' ]
 
   sudo() { return 1; }
-  run command.run-as-root printf '%s' value </dev/null
+  run shell.command.run-as-root printf '%s' value </dev/null
   [ "${status}" -eq 77 ]
   [[ "${output}" == *'sudo authentication is required.'* ]]
 }

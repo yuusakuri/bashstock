@@ -25,7 +25,7 @@ go.version.list() {
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu)
-      command.require apt-cache || return "$?"
+      shell.command.require apt-cache || return "$?"
       versions="$(apt-cache pkgnames golang- 2>/dev/null | sed -n 's/^golang-\([0-9][0-9]*\.[0-9][0-9]*\)$/\1/p')"
       ;;
     fedora)
@@ -71,9 +71,9 @@ go.version.latest() {
 go.repository.register() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   case "$(_package.platform)" in
-    darwin) command.require brew ;;
-    ubuntu) command.require apt-get ;;
-    fedora) command.require dnf ;;
+    darwin) shell.command.require brew ;;
+    ubuntu) shell.command.require apt-get ;;
+    fedora) shell.command.require dnf ;;
     *) return 69 ;;
   esac
 }
@@ -94,9 +94,9 @@ _go.select-ubuntu-version() {
   fi
   for tool in go gofmt; do
     if [[ -n "$1" ]]; then
-      command.run-as-root ln -sfn "/usr/lib/go-$1/bin/${tool}" "/usr/local/bin/${tool}" || return 74
+      shell.command.run-as-root ln -sfn "/usr/lib/go-$1/bin/${tool}" "/usr/local/bin/${tool}" || return 74
     elif [[ "$(readlink "/usr/local/bin/${tool}" 2>/dev/null)" == /usr/lib/go-*/bin/"${tool}" ]]; then
-      command.run-as-root rm -f -- "/usr/local/bin/${tool}" || return 74
+      shell.command.run-as-root rm -f -- "/usr/local/bin/${tool}" || return 74
     fi
   done
   hash -r

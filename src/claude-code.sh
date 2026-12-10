@@ -47,10 +47,10 @@ _claude-code.register-repository() {
   directory="$(_package.temporary-directory)" || return "$?"
   _anthropic.download-signing-key https://downloads.claude.ai/keys/claude-code.asc "${directory}/claude-code.asc" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -d -m 0755 "${keyring%/*}" || status=74
+    shell.command.run-as-root install -d -m 0755 "${keyring%/*}" || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -m 0644 "${directory}/claude-code.asc" "${keyring}" || status=74
+    shell.command.run-as-root install -m 0644 "${directory}/claude-code.asc" "${keyring}" || status=74
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"

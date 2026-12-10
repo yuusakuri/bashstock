@@ -43,7 +43,7 @@ terminal.open() {
   [[ "$#" -eq 0 ]] || command_line=(bash -c '"$@"; exec bash -i' bash "$@")
   case "$(system.operating-system)" in
     darwin)
-      command.require osascript || return "$?"
+      shell.command.require osascript || return "$?"
       [[ "$#" -eq 0 ]] || quoted="$(printf '%q ' "${command_line[@]}")"
       osascript -e 'on run argv' -e 'tell application "Terminal"' -e 'activate' \
         -e 'do script (item 1 of argv)' -e 'end tell' -e 'end run' "${quoted% }" >/dev/null

@@ -105,7 +105,7 @@ JSON
 @test "display mode on macOS passes the mode to the Core Graphics script and rejects other modes" {
   use_platform darwin
   OSASCRIPT_LOG="${BATS_TEST_TMPDIR}/osascript.log"
-  command.require() { [ "$1" = osascript ]; }
+  shell.command.require() { [ "$1" = osascript ]; }
   osascript() {
     # The language, the inline script, and the mode as the only script argument.
     [ "$1" = -l ] && [ "$2" = JavaScript ] && [ "$3" = -e ] && [ "$#" -eq 5 ] || return 99
@@ -140,11 +140,11 @@ extend' ]
   [ "${status}" -eq 64 ]
   [ ! -s "${OSASCRIPT_LOG}" ]
 
-  command.require() { return 69; }
+  shell.command.require() { return 69; }
   run display.set-mode
   [ "${status}" -eq 69 ]
   use_platform windows
-  command.require() { return 0; }
+  shell.command.require() { return 0; }
   run display.set-mode extend
   [ "${status}" -eq 69 ]
   [ ! -s "${OSASCRIPT_LOG}" ]

@@ -149,7 +149,7 @@ _package.select-listed-version() {
 # @internal
 _package.temporary-directory() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require mktemp || return "$?"
+  shell.command.require mktemp || return "$?"
   mktemp -d "${TMPDIR:-/tmp}/bashstock.XXXXXX" 2>/dev/null || return 74
 }
 
@@ -185,7 +185,7 @@ _package.curl() {
       return 0
     fi
     if [[ "${status}" -eq 60 ]]; then
-      _console.write-error 'TLS certificate verification failed. Install your trusted CA with certificate.install-ca FILE, then retry.'
+      _console.write-error 'TLS certificate verification failed. Install your trusted CA with security.certificate.install-ca FILE, then retry.'
       return 74
     fi
     # curl has already exhausted its own retry budget for timeouts (28) and
@@ -200,7 +200,7 @@ _package.curl() {
 # @internal
 _package.fetch() {
   [[ "$#" -eq 1 && "$1" == https://* ]] || return 64
-  command.require curl || return "$?"
+  shell.command.require curl || return "$?"
   _package.curl "$1" || return 74
 }
 
@@ -208,7 +208,7 @@ _package.fetch() {
 # @internal
 _package.download() {
   [[ "$#" -eq 2 && "$1" == https://* && -n "$2" ]] || return 64
-  command.require curl || return "$?"
+  shell.command.require curl || return "$?"
   _package.curl -o "$2" "$1" || return 74
   [[ -f "$2" && -s "$2" ]] || return 74
 }
@@ -217,7 +217,7 @@ _package.download() {
 # @internal
 _package.deb-architecture() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require dpkg || return "$?"
+  shell.command.require dpkg || return "$?"
   dpkg --print-architecture || return 74
 }
 
@@ -225,7 +225,7 @@ _package.deb-architecture() {
 # @internal
 _package.rpm-architecture() {
   [[ "$#" -eq 0 ]] || return 64
-  command.require uname || return "$?"
+  shell.command.require uname || return "$?"
   uname -m || return 74
 }
 
@@ -233,7 +233,7 @@ _package.rpm-architecture() {
 # @internal
 _package.brew-formula-versions() {
   [[ "$#" -eq 1 && -n "$1" ]] || return 64
-  command.require brew || return "$?"
+  shell.command.require brew || return "$?"
   local json=''
   json="$(brew info --json=v2 --formula "$1")" || return 1
   printf '%s' "${json}" | _python.run-json 74 '
@@ -253,7 +253,7 @@ for formula in data["formulae"]:
 # @internal
 _package.brew-formula-stable-version() {
   [[ "$#" -eq 1 && -n "$1" ]] || return 64
-  command.require brew || return "$?"
+  shell.command.require brew || return "$?"
   local json=''
   json="$(brew info --json=v2 --formula "$1")" || return 1
   printf '%s' "${json}" | _python.run-json 74 '
@@ -272,7 +272,7 @@ print(stable)
 # @internal
 _package.brew-cask-version() {
   [[ "$#" -eq 1 && -n "$1" ]] || return 64
-  command.require brew || return "$?"
+  shell.command.require brew || return "$?"
   local json=''
   json="$(brew info --json=v2 --cask "$1")" || return 1
   printf '%s' "${json}" | _python.run-json 74 '
@@ -302,14 +302,14 @@ _package.versions() {
       printf '%s\n' "${versions}" | _package.sort-versions
       ;;
     ubuntu)
-      command.require apt-cache || return "$?"
+      shell.command.require apt-cache || return "$?"
       local versions=''
       versions="$(apt-cache madison "$1" 2>/dev/null |
         awk -F'|' '$3 ~ /Packages/ {gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2}')" || return 74
       printf '%s\n' "${versions}" | _package.sort-versions
       ;;
     fedora)
-      command.require dnf || return "$?"
+      shell.command.require dnf || return "$?"
       local versions=''
       versions="$(dnf repoquery --quiet --queryformat $'%{evr}\n' "$1" 2>/dev/null)" || return 74
       printf '%s\n' "${versions}" | _package.sort-versions
@@ -333,9 +333,9 @@ _package.refresh() {
   local platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
-    darwin) command.require brew || return "$?"; brew update ;;
-    ubuntu) command.run-as-root apt-get update ;;
-    fedora) command.run-as-root dnf makecache ;;
+    darwin) shell.command.require brew || return "$?"; brew update ;;
+    ubuntu) shell.command.run-as-root apt-get update ;;
+    fedora) shell.command.run-as-root dnf makecache ;;
   esac
 }
 
@@ -377,19 +377,19 @@ _package.install() {
   done
   case "${platform}" in
     darwin)
-      command.require brew || return "$?"
+      shell.command.require brew || return "$?"
       brew install "${packages[@]}"
       ;;
     ubuntu)
-      command.require apt-get || return "$?"
-      command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}" && return 0
+      shell.command.require apt-get || return "$?"
+      shell.command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}" && return 0
       _console.write-error 'Refreshing the APT package lists and installing again.'
       _package.refresh || return "$?"
-      command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}"
+      shell.command.run-as-root env DEBIAN_FRONTEND=noninteractive apt-get install -y ${install_options[@]+"${install_options[@]}"} "${packages[@]}"
       ;;
     fedora)
-      command.require dnf || return "$?"
-      command.run-as-root dnf install -y "${packages[@]}"
+      shell.command.require dnf || return "$?"
+      shell.command.run-as-root dnf install -y "${packages[@]}"
       ;;
   esac
 }
@@ -410,7 +410,7 @@ _package.install-version() {
 _package.install-cask() {
   ( [[ "$#" -ge 1 && "$#" -le 2 && "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._/@-]*$ ]] ) || return 64
   _package.require-platform darwin || return "$?"
-  command.require brew || return "$?"
+  shell.command.require brew || return "$?"
   if [[ -n "${2:-}" ]]; then
     local current=''
     current="$(_package.brew-cask-version "$1")" || return "$?"
@@ -487,7 +487,7 @@ _package.deb-index-download() {
     return
   fi
   _package.download "$1" "$2.gz" || return "$?"
-  command.require gzip || return "$?"
+  shell.command.require gzip || return "$?"
   gzip -dc -- "$2.gz" >"$2" || return 74
 }
 
@@ -524,7 +524,7 @@ for stanza in sys.stdin.read().split("\n\n"):
 # @internal
 _package.deb-runnable-versions() {
   [[ "$#" -eq 2 && "$1" == https://* && -n "$2" ]] || return 64
-  command.require dpkg || return "$?"
+  shell.command.require dpkg || return "$?"
   local directory='' status=0 requirement_lines='' libc='' version='' required='' supported=''
   libc="$(dpkg-query -W -f='${Version}' libc6 2>/dev/null)" || return 69
   directory="$(_package.temporary-directory)" || return "$?"
@@ -578,7 +578,7 @@ for stanza in sys.stdin.read().split("\n\n"):
 # @internal
 _package.rpm-repository-versions() {
   [[ "$#" -eq 2 && "$1" == https://* && -n "$2" ]] || return 64
-  command.require dnf || return "$?"
+  shell.command.require dnf || return "$?"
   local architecture='' versions=''
   architecture="$(_package.rpm-architecture)" || return "$?"
   versions="$(dnf repoquery --quiet --disablerepo='*' --repofrompath="bashstock-query,$1" \
@@ -593,7 +593,7 @@ _package.rpm-repository-versions() {
 _package.download-signing-key() {
   ( [[ "$#" -eq 3 && "$1" == https://* && "$2" =~ ^[0-9A-F]{40}$ && -n "$3" ]] ) || return 64
   local url="$1" fingerprint="$2" output="$3" directory='' fingerprints='' status=0
-  command.require gpg || return "$?"
+  shell.command.require gpg || return "$?"
   _package.download "${url}" "${output}" || return "$?"
   directory="$(_package.temporary-directory)" || return "$?"
   mkdir -m 0700 -- "${directory}/gnupg" || status=74
@@ -627,10 +627,10 @@ _package.apt-register-repository() {
   directory="$(_package.temporary-directory)" || return "$?"
   _package.download "${key_url}" "${directory}/${name}.asc" || status="$?"
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -d -m 0755 /etc/apt/keyrings || status=74
+    shell.command.run-as-root install -d -m 0755 /etc/apt/keyrings || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root install -m 0644 "${directory}/${name}.asc" "/etc/apt/keyrings/${name}.asc" || status=74
+    shell.command.run-as-root install -m 0644 "${directory}/${name}.asc" "/etc/apt/keyrings/${name}.asc" || status=74
   fi
   rm -rf -- "${directory}"
   [[ "${status}" -eq 0 ]] || return "${status}"
@@ -656,8 +656,8 @@ _package.dnf-register-repository() {
 # @internal
 _package.enable-service() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[A-Za-z0-9@._-]+$ ]] ) || return 64
-  command.require systemctl || return "$?"
-  command.run-as-root systemctl enable --now "$1"
+  shell.command.require systemctl || return "$?"
+  shell.command.run-as-root systemctl enable --now "$1"
 }
 
 # @description Add the current user to a group through administrator execution.
@@ -668,12 +668,12 @@ _package.add-current-user-to-group() {
   user="$(user.name)" || return "$?"
   case "$(system.operating-system)" in
     darwin)
-      command.require dseditgroup || return "$?"
-      command.run-as-root dseditgroup -o edit -a "${user}" -t user "$1"
+      shell.command.require dseditgroup || return "$?"
+      shell.command.run-as-root dseditgroup -o edit -a "${user}" -t user "$1"
       ;;
     linux)
-      command.require usermod || return "$?"
-      command.run-as-root usermod -a -G "$1" "${user}"
+      shell.command.require usermod || return "$?"
+      shell.command.run-as-root usermod -a -G "$1" "${user}"
       ;;
     *)
       return 69

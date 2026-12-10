@@ -133,8 +133,8 @@ mem.total-gibibytes() {
 #   mem.swap.disable-all
 mem.swap.disable-all() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require swapoff || return "$?"
-  command.run-as-root swapoff --all
+  shell.command.require swapoff || return "$?"
+  shell.command.run-as-root swapoff --all
 }
 
 # @description Disable every swap file, remove its /etc/fstab entry, and delete it.
@@ -156,12 +156,12 @@ mem.swap.remove-all-files() {
   while IFS= read -r path; do
     # /proc/swaps escapes spaces in paths as \040.
     path="${path//\\040/ }"
-    command.run-as-root swapoff "${path}" || { _console.write-error "Could not disable ${path}."; return 74; }
+    shell.command.run-as-root swapoff "${path}" || { _console.write-error "Could not disable ${path}."; return 74; }
     if [[ -f /etc/fstab ]]; then
       content="$(awk -v path="${path}" '$1 != path || $3 != "swap"' /etc/fstab)" || return 74
       file.write-text /etc/fstab "${content}"$'\n' || { _console.write-error "Could not update /etc/fstab for ${path}."; return 74; }
     fi
-    command.run-as-root rm -f -- "${path}" || { _console.write-error "Could not delete ${path}."; return 74; }
+    shell.command.run-as-root rm -f -- "${path}" || { _console.write-error "Could not delete ${path}."; return 74; }
   done < <(awk 'NR > 1 && $2 == "file" {print $1}' /proc/swaps)
 }
 
@@ -188,34 +188,34 @@ mem.swap.create() {
   # /etc/fstab separates fields with blanks and escapes with backslashes.
   [[ "${path}" != *[[:space:]\\]* ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == linux ]] || return 69
-  command.require mkswap || return "$?"
+  shell.command.require mkswap || return "$?"
   if [[ -e "${path}" || -L "${path}" ]]; then
     _console.write-error "${path} already exists."
     return 73
   fi
-  if ! command.run-as-root fallocate -l "${size}" "${path}" 2>/dev/null; then
+  if ! shell.command.run-as-root fallocate -l "${size}" "${path}" 2>/dev/null; then
     # Some file systems cannot preallocate; write zeros instead.
-    command.run-as-root dd if=/dev/zero of="${path}" bs=1M count="$(((size + 1048575) / 1048576))" status=none || {
-      command.run-as-root rm -f -- "${path}"
+    shell.command.run-as-root dd if=/dev/zero of="${path}" bs=1M count="$(((size + 1048575) / 1048576))" status=none || {
+      shell.command.run-as-root rm -f -- "${path}"
       return 74
     }
   fi
   # A failed step undoes the earlier ones, so a retry does not find the path taken.
   local status=0 enabled=0
-  command.run-as-root chmod 600 "${path}" || status=74
+  shell.command.run-as-root chmod 600 "${path}" || status=74
   if [[ "${status}" -eq 0 ]]; then
-    command.run-as-root mkswap "${path}" >/dev/null || status=74
+    shell.command.run-as-root mkswap "${path}" >/dev/null || status=74
   fi
   if [[ "${status}" -eq 0 ]]; then
-    if command.run-as-root swapon "${path}"; then enabled=1; else status=74; fi
+    if shell.command.run-as-root swapon "${path}"; then enabled=1; else status=74; fi
   fi
   if [[ "${status}" -eq 0 ]] &&
     ! awk -v path="${path}" '$1 == path && $3 == "swap" {found = 1} END {exit !found}' /etc/fstab 2>/dev/null; then
     file.append-text /etc/fstab "${path} none swap sw 0 0"$'\n' || status="$?"
   fi
   if [[ "${status}" -ne 0 ]]; then
-    [[ "${enabled}" -eq 0 ]] || command.run-as-root swapoff "${path}" || true
-    command.run-as-root rm -f -- "${path}" || true
+    [[ "${enabled}" -eq 0 ]] || shell.command.run-as-root swapoff "${path}" || true
+    shell.command.run-as-root rm -f -- "${path}" || true
     return "${status}"
   fi
 }

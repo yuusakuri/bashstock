@@ -8,8 +8,8 @@ project_root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/nul
 readonly project_root
 # Modules that the OS providers and every namespace module depend on.
 core_modules=(
-  settings console number string regex array arg help
-  system command shell terminal path time log json option file os
+  settings console number string regex array arg bashstock
+  system shell terminal path time log json option file os
 )
 readonly core_modules
 build_staging_root=''

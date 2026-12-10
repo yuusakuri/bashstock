@@ -104,13 +104,13 @@ SCRIPT
   jdk.install() { printf 'jdk.install %s\n' "$*" >>"$JDK_LOG"; }
 
   # sdkmanager and avdmanager stop with "JAVA_HOME is not set" without a JDK.
-  command.exists() { [[ "$1" != java ]] && command -v "$1" >/dev/null; }
+  shell.command.exists() { [[ "$1" != java ]] && command -v "$1" >/dev/null; }
   run android.command-line-tools.install
   [ "$status" -eq 0 ]
   [ "$(<"$JDK_LOG")" = 'jdk.install ' ]
 
   : >"$JDK_LOG"
-  command.exists() { [[ "$1" == java ]] || command -v "$1" >/dev/null; }
+  shell.command.exists() { [[ "$1" == java ]] || command -v "$1" >/dev/null; }
   run android.command-line-tools.install
   [ "$status" -eq 0 ]
   [ ! -s "$JDK_LOG" ]

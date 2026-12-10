@@ -33,45 +33,39 @@ Ubuntu／FedoraのIBus Mozcでは、左Altの単押しを英数入力、右Alt�
 単押しと長押しの判定はキーボードが行い、長押しでは通常のAltキーとしてショートカットを使えます。
 
 変換と無変換でIMEを切り替える方法は2つあります。
-GNOMEでは`gnome.input-source.setup-ime-keys`を使います。
-GNOME以外のデスクトップでは`mozc.config.set-ime-keys`を使います。
+GNOMEでは`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`を使います。
+GNOME以外のデスクトップでは`keyboard.mozc.config.ime.set-henkan-on-muhenkan-off`を使います。
 
 | 関数 | 変換 | 無変換 | 使える環境 |
 | --- | --- | --- | --- |
-| `gnome.input-source.setup-ime-keys` | 入力ソースをMozcにする | 入力ソースをUSにする | GNOME |
-| `mozc.config.set-ime-keys` | Mozcをオンにする | Mozcをオフにする | Mozcを使うすべてのデスクトップ |
+| `linux.gnome.input-source.set-henkan-mozc-muhenkan-us` | 入力ソースをMozcにする | 入力ソースをUSにする | GNOME |
+| `keyboard.mozc.config.ime.set-henkan-on-muhenkan-off` | Mozcをオンにする | Mozcをオフにする | Mozcを使うすべてのデスクトップ |
 
 GNOMEのショートカットはMozcより先にキーを受け取ります。
-`gnome.input-source.setup-ime-keys`を設定すると、`mozc.config.set-ime-keys`の設定は働きません。
+`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`を設定すると、`keyboard.mozc.config.ime.set-henkan-on-muhenkan-off`の設定は働きません。
 
-`mozc.config.set-ime-keys`は、Mozcのキー設定をMS-IMEの設定をもとにしたカスタムのキー設定にします。
+`keyboard.mozc.config.ime.set-henkan-on-muhenkan-off`は、Mozcのキー設定をMS-IMEの設定をもとにしたカスタムのキー設定にします。
 入力中や変換中でも、変換でオン、無変換でオフになります。
 以前に選んでいたキー設定は置き換わります。
 
 IBus Mozcを導入済みのセッションでBashStockを読み込み、次の順番で実行してください。
-GNOME以外のデスクトップでは、最後の行を`mozc.config.set-ime-keys`にしてください。
+GNOME以外のデスクトップでは、最後の行を`keyboard.mozc.config.ime.set-henkan-on-muhenkan-off`にしてください。
 
 ```bash
-gnome.keyboard-layout.set-us
-mozc.ibus.set-hiragana-as-default
-keyboard.setup-ime-keys
-gnome.input-source.setup-ime-keys
+linux.gnome.input-source.set-layout us
+linux.keyboard.set-system-xkb-layout us
+keyboard.mozc.ibus.set-hiragana-as-default
+linux.gnome.input-source.set-henkan-mozc-muhenkan-us
 ```
 
-キーの対応付けには管理者権限を使います。
-GNOMEとMozcの設定は、普段デスクトップを使用する利用者の権限で実行してください。
-設定後はUSBキーボードを接続し直してください。
+ログイン画面とコンソールのキーボード配列（`linux.keyboard.set-system-xkb-layout`）の設定には、管理者権限を使います。
+そのほかの設定は、普段デスクトップを使用する利用者の権限で実行してください。
 
-`keyboard.setup-ime-keys`はすべてのUSBキーボードを対象にします。
-特定のキーボードだけを対象にする場合は、ベンダーIDと製品IDをそれぞれ4桁の16進数で指定します。
-このHHKBのベンダーIDは`4848`、製品IDは`0001`です。
-
-```bash
-keyboard.setup-ime-keys 4848 0001
-```
+このレイヤーが送る変換と無変換は、Linuxが最初から変換・無変換として扱います。
+そのため、キーの対応付けは要りません。
 
 Ubuntuでは、`ubuntu.setup-desktop`でも同じ設定を行えます。
-`ubuntu.setup-desktop`は、変換と無変換の切り替えに`gnome.input-source.setup-ime-keys`を使います。
+`ubuntu.setup-desktop`は、変換と無変換の切り替えに`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`を使います。
 
 ## macOSで使う
 

@@ -11,7 +11,7 @@ _bashstock.run-as-root() {
   if [[ ! -f "${_BASHSTOCK_FILE}" || ! -r "${_BASHSTOCK_FILE}" ]]; then
     return 66
   fi
-  command.run-as-root "${BASH}" -- "${_BASHSTOCK_FILE}" --internal-root "$@"
+  shell.command.run-as-root "${BASH}" -- "${_BASHSTOCK_FILE}" --internal-root "$@"
 }
 
 # @description Dispatch a fixed operation name and validate inputs in the executing process.

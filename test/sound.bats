@@ -93,7 +93,7 @@ open x-apple.systempreferences:com.apple.Sound-Settings.extension?output' ]
   [ ! -s "${OPEN_LOG}" ]
 
   use_platform ubuntu
-  command.require() { return 69; }
+  shell.command.require() { return 69; }
   run sound.open-settings
   [ "${status}" -eq 69 ]
   [ ! -s "${OPEN_LOG}" ]

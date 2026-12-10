@@ -107,13 +107,13 @@ bats_require_minimum_version 1.5.0
   chmod 600 "$include"
   printf 'Include %s\nMatch all\n  ForwardAgent no\n' "$include" >"$config"
 
-  run ssh.config.set "$config" '*.example' User alice
+  run net.ssh.config.set "$config" '*.example' User alice
   [ "${status}" -eq 0 ]
-  run ssh.config.enable-auto-add-keys "$config" '*.example'
+  run net.ssh.config.enable-auto-add-keys "$config" '*.example'
   [ "${status}" -eq 0 ]
-  run ssh.config.disable-host-key-checking "$config" '*.example'
+  run net.ssh.config.disable-host-key-checking "$config" '*.example'
   [ "${status}" -eq 0 ]
-  run ssh.config.set "$config" 'foo.example bar.example !bad.example' ProxyJump none
+  run net.ssh.config.set "$config" 'foo.example bar.example !bad.example' ProxyJump none
   [ "${status}" -eq 0 ]
   [ "$(grep -F -c '# bashstock: begin *.example' "$config")" -eq 1 ]
   grep -Fq '  User alice' "$config"
@@ -132,16 +132,16 @@ bats_require_minimum_version 1.5.0
   local config="${BATS_TEST_TMPDIR}/ssh-config"
   printf 'User alice\nPort 2222\n' >"$config"
 
-  run ssh.config.set "$config" managed.example User bob
+  run net.ssh.config.set "$config" managed.example User bob
   [ "${status}" -eq 0 ]
   [ "$(ssh -G -F "$config" other.example | grep '^user ')" = 'user alice' ]
   [ "$(ssh -G -F "$config" other.example | grep '^port ')" = 'port 2222' ]
   [ "$(ssh -G -F "$config" managed.example | grep '^user ')" = 'user bob' ]
   [ "$(ssh -G -F "$config" managed.example | grep '^port ')" = 'port 2222' ]
 
-  run ssh.config.set "$config" second.example User carol
+  run net.ssh.config.set "$config" second.example User carol
   [ "${status}" -eq 0 ]
-  run ssh.config.set "$config" managed.example Port 22
+  run net.ssh.config.set "$config" managed.example Port 22
   [ "${status}" -eq 0 ]
   [ "$(ssh -G -F "$config" other.example | grep '^user ')" = 'user alice' ]
   [ "$(ssh -G -F "$config" managed.example | grep '^port ')" = 'port 22' ]
@@ -153,7 +153,7 @@ bats_require_minimum_version 1.5.0
   local config="${BATS_TEST_TMPDIR}/ssh-config"
   printf '# bashstock: begin managed.example\nHost managed.example\n  user alice\n# bashstock: end\n' >"$config"
 
-  run ssh.config.set "$config" managed.example User bob
+  run net.ssh.config.set "$config" managed.example User bob
   [ "${status}" -eq 0 ]
   [ "$(ssh -G -F "$config" managed.example | grep '^user ')" = 'user bob' ]
   ! grep -Fq 'user alice' "$config"
@@ -164,7 +164,7 @@ bats_require_minimum_version 1.5.0
   local config="${BATS_TEST_TMPDIR}/ssh-config" before=''
   printf '# bashstock: begin managed.example\nHost managed.example\n  User alice\nHost other.example\n  Port 2222\n' >"$config"
   before="$(<"$config")"
-  run --separate-stderr ssh.config.set "$config" managed.example User bob
+  run --separate-stderr net.ssh.config.set "$config" managed.example User bob
   [ "${status}" -eq 65 ]
   [ "$(<"$config")" = "${before}" ]
 }
@@ -175,7 +175,7 @@ bats_require_minimum_version 1.5.0
   mkdir -p "$directory"
   ssh-keygen -q -t ed25519 -N '' -f "$key"
   printf 'not a key\n' >"${directory}/notes.txt"
-  run ssh.key.private-files "$directory"
+  run net.ssh.key.private-files "$directory"
   [ "${status}" -eq 0 ]
   [ "${output}" = "$key" ]
 }
@@ -303,7 +303,7 @@ bats_require_minimum_version 1.5.0
   : >"$HOME/.ssh/authorized_keys"
   : >"$HOME/.ssh/known_hosts"
   chmod 777 "$HOME/.ssh" "$HOME/.ssh/sockets" "$HOME/.ssh"/*
-  ssh.setup-directory
+  net.ssh.setup-directory
   mode() { case "$(uname -s)" in Darwin) stat -f '%Lp' "$1" ;; *) stat -c '%a' "$1" ;; esac; }
   [ "$(mode "$HOME/.ssh")" = 700 ]
   [ "$(mode "$HOME/.ssh/sockets")" = 700 ]
@@ -376,7 +376,7 @@ bats_require_minimum_version 1.5.0
   run --separate-stderr git.config.use-gpg-credential-store
   [ "$status" -eq 0 ]
   [ "$(git config --global credential.credentialStore)" = gpg ]
-  [[ "$stderr" == *pass.store.init* ]]
+  [[ "$stderr" == *security.pass.store.init* ]]
 }
 
 @test "directory merge moves every entry, overwrites conflicts, and removes the source" {

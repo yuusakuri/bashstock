@@ -79,7 +79,7 @@ _vscode.register-repository() {
     # Ubuntu 18.04, keep an existing vscode.list. That file therefore holds only
     # comments, which also replaces an earlier entry that would duplicate ours.
     printf 'code code/add-microsoft-repo boolean false\n' |
-      command.run-as-root debconf-set-selections || return 74
+      shell.command.run-as-root debconf-set-selections || return 74
     file.write-text /etc/apt/sources.list.d/vscode.list \
       '# BashStock defines the VS Code repository in vscode.sources.'$'\n''# This file stops the code package from adding a second definition.'$'\n' || return "$?"
     _package.apt-register-repository vscode https://packages.microsoft.com/keys/microsoft.asc \
@@ -138,7 +138,7 @@ vscode.versions() {
 #   vscode.show-extensions
 vscode.show-extensions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require code || return "$?"
+  shell.command.require code || return "$?"
   code --command workbench.view.extensions
 }
 

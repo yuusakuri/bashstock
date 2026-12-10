@@ -627,7 +627,7 @@ aws.vpn-client.log.files() {
   local directory="${1:-}"
   [[ -n "${directory}" ]] || directory="$(_aws.vpn-client.log.default-directory)"
   [[ -d "${directory}" && ! -L "${directory}" ]] || return 66
-  command.require find || return "$?"
+  shell.command.require find || return "$?"
   find "${directory}" -type f -name '*aws_vpn_client_*' ! -name '*ovpn_aws_vpn_client*' -print0
 }
 
@@ -646,7 +646,7 @@ aws.vpn-client.log.clear() {
   local directory="${1:-}"
   [[ -n "${directory}" ]] || directory="$(_aws.vpn-client.log.default-directory)"
   [[ -d "${directory}" && ! -L "${directory}" ]] || return 66
-  command.require find || return "$?"
+  shell.command.require find || return "$?"
   find "${directory}" -type f -exec rm -f -- {} + || return 74
 }
 
@@ -670,6 +670,6 @@ aws.vpn-client.log.open() {
   for path in "$@"; do
     [[ -f "${path}" ]] || return 66
   done
-  command.require "${editor}" || return "$?"
+  shell.command.require "${editor}" || return "$?"
   "${editor}" "$@"
 }

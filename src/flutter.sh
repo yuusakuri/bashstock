@@ -51,8 +51,8 @@ flutter.test() { [[ "$#" -ge 0 ]] || { _arg.invalid; return 64; }; local directo
 flutter.coverage() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local directory="${2:-.}" output="${1:-}"
-  command.require flutter || return "$?"
-  command.require genhtml || return "$?"
+  shell.command.require flutter || return "$?"
+  shell.command.require genhtml || return "$?"
   [[ -n "${output}" ]] || output="${directory%/}/coverage/html"
   (cd -- "${directory}" && flutter test --coverage) || return "$?"
   genhtml "${directory%/}/coverage/lcov.info" -o "${output}"
@@ -129,12 +129,12 @@ flutter.dependencies.install() {
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     darwin)
-      command.require git || return "$?"
-      command.require curl
+      shell.command.require git || return "$?"
+      shell.command.require curl
       ;;
     ubuntu)
       _package.refresh || return "$?"
-      command.require apt-cache || return "$?"
+      shell.command.require apt-cache || return "$?"
       library="$(apt-cache pkgnames 'libstdc++-' |
         awk '/^libstdc\+\+-[0-9]+-dev$/ {name=$0; sub(/^libstdc\+\+-/, "", $0); sub(/-dev$/, "", $0); print $0, name}' |
         sort -n | tail -n 1 | awk '{print $2}')" || return 74

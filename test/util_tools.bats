@@ -11,27 +11,27 @@ record_root_commands() {
   ROOT_LOG="${BATS_TEST_TMPDIR}/root.log"
   : >"${ROOT_LOG}"
   # shellcheck disable=SC2317
-  command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
 }
 
 @test "systemd helpers validate unit names and elevate only state changes" {
   system.operating-system() { printf 'linux\n'; }
   record_root_commands
   systemctl() { printf 'systemctl %s\n' "$*"; }
-  run systemd.restart 'nginx.service'
+  run linux.systemd.restart 'nginx.service'
   [ "$status" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'systemctl restart -- nginx.service' ]
-  run systemd.restart 'bad unit; rm -rf /'
+  run linux.systemd.restart 'bad unit; rm -rf /'
   [ "$status" -eq 64 ]
-  run systemd.file ssh.service
+  run linux.systemd.file ssh.service
   [ "$output" = 'systemctl show --property=FragmentPath --value -- ssh.service' ]
-  run systemd.dependencies ssh.service
+  run linux.systemd.dependencies ssh.service
   [ "$output" = 'systemctl show --property=After --property=Requires --property=Wants -- ssh.service' ]
   : >"${ROOT_LOG}"
   run jenkins.restart
   [ "$(<"${ROOT_LOG}")" = 'systemctl restart -- jenkins.service' ]
   system.operating-system() { printf 'darwin\n'; }
-  run systemd.start ssh.service
+  run linux.systemd.start ssh.service
   [ "$status" -eq 69 ]
 }
 
@@ -42,18 +42,18 @@ record_root_commands() {
     printf 'sec:u:255:22:AAAA:1:::::::scESC:\nfpr:::::::::PRIMARY1:\nssb:u:255:18:BBBB:1::::::e:\nfpr:::::::::SUBKEY1:\n'
     printf 'sec:u:255:22:CCCC:1:::::::scESC:\nfpr:::::::::PRIMARY2:\n'
   }
-  run gpg.secret-key.fingerprints
+  run security.gpg.secret-key.fingerprints
   [ "$output" = $'PRIMARY1\nPRIMARY2' ]
   pass() { printf '%s %s\n' "$PASSWORD_STORE_DIR" "$*"; }
-  run pass.store.init
+  run security.pass.store.init
   [ "$output" = "$HOME/.password-store init PRIMARY1" ]
-  PASSWORD_STORE_DIR="${BATS_TEST_TMPDIR}/store" run pass.store.init KEY
+  PASSWORD_STORE_DIR="${BATS_TEST_TMPDIR}/store" run security.pass.store.init KEY
   [ "$output" = "${BATS_TEST_TMPDIR}/store init KEY" ]
   mkdir -p "$HOME/.password-store/site"
-  run pass.store.remove
+  run security.pass.store.remove
   [ "$status" -eq 0 ]
   [ ! -e "$HOME/.password-store" ]
-  run pass.store.remove
+  run security.pass.store.remove
   [ "$status" -eq 66 ]
 }
 
@@ -79,7 +79,7 @@ record_root_commands() {
   device="$(find /dev -maxdepth 1 -type b 2>/dev/null | head -n 1)"
   [[ -n "${device}" ]] || skip 'no block device is available'
   local log="${BATS_TEST_TMPDIR}/root.log"
-  command.run-as-root() { printf '%s\n' "$*" >>"${log}"; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${log}"; }
   # The first query lists the mounts; after the umount calls none is left.
   findmnt() {
     [[ "$*" == "-n -l -o TARGET --source ${device}" ]] || return 2
@@ -134,18 +134,18 @@ record_root_commands() {
 @test "SSH key generation keeps an existing key without a terminal and reads the passphrase from a descriptor" {
   command -v ssh-keygen >/dev/null 2>&1 || skip 'ssh-keygen is not installed'
   local key="${BATS_TEST_TMPDIR}/keys/id_test"
-  run ssh.key.generate-ed25519 --output "$key" --comment 'test key'
+  run net.ssh.key.generate-ed25519 --output "$key" --comment 'test key'
   [ "$status" -eq 0 ]
   [[ "$output" == ssh-ed25519\ *' test key' ]]
   terminal.is-available() { return 1; }
-  run --separate-stderr ssh.key.generate-ed25519 --output "$key"
+  run --separate-stderr net.ssh.key.generate-ed25519 --output "$key"
   [ "$status" -eq 73 ]
   local protected="${BATS_TEST_TMPDIR}/keys/id_protected"
-  run ssh.key.generate-ed25519 --output "$protected" --passphrase-fd 3 3<<<'secret phrase'
+  run net.ssh.key.generate-ed25519 --output "$protected" --passphrase-fd 3 3<<<'secret phrase'
   [ "$status" -eq 0 ]
   ssh-keygen -y -P 'secret phrase' -f "$protected" >/dev/null
   ! ssh-keygen -y -P '' -f "$protected" >/dev/null 2>&1 || false
-  run ssh.key.generate-rsa4096 -Unknown value
+  run net.ssh.key.generate-rsa4096 -Unknown value
   [ "$status" -eq 64 ]
 }
 
@@ -156,7 +156,7 @@ record_root_commands() {
     printf 'partial\n' >"$2"
     return 3
   }
-  run ssh.key.generate-ed25519 --output "${directory}/id_test"
+  run net.ssh.key.generate-ed25519 --output "${directory}/id_test"
   [ "${status}" -eq 3 ]
   [ -z "$(ls -A "${directory}")" ]
 }
@@ -175,7 +175,7 @@ record_root_commands() {
   [ -d "$work/workspace" ]
   audit2allow() { sed 's/^/rule: /'; }
   printf 'type=AVC msg=audit: avc: denied { read }\ntype=SYSCALL other\n' >"$work/audit.log"
-  run selinux.generate-rule "$work/audit.log"
+  run linux.selinux.generate-rule "$work/audit.log"
   [ "$status" -eq 0 ]
   [ "$(<"$work/selinux.txt")" = 'rule: type=AVC msg=audit: avc: denied { read }' ]
   run vscode.remove-user-data "$work/Code"
@@ -277,7 +277,7 @@ record_root_commands() {
     [[ "$*" != *"${directory}/key.pub ${key_path}.pub" ]] || return 1
     command mv "$@"
   }
-  run _ssh.key.replace-pair "${directory}" "${key_path}"
+  run _net.ssh.key.replace-pair "${directory}" "${key_path}"
   [ "${status}" -eq 74 ]
   [ "$(<"${key_path}")" = 'old private' ]
   [ "$(<"${key_path}.pub")" = 'old public' ]
@@ -285,7 +285,7 @@ record_root_commands() {
   unset -f mv
   printf 'new private\n' >"${directory}/key"
   printf 'new public\n' >"${directory}/key.pub"
-  run _ssh.key.replace-pair "${directory}" "${key_path}"
+  run _net.ssh.key.replace-pair "${directory}" "${key_path}"
   [ "${status}" -eq 0 ]
   [ "$(<"${key_path}")" = 'new private' ]
   [ "$(<"${key_path}.pub")" = 'new public' ]

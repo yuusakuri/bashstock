@@ -18,7 +18,7 @@
 #   xdg-mime query default video/mp4
 vlc.set-default-app() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  command.require xdg-mime || return "$?"
+  shell.command.require xdg-mime || return "$?"
   local desktop='' candidate='' declared='' mime_type=''
   local mime_types=()
   for candidate in /usr/share/applications/vlc.desktop /usr/share/applications/org.videolan.VLC.desktop; do
