@@ -31,14 +31,16 @@ fedora.setup() {
   linux.setup || return "$?"
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and Samba.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and the Samba client.
 #
 # GitHub CLI is installed from its official DNF repository after checking the
 # repository key against GitHub's published fingerprints. Git is configured
 # to use Git Credential Manager after the missing external tools are installed.
 # Wireshark is installed with packet capture allowed for the current user from
-# the next login, and Samba with its file server started; see wireshark.install
-# and samba.install. The first failing step stops the setup.
+# the next login, and the Samba client without the file server; see
+# wireshark.install and samba.client.install. The Samba file server is
+# installed only by samba.server.install. The first failing step stops the
+# setup.
 #
 # @noargs
 # @exitcode 0 Every tool was installed or was already available.

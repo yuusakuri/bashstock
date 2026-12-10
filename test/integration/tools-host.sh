@@ -21,8 +21,9 @@ chmod 600 ~/.ssh/authorized_keys
 [[ "$(ssh -i ~/.ssh/bashstock-ci -o BatchMode=yes -o StrictHostKeyChecking=accept-new localhost 'printf connected')" == connected ]]
 
 printf '== Samba\n'
-samba.install
-samba.install
+samba.client.install
+samba.server.install
+samba.server.install
 systemctl is-enabled smbd
 systemctl is-active smbd
 # The server answers an anonymous listing of its shares.

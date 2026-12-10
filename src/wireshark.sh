@@ -29,8 +29,9 @@ wireshark.versions() {
 #
 # macOS installs the Homebrew cask wireshark-app, which updates itself and
 # links tshark and the other command-line tools. Its ChmodBPF package lets
-# administrators and the installing user capture packets. Ubuntu and Fedora
-# install the wireshark package and add the current user to the wireshark
+# administrators and the installing user capture packets. Ubuntu installs
+# the wireshark and tshark packages at one version, and Fedora the wireshark
+# package, which brings tshark. The current user is added to the wireshark
 # group, whose members may run dumpcap to capture. Ubuntu's package asks
 # whether that group may capture, and an unattended installation answers no,
 # so the answer is set to yes, also for an earlier installation. The group
@@ -57,7 +58,7 @@ wireshark.install() {
     ubuntu)
       printf 'wireshark-common wireshark-common/install-setuid boolean true\n' |
         shell.command.run-as-root debconf-set-selections || return 74
-      _package.install-version wireshark "${1:-}" || return "$?"
+      _package.install "wireshark${1:+=$1}" "tshark${1:+=$1}" || return "$?"
       # A package installed earlier keeps its answer until it is configured again.
       shell.command.run-as-root dpkg-reconfigure -f noninteractive wireshark-common || return "$?"
       ;;

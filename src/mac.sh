@@ -1577,13 +1577,13 @@ mac.setup() {
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 # missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 # Desktop, the casks, VS Code, OpenCode, QMK, the Supabase CLI, Wireshark,
-# and Samba follow, each as its own step. Google Japanese Input is set so that Space types a
+# and the Samba client follow, each as its own step. Google Japanese Input is set so that Space types a
 # half-width space and F10 cycles the case of half-width letters as on
 # Windows, and it is enabled as an input source from the next login. Without Hypervisor.framework, as in a virtual machine
 # without nested virtualization, Colima and the Docker CLI are installed but
 # not started, and the setup continues. The quarantine attributes of the applications are
 # removed again, the VS Code Extensions view opens, and VS Code, IINA,
-# PicView (PNG and JPEG), and Keka (RAR, 7-Zip, LHA, and ZIPX) become the
+# PicView (the images that Preview opens), and Keka (RAR, 7-Zip, LHA, and ZIPX) become the
 # default applications. xcode.install runs last, because
 # Xcode may still be downloading: it waits for Enter until Xcode is
 # installed, selects it with xcode-select, accepts its license, and runs its
@@ -1665,7 +1665,7 @@ mac.setup-external() {
   _shell.command.run-step qmk.cli.install || return "$?"
   _shell.command.run-step supabase.install || return "$?"
   _shell.command.run-step wireshark.install || return "$?"
-  _shell.command.run-step samba.install || return "$?"
+  _shell.command.run-step samba.client.install || return "$?"
   # The applications installed above can carry the quarantine attribute.
   _shell.command.run-step mac.security.quarantine.remove || return "$?"
   _shell.command.run-step vscode.show-extensions || return "$?"

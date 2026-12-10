@@ -1746,7 +1746,7 @@ linux.gnome.animation.set' ]
   grep -Fqx 'gh.install' "${STEP_LOG}"
   [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
-samba.install' ]
+samba.client.install' ]
 }
 
 @test "setup host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
@@ -1815,7 +1815,7 @@ set Desk-02' ]
   grep -Fqx '_package.install gnupg2' "${STEP_LOG}"
   [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
-samba.install' ]
+samba.client.install' ]
   # A failed step stops the setup.
   : >"${STEP_LOG}"
   _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" != wireshark.install ]] || return 75; }
@@ -1995,7 +1995,7 @@ samba.install' ]
   [ ! -s "${LS_LOG}" ]
 }
 
-@test "PicView and Keka install from Homebrew casks and become defaults only for types no other application opens" {
+@test "PicView and Keka install from Homebrew casks and take over only the types of Preview and archives no other application opens" {
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   LS_LOG="${BATS_TEST_TMPDIR}/launch-services.log"
@@ -2016,8 +2016,10 @@ install --cask keka' ]
   run --separate-stderr keka.set-default-app
   [ "${status}" -eq 0 ]
   [[ "${stderr}" == *'choose Keka.'* ]]
-  [ "$(<"${LS_LOG}")" = 'set com.ruben2776.picview png jpg jpeg
+  [ "$(<"${LS_LOG}")" = 'set com.ruben2776.picview jpg jpeg jpe png gif bmp dib tif tiff ico webp avif heic heif psd hdr exr xbm dds tga jxl jp2 pgm ppm fpx 3fr arw cr2 cr3 crw dcr dng mos mrw nef nrw orf pef raf raw rw2 srf
 set com.aone.keka rar 7z lzh lha zipx' ]
+  # Documents, editors' files, and types PicView cannot read keep their applications.
+  ! grep -Eq ' (pdf|svg|svgz|psb|xcf|erf|icns|pbm)( |$)' "${LS_LOG}" || false
   # ZIP and the compressed tar formats stay with Archive Utility.
   ! grep -Eq ' (zip|tar|gz|tgz|bz2|xz|dmg|iso|exe|cbz)( |$)' "${LS_LOG}" || false
 
@@ -2314,7 +2316,7 @@ qmk.toolbox.install
 qmk.cli.install
 supabase.install
 wireshark.install
-samba.install
+samba.client.install
 mac.security.quarantine.remove
 vscode.show-extensions
 vscode.set-default-app
@@ -3850,7 +3852,7 @@ use_fake_sudoers() {
   [ "$(<"${SELECTIONS}")" = 'wireshark-common wireshark-common/install-setuid boolean true' ]
   # The answer is set before the installation and applied again after it.
   [ "$(sed -n 1p "${ROOT_LOG}")" = debconf-set-selections ]
-  [[ "$(sed -n 2p "${ROOT_LOG}")" == *'apt-get install -y wireshark' ]]
+  [[ "$(sed -n 2p "${ROOT_LOG}")" == *'apt-get install -y wireshark tshark' ]]
   [ "$(sed -n 3p "${ROOT_LOG}")" = 'dpkg-reconfigure -f noninteractive wireshark-common' ]
   [ "$(sed -n 4p "${ROOT_LOG}")" = 'group wireshark' ]
 
@@ -3870,38 +3872,53 @@ group wireshark' ]
   ! grep -Fq 'group wireshark' "${ROOT_LOG}" || false
 }
 
-@test "Samba installs the client tools on macOS and starts the file server on Linux" {
+@test "Samba installs the client and the file server separately" {
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
   _package.enable-service() { printf 'service %s\n' "$*" >>"${BREW_LOG}"; }
-  run samba.install
+  run samba.client.install
   [ "${status}" -eq 0 ]
   [ "$(<"${BREW_LOG}")" = 'install samba' ]
-  run samba.install 4 extra
+  run samba.client.install 4 extra
   [ "${status}" -eq 64 ]
+  # macOS shares files with its own server, so nothing is installed.
+  run --separate-stderr samba.server.install
+  [ "${status}" -eq 69 ]
+  [[ "${stderr}" == *'macOS shares files with its own SMB server'* ]]
+  run samba.server.versions
+  [ "${status}" -eq 69 ]
+  [ "$(<"${BREW_LOG}")" = 'install samba' ]
 
   use_platform ubuntu 24.04 noble
   record_root_commands
   apt-get() { :; }
   _package.enable-service() { printf 'service %s\n' "$*" >>"${ROOT_LOG}"; }
-  run samba.install 2:4.19.5+dfsg-4ubuntu9
+  # The client alone leaves the server package and its service out.
+  run samba.client.install 2:4.19.5+dfsg-4ubuntu9
   [ "${status}" -eq 0 ]
-  # The client is pinned to the server's version, since both come from one source package.
-  grep -Fq 'samba=2:4.19.5+dfsg-4ubuntu9 smbclient=2:4.19.5+dfsg-4ubuntu9' "${ROOT_LOG}"
-  [ "$(tail -n 1 "${ROOT_LOG}")" = 'service smbd' ]
+  [[ "$(<"${ROOT_LOG}")" == *'apt-get install -y --allow-downgrades smbclient=2:4.19.5+dfsg-4ubuntu9' ]]
+  : >"${ROOT_LOG}"
+  run samba.server.install
+  [ "${status}" -eq 0 ]
+  [[ "$(sed -n 1p "${ROOT_LOG}")" == *'apt-get install -y samba' ]]
+  [ "$(sed -n 2p "${ROOT_LOG}")" = 'service smbd' ]
 
   : >"${ROOT_LOG}"
   use_platform fedora 44
   dnf() { :; }
-  run samba.install
+  run samba.client.install
   [ "${status}" -eq 0 ]
-  [ "$(<"${ROOT_LOG}")" = 'dnf install -y samba samba-client
+  run samba.server.install
+  [ "${status}" -eq 0 ]
+  [ "$(<"${ROOT_LOG}")" = 'dnf install -y samba-client
+dnf install -y samba
 service smb' ]
 
+  # A failed installation starts no service.
   : >"${ROOT_LOG}"
   _package.install() { return 1; }
-  run samba.install
+  run samba.server.install
   [ "${status}" -eq 1 ]
   ! grep -Fq 'service' "${ROOT_LOG}" || false
 }

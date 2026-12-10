@@ -428,7 +428,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
-| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and Samba. |
+| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and the Samba client. |
 
 ## [`flutter`](modules/flutter.md)
 
@@ -839,7 +839,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`picview.install`](modules/picview.md#picviewinstall) | Install PicView with Homebrew on macOS. |
-| [`picview.set-default-app`](modules/picview.md#picviewset-default-app) | Set PicView as the default application for PNG and JPEG images on macOS. |
+| [`picview.set-default-app`](modules/picview.md#picviewset-default-app) | Set PicView as the default application for the image types that Preview opens on macOS. |
 
 ## [`pipx`](modules/pipx.md)
 
@@ -900,8 +900,10 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`samba.versions`](modules/samba.md#sambaversions) | Write Samba versions available to the current platform. |
-| [`samba.install`](modules/samba.md#sambainstall) | Install Samba's file server and client, and on Linux start the file server. |
+| [`samba.client.versions`](modules/samba.md#sambaclientversions) | Write Samba client versions available to the current platform. |
+| [`samba.client.install`](modules/samba.md#sambaclientinstall) | Install the Samba client, smbclient, to use SMB shares of other computers. |
+| [`samba.server.versions`](modules/samba.md#sambaserverversions) | Write Samba file server versions available to the current platform. |
+| [`samba.server.install`](modules/samba.md#sambaserverinstall) | Install the Samba file server on Ubuntu or Fedora, enable it at boot, and start it. |
 
 ## [`screen`](modules/screen.md)
 
@@ -995,7 +997,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ubuntu.server-iso-versions`](modules/ubuntu.md#ubuntuserver-iso-versions) | Write the Ubuntu Server LTS versions whose live server ISO is published for an architecture. |
 | [`ubuntu.download-server-iso`](modules/ubuntu.md#ubuntudownload-server-iso) | Download an Ubuntu Server live ISO and check it against the official SHA256SUMS. |
 | [`ubuntu.setup`](modules/ubuntu.md#ubuntusetup) | Apply the common Ubuntu user configuration, stopping at the first failure. |
-| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and Samba. |
+| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and the Samba client. |
 | [`ubuntu.setup-desktop`](modules/ubuntu.md#ubuntusetup-desktop) | Apply the Ubuntu user configuration and desktop settings, stopping at the first failure. |
 
 ## [`usb`](modules/usb.md)

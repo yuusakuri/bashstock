@@ -95,8 +95,8 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | F04 | arm64のUbuntu 18.04、20.04とFedora 34で導入する | 最新版のDart SDKがglibc 2.34を必要とするため、必要なglibcの版を表示して終了状態69を返し、PATHへ追加しない | 同上 |
 | T09 | QMK CLIを二度導入し、ファームウェアの作業ツリーを用意して小さなキーボードのファームウェアをビルドする | 導入と起動確認が成功し、HEXファイルが作られる | `test/integration/tools-host.sh` |
 | T10 | 各OSのコンテナでWiresharkを二度導入する | `tshark`が動き、`dumpcap`が`wireshark`グループのもので、現在の利用者がそのグループに入る。Ubuntuでは一般利用者のキャプチャーを許す答えが保存されている | `test/integration/tools.sh` |
-| T11 | 各OSのコンテナでSambaを二度導入する（systemdがないため、`systemctl`は呼び出しを記録するだけにする） | 両方の導入でファイルサーバー（Ubuntuは`smbd`、Fedoraは`smb`）の有効化と起動を求め、`smbclient`と`testparm`が動き、サーバーとクライアントの版が一致する | 同上 |
-| T12 | Ubuntuの実行環境でSambaを二度導入し、`smbclient`で匿名で共有の一覧を取る | `smbd`が有効かつ起動中で、一覧に`IPC$`が含まれる | `test/integration/tools-host.sh` |
+| T11 | 各OSのコンテナでSambaのクライアントを二度導入し、続けてファイルサーバーを二度導入する（systemdがないため、`systemctl`は呼び出しを記録するだけにする） | クライアントだけの段階では`smbclient`が動き、サーバーのpackageは入らない。サーバーの導入では、両方の回でファイルサーバー（Ubuntuは`smbd`、Fedoraは`smb`）の有効化と起動を求め、`testparm`が動く | 同上 |
+| T12 | Ubuntuの実行環境でSambaのクライアントを導入し、ファイルサーバーを二度導入して、`smbclient`で匿名で共有の一覧を取る | `smbd`が有効かつ起動中で、一覧に`IPC$`が含まれる | `test/integration/tools-host.sh` |
 | T13 | Ubuntuの実行環境でWiresharkを二度導入し、新しいログインで`dumpcap -D`を実行する | 現在の利用者が`wireshark`グループに入り、sudoを使わずにインターフェースの一覧が出る | 同上 |
 | A01 | 専用のホームとSDKにAndroid CLI、Platform Tools、SDK Platform、Build Tools、Command-line Tools、Emulatorを導入する | 各実行ファイルが起動し、`android.jar`が存在する | `test/integration/android-macos.sh`、`test/integration/android-linux.sh`、`test/integration/android-container.sh` |
 | A02 | Platform ToolsとBuild Toolsの導入を繰り返す | 二度目も成功し、実行ファイルが使える | 同上 |

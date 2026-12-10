@@ -84,7 +84,18 @@ if [[ "$ID" == ubuntu ]]; then
   [[ "$(debconf-show wireshark-common | grep -F install-setuid)" == *': true' ]]
 fi
 
-printf '== Samba\n'
+printf '== Samba client\n'
+samba.client.install
+samba.client.install
+smbclient --version
+# The client alone installs no file server.
+if [[ "$ID" == ubuntu ]]; then
+  [[ "$(dpkg-query -W -f '${Status}' samba 2>/dev/null || true)" != *'install ok installed'* ]]
+else
+  [[ "$(rpm -q samba 2>/dev/null || true)" == *'not installed'* ]]
+fi
+
+printf '== Samba file server\n'
 # The container has no systemd, so systemctl only records the service request.
 mkdir -p /tmp/bashstock-samba-bin
 cat >/tmp/bashstock-samba-bin/systemctl <<'SYSTEMCTL'
@@ -92,15 +103,8 @@ cat >/tmp/bashstock-samba-bin/systemctl <<'SYSTEMCTL'
 printf '%s\n' "$*" >>/tmp/bashstock-samba-systemctl.log
 SYSTEMCTL
 chmod +x /tmp/bashstock-samba-bin/systemctl
-PATH="/tmp/bashstock-samba-bin:$PATH" samba.install
-PATH="/tmp/bashstock-samba-bin:$PATH" samba.install
+PATH="/tmp/bashstock-samba-bin:$PATH" samba.server.install
+PATH="/tmp/bashstock-samba-bin:$PATH" samba.server.install
 if [[ "$ID" == ubuntu ]]; then service=smbd; else service=smb; fi
 [[ "$(grep -Fxc -- "enable --now $service" /tmp/bashstock-samba-systemctl.log)" -eq 2 ]]
-smbclient --version
 testparm --suppress-prompt /dev/null >/dev/null
-# The server and the client come from the same build.
-if [[ "$ID" == ubuntu ]]; then
-  [[ "$(dpkg-query -W -f '${Version}' samba)" == "$(dpkg-query -W -f '${Version}' smbclient)" ]]
-else
-  [[ "$(rpm -q --qf '%{EVR}' samba)" == "$(rpm -q --qf '%{EVR}' samba-client)" ]]
-fi
