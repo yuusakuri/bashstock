@@ -139,10 +139,11 @@ for cask in google-chrome brave-browser obs zoom webex visual-studio-code androi
   wireshark-app; do
   check brew list --cask "${cask}"
 done
-for command in node pnpm java ruby opencode qmk supabase code tshark smbclient; do
+for command in wget node pnpm java ruby opencode qmk supabase code tshark smbclient; do
   check command -v "${command}"
 done
 check qmk --version
+check /Applications/Chromium.app/Contents/MacOS/Chromium --version
 
 printf '== removed applications and Gatekeeper\n'
 for app in iMovie Pages GarageBand Keynote Numbers; do
