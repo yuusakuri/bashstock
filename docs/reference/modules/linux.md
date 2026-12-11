@@ -31,6 +31,8 @@ The module defines the setup steps that Ubuntu and Fedora share, and wraps syste
 * [linux.gnome.input-source.set-layout](#linuxgnomeinput-sourceset-layout)
 * [linux.gnome.input-source.set-shortcuts](#linuxgnomeinput-sourceset-shortcuts)
 * [linux.gnome.input-source.set-henkan-mozc-muhenkan-us](#linuxgnomeinput-sourceset-henkan-mozc-muhenkan-us)
+* [linux.gnome.input-source.bind-henkan-to-mozc](#linuxgnomeinput-sourcebind-henkan-to-mozc)
+* [linux.gnome.input-source.bind-muhenkan-to-us](#linuxgnomeinput-sourcebind-muhenkan-to-us)
 * [linux.gnome.input-source.set-mozc-first](#linuxgnomeinput-sourceset-mozc-first)
 * [linux.gnome.window.set-button-layout](#linuxgnomewindowset-button-layout)
 * [linux.gnome.animation.set](#linuxgnomeanimationset)
@@ -614,6 +616,44 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not Linux, or gsettings or ibus is unavailable.
 * other The status of the shortcut registration.
+
+### linux.gnome.input-source.bind-henkan-to-mozc
+
+Bind Convert to the Mozc input source.
+
+#### Example
+
+```bash
+linux.gnome.input-source.bind-henkan-to-mozc
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### linux.gnome.input-source.bind-muhenkan-to-us
+
+Bind Nonconvert to the US input source.
+
+#### Example
+
+```bash
+linux.gnome.input-source.bind-muhenkan-to-us
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 
 ### linux.gnome.input-source.set-mozc-first
 

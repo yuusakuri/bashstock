@@ -10,7 +10,12 @@ The Command Line Tools are installed and upgraded with softwareupdate, and Xcode
 
 * [xcode.command-line-tools.install](#xcodecommand-line-toolsinstall)
 * [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
+* [xcode.app-store.open](#xcodeapp-storeopen)
 * [xcode.install](#xcodeinstall)
+* [xcode.wait-for-install](#xcodewait-for-install)
+* [xcode.select](#xcodeselect)
+* [xcode.license.accept](#xcodelicenseaccept)
+* [xcode.run-first-launch](#xcoderun-first-launch)
 
 ### xcode.command-line-tools.install
 
@@ -74,6 +79,25 @@ _Function has no arguments._
 
 * A message when no update is available.
 
+### xcode.app-store.open
+
+Open the App Store page of Xcode when Xcode is not installed, without waiting.
+
+#### Example
+
+```bash
+xcode.app-store.open
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The page opened or Xcode was already installed.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The exit status of open.
+
 ### xcode.install
 
 Install Xcode from the App Store and make it ready for command-line builds.
@@ -105,4 +129,80 @@ _Function has no arguments._
 #### Output on stderr
 
 * What to do in the App Store while Xcode is missing.
+
+### xcode.wait-for-install
+
+Open the App Store if needed and wait for Xcode to be installed.
+
+#### Example
+
+```bash
+xcode.wait-for-install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### xcode.select
+
+Select the installed Xcode for command-line builds.
+
+#### Example
+
+```bash
+xcode.select
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### xcode.license.accept
+
+Accept the license for the selected Xcode.
+
+#### Example
+
+```bash
+xcode.license.accept
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### xcode.run-first-launch
+
+Install the first-launch components for the selected Xcode.
+
+#### Example
+
+```bash
+xcode.run-first-launch
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

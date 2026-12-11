@@ -9,6 +9,7 @@ IINA is installed with Homebrew on macOS.
 ## Index
 
 * [iina.set-default-app](#iinaset-default-app)
+* [iina.install](#iinainstall)
 
 ### iina.set-default-app
 
@@ -37,4 +38,25 @@ _Function has no arguments._
 #### Output on stderr
 
 * Each skipped extension.
+
+### iina.install
+
+Install IINA with Homebrew on macOS.
+
+#### Example
+
+```bash
+iina.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Only the current Homebrew cask release is available.
+
+#### Exit codes
+
+* **0**: IINA is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

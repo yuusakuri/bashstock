@@ -718,3 +718,22 @@ security.sudo.passwordless.disable() {
   # /etc/sudoers.d is often unreadable to other users, so remove the file as root.
   shell.command.run-as-root rm -f -- "${file}" || return 74
 }
+
+# @description Install GnuPG from the Ubuntu or Fedora repositories.
+# @arg $1 string Optional package version. Defaults to the current version.
+# @exitcode 0 GnuPG is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   security.gpg.install
+security.gpg.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local platform=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    ubuntu) _package.install-version gnupg "${1:-}" ;;
+    fedora) _package.install-version gnupg2 "${1:-}" ;;
+    *) return 69 ;;
+  esac
+}

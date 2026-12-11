@@ -139,9 +139,16 @@ _xcode.app-path() {
 }
 
 # @description Open the App Store page of Xcode when Xcode is not installed, without waiting.
-# @internal
-_xcode.app-store.open() {
-  [[ "$#" -eq 0 ]] || return 64
+# @noargs
+# @exitcode 0 The page opened or Xcode was already installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The exit status of open.
+# @example
+#   xcode.app-store.open
+xcode.app-store.open() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
   [[ ! -d "$(_xcode.app-path)" ]] || return 0
   _console.write-error 'Click Get in the App Store to install Xcode.'
   open 'macappstore://apps.apple.com/app/id497799835'
@@ -173,13 +180,28 @@ _xcode.developer-path() {
 # @example
 #   xcode.install
 xcode.install() {
+  xcode.wait-for-install "$@" || return "$?"
+  xcode.select || return "$?"
+  xcode.license.accept || return "$?"
+  xcode.run-first-launch
+}
+
+# @description Open the App Store if needed and wait for Xcode to be installed.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   xcode.wait-for-install
+xcode.wait-for-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  local app='' developer=''
+  local app=''
   app="$(_xcode.app-path)"
-  developer="$(_xcode.developer-path)"
   if [[ ! -d "${app}" ]]; then
-    _xcode.app-store.open || return "$?"
+    xcode.app-store.open || return "$?"
     if terminal.is-available; then
       shell.pause 'Press Enter after Xcode is installed. ' || return "$?"
     fi
@@ -188,9 +210,55 @@ xcode.install() {
       return 69
     fi
   fi
-  if [[ "$(xcode-select -p 2>/dev/null)" != "${developer}" ]]; then
-    shell.command.run-as-root xcode-select -s "${app}" || return "$?"
-  fi
-  xcodebuild -license check >/dev/null 2>&1 || shell.command.run-as-root xcodebuild -license accept || return "$?"
+}
+
+# @description Select the installed Xcode for command-line builds.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   xcode.select
+xcode.select() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local app='' developer=''
+  app="$(_xcode.app-path)"
+  [[ -d "${app}" ]] || return 69
+  developer="$(_xcode.developer-path)"
+  [[ "$(xcode-select -p 2>/dev/null)" == "${developer}" ]] || shell.command.run-as-root xcode-select -s "${app}"
+}
+
+# @description Accept the license for the selected Xcode.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   xcode.license.accept
+xcode.license.accept() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require xcodebuild || return "$?"
+  xcodebuild -license check >/dev/null 2>&1 || shell.command.run-as-root xcodebuild -license accept
+}
+
+# @description Install the first-launch components for the selected Xcode.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   xcode.run-first-launch
+xcode.run-first-launch() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require xcodebuild || return "$?"
   xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || shell.command.run-as-root xcodebuild -runFirstLaunch
 }

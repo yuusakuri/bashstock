@@ -77,35 +77,85 @@ jdk.version.latest() {
 #   java -version
 jdk.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local version="${1:-}" platform='' home=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
-  platform="$(_package.platform)" || return "$?"
-  if [[ -z "${version}" ]]; then
-    version="$(jdk.version.latest)" || return "$?"
-  fi
-  case "${platform}" in
-    darwin) home="$(_jdk.install-darwin "${version}")" || return "$?" ;;
-    ubuntu) home="$(_jdk.install-ubuntu "${version}")" || return "$?" ;;
-    fedora) home="$(_jdk.install-fedora "${version}")" || return "$?" ;;
-  esac
-  [[ -x "${home}/bin/java" ]] || return 74
-  env.set-variable JAVA_HOME "${home}" || return "$?"
-  env.add-path "${home}/bin"
+  local version=''
+  version="$(_jdk.resolve-version "${1:-}")" || return "$?"
+  jdk.install-package "${version}" || return "$?"
+  jdk.select "${version}" || return "$?"
+  jdk.set-java-home "${version}" || return "$?"
+  jdk.register-path "${version}"
 }
 
-# @description Install an OpenJDK formula on macOS and write its Java home.
+# @description Resolve an optional JDK version to a numeric feature release.
 # @internal
-_jdk.install-darwin() {
+_jdk.resolve-version() {
   [[ "$#" -eq 1 ]] || return 64
-  local version="$1" stable='' formula='openjdk' prefix=''
+  if [[ -z "$1" ]]; then
+    jdk.version.latest
+  elif ( [[ "$1" =~ ^[0-9]+$ ]] ); then
+    printf '%s\n' "$1"
+  else
+    _arg.invalid
+    return 64
+  fi
+}
+
+# @description Write the Homebrew formula for an OpenJDK feature release.
+# @internal
+_jdk.darwin-formula() {
+  [[ "$#" -eq 1 ]] || return 64
+  local stable=''
   stable="$(_package.brew-formula-stable-version openjdk)" || return "$?"
-  [[ "${stable%%.*}" == "${version}" ]] || formula="openjdk@${version}"
-  _package.install "${formula}" >&2 || return "$?"
-  prefix="$(brew --prefix)" || return 74
-  shell.command.run-as-root ln -sfn "${prefix}/opt/${formula}/libexec/openjdk.jdk" \
-    "/Library/Java/JavaVirtualMachines/openjdk-${version}.jdk" >&2 || return 74
-  shell.command.require /usr/libexec/java_home || return "$?"
-  /usr/libexec/java_home -v "${version}"
+  if [[ "${stable%%.*}" == "$1" ]]; then printf 'openjdk\n'; else printf 'openjdk@%s\n' "$1"; fi
+}
+
+# @description Install the OpenJDK package for a feature release.
+#
+# @arg $1 string Optional feature release, such as 21. Defaults to the latest one.
+# @exitcode 0 The JDK package was installed.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 A platform or release is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   jdk.install-package 21
+jdk.install-package() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local version='' platform='' formula=''
+  version="$(_jdk.resolve-version "${1:-}")" || return "$?"
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      formula="$(_jdk.darwin-formula "${version}")" || return "$?"
+      _package.install "${formula}" >&2
+      ;;
+    ubuntu) _package.install "openjdk-${version}-jdk" >&2 ;;
+    fedora) _package.install "java-${version}-openjdk-devel" >&2 ;;
+  esac
+}
+
+# @description Write the Java home of the specified installed JDK.
+# @internal
+_jdk.home() {
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  local platform='' home='' architecture='' formula='' prefix=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      shell.command.require brew || return "$?"
+      formula="$(_jdk.darwin-formula "$1")" || return "$?"
+      prefix="$(brew --prefix)" || return 74
+      home="${prefix}/opt/${formula}/libexec/openjdk.jdk/Contents/Home"
+      ;;
+    ubuntu)
+      architecture="$(_package.deb-architecture)" || return "$?"
+      home="/usr/lib/jvm/java-$1-openjdk-${architecture}"
+      ;;
+    fedora)
+      shell.command.require readlink || return "$?"
+      home="$(readlink -f "/usr/lib/jvm/java-$1-openjdk")" || return 74
+      ;;
+  esac
+  [[ -x "${home}/bin/java" ]] || return 74
+  printf '%s\n' "${home}"
 }
 
 # @description Select the Java and Java compiler alternatives below a Java home.
@@ -120,26 +170,62 @@ _jdk.select-alternatives() {
   done
 }
 
-# @description Install an OpenJDK package on Ubuntu and write its Java home.
-# @internal
-_jdk.install-ubuntu() {
-  [[ "$#" -eq 1 ]] || return 64
-  local version="$1" architecture='' home=''
-  _package.install "openjdk-${version}-jdk" >&2 || return "$?"
-  architecture="$(_package.deb-architecture)" || return "$?"
-  home="/usr/lib/jvm/java-${version}-openjdk-${architecture}"
-  _jdk.select-alternatives update-alternatives "${home}" || return "$?"
-  printf '%s\n' "${home}"
+# @description Register an installed JDK on macOS or select the Java alternatives on Linux.
+#
+# @arg $1 string Installed JDK feature release.
+# @exitcode 0 The JDK was registered or selected.
+# @exitcode 64 The version is invalid.
+# @exitcode 69 The platform or a required command is unavailable.
+# @exitcode 74 The JDK was not found or could not be registered.
+# @exitcode other The status of the utilities that change the default Java.
+# @example
+#   jdk.select 21
+jdk.select() {
+  local platform='' home='' destination=''
+  home="$(_jdk.home "$@")" || return "$?"
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      destination="/Library/Java/JavaVirtualMachines/openjdk-$1.jdk"
+      [[ "$(readlink "${destination}")" != "${home%/Contents/Home}" ]] || return 0
+      if [[ ! -d /Library/Java/JavaVirtualMachines ]]; then
+        shell.command.run-as-root mkdir -p /Library/Java/JavaVirtualMachines || return "$?"
+      fi
+      shell.command.run-as-root ln -sfn "${home%/Contents/Home}" "${destination}" >&2 || return 74
+      ;;
+    ubuntu) _jdk.select-alternatives update-alternatives "${home}" ;;
+    fedora) _jdk.select-alternatives alternatives "${home}" ;;
+  esac
 }
 
-# @description Install an OpenJDK package on Fedora and write its Java home.
-# @internal
-_jdk.install-fedora() {
-  [[ "$#" -eq 1 ]] || return 64
-  local version="$1" home=''
-  _package.install "java-${version}-openjdk-devel" >&2 || return "$?"
-  shell.command.require readlink || return "$?"
-  home="$(readlink -f "/usr/lib/jvm/java-${version}-openjdk")" || return 74
-  _jdk.select-alternatives alternatives "${home}" || return "$?"
-  printf '%s\n' "${home}"
+# @description Set JAVA_HOME to an installed JDK in this shell and shell startup files.
+#
+# @arg $1 string Installed JDK feature release.
+# @exitcode 0 JAVA_HOME was set.
+# @exitcode 64 The version is invalid.
+# @exitcode 69 The platform or a required command is unavailable.
+# @exitcode 74 The JDK was not found.
+# @exitcode other The status of the file operation.
+# @example
+#   jdk.set-java-home 21
+jdk.set-java-home() {
+  local home=''
+  home="$(_jdk.home "$@")" || return "$?"
+  env.set-variable JAVA_HOME "${home}"
+}
+
+# @description Add an installed JDK's bin directory to this shell and shell startup files.
+#
+# @arg $1 string Installed JDK feature release.
+# @exitcode 0 The JDK directory is on PATH.
+# @exitcode 64 The version is invalid.
+# @exitcode 69 The platform or a required command is unavailable.
+# @exitcode 74 The JDK was not found.
+# @exitcode other The status of the file operation.
+# @example
+#   jdk.register-path 21
+jdk.register-path() {
+  local home=''
+  home="$(_jdk.home "$@")" || return "$?"
+  env.add-path "${home}/bin"
 }

@@ -9,7 +9,11 @@ Node.js is installed through a version manager.
 ## Index
 
 * [node.versions](#nodeversions)
+* [node.install-runtime](#nodeinstall-runtime)
+* [node.pnpm.install](#nodepnpminstall)
 * [node.install](#nodeinstall)
+* [node.corepack.enable](#nodecorepackenable)
+* [node.pnpm.set-store-directory](#nodepnpmset-store-directory)
 
 ### node.versions
 
@@ -36,17 +40,17 @@ node.versions official | tail -n 3
 
 * Complete versions such as 22.11.0, one per line, oldest first.
 
-### node.install
+### node.install-runtime
 
-Install Node.js, enable Corepack, and set the pnpm store directory.
+Install Node.js from the selected source.
 
-Corepack is enabled with pnpm 8.15.9, installing Corepack through npm when the Node.js release no longer bundles it.
+The current shell can use the installed Node.js when this function returns.
 
 #### Example
 
 ```bash
-node.install 22.11.0 official
-pnpm --version
+node.install-runtime 22.11.0 official
+node --version
 ```
 
 #### Arguments
@@ -56,13 +60,98 @@ pnpm --version
 
 #### Exit codes
 
-* **0**: Node.js, Corepack, and pnpm are ready.
+* **0**: Node.js is installed.
 * **64**: The version or source is malformed.
 * **69**: The version is unavailable from the source, or older than 16.14.
 * **74**: The official archive could not be downloaded or unpacked.
-* other The status of the package manager, npm, or Corepack.
+* other The status of the package manager or installer.
 
 #### Output on stderr
 
 * A message when the version is unavailable or too old for Corepack.
+
+### node.pnpm.install
+
+Install pnpm with Homebrew on macOS.
+
+#### Example
+
+```bash
+node.pnpm.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: pnpm is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
+
+### node.install
+
+Install Node.js, enable Corepack, and configure the pnpm store.
+
+#### Example
+
+```bash
+node.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional Node.js version.
+* **$2** (string): Optional package source (os or official).
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### node.corepack.enable
+
+Enable Corepack and prepare pnpm for the installed Node.js.
+
+#### Example
+
+```bash
+node.corepack.enable
+```
+
+#### Arguments
+
+* **$1** (string): Optional Node.js source (os or official).
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### node.pnpm.set-store-directory
+
+Set the pnpm store directory.
+
+#### Example
+
+```bash
+node.pnpm.set-store-directory "${HOME}/.pnpm-store"
+```
+
+#### Arguments
+
+* **$1** (string): Directory path.
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

@@ -10,6 +10,9 @@ Wireshark is installed with Homebrew on macOS and from the system package on Ubu
 
 * [wireshark.versions](#wiresharkversions)
 * [wireshark.install](#wiresharkinstall)
+* [wireshark.install-package](#wiresharkinstall-package)
+* [wireshark.capture.allow-group](#wiresharkcaptureallow-group)
+* [wireshark.capture.add-current-user](#wiresharkcaptureadd-current-user)
 
 ### wireshark.versions
 
@@ -65,4 +68,63 @@ tshark --version
 * **69**: The platform is unsupported, or the version is unavailable.
 * **74**: The answer of Ubuntu's package could not be set.
 * other The status of the package manager, dpkg-reconfigure, or the group change.
+
+### wireshark.install-package
+
+Install the Wireshark packages for the current platform.
+
+#### Example
+
+```bash
+wireshark.install-package
+```
+
+#### Arguments
+
+* **$1** (string): Optional Wireshark package version.
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### wireshark.capture.allow-group
+
+Allow the wireshark group to capture packets on Ubuntu.
+
+#### Example
+
+```bash
+wireshark.capture.allow-group
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### wireshark.capture.add-current-user
+
+Add the current Linux user to the wireshark capture group.
+
+#### Example
+
+```bash
+wireshark.capture.add-current-user
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

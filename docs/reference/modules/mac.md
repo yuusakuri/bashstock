@@ -50,6 +50,8 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-open-shortcut](#macfinderset-open-shortcut)
 * [mac.finder.set-trash-shortcut](#macfinderset-trash-shortcut)
 * [mac.finder.set-back-forward-shortcuts](#macfinderset-back-forward-shortcuts)
+* [mac.finder.set-back-shortcut](#macfinderset-back-shortcut)
+* [mac.finder.set-forward-shortcut](#macfinderset-forward-shortcut)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -74,10 +76,15 @@ Settings are written with defaults and take effect after the related process res
 * [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 * [mac.homebrew.install](#machomebrewinstall)
+* [mac.homebrew.install-package](#machomebrewinstall-package)
+* [mac.homebrew.register-shell](#machomebrewregister-shell)
+* [mac.homebrew.update](#machomebrewupdate)
+* [mac.homebrew.upgrade](#machomebrewupgrade)
 * [mac.homebrew.cask.disable-quarantine](#machomebrewcaskdisable-quarantine)
 * [mac.homebrew.disable-ask](#machomebrewdisable-ask)
 * [mac.plist.set](#macplistset)
 * [mac.rosetta.install](#macrosettainstall)
+* [mac.font.udev-gothic.install](#macfontudev-gothicinstall)
 
 ### mac.power.wake-on-lan.enable
 
@@ -1046,6 +1053,44 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
+### mac.finder.set-back-shortcut
+
+Assign Option + Left to Back in Finder.
+
+#### Example
+
+```bash
+mac.finder.set-back-shortcut
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### mac.finder.set-forward-shortcut
+
+Assign Option + Right to Forward in Finder.
+
+#### Example
+
+```bash
+mac.finder.set-forward-shortcut
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
 ### mac.app.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -1731,6 +1776,82 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of the official installer.
 
+### mac.homebrew.install-package
+
+Install Homebrew noninteractively from its official installer.
+
+#### Example
+
+```bash
+mac.homebrew.install-package
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### mac.homebrew.register-shell
+
+Make Homebrew available to this shell and new Zsh sessions.
+
+#### Example
+
+```bash
+mac.homebrew.register-shell
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### mac.homebrew.update
+
+Refresh the Homebrew package lists.
+
+#### Example
+
+```bash
+mac.homebrew.update
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### mac.homebrew.upgrade
+
+Upgrade the installed Homebrew packages.
+
+#### Example
+
+```bash
+mac.homebrew.upgrade
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
 ### mac.homebrew.cask.disable-quarantine
 
 Install Homebrew casks without the quarantine attribute from now on.
@@ -1823,4 +1944,25 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS or softwareupdate is unavailable.
 * other The status of softwareupdate.
+
+### mac.font.udev-gothic.install
+
+Install UDEV Gothic with Homebrew on macOS.
+
+#### Example
+
+```bash
+mac.font.udev-gothic.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Only the current Homebrew cask release is available.
+
+#### Exit codes
+
+* **0**: UDEV Gothic is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

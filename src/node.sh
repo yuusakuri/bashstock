@@ -80,22 +80,22 @@ for formula in data["formulae"][:1]:
   printf '%s\n' "${versions}" | _package.sort-versions
 }
 
-# @description Install Node.js, enable Corepack, and set the pnpm store directory.
+# @description Install Node.js from the selected source.
 #
-# Corepack is enabled with pnpm 8.15.9, installing Corepack through npm when the Node.js release no longer bundles it.
+# The current shell can use the installed Node.js when this function returns.
 #
 # @arg $1 string Optional complete version from node.versions. Defaults to the newest stable version of the source.
 # @arg $2 string Optional source: os (default) or official.
 # @stderr A message when the version is unavailable or too old for Corepack.
-# @exitcode 0 Node.js, Corepack, and pnpm are ready.
+# @exitcode 0 Node.js is installed.
 # @exitcode 64 The version or source is malformed.
 # @exitcode 69 The version is unavailable from the source, or older than 16.14.
 # @exitcode 74 The official archive could not be downloaded or unpacked.
-# @exitcode other The status of the package manager, npm, or Corepack.
+# @exitcode other The status of the package manager or installer.
 # @example
-#   node.install 22.11.0 official
-#   pnpm --version
-node.install() {
+#   node.install-runtime 22.11.0 official
+#   node --version
+node.install-runtime() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" platform='' available='' raw='' selected=''
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
@@ -148,8 +148,6 @@ for formula in data["formulae"][:1]:
     fi
     _package.install "nodejs=${selected}" npm || return "$?"
   fi
-  _node.enable-corepack "${platform}" "${source}" || return "$?"
-  COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm config set store-dir "${HOME}/.pnpm-store"
 }
 
 # @description Enable Corepack, installing it through npm when the Node.js release omits it.
@@ -217,4 +215,67 @@ _node.install-official() {
     export PATH
     hash -r
   fi
+}
+
+# @description Install pnpm with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Defaults to the package manager's current version.
+# @exitcode 0 pnpm is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   node.pnpm.install
+node.pnpm.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version pnpm "${1:-}"
+}
+
+# @description Install Node.js, enable Corepack, and configure the pnpm store.
+#
+# @arg $1 string Optional Node.js version.
+# @arg $2 string Optional package source (os or official).
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   node.install
+node.install() {
+  node.install-runtime "$@" || return "$?"
+  node.corepack.enable "${2:-}" || return "$?"
+  node.pnpm.set-store-directory "${HOME}/.pnpm-store"
+}
+
+# @description Enable Corepack and prepare pnpm for the installed Node.js.
+#
+# @arg $1 string Optional Node.js source (os or official).
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   node.corepack.enable
+node.corepack.enable() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local source="${1:-os}" platform=''
+  [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
+  platform="$(_package.platform)" || return "$?"
+  _node.enable-corepack "${platform}" "${source}"
+}
+
+# @description Set the pnpm store directory.
+#
+# @arg $1 string Directory path.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   node.pnpm.set-store-directory "${HOME}/.pnpm-store"
+node.pnpm.set-store-directory() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  shell.command.require pnpm || return "$?"
+  COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm config set store-dir "$1"
 }

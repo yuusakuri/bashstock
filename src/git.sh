@@ -1092,14 +1092,14 @@ _git.credential-manager.install-icu() {
 #
 # @arg $1 string Optional major.minor.patch release. Defaults to the newest release that starts.
 # @stderr A message when no release starts on this system.
-# @exitcode 0 Git Credential Manager was installed and configured.
+# @exitcode 0 Git Credential Manager was installed.
 # @exitcode 64 More than one argument was given or the version is malformed.
 # @exitcode 69 The platform or CPU is unsupported, or no release starts.
 # @exitcode 74 A download or file operation failed.
 # @exitcode other The status of the step that failed.
 # @example
-#   git.credential-manager.install 2.6.1
-git.credential-manager.install() {
+#   git.credential-manager.install-package 2.6.1
+git.credential-manager.install-package() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform='' architecture='' candidates='' candidate='' status=69
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
@@ -1133,9 +1133,55 @@ git.credential-manager.install() {
     fi
     version="${candidate}"
   fi
-  mkdir -p -- "${HOME}/.local/bin" || return 74
+  dir.ensure-exists "${HOME}/.local/bin" || return 74
   ln -sfn -- "${HOME}/.local/lib/git-credential-manager/${version}/git-credential-manager" \
     "${HOME}/.local/bin/git-credential-manager" || return 74
+}
+
+# @description Install Git from the system package on Ubuntu and Fedora.
+#
+# @arg $1 string Optional package version. Defaults to the package manager's current version.
+# @exitcode 0 Git is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   git.install
+git.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform ubuntu fedora || return "$?"
+  _package.install-version git "${1:-}"
+}
+
+# @description Run the Git Credential Manager configuration command.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   git.credential-manager.configure
+git.credential-manager.configure() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local command="${HOME}/.local/bin/git-credential-manager"
+  if [[ ! -x "${command}" ]]; then
+    command="$(command -v git-credential-manager)" || return 69
+  fi
+  "${command}" configure
+}
+
+# @description Install Git Credential Manager, register its path, and configure it.
+#
+# @arg $1 string Optional release version.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   git.credential-manager.install
+git.credential-manager.install() {
+  git.credential-manager.install-package "$@" || return "$?"
   env.add-path "${HOME}/.local/bin" || return "$?"
-  "${HOME}/.local/bin/git-credential-manager" configure
+  git.credential-manager.configure
 }
