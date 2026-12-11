@@ -122,6 +122,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`shell.command.exists`](modules/shell.md#shellcommandexists) | Test whether a command name resolves in the current environment. |
 | [`shell.command.require`](modules/shell.md#shellcommandrequire) | Require a command name to resolve in the current environment. |
 | [`shell.command.run-as-root`](modules/shell.md#shellcommandrun-as-root) | Run a command directly as root or through validated sudo access. |
+| [`shell.shellcheck.install`](modules/shell.md#shellshellcheckinstall) | Install ShellCheck with Homebrew on macOS. |
+| [`shell.shfmt.install`](modules/shell.md#shellshfmtinstall) | Install shfmt with Homebrew on macOS. |
 
 ## [`terminal`](modules/terminal.md)
 
@@ -151,6 +153,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`path.config-home`](modules/path.md#pathconfig-home) | Write the absolute configuration-home directory. |
 | [`path.change-owner-recursively`](modules/path.md#pathchange-owner-recursively) | Change directory ownership recursively through the root helper. |
 | [`path.find`](modules/path.md#pathfind) | Write the paths below a directory that match a case-insensitive Bash ERE, separated by NUL. |
+| [`path.fd.install`](modules/path.md#pathfdinstall) | Install fd with Homebrew on macOS. |
 
 ## [`time`](modules/time.md)
 
@@ -220,6 +223,13 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`file.release`](modules/file.md#filerelease) | Release a file held by other processes. |
 | [`file.tree-with-contents`](modules/file.md#filetree-with-contents) | Write the directories and text files below a path, with the contents of each text file. |
 | [`file.modified-time-unix-seconds`](modules/file.md#filemodified-time-unix-seconds) | Write the last modification time of a file as Unix seconds. |
+| [`file.ripgrep.install`](modules/file.md#fileripgrepinstall) | Install ripgrep with Homebrew on macOS. |
+
+## [`adobe-acrobat-reader`](modules/adobe-acrobat-reader.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`adobe-acrobat-reader.install`](modules/adobe-acrobat-reader.md#adobe-acrobat-readerinstall) | Install Adobe Acrobat Reader with Homebrew on macOS. |
 
 ## [`android`](modules/android.md)
 
@@ -273,6 +283,14 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`android.adb-server.start`](modules/android.md#androidadb-serverstart) | Start the host ADB server. |
 | [`android.adb-server.stop`](modules/android.md#androidadb-serverstop) | Stop the host ADB server. |
 | [`android.adb-server.restart`](modules/android.md#androidadb-serverrestart) | Stop and then start the host ADB server. |
+| [`android.studio.install`](modules/android.md#androidstudioinstall) | Install Android Studio with Homebrew on macOS. |
+
+## [`antigravity`](modules/antigravity.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`antigravity.install`](modules/antigravity.md#antigravityinstall) | Install Antigravity with Homebrew on macOS. |
+| [`antigravity.ide.install`](modules/antigravity.md#antigravityideinstall) | Install Antigravity IDE with Homebrew on macOS. |
 
 ## [`archive`](modules/archive.md)
 
@@ -376,6 +394,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`dir.merge`](modules/dir.md#dirmerge) | Merge every entry of SOURCE into DESTINATION by moving it, then remove SOURCE. |
 | [`dir.create-with-date-time`](modules/dir.md#dircreate-with-date-time) | Create a directory named with the local date and time and write its path. |
 | [`dir.clear`](modules/dir.md#dirclear) | Remove every entry of a directory, including hidden ones, and keep the directory. |
+| [`dir.tree.install`](modules/dir.md#dirtreeinstall) | Install tree with Homebrew on macOS. |
+| [`dir.ensure-exists`](modules/dir.md#dirensure-exists) | Create a directory and any missing parent directories. |
 
 ## [`discord`](modules/discord.md)
 
@@ -408,10 +428,25 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`docker.login-artifactory`](modules/docker.md#dockerlogin-artifactory) | Log in to an Artifactory Docker registry using a token on standard input. |
 | [`docker.versions`](modules/docker.md#dockerversions) | Write Docker Engine or Docker CLI versions available to the current platform. |
 | [`docker.install`](modules/docker.md#dockerinstall) | Install the Docker CLI, and Docker Engine on Linux. |
+| [`docker.cli.plugins.register`](modules/docker.md#dockerclipluginsregister) | Link the Homebrew Compose and Buildx plugins in the Docker CLI directory. |
 | [`docker.colima.versions`](modules/docker.md#dockercolimaversions) | Write Colima versions available from Homebrew. |
 | [`docker.colima.install`](modules/docker.md#dockercolimainstall) | Install Colima with Homebrew on macOS and start it. |
+| [`docker.colima.start`](modules/docker.md#dockercolimastart) | Start Colima on a Mac that supports virtualization. |
 | [`docker.rancher-desktop.versions`](modules/docker.md#dockerrancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
 | [`docker.rancher-desktop.install`](modules/docker.md#dockerrancher-desktopinstall) | Install Rancher Desktop and start it. |
+| [`docker.rancher-desktop.install-package`](modules/docker.md#dockerrancher-desktopinstall-package) | Install the Rancher Desktop package. |
+| [`docker.rancher-desktop.start`](modules/docker.md#dockerrancher-desktopstart) | Start Rancher Desktop for the current user. |
+| [`docker.rancher-desktop.allow-kvm`](modules/docker.md#dockerrancher-desktopallow-kvm) | Let the current Linux user access the KVM device after logging in again. |
+| [`docker.colima.install-package`](modules/docker.md#dockercolimainstall-package) | Install Colima with Homebrew. |
+| [`docker.cli.install`](modules/docker.md#dockercliinstall) | Install the Docker CLI with Homebrew. |
+| [`docker.cli.credential-helper.install`](modules/docker.md#dockerclicredential-helperinstall) | Install the Docker credential helper with Homebrew. |
+| [`docker.cli.plugins.install`](modules/docker.md#dockerclipluginsinstall) | Install the Docker Compose and Buildx CLI plugins with Homebrew. |
+
+## [`dropbox`](modules/dropbox.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`dropbox.install`](modules/dropbox.md#dropboxinstall) | Install Dropbox with Homebrew on macOS. |
 
 ## [`electron`](modules/electron.md)
 
@@ -435,6 +470,18 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
 | [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium. |
+
+## [`ffmpeg`](modules/ffmpeg.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`ffmpeg.install`](modules/ffmpeg.md#ffmpeginstall) | Install FFmpeg with Homebrew on macOS. |
+
+## [`firefox`](modules/firefox.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`firefox.install`](modules/firefox.md#firefoxinstall) | Install Firefox with Homebrew on macOS. |
 
 ## [`flutter`](modules/flutter.md)
 
@@ -464,7 +511,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`gh.install`](modules/gh.md#ghinstall) | Install GitHub CLI from its official Ubuntu APT or Fedora DNF repository. |
+| [`gh.install`](modules/gh.md#ghinstall) | Install GitHub CLI with Homebrew or its official Ubuntu or Fedora repository. |
 
 ## [`gimp`](modules/gimp.md)
 
@@ -535,7 +582,10 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.gerrit.push-review-wip`](modules/git.md#gitgerritpush-review-wip) | Push the current HEAD to a Gerrit review reference as work in progress. |
 | [`git.sourcetree.install`](modules/git.md#gitsourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
 | [`git.credential-manager.version.list`](modules/git.md#gitcredential-managerversionlist) | Write the installed Git Credential Manager version. |
-| [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install an official Git Credential Manager release for this OS and CPU. |
+| [`git.credential-manager.install-package`](modules/git.md#gitcredential-managerinstall-package) | Install an official Git Credential Manager release for this OS and CPU. |
+| [`git.install`](modules/git.md#gitinstall) | Install Git from the system package on Ubuntu and Fedora. |
+| [`git.credential-manager.configure`](modules/git.md#gitcredential-managerconfigure) | Run the Git Credential Manager configuration command. |
+| [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install Git Credential Manager, register its path, and configure it. |
 
 ## [`go`](modules/go.md)
 
@@ -545,6 +595,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`go.version.latest`](modules/go.md#goversionlatest) | Write the newest stable Go version from go.version.list. |
 | [`go.repository.register`](modules/go.md#gorepositoryregister) | Register the official Go package source for the current platform. |
 | [`go.install`](modules/go.md#goinstall) | Install Go from the platform package source. |
+
+## [`google-drive`](modules/google-drive.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`google-drive.install`](modules/google-drive.md#google-driveinstall) | Install Google Drive with Homebrew on macOS. |
 
 ## [`gpio`](modules/gpio.md)
 
@@ -572,6 +628,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`iina.set-default-app`](modules/iina.md#iinaset-default-app) | Set IINA as the default application for video file extensions on macOS. |
+| [`iina.install`](modules/iina.md#iinainstall) | Install IINA with Homebrew on macOS. |
 
 ## [`ios`](modules/ios.md)
 
@@ -605,6 +662,10 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`jdk.version.list`](modules/jdk.md#jdkversionlist) | Write JDK feature release numbers available to the current platform. |
 | [`jdk.version.latest`](modules/jdk.md#jdkversionlatest) | Write the newest JDK feature release number available to the current platform. |
 | [`jdk.install`](modules/jdk.md#jdkinstall) | Install a JDK, select it as the default Java, and persist JAVA_HOME and PATH. |
+| [`jdk.install-package`](modules/jdk.md#jdkinstall-package) | Install the OpenJDK package for a feature release. |
+| [`jdk.select`](modules/jdk.md#jdkselect) | Register an installed JDK on macOS or select the Java alternatives on Linux. |
+| [`jdk.set-java-home`](modules/jdk.md#jdkset-java-home) | Set JAVA_HOME to an installed JDK in this shell and shell startup files. |
+| [`jdk.register-path`](modules/jdk.md#jdkregister-path) | Add an installed JDK's bin directory to this shell and shell startup files. |
 
 ## [`jenkins`](modules/jenkins.md)
 
@@ -647,6 +708,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`keyboard.google-japanese-input.set-half-width-space`](modules/keyboard.md#keyboardgoogle-japanese-inputset-half-width-space) | Make Space type a half-width space in Google Japanese Input, and Shift+Space a full-width one. |
 | [`keyboard.google-japanese-input.use-windows-keys`](modules/keyboard.md#keyboardgoogle-japanese-inputuse-windows-keys) | Use the key settings of Windows Japanese input (MS-IME) in Google Japanese Input. |
 | [`keyboard.google-japanese-input.enable`](modules/keyboard.md#keyboardgoogle-japanese-inputenable) | Enable Google Japanese Input as an input source. |
+| [`keyboard.karabiner-elements.install`](modules/keyboard.md#keyboardkarabiner-elementsinstall) | Install Karabiner-Elements with Homebrew on macOS. |
 
 ## [`linux`](modules/linux.md)
 
@@ -675,6 +737,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`linux.gnome.input-source.set-layout`](modules/linux.md#linuxgnomeinput-sourceset-layout) | Set GNOME input sources to Mozc followed by one XKB layout. |
 | [`linux.gnome.input-source.set-shortcuts`](modules/linux.md#linuxgnomeinput-sourceset-shortcuts) | Set GNOME input-source switching shortcuts and direct US and Mozc shortcuts. |
 | [`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`](modules/linux.md#linuxgnomeinput-sourceset-henkan-mozc-muhenkan-us) | Bind Nonconvert to the US input source and Convert to Mozc. |
+| [`linux.gnome.input-source.bind-henkan-to-mozc`](modules/linux.md#linuxgnomeinput-sourcebind-henkan-to-mozc) | Bind Convert to the Mozc input source. |
+| [`linux.gnome.input-source.bind-muhenkan-to-us`](modules/linux.md#linuxgnomeinput-sourcebind-muhenkan-to-us) | Bind Nonconvert to the US input source. |
 | [`linux.gnome.input-source.set-mozc-first`](modules/linux.md#linuxgnomeinput-sourceset-mozc-first) | Put Mozc first in GNOME input sources while keeping the current XKB layout. |
 | [`linux.gnome.window.set-button-layout`](modules/linux.md#linuxgnomewindowset-button-layout) | Set the GNOME window title-bar button layout. |
 | [`linux.gnome.animation.set`](modules/linux.md#linuxgnomeanimationset) | Turn the GNOME animations on or off. |
@@ -734,6 +798,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-open-shortcut`](modules/mac.md#macfinderset-open-shortcut) | Open the selected Finder items with Command + Return. |
 | [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the forward delete key. |
 | [`mac.finder.set-back-forward-shortcuts`](modules/mac.md#macfinderset-back-forward-shortcuts) | Go back and forward in Finder with Option + Left and Option + Right. |
+| [`mac.finder.set-back-shortcut`](modules/mac.md#macfinderset-back-shortcut) | Assign Option + Left to Back in Finder. |
+| [`mac.finder.set-forward-shortcut`](modules/mac.md#macfinderset-forward-shortcut) | Assign Option + Right to Forward in Finder. |
 | [`mac.app.remove-bundled`](modules/mac.md#macappremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac.security.quarantine.remove`](modules/mac.md#macsecurityquarantineremove) | Remove the quarantine attribute from the applications below /Applications that carry it. |
 | [`mac.security.full-disk-access.target-paths`](modules/mac.md#macsecurityfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
@@ -758,10 +824,27 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 | [`mac.homebrew.install`](modules/mac.md#machomebrewinstall) | Install Homebrew with the official installer when it is missing. |
+| [`mac.homebrew.install-package`](modules/mac.md#machomebrewinstall-package) | Install Homebrew noninteractively from its official installer. |
+| [`mac.homebrew.register-shell`](modules/mac.md#machomebrewregister-shell) | Make Homebrew available to this shell and new Zsh sessions. |
+| [`mac.homebrew.update`](modules/mac.md#machomebrewupdate) | Refresh the Homebrew package lists. |
+| [`mac.homebrew.upgrade`](modules/mac.md#machomebrewupgrade) | Upgrade the installed Homebrew packages. |
 | [`mac.homebrew.cask.disable-quarantine`](modules/mac.md#machomebrewcaskdisable-quarantine) | Install Homebrew casks without the quarantine attribute from now on. |
 | [`mac.homebrew.disable-ask`](modules/mac.md#machomebrewdisable-ask) | Let Homebrew install and upgrade without asking for confirmation from now on. |
 | [`mac.plist.set`](modules/mac.md#macplistset) | Set a string value for one top-level key in a macOS property list. |
 | [`mac.rosetta.install`](modules/mac.md#macrosettainstall) | Install Rosetta when it is missing, accepting its license. |
+| [`mac.font.udev-gothic.install`](modules/mac.md#macfontudev-gothicinstall) | Install UDEV Gothic with Homebrew on macOS. |
+
+## [`marta`](modules/marta.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`marta.install`](modules/marta.md#martainstall) | Install Marta with Homebrew on macOS. |
+
+## [`megasync`](modules/megasync.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`megasync.install`](modules/megasync.md#megasyncinstall) | Install MEGA Desktop App with Homebrew on macOS. |
 
 ## [`mem`](modules/mem.md)
 
@@ -828,7 +911,23 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`node.versions`](modules/node.md#nodeversions) | Write complete stable Node.js versions from the selected source. |
-| [`node.install`](modules/node.md#nodeinstall) | Install Node.js, enable Corepack, and set the pnpm store directory. |
+| [`node.install-runtime`](modules/node.md#nodeinstall-runtime) | Install Node.js from the selected source. |
+| [`node.pnpm.install`](modules/node.md#nodepnpminstall) | Install pnpm with Homebrew on macOS. |
+| [`node.install`](modules/node.md#nodeinstall) | Install Node.js, enable Corepack, and configure the pnpm store. |
+| [`node.corepack.enable`](modules/node.md#nodecorepackenable) | Enable Corepack and prepare pnpm for the installed Node.js. |
+| [`node.pnpm.set-store-directory`](modules/node.md#nodepnpmset-store-directory) | Set the pnpm store directory. |
+
+## [`obs`](modules/obs.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`obs.install`](modules/obs.md#obsinstall) | Install OBS Studio with Homebrew on macOS. |
+
+## [`onedrive`](modules/onedrive.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`onedrive.install`](modules/onedrive.md#onedriveinstall) | Install OneDrive with Homebrew on macOS. |
 
 ## [`opencode`](modules/opencode.md)
 
@@ -849,19 +948,18 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`picview.install`](modules/picview.md#picviewinstall) | Install PicView with Homebrew on macOS. |
 | [`picview.set-default-app`](modules/picview.md#picviewset-default-app) | Set PicView as the default application for the image types that Preview opens on macOS. |
 
-## [`pipx`](modules/pipx.md)
-
-| 関数 | 説明 |
-|---|---|
-| [`pipx.versions`](modules/pipx.md#pipxversions) | Write pipx versions available from the selected source. |
-| [`pipx.install`](modules/pipx.md#pipxinstall) | Install pipx and add the pipx application directory to PATH. |
-
 ## [`plantuml`](modules/plantuml.md)
 
 | 関数 | 説明 |
 |---|---|
 | [`plantuml.versions`](modules/plantuml.md#plantumlversions) | Write PlantUML versions available to the current platform. |
 | [`plantuml.install`](modules/plantuml.md#plantumlinstall) | Install PlantUML from the platform package manager. |
+
+## [`postgresql`](modules/postgresql.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`postgresql.install`](modules/postgresql.md#postgresqlinstall) | Install PostgreSQL with Homebrew on macOS. |
 
 ## [`process`](modules/process.md)
 
@@ -871,6 +969,16 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`process.ids-by-name-regex`](modules/process.md#processids-by-name-regex) | Write the IDs of the processes whose command line matches an ERE evaluated by pgrep -f. |
 | [`process.threads-by-pid`](modules/process.md#processthreads-by-pid) | Write the threads of one process. |
 | [`process.threads-by-name`](modules/process.md#processthreads-by-name) | Write the threads of the first process whose executable name is NAME. |
+
+## [`python`](modules/python.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`python.install`](modules/python.md#pythoninstall) | Install Python 3 from the platform package manager. |
+| [`python.pipx.versions`](modules/python.md#pythonpipxversions) | Write pipx versions available from the selected source. |
+| [`python.pipx.install-package`](modules/python.md#pythonpipxinstall-package) | Install pipx from the selected package source. |
+| [`python.pipx.register-path`](modules/python.md#pythonpipxregister-path) | Add the pipx application directory to PATH. |
+| [`python.pipx.install`](modules/python.md#pythonpipxinstall) | Install pipx and add its application directory to PATH. |
 
 ## [`qmk`](modules/qmk.md)
 
@@ -895,7 +1003,11 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`ruby.version.list`](modules/ruby.md#rubyversionlist) | Write stable Ruby versions that rbenv can install in ascending order. |
 | [`ruby.version.latest`](modules/ruby.md#rubyversionlatest) | Write the newest stable Ruby version that rbenv can install. |
+| [`ruby.rbenv.configure-shell`](modules/ruby.md#rubyrbenvconfigure-shell) | Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell. |
 | [`ruby.install`](modules/ruby.md#rubyinstall) | Install rbenv, configure the shell, and install a Ruby version globally. |
+| [`ruby.rbenv.install`](modules/ruby.md#rubyrbenvinstall) | Install rbenv, ruby-build, and the necessary build dependencies. |
+| [`ruby.install-version`](modules/ruby.md#rubyinstall-version) | Install a particular Ruby version using rbenv. |
+| [`ruby.set-default-version`](modules/ruby.md#rubyset-default-version) | Select an installed Ruby version as the global default. |
 
 ## [`rust`](modules/rust.md)
 
@@ -903,6 +1015,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`rust.install`](modules/rust.md#rustinstall) | Install Rust using rustup and an optional toolchain version. |
 | [`rust.versions`](modules/rust.md#rustversions) | Write the stable Rust versions, oldest first, from the rust-lang/rust releases. |
+| [`rust.rustup.install`](modules/rust.md#rustrustupinstall) | Install rustup with Homebrew on macOS. |
 
 ## [`samba`](modules/samba.md)
 
@@ -940,6 +1053,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`security.sudo.start-keep-alive`](modules/security.md#securitysudostart-keep-alive) | Keep the sudo credentials of the calling process fresh in the background. |
 | [`security.sudo.passwordless.enable`](modules/security.md#securitysudopasswordlessenable) | Let a user run every command through sudo without entering a password. |
 | [`security.sudo.passwordless.disable`](modules/security.md#securitysudopasswordlessdisable) | Remove the passwordless sudo rule that security.sudo.passwordless.enable added. |
+| [`security.gpg.install`](modules/security.md#securitygpginstall) | Install GnuPG from the Ubuntu or Fedora repositories. |
 
 ## [`serial`](modules/serial.md)
 
@@ -955,6 +1069,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`sound.open-settings`](modules/sound.md#soundopen-settings) | Open the sound settings, after reporting the current output and input devices. |
+
+## [`sqlite`](modules/sqlite.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`sqlite.install`](modules/sqlite.md#sqliteinstall) | Install SQLite with Homebrew on macOS. |
 
 ## [`storage`](modules/storage.md)
 
@@ -1055,12 +1175,21 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`vscode.show-extensions`](modules/vscode.md#vscodeshow-extensions) | Open the Extensions view in VS Code. |
 | [`vscode.install`](modules/vscode.md#vscodeinstall) | Install VS Code from the Microsoft repository or Homebrew. |
 
+## [`webex`](modules/webex.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`webex.install`](modules/webex.md#webexinstall) | Install Webex with Homebrew on macOS. |
+
 ## [`wireshark`](modules/wireshark.md)
 
 | 関数 | 説明 |
 |---|---|
 | [`wireshark.versions`](modules/wireshark.md#wiresharkversions) | Write Wireshark versions available to the current platform. |
 | [`wireshark.install`](modules/wireshark.md#wiresharkinstall) | Install Wireshark and let the current user capture packets. |
+| [`wireshark.install-package`](modules/wireshark.md#wiresharkinstall-package) | Install the Wireshark packages for the current platform. |
+| [`wireshark.capture.allow-group`](modules/wireshark.md#wiresharkcaptureallow-group) | Allow the wireshark group to capture packets on Ubuntu. |
+| [`wireshark.capture.add-current-user`](modules/wireshark.md#wiresharkcaptureadd-current-user) | Add the current Linux user to the wireshark capture group. |
 
 ## [`xcode`](modules/xcode.md)
 
@@ -1068,4 +1197,15 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`xcode.command-line-tools.install`](modules/xcode.md#xcodecommand-line-toolsinstall) | Install the Xcode Command Line Tools from Software Update when they are missing. |
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
+| [`xcode.app-store.open`](modules/xcode.md#xcodeapp-storeopen) | Open the App Store page of Xcode when Xcode is not installed, without waiting. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Install Xcode from the App Store and make it ready for command-line builds. |
+| [`xcode.wait-for-install`](modules/xcode.md#xcodewait-for-install) | Open the App Store if needed and wait for Xcode to be installed. |
+| [`xcode.select`](modules/xcode.md#xcodeselect) | Select the installed Xcode for command-line builds. |
+| [`xcode.license.accept`](modules/xcode.md#xcodelicenseaccept) | Accept the license for the selected Xcode. |
+| [`xcode.run-first-launch`](modules/xcode.md#xcoderun-first-launch) | Install the first-launch components for the selected Xcode. |
+
+## [`zoom`](modules/zoom.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`zoom.install`](modules/zoom.md#zoominstall) | Install Zoom with Homebrew on macOS. |

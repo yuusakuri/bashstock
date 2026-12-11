@@ -93,9 +93,14 @@ _ruby.rbenv-command() {
 }
 
 # @description Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell.
-# @internal
-_ruby.configure-shell() {
-  [[ "$#" -eq 0 ]] || return 64
+# @noargs
+# @exitcode 0 The shell was configured.
+# @exitcode 64 An argument was given.
+# @exitcode other The status of the file operation.
+# @example
+#   ruby.rbenv.configure-shell
+ruby.rbenv.configure-shell() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local shell='' startup='' root=''
   root="$(_ruby.rbenv-root)"
   for shell in bash zsh; do
@@ -124,8 +129,29 @@ _ruby.configure-shell() {
 #   ruby --version
 ruby.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local version="${1:-}" rbenv='' platform=''
+  local version="${1:-}"
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  ruby.rbenv.install || return "$?"
+  ruby.rbenv.configure-shell || return "$?"
+  if [[ -z "${version}" ]]; then
+    version="$(ruby.version.latest)" || return "$?"
+  fi
+  ruby.install-version "${version}" || return "$?"
+  ruby.set-default-version "${version}"
+}
+
+# @description Install rbenv, ruby-build, and the necessary build dependencies.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   ruby.rbenv.install
+ruby.rbenv.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu)
@@ -137,13 +163,38 @@ ruby.install() {
         zlib-devel libyaml-devel libffi-devel || return "$?"
       ;;
   esac
-  _ruby.install-rbenv || return "$?"
-  _ruby.configure-shell || return "$?"
+  _ruby.install-rbenv
+}
+
+# @description Install a particular Ruby version using rbenv.
+#
+# @arg $1 string Ruby version.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   ruby.install-version 3.4.7
+ruby.install-version() {
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  local rbenv=''
   rbenv="$(_ruby.rbenv-command)" || return "$?"
-  if [[ -z "${version}" ]]; then
-    version="$(ruby.version.latest)" || return "$?"
-  fi
-  "${rbenv}" install --skip-existing "${version}" || return "$?"
-  "${rbenv}" global "${version}" || return "$?"
+  "${rbenv}" install --skip-existing "$1"
+}
+
+# @description Select an installed Ruby version as the global default.
+#
+# @arg $1 string Ruby version.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   ruby.set-default-version 3.4.7
+ruby.set-default-version() {
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  local rbenv=''
+  rbenv="$(_ruby.rbenv-command)" || return "$?"
+  "${rbenv}" global "$1" || return "$?"
   "${rbenv}" rehash
 }

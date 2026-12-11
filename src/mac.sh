@@ -903,6 +903,36 @@ mac.finder.set-back-forward-shortcuts() {
   _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702' '進む' '~\UF703' 'Forward' '~\UF703'
 }
 
+# @description Assign Option + Left to Back in Finder.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.finder.set-back-shortcut
+mac.finder.set-back-shortcut() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702'
+}
+
+# @description Assign Option + Right to Forward in Finder.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.finder.set-forward-shortcut
+mac.finder.set-forward-shortcut() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _mac.finder.add-shortcuts '進む' '~\UF703' 'Forward' '~\UF703'
+}
+
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -1503,18 +1533,18 @@ mac.setup() {
   file.ensure-exists "${HOME}/.env" 0600 || return "$?"
   _shell.command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
   _shell.command.run-step shell.zsh.enable-interactive-comments || return "$?"
-  mkdir -p -- "${HOME}/.local/bin" || return "$?"
+  _shell.command.run-step dir.ensure-exists "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
   _shell.command.run-step mac.homebrew.cask.disable-quarantine || return "$?"
   _shell.command.run-step mac.homebrew.disable-ask || return "$?"
   _shell.command.run-step mac.homebrew.install || return "$?"
-  _shell.command.run-step brew update || return "$?"
-  _shell.command.run-step brew upgrade || return "$?"
+  _shell.command.run-step mac.homebrew.update || return "$?"
+  _shell.command.run-step mac.homebrew.upgrade || return "$?"
   if ! shell.command.exists wget; then
     _shell.command.run-step net.wget.install || return "$?"
   fi
-  _shell.command.run-step brew install python || return "$?"
+  _shell.command.run-step python.install || return "$?"
   _shell.command.run-step system.setup-host-name || return "$?"
   _shell.command.run-step git.config.setup || return "$?"
   _shell.command.run-step git.config.use-osx-keychain || return "$?"
@@ -1608,20 +1638,20 @@ mac.setup-external() {
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _shell.command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   # Xcode downloads from the App Store while the other steps run.
-  _shell.command.run-step _xcode.app-store.open || return "$?"
-  _shell.command.run-step brew install sqlite || return "$?"
-  _shell.command.run-step brew install postgresql || return "$?"
-  _shell.command.run-step brew install rustup || return "$?"
-  _shell.command.run-step brew install ffmpeg || return "$?"
-  _shell.command.run-step brew install pnpm || return "$?"
-  _shell.command.run-step brew install tree || return "$?"
-  _shell.command.run-step brew install ripgrep || return "$?"
-  _shell.command.run-step brew install fd || return "$?"
-  _shell.command.run-step brew install gh || return "$?"
-  _shell.command.run-step brew install shellcheck || return "$?"
-  _shell.command.run-step brew install shfmt || return "$?"
-  _shell.command.run-step brew install font-udev-gothic || return "$?"
-  _shell.command.run-step pipx.install || return "$?"
+  _shell.command.run-step xcode.app-store.open || return "$?"
+  _shell.command.run-step sqlite.install || return "$?"
+  _shell.command.run-step postgresql.install || return "$?"
+  _shell.command.run-step rust.rustup.install || return "$?"
+  _shell.command.run-step ffmpeg.install || return "$?"
+  _shell.command.run-step node.pnpm.install || return "$?"
+  _shell.command.run-step dir.tree.install || return "$?"
+  _shell.command.run-step file.ripgrep.install || return "$?"
+  _shell.command.run-step path.fd.install || return "$?"
+  _shell.command.run-step gh.install || return "$?"
+  _shell.command.run-step shell.shellcheck.install || return "$?"
+  _shell.command.run-step shell.shfmt.install || return "$?"
+  _shell.command.run-step mac.font.udev-gothic.install || return "$?"
+  _shell.command.run-step python.pipx.install || return "$?"
   _shell.command.run-step node.install || return "$?"
   _shell.command.run-step jdk.install || return "$?"
   _shell.command.run-step ruby.install || return "$?"
@@ -1631,39 +1661,40 @@ mac.setup-external() {
   else
     # The Colima VM cannot boot without Hypervisor.framework, and docker.install
     # needs a running engine, so both are only installed here.
-    _shell.command.run-step brew install colima docker || return "$?"
+    _shell.command.run-step docker.colima.install-package || return "$?"
+    _shell.command.run-step docker.cli.install || return "$?"
     _console.write-error 'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'
   fi
   _shell.command.run-step docker.rancher-desktop.install || return "$?"
-  _shell.command.run-step brew install --cask google-chrome || return "$?"
+  _shell.command.run-step chrome.install || return "$?"
   _shell.command.run-step chromium.install || return "$?"
-  _shell.command.run-step brew install --cask brave-browser || return "$?"
-  _shell.command.run-step brew install --cask firefox || return "$?"
-  _shell.command.run-step brew install --cask obs || return "$?"
-  _shell.command.run-step brew install --cask zoom || return "$?"
-  _shell.command.run-step brew install --cask webex || return "$?"
+  _shell.command.run-step brave.install || return "$?"
+  _shell.command.run-step firefox.install || return "$?"
+  _shell.command.run-step obs.install || return "$?"
+  _shell.command.run-step zoom.install || return "$?"
+  _shell.command.run-step webex.install || return "$?"
   _shell.command.run-step vscode.install || return "$?"
-  _shell.command.run-step brew install --cask android-studio || return "$?"
+  _shell.command.run-step android.studio.install || return "$?"
   _shell.command.run-step git.sourcetree.install || return "$?"
-  _shell.command.run-step brew install --cask thunderbird || return "$?"
-  _shell.command.run-step brew install --cask discord || return "$?"
-  _shell.command.run-step brew install --cask google-drive || return "$?"
-  _shell.command.run-step brew install --cask dropbox || return "$?"
-  _shell.command.run-step brew install --cask megasync || return "$?"
-  _shell.command.run-step brew install --cask onedrive || return "$?"
-  _shell.command.run-step brew install --cask gimp || return "$?"
-  _shell.command.run-step brew install --cask adobe-acrobat-reader || return "$?"
-  _shell.command.run-step brew install --cask iina || return "$?"
+  _shell.command.run-step thunderbird.install || return "$?"
+  _shell.command.run-step discord.install || return "$?"
+  _shell.command.run-step google-drive.install || return "$?"
+  _shell.command.run-step dropbox.install || return "$?"
+  _shell.command.run-step megasync.install || return "$?"
+  _shell.command.run-step onedrive.install || return "$?"
+  _shell.command.run-step gimp.install || return "$?"
+  _shell.command.run-step adobe-acrobat-reader.install || return "$?"
+  _shell.command.run-step iina.install || return "$?"
   _shell.command.run-step picview.install || return "$?"
   _shell.command.run-step keka.install || return "$?"
-  _shell.command.run-step brew install --cask karabiner-elements || return "$?"
+  _shell.command.run-step keyboard.karabiner-elements.install || return "$?"
   _shell.command.run-step keyboard.google-japanese-input.install || return "$?"
   _shell.command.run-step keyboard.google-japanese-input.set-half-width-space || return "$?"
   _shell.command.run-step keyboard.google-japanese-input.use-windows-keys || return "$?"
   _shell.command.run-step keyboard.google-japanese-input.enable || return "$?"
-  _shell.command.run-step brew install --cask marta || return "$?"
-  _shell.command.run-step brew install --cask antigravity || return "$?"
-  _shell.command.run-step brew install --cask antigravity-ide || return "$?"
+  _shell.command.run-step marta.install || return "$?"
+  _shell.command.run-step antigravity.install || return "$?"
+  _shell.command.run-step antigravity.ide.install || return "$?"
   _shell.command.run-step opencode.install || return "$?"
   _shell.command.run-step qmk.toolbox.install || return "$?"
   _shell.command.run-step qmk.cli.install || return "$?"
@@ -1883,7 +1914,27 @@ mac.homebrew.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command -v brew >/dev/null 2>&1 && return 0
-  local directory='' status=0
+  mac.homebrew.install-package || return "$?"
+  mac.homebrew.register-shell
+}
+
+# @description Install Homebrew noninteractively from its official installer.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.homebrew.install-package
+mac.homebrew.install-package() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local prefix='' directory='' status=0
+  prefix="$(_mac.homebrew.prefix)" || return "$?"
+  if command -v brew >/dev/null 2>&1 || [[ -x "${prefix}/bin/brew" ]]; then
+    return 0
+  fi
   directory="$(_package.temporary-directory)" || return "$?"
   _package.download https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
     "${directory}/install.sh" || status="$?"
@@ -1892,13 +1943,68 @@ mac.homebrew.install() {
   [[ "${status}" -ne 0 ]] || env -u INTERACTIVE NONINTERACTIVE=1 /bin/bash "${directory}/install.sh" ||
     status="$?"
   rm -rf -- "${directory}"
-  [[ "${status}" -eq 0 ]] || return "${status}"
-  local prefix=/opt/homebrew
+  return "${status}"
+}
+
+# @description Make Homebrew available to this shell and new Zsh sessions.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.homebrew.register-shell
+mac.homebrew.register-shell() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  local prefix=''
+  prefix="$(_mac.homebrew.prefix)" || return "$?"
+  [[ -x "${prefix}/bin/brew" ]] || return 69
   file.ensure-exists "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^.*brew shellenv.*$' \
     "eval \"\$(${prefix}/bin/brew shellenv)\"" || return "$?"
-  PATH="${prefix}/bin:${prefix}/sbin:${PATH}"
+  case ":${PATH:-}:" in *":${prefix}/sbin:"*) ;; *) PATH="${prefix}/sbin${PATH:+:${PATH}}" ;; esac
+  case ":${PATH:-}:" in *":${prefix}/bin:"*) ;; *) PATH="${prefix}/bin${PATH:+:${PATH}}" ;; esac
   export PATH
+}
+
+# @description Refresh the Homebrew package lists.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.homebrew.update
+mac.homebrew.update() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require brew || return "$?"
+  brew update
+}
+
+# @description Upgrade the installed Homebrew packages.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   mac.homebrew.upgrade
+mac.homebrew.upgrade() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require brew || return "$?"
+  brew upgrade
+}
+
+# @description Write the Homebrew installation directory on Apple silicon.
+# @internal
+_mac.homebrew.prefix() {
+  printf '/opt/homebrew\n'
 }
 
 # @description Install Homebrew casks without the quarantine attribute from now on.
@@ -1991,4 +2097,18 @@ mac.rosetta.install() {
     return 0
   fi
   _docker.run-command softwareupdate --install-rosetta --agree-to-license
+}
+
+# @description Install UDEV Gothic with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Only the current Homebrew cask release is available.
+# @exitcode 0 UDEV Gothic is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   mac.font.udev-gothic.install
+mac.font.udev-gothic.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.install-cask font-udev-gothic "${1:-}"
 }

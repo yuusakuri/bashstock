@@ -12,6 +12,8 @@ Operations keep the directory itself and act on its entries.
 * [dir.merge](#dirmerge)
 * [dir.create-with-date-time](#dircreate-with-date-time)
 * [dir.clear](#dirclear)
+* [dir.tree.install](#dirtreeinstall)
+* [dir.ensure-exists](#dirensure-exists)
 
 ### dir.diff
 
@@ -121,4 +123,45 @@ dir.clear ./build
 #### Output on stderr
 
 * A message when the directory is refused.
+
+### dir.tree.install
+
+Install tree with Homebrew on macOS.
+
+#### Example
+
+```bash
+dir.tree.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: tree is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
+
+### dir.ensure-exists
+
+Create a directory and any missing parent directories.
+
+#### Example
+
+```bash
+dir.ensure-exists "${HOME}/.local/bin"
+```
+
+#### Arguments
+
+* **$1** (string): Directory path.
+
+#### Exit codes
+
+* **0**: The directory exists.
+* **64**: The directory path was missing.
+* other The status of mkdir.
 

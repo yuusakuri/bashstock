@@ -124,3 +124,30 @@ dir.clear() {
   fi
   find "${physical}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + || return 74
 }
+
+# @description Install tree with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Defaults to the package manager's current version.
+# @exitcode 0 tree is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   dir.tree.install
+dir.tree.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version tree "${1:-}"
+}
+
+# @description Create a directory and any missing parent directories.
+# @arg $1 string Directory path.
+# @exitcode 0 The directory exists.
+# @exitcode 64 The directory path was missing.
+# @exitcode other The status of mkdir.
+# @example
+#   dir.ensure-exists "${HOME}/.local/bin"
+dir.ensure-exists() {
+  [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
+  mkdir -p -- "$1"
+}

@@ -11,7 +11,6 @@
 _linux.setup-prerequisites() {
   [[ "$#" -eq 0 ]] || return 64
   local platform=''
-  local packages=()
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu | fedora) ;;
@@ -26,9 +25,12 @@ _linux.setup-prerequisites() {
   if ! shell.command.exists wget; then
     _shell.command.run-step net.wget.install || return "$?"
   fi
-  shell.command.exists git || packages+=(git)
-  shell.command.exists python3 || packages+=(python3)
-  [[ "${#packages[@]}" -eq 0 ]] || _shell.command.run-step _package.install "${packages[@]}"
+  if ! shell.command.exists git; then
+    _shell.command.run-step git.install || return "$?"
+  fi
+  if ! shell.command.exists python3; then
+    _shell.command.run-step python.install || return "$?"
+  fi
 }
 
 # @description Apply the common Linux user configuration, stopping at the first failure.
@@ -69,11 +71,10 @@ linux.setup() {
 # Git Credential Manager is configured as Git's credential helper after it is
 # installed.
 # @internal
-# @arg $1 string GnuPG package name of the platform.
 _linux.setup-external() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 0 ]] || return 64
   if ! shell.command.exists gpg; then
-    _shell.command.run-step _package.install "$1" || return "$?"
+    _shell.command.run-step security.gpg.install || return "$?"
   fi
   if ! shell.command.exists gh; then
     _shell.command.run-step gh.install || return "$?"
@@ -609,11 +610,42 @@ linux.gnome.input-source.set-shortcuts() {
 #   linux.gnome.input-source.set-henkan-mozc-muhenkan-us
 linux.gnome.input-source.set-henkan-mozc-muhenkan-us() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  linux.gnome.input-source.bind-muhenkan-to-us || return "$?"
+  linux.gnome.input-source.bind-henkan-to-mozc
+}
+
+# @description Bind Convert to the Mozc input source.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   linux.gnome.input-source.bind-henkan-to-mozc
+linux.gnome.input-source.bind-henkan-to-mozc() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == 'linux' ]] || return 69
   shell.command.require gsettings || return "$?"
   shell.command.require ibus || return "$?"
-  linux.gnome.keybinding.set-custom bashstock-ime-off 'Disable IME (Nonconvert)' "ibus engine 'xkb:us::eng'" Muhenkan || return "$?"
   linux.gnome.keybinding.set-custom bashstock-ime-on 'Enable IME (Convert)' "ibus engine 'mozc-jp'" Henkan_Mode
+}
+
+# @description Bind Nonconvert to the US input source.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   linux.gnome.input-source.bind-muhenkan-to-us
+linux.gnome.input-source.bind-muhenkan-to-us() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  [[ "$(system.operating-system)" == 'linux' ]] || return 69
+  shell.command.require gsettings || return "$?"
+  shell.command.require ibus || return "$?"
+  linux.gnome.keybinding.set-custom bashstock-ime-off 'Disable IME (Nonconvert)' "ibus engine 'xkb:us::eng'" Muhenkan
 }
 
 # @description Write the first XKB layout from GNOME input sources.

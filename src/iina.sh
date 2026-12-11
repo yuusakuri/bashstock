@@ -29,3 +29,17 @@ iina.set-default-app() {
   )
   mac.app.default.set "${bundle}" "${extensions[@]}"
 }
+
+# @description Install IINA with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Only the current Homebrew cask release is available.
+# @exitcode 0 IINA is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   iina.install
+iina.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.install-cask iina "${1:-}"
+}

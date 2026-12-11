@@ -1714,7 +1714,7 @@ linux.gnome.animation.set' ]
   _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     case "$1" in
-      _package.install | security.certificate.bundle.install | net.curl.install | net.wget.install) "$@" ;;
+      _package.install | security.certificate.bundle.install | net.curl.install | net.wget.install | git.install | python.install | security.gpg.install) "$@" ;;
     esac
   }
   _package.install() {
@@ -1731,14 +1731,16 @@ linux.gnome.animation.set' ]
   run ubuntu.setup
   [ "${status}" -eq 0 ]
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'security.sudo.passwordless.enable' ]
-  [ "$(sed -n '2,9p' "${STEP_LOG}")" = 'security.certificate.bundle.install
+  [ "$(sed -n '2,11p' "${STEP_LOG}")" = 'security.certificate.bundle.install
 _package.install ca-certificates
 net.curl.install
 _package.install curl
 net.wget.install
 _package.install wget
-_package.install git python3
-_package.install git python3' ]
+git.install
+_package.install git
+python.install
+_package.install python3' ]
   # The host name is set right before Git.
   [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
@@ -1821,7 +1823,7 @@ set Desk-02' ]
 
   run fedora.setup-external
   [ "${status}" -eq 0 ]
-  grep -Fqx '_package.install gnupg2' "${STEP_LOG}"
+  grep -Fqx 'security.gpg.install' "${STEP_LOG}"
   [ "$(tail -n 4 "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
 samba.client.install
@@ -1901,7 +1903,7 @@ chromium.install' ]
   installed='curl wget git'
   run _linux.setup-prerequisites
   [ "${status}" -eq 0 ]
-  [ "$(<"${STEP_LOG}")" = '_package.install python3' ]
+  [ "$(<"${STEP_LOG}")" = 'python.install' ]
 }
 
 @test "GitHub CLI repository setup checks both published key fingerprints" {
@@ -2118,21 +2120,21 @@ set com.aone.keka rar 7z lzh lha zipx' ]
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   _xcode.app-path() { printf '%s\n' "${XCODE}"; }
 
-  run --separate-stderr _xcode.app-store.open
+  run --separate-stderr xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = 'macappstore://apps.apple.com/app/id497799835' ]
   [[ "${stderr}" == *'Click Get in the App Store to install Xcode.'* ]]
 
   mkdir -p "${XCODE}"
   : >"${OPEN_LOG}"
-  run --separate-stderr _xcode.app-store.open
+  run --separate-stderr xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ -z "${stderr}" ]
   [ ! -s "${OPEN_LOG}" ]
 
   rmdir "${XCODE}"
   open() { return 3; }
-  run _xcode.app-store.open
+  run xcode.app-store.open
   [ "${status}" -eq 3 ]
 }
 
@@ -2169,6 +2171,7 @@ set com.aone.keka rar 7z lzh lha zipx' ]
   _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
+    if [[ "$1" == dir.ensure-exists ]]; then "$@"; fi
   }
   run --separate-stderr mac.setup
   [ "${status}" -eq 0 ]
@@ -2180,15 +2183,16 @@ set com.aone.keka rar 7z lzh lha zipx' ]
 security.sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
+dir.ensure-exists ${HOME}/.local/bin
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
 mac.homebrew.cask.disable-quarantine
 mac.homebrew.disable-ask
 mac.homebrew.install
-brew update
-brew upgrade
+mac.homebrew.update
+mac.homebrew.upgrade
 net.wget.install
-brew install python
+python.install
 system.setup-host-name
 git.config.setup
 git.config.use-osx-keychain
@@ -2281,55 +2285,55 @@ mac.keyboard.add-shortcut" ]
   # One step per formula and cask, without duti, and VS Code through its install function.
   [ "$(<"${STEP_LOG}")" = 'security.sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
-_xcode.app-store.open
-brew install sqlite
-brew install postgresql
-brew install rustup
-brew install ffmpeg
-brew install pnpm
-brew install tree
-brew install ripgrep
-brew install fd
-brew install gh
-brew install shellcheck
-brew install shfmt
-brew install font-udev-gothic
-pipx.install
+xcode.app-store.open
+sqlite.install
+postgresql.install
+rust.rustup.install
+ffmpeg.install
+node.pnpm.install
+dir.tree.install
+file.ripgrep.install
+path.fd.install
+gh.install
+shell.shellcheck.install
+shell.shfmt.install
+mac.font.udev-gothic.install
+python.pipx.install
 node.install
 jdk.install
 ruby.install
 docker.colima.install
 docker.install
 docker.rancher-desktop.install
-brew install --cask google-chrome
+chrome.install
 chromium.install
-brew install --cask brave-browser
-brew install --cask firefox
-brew install --cask obs
-brew install --cask zoom
-brew install --cask webex
+brave.install
+firefox.install
+obs.install
+zoom.install
+webex.install
 vscode.install
-brew install --cask android-studio
+android.studio.install
 git.sourcetree.install
-brew install --cask thunderbird
-brew install --cask discord
-brew install --cask google-drive
-brew install --cask dropbox
-brew install --cask megasync
-brew install --cask onedrive
-brew install --cask gimp
-brew install --cask adobe-acrobat-reader
-brew install --cask iina
+thunderbird.install
+discord.install
+google-drive.install
+dropbox.install
+megasync.install
+onedrive.install
+gimp.install
+adobe-acrobat-reader.install
+iina.install
 picview.install
 keka.install
-brew install --cask karabiner-elements
+keyboard.karabiner-elements.install
 keyboard.google-japanese-input.install
 keyboard.google-japanese-input.set-half-width-space
 keyboard.google-japanese-input.use-windows-keys
 keyboard.google-japanese-input.enable
-brew install --cask marta
-brew install --cask antigravity
-brew install --cask antigravity-ide
+marta.install
+antigravity.install
+antigravity.ide.install
 opencode.install
 qmk.toolbox.install
 qmk.cli.install
@@ -2358,8 +2362,9 @@ ios.simulator.install' ]
   _mac.hypervisor.is-available() { return 1; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
-  [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
-brew install colima docker" ]
+  [ "$(grep -A 2 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
+docker.colima.install-package
+docker.cli.install" ]
   ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
   [ "$(tail -n 1 "${STEP_LOG}")" = ios.simulator.install ]
   [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
@@ -3328,7 +3333,7 @@ use_fake_sudoers() {
   for BODY in '[{"tag_name":"v1.0.0"' '{"message":"API rate limit exceeded"}' 'null'; do
     use_platform ubuntu 24.04 noble
     for query in supabase.versions utm.versions flutter.versions 'node.versions official' \
-      'pipx.versions official' 'qmk.cli.install 1.0.0'; do
+      'python.pipx.versions official' 'qmk.cli.install 1.0.0'; do
       read -r -a words <<<"${query}"
       run --separate-stderr "${words[@]}"
       [ "${status}" -eq 74 ]
@@ -3409,20 +3414,20 @@ use_fake_sudoers() {
       "1.0.1":[{"requires_python":">=3.6","yanked":true}]}}'
   }
 
-  run --separate-stderr pipx.install
+  run --separate-stderr python.pipx.install
   [ "${status}" -eq 69 ]
   [ ! -e "${PIP_LOG}" ]
 
-  run pipx.versions official
+  run python.pipx.versions official
   [ "${status}" -eq 0 ]
   [ "${output}" = $'0.12.0\n0.17.0\n1.0.0' ]
 
-  run pipx.install '' official
+  run python.pipx.install '' official
   [ "${status}" -eq 0 ]
   [ "$(<"${PIP_LOG}")" = '-m pip install --user pipx==1.0.0' ]
   grep -Fqx 'env DEBIAN_FRONTEND=noninteractive apt-get install -y python3-pip python3-venv' "${ROOT_LOG}"
 
-  run --separate-stderr pipx.install 1.1.0 official
+  run --separate-stderr python.pipx.install 1.1.0 official
   [ "${status}" -eq 69 ]
 }
 
@@ -3436,13 +3441,13 @@ use_fake_sudoers() {
     [[ "$1" == madison ]] || return 0
     printf ' %s | 0.12.3.1-2ubuntu1 | http://archive.ubuntu.com focal/universe amd64 Packages\n' "$2"
   }
-  run pipx.install
+  run python.pipx.install
   [ "${status}" -eq 0 ]
   grep -Fqx 'env DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv' "${ROOT_LOG}"
 
   # A version that the packages do not offer is refused before APT runs.
   : >"${ROOT_LOG}"
-  run --separate-stderr pipx.install 0.0.1
+  run --separate-stderr python.pipx.install 0.0.1
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'pipx 0.0.1 cannot be installed on this system.'* ]]
   [ ! -s "${ROOT_LOG}" ]
@@ -3469,7 +3474,7 @@ use_fake_sudoers() {
   }
   curl() { printf '%s' '{"releases":{"1.7.1":[{"requires_python":">=3.8","yanked":false}]}}'; }
 
-  run pipx.install '' official
+  run python.pipx.install '' official
   [ "${status}" -eq 0 ]
   [ "$(<"${PIP_LOG}")" = '-m pip install pipx==1.7.1' ]
   [[ "$(readlink "${HOME}/.local/bin/pipx")" == "${HOME}/.local/lib/pipx-official/1.7.1."*/bin/pipx ]]
@@ -3479,7 +3484,7 @@ use_fake_sudoers() {
 
   # A failed update, such as one without PyPI, keeps the working pipx and removes the new environment.
   PIP_STATUS=1
-  run pipx.install '' official
+  run python.pipx.install '' official
   [ "${status}" -ne 0 ]
   [ "$(readlink "${HOME}/.local/bin/pipx")" = "${working}" ]
   [ "$("${HOME}/.local/bin/pipx")" = 1.7.1 ]
@@ -3487,7 +3492,7 @@ use_fake_sudoers() {
 
   # A successful update moves the launcher and removes the environment it replaced.
   PIP_STATUS=0
-  run pipx.install '' official
+  run python.pipx.install '' official
   [ "${status}" -eq 0 ]
   [ "$(readlink "${HOME}/.local/bin/pipx")" != "${working}" ]
   [ ! -e "${working}" ]
@@ -3754,8 +3759,8 @@ use_fake_sudoers() {
   HOME="${BATS_TEST_TMPDIR}/home"
   unset RBENV_ROOT
   mkdir -p "$HOME/.rbenv/bin"
-  _ruby.configure-shell
-  _ruby.configure-shell
+  ruby.rbenv.configure-shell
+  ruby.rbenv.configure-shell
   [ "$(grep -c 'rbenv/bin' "$HOME/.bashrc")" -eq 1 ]
   [ "$(grep -c 'rbenv init' "$HOME/.bashrc")" -eq 1 ]
   grep -Fqx "export PATH=\"$HOME/.rbenv/bin:\${PATH}\"" "$HOME/.bashrc"
@@ -3994,6 +3999,8 @@ security.sudo.passwordless.enable" ]
 @test "Homebrew installer runs without prompts after sudo is validated" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
+  BREW_PREFIX="${BATS_TEST_TMPDIR}/homebrew"
+  _mac.homebrew.prefix() { printf '%s\n' "${BREW_PREFIX}"; }
   LOG="${BATS_TEST_TMPDIR}/install.log"
   mkdir -p "${HOME}"
   # Hide the installed brew without changing the rest of PATH.
@@ -4002,10 +4009,12 @@ security.sudo.passwordless.enable" ]
     builtin command "$@"
   }
   _package.download() {
-    printf '%s\n' 'printf "installer NONINTERACTIVE=%s INTERACTIVE=%s\n" "${NONINTERACTIVE-}" "${INTERACTIVE-unset}" >>"${LOG}"' >"$2"
+    printf '%s\n' \
+      'printf "installer NONINTERACTIVE=%s INTERACTIVE=%s\n" "${NONINTERACTIVE-}" "${INTERACTIVE-unset}" >>"${LOG}"' \
+      'mkdir -p "${BREW_PREFIX}/bin" && touch "${BREW_PREFIX}/bin/brew" && chmod +x "${BREW_PREFIX}/bin/brew"' >"$2"
   }
   shell.command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; }
-  export LOG INTERACTIVE=1
+  export LOG BREW_PREFIX INTERACTIVE=1
   run mac.homebrew.install
   [ "${status}" -eq 0 ]
   [ "$(<"${LOG}")" = "sudo true
@@ -4013,6 +4022,7 @@ installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
   grep -q 'brew shellenv' "${HOME}/.zshrc"
 
   # A refused password stops before the installer runs.
+  rm -- "${BREW_PREFIX}/bin/brew"
   : >"${LOG}"
   shell.command.run-as-root() { printf 'sudo %s\n' "$*" >>"${LOG}"; return 77; }
   run mac.homebrew.install
@@ -4023,6 +4033,8 @@ installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
 @test "TLS trust failures report CA installation without retrying or running a partial Homebrew installer" {
   use_platform darwin
   HOME="${BATS_TEST_TMPDIR}/home"
+  BREW_PREFIX="${BATS_TEST_TMPDIR}/homebrew"
+  _mac.homebrew.prefix() { printf '%s\n' "${BREW_PREFIX}"; }
   CURL_LOG="${BATS_TEST_TMPDIR}/curl.log"
   brew() { :; }
   # Hide the installed brew without changing the rest of PATH.

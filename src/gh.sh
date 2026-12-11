@@ -65,9 +65,9 @@ gpgkey=file://${keyring}
   fi
 }
 
-# @description Install GitHub CLI from its official Ubuntu APT or Fedora DNF repository.
+# @description Install GitHub CLI with Homebrew or its official Ubuntu or Fedora repository.
 #
-# The downloaded key must contain both fingerprints published by GitHub. It is
+# On Linux, the downloaded key must contain both fingerprints published by GitHub. It is
 # installed in /etc/apt/keyrings on Ubuntu or /etc/pki/rpm-gpg on Fedora and
 # referenced from the repository definition before gh is installed.
 #
@@ -75,7 +75,7 @@ gpgkey=file://${keyring}
 # @exitcode 0 GitHub CLI is installed.
 # @exitcode 64 An argument was given.
 # @exitcode 65 The downloaded signing key does not match GitHub's fingerprints.
-# @exitcode 69 The system is not Ubuntu or Fedora, or gpg is missing.
+# @exitcode 69 The platform or a required command is unavailable.
 # @exitcode 74 The key download or repository configuration failed.
 # @exitcode 77 sudo refused the credentials.
 # @exitcode other The status of the package manager.
@@ -83,7 +83,12 @@ gpgkey=file://${keyring}
 #   gh.install
 gh.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform ubuntu fedora || return "$?"
+  local platform=''
+  platform="$(_package.platform)" || return "$?"
+  if [[ "${platform}" == darwin ]]; then
+    _package.install gh
+    return
+  fi
   _gh.register-repository || return "$?"
   _package.install gh
 }
