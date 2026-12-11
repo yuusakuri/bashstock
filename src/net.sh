@@ -5,6 +5,42 @@
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
+# @description Install curl when the command is missing.
+#
+# macOS includes curl. If it is unavailable, Homebrew provides it; Ubuntu
+# and Fedora use the curl package. An existing system curl or curl-minimal
+# can be used as-is.
+#
+# @noargs
+# @exitcode 0 The curl command is already available or its package was installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The platform or package manager is unsupported.
+# @exitcode other The status of the package manager.
+# @example
+#   net.curl.install
+net.curl.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin ubuntu fedora || return "$?"
+  shell.command.exists curl || _package.install curl
+}
+
+# @description Install wget when the command is missing.
+#
+# Homebrew, APT, or DNF installs the wget package for the current platform.
+#
+# @noargs
+# @exitcode 0 The wget command is already available or its package was installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The platform or package manager is unsupported.
+# @exitcode other The status of the package manager.
+# @example
+#   net.wget.install
+net.wget.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin ubuntu fedora || return "$?"
+  shell.command.exists wget || _package.install wget
+}
+
 # @description Return success when a value is an IPv4 address.
 # @internal
 _net.is-ipv4() {

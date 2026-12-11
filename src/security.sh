@@ -492,6 +492,36 @@ _security.certificate.write-browser-steps() {
     '  3. Check "Trust this CA to identify websites." and select "OK".'
 }
 
+# @description Test whether the Linux system CA bundle exists and is readable and nonempty.
+# @internal
+_security.certificate.bundle.is-available() {
+  [[ "$#" -eq 1 ]] || return 64
+  local bundle=''
+  case "$1" in
+    ubuntu) bundle=/etc/ssl/certs/ca-certificates.crt ;;
+    fedora) bundle=/etc/pki/tls/certs/ca-bundle.crt ;;
+    *) return 69 ;;
+  esac
+  [[ -r "${bundle}" && -s "${bundle}" ]]
+}
+
+# @description Install the public CA bundle provided by the package manager.
+#
+# Ubuntu and Fedora use the system ca-certificates package. Homebrew installs
+# a bundle for software that reads it; macOS uses its own system trust store.
+#
+# @noargs
+# @exitcode 0 The ca-certificates package is installed.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The platform or package manager is unsupported.
+# @exitcode other The status of the package manager.
+# @example
+#   security.certificate.bundle.install
+security.certificate.bundle.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.install ca-certificates
+}
+
 # @description Install a CA certificate into the operating system's trust store.
 #
 # Ubuntu copies the certificate as NAME.crt into the destination directory,

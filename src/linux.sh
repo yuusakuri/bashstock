@@ -5,7 +5,7 @@
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
 
-# @description Install curl, Git, and Python 3 when they are missing.
+# @description Install the CA bundle, curl, wget, Git, and Python 3 when missing.
 #
 # @internal
 _linux.setup-prerequisites() {
@@ -13,13 +13,21 @@ _linux.setup-prerequisites() {
   local platform=''
   local packages=()
   platform="$(_package.platform)" || return "$?"
-  shell.command.exists curl || packages+=(curl)
-  shell.command.exists git || packages+=(git)
-  shell.command.exists python3 || packages+=(python3)
   case "${platform}" in
     ubuntu | fedora) ;;
     *) return 69 ;;
   esac
+  if ! _security.certificate.bundle.is-available "${platform}"; then
+    _shell.command.run-step security.certificate.bundle.install || return "$?"
+  fi
+  if ! shell.command.exists curl; then
+    _shell.command.run-step net.curl.install || return "$?"
+  fi
+  if ! shell.command.exists wget; then
+    _shell.command.run-step net.wget.install || return "$?"
+  fi
+  shell.command.exists git || packages+=(git)
+  shell.command.exists python3 || packages+=(python3)
   [[ "${#packages[@]}" -eq 0 ]] || _shell.command.run-step _package.install "${packages[@]}"
 }
 
@@ -56,7 +64,7 @@ linux.setup() {
   _shell.command.run-step net.ssh.setup-directory
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and the Samba client.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium.
 #
 # Git Credential Manager is configured as Git's credential helper after it is
 # installed.
@@ -75,7 +83,8 @@ _linux.setup-external() {
   fi
   _shell.command.run-step git.config.use-credential-manager || return "$?"
   _shell.command.run-step wireshark.install || return "$?"
-  _shell.command.run-step samba.client.install
+  _shell.command.run-step samba.client.install || return "$?"
+  _shell.command.run-step chromium.install
 }
 
 # @description Require a keyboard layout name accepted by XKB.
