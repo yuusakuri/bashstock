@@ -1791,7 +1791,7 @@ _package.install python3' ]
 
   # Every tool is supported here, so none is skipped.
   _android.cli-artifact() { printf 'linux_x86_64\n'; }
-  android.build-tools.latest-version() { printf '36.1.0\n'; }
+  android.sdk-platform.latest-version() { printf '37.2\n'; }
   _claude-code.require-system() { :; }
   _claude-desktop.require-release() { :; }
   _claude-desktop.require-architecture() { :; }
@@ -1801,7 +1801,7 @@ _package.install python3' ]
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
   grep -Fqx 'gh.install' "${STEP_LOG}"
-  # The API level of the SDK Platform is the major version of the newest Build Tools.
+  # The SDK Platform is the newest stable one.
   [ "$(sed -n '/^git.config.use-credential-manager$/,$p' "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
 samba.client.install
@@ -1816,7 +1816,7 @@ android.platform-tools.install
 android.build-tools.install
 android.command-line-tools.install
 android.emulator.install
-android.sdk-platform.install 36
+android.sdk-platform.install 37.2
 flutter.install
 codex.install
 claude-code.install
@@ -1834,7 +1834,7 @@ chatgpt.install' ]
 android.platform-tools.install
 android.build-tools.install
 android.command-line-tools.install
-android.sdk-platform.install 36
+android.sdk-platform.install 37.2
 flutter.install' ]
   [ "${stderr}" = 'bashstock: Skipped the Android Emulator: it needs glibc 2.30 or later.' ]
 }
@@ -1905,7 +1905,7 @@ set-host-name Desk-02' ]
 
   # On arm64 Fedora 34, the Android SDK, Claude Desktop, and the ChatGPT app are skipped with notes.
   _android.cli-artifact() { printf 'unsupported\n' >&2; return 69; }
-  android.build-tools.latest-version() { return 99; }
+  android.sdk-platform.latest-version() { return 99; }
   _claude-code.require-system() { :; }
   _claude-desktop.require-release() { printf 'unsupported\n' >&2; return 69; }
   _chatgpt.architecture() { printf 'unsupported\n' >&2; return 69; }
@@ -2413,7 +2413,7 @@ mac.window.set-full-screen-shortcut' ]
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
   _mac.hypervisor.is-available() { return 0; }
-  android.build-tools.latest-version() { printf '36.1.0\n'; }
+  android.sdk-platform.latest-version() { printf '37.2\n'; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
@@ -2454,7 +2454,7 @@ android.platform-tools.install
 android.build-tools.install
 android.command-line-tools.install
 android.emulator.install
-android.sdk-platform.install 36
+android.sdk-platform.install 37.2
 flutter.install
 git.sourcetree.install
 thunderbird.install

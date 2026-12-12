@@ -115,6 +115,64 @@ SCRIPT
   [ "${status}" -eq 64 ]
 }
 
+@test "Android SDK Platform queries list stable API levels and minor versions, newest last" {
+  local log="${BATS_TEST_TMPDIR}/android.log"
+  export ANDROID_HOME="${BATS_TEST_TMPDIR}/SDK with spaces"
+  android() {
+    printf '%s\n' "$@" >"${log}"
+    printf '%s\n' \
+      '  platforms/android-9 2.0.0 Android SDK Platform 9' \
+      '  platforms/android-36 2.0.0 Android SDK Platform 36' \
+      '  platforms/android-37.2 2.0.0 Android SDK Platform 37.2' \
+      '  platforms/android-36.1 1.0.0 Android SDK Platform 36.1' \
+      '  platforms/android-37.0 2.0.0 Android SDK Platform 37.0' \
+      '  platforms/android-37.2-ext25 1.0.0 Android SDK Platform 37.2-ext25' \
+      '  platforms/android-38.0-beta1 1.0.0 Android SDK Platform 38.0-beta1' \
+      '  platforms/android-CANARY 15.0.0 Android SDK Platform CANARY' \
+      '  build-tools/37.0.0 37.0.0 Android SDK Build-Tools 37'
+  }
+  run android.sdk-platform.versions
+  [ "${status}" -eq 0 ]
+  [ "${output}" = $'9\n36\n36.1\n37.0\n37.2' ]
+  [ "$(<"${log}")" = "$(printf '%s\n' --no-metrics "--sdk=${ANDROID_HOME}" sdk list 'platforms/*' --all --all-versions)" ]
+  run android.sdk-platform.latest-version
+  [ "${status}" -eq 0 ]
+  [ "${output}" = '37.2' ]
+
+  # sdkmanager lists the same platforms when the Android CLI is unavailable.
+  unset -f android
+  local tools="${BATS_TEST_TMPDIR}/tools"
+  mkdir -p "${tools}"
+  ln -s "$(command -v python3)" "${tools}/python3"
+  cat >"${tools}/sdkmanager" <<'SCRIPT'
+#!/bin/sh
+[ "$1" = '--list' ] && [ "$2" = '--channel=0' ] || exit 98
+printf '%s\n' \
+  '  platforms;android-36 | 2 | Android SDK Platform 36' \
+  '  platforms;android-37.2 | 2 | Android SDK Platform 37.2' \
+  '  platforms;android-37.2-beta3 | 3 | Android SDK Platform 37.2-beta3' \
+  '  platforms;android-37.2 | 2 | Android SDK Platform 37.2'
+SCRIPT
+  chmod +x "${tools}/sdkmanager"
+  query_with_tools() { (PATH="${tools}"; "$@"); }
+  run query_with_tools android.sdk-platform.versions
+  [ "${status}" -eq 0 ]
+  [ "${output}" = $'36\n37.2' ]
+
+  # Failures and arguments.
+  android() { return 49; }
+  set +o pipefail
+  run android.sdk-platform.latest-version
+  [ "${status}" -eq 49 ]
+  android() { printf '  platforms/android-38.0-beta1 1.0.0 Preview\n'; }
+  run android.sdk-platform.latest-version
+  [ "${status}" -eq 1 ]
+  run android.sdk-platform.versions extra
+  [ "${status}" -eq 64 ]
+  run android.sdk-platform.latest-version extra
+  [ "${status}" -eq 64 ]
+}
+
 @test "ADB device listing returns only connected serials and preserves command failures" {
   write_adb_stub
   export ADB_TEST_MODE=list

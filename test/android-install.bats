@@ -14,6 +14,7 @@ case "$*" in
     case "$*" in
       *'platform-tools'*) mkdir -p "$ANDROID_HOME/platform-tools"; touch "$ANDROID_HOME/platform-tools/adb" "$ANDROID_HOME/platform-tools/fastboot"; chmod +x "$ANDROID_HOME/platform-tools/"* ;;
       *'platforms/android-35'*) mkdir -p "$ANDROID_HOME/platforms/android-35"; printf jar >"$ANDROID_HOME/platforms/android-35/android.jar" ;;
+      *'platforms/android-37.2'*) mkdir -p "$ANDROID_HOME/platforms/android-37.2"; printf jar >"$ANDROID_HOME/platforms/android-37.2/android.jar" ;;
       *'build-tools/35.0.0'*) mkdir -p "$ANDROID_HOME/build-tools/35.0.0"; touch "$ANDROID_HOME/build-tools/35.0.0/aapt2"; chmod +x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ;;
     esac
     ;;
@@ -88,6 +89,12 @@ SCRIPT
   [ "$status" -eq 0 ]
   run android.build-tools.install 35.0.0
   [ "$status" -eq 0 ]
+  # Newer SDK Platforms are named by a minor version.
+  run android.sdk-platform.install 37.2
+  [ "$status" -eq 0 ]
+  run android.sdk-platform.install 37.2-beta1
+  [ "$status" -eq 64 ]
+  grep -Fqx -- "--no-metrics --sdk=$ANDROID_HOME sdk install platforms/android-37.2" "$ANDROID_TEST_LOG"
   grep -Fqx -- "--no-metrics --sdk=$ANDROID_HOME sdk install platform-tools" "$ANDROID_TEST_LOG"
   grep -Fqx -- "--no-metrics --sdk=$ANDROID_HOME sdk install --force platforms/android-35@2" "$ANDROID_TEST_LOG"
   grep -Fqx -- "--no-metrics --sdk=$ANDROID_HOME sdk install build-tools/35.0.0" "$ANDROID_TEST_LOG"
