@@ -50,6 +50,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-open-shortcut](#macfinderset-open-shortcut)
 * [mac.finder.set-trash-shortcut](#macfinderset-trash-shortcut)
 * [mac.finder.set-back-forward-shortcuts](#macfinderset-back-forward-shortcuts)
+* [mac.window.set-tiling-shortcuts](#macwindowset-tiling-shortcuts)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -1049,6 +1050,40 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults.
 
+### mac.window.set-tiling-shortcuts
+
+Tile windows with Control and the arrows, and move Mission Control to Control + Option and the arrows.
+
+Control + Left and Right place the front window on the left or right half of
+the screen, Control + Up fills the screen, and Control + Down returns the
+window to its previous size. These are the Window menu items that macOS
+tiles with Fn + Control; the keys go to every application that has them,
+and an application opened before the change gets them when it opens again.
+The items are named in Japanese and English, the languages that the menus
+may show. Finder keeps its own menu keys, which hide the shared ones, so
+Finder gets the keys too and restarts.
+
+Control + Option + Left and Right then switch to the space on the left or
+right, Control + Option + Up shows Mission Control, and Control + Option +
+Down shows the windows of the front application. On the HHKB firmware,
+Control + Command + Fn + ; and ' reach macOS as Control + Option + Left and
+Right, because the macOS layer sends Option for Command with the arrows.
+
+#### Example
+
+```bash
+mac.window.set-tiling-shortcuts
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The keys were assigned.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults, activateSettings, or killall.
+
 ### mac.app.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -1523,7 +1558,7 @@ in the global ignore file. Automatic system sleep and the automatic
 installation of macOS updates are turned off; the keyboard, Windows-like
 Japanese input keys, Dock, trackpad,
 pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-shortcuts, and Terminal tab bar settings follow. The bundled applications and the quarantine
+shortcuts, window tiling keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
 Mail needs: without it, the setup opens the setting and

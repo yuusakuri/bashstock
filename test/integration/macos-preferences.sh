@@ -32,19 +32,29 @@ check() {
   fi
 }
 
-# @description Check the key of a Finder menu item, as defaults read writes it with \U escapes.
-finder_shortcut_is() {
+# @description Check the key of a menu item in a preferences domain, as defaults read writes it with \U escapes.
+menu_shortcut_is() {
   # Python's ascii() writes the key equivalent with \u escapes, whatever the
   # format of defaults read. The expected value is single-quoted, because the
   # Bash of macOS turns \u in double quotes into the character.
   local actual=''
-  actual="$(defaults export com.apple.finder - | python3 -c '
+  actual="$(defaults export "$1" - | python3 -c '
 import plistlib
 import sys
 value = plistlib.loads(sys.stdin.buffer.read()).get("NSUserKeyEquivalents", {}).get(sys.argv[1])
 print(ascii(value)[1:-1] if isinstance(value, str) else "(missing)")
-' "$1")"
-  [[ "$actual" == "$2" ]] || { mismatch="    actual: $actual"; return 1; }
+' "$2")"
+  [[ "$actual" == "$3" ]] || { mismatch="    actual: $actual"; return 1; }
+}
+
+# @description Print the parameters of a macOS symbolic hot key, separated by spaces.
+symbolic_hotkey() {
+  defaults export com.apple.symbolichotkeys - | python3 -c '
+import plistlib
+import sys
+keys = plistlib.loads(sys.stdin.buffer.read()).get("AppleSymbolicHotKeys", {})
+print(*keys.get(sys.argv[1], {}).get("value", {}).get("parameters", []))
+' "$1"
 }
 
 # @description Compare a command's output with the expected text.
@@ -100,6 +110,7 @@ apply_settings() {
   check mac.finder.set-open-shortcut
   check mac.finder.set-trash-shortcut
   check mac.finder.set-back-forward-shortcuts
+  check mac.window.set-tiling-shortcuts
   check mac.app.terminal.set-show-tab-bar
   check mac.app.remove-bundled
   check mac.security.full-disk-access.show-hint
@@ -175,9 +186,15 @@ check output_is Nlsv defaults read com.apple.finder FXPreferredViewStyle
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStores
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
-check finder_shortcut_is Open '@\u21a9'
-check finder_shortcut_is 'Move to Trash' '\uf728'
-check finder_shortcut_is Back '~\uf702'
+check menu_shortcut_is com.apple.finder Open '@\u21a9'
+check menu_shortcut_is com.apple.finder 'Move to Trash' '\uf728'
+check menu_shortcut_is com.apple.finder Back '~\uf702'
+check menu_shortcut_is NSGlobalDomain Left '^\uf702'
+check menu_shortcut_is NSGlobalDomain 'Return to Previous Size' '^\uf701'
+check menu_shortcut_is com.apple.finder Fill '^\uf700'
+# Mission Control and the space on the left take Control + Option and the arrows.
+check output_is '65535 126 9175040' symbolic_hotkey 32
+check output_is '65535 123 9175040' symbolic_hotkey 79
 check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
