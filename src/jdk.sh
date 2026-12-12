@@ -77,9 +77,17 @@ jdk.version.latest() {
 #   java -version
 jdk.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local version=''
+  local version='' platform='' formula=''
   version="$(_jdk.resolve-version "${1:-}")" || return "$?"
-  jdk.install-package "${version}" || return "$?"
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin)
+      formula="$(_jdk.darwin-formula "${version}")" || return "$?"
+      _package.install "${formula}" >&2 || return "$?"
+      ;;
+    ubuntu) _package.install "openjdk-${version}-jdk" >&2 || return "$?" ;;
+    fedora) _package.install "java-${version}-openjdk-devel" >&2 || return "$?" ;;
+  esac
   jdk.select "${version}" || return "$?"
   jdk.set-java-home "${version}" || return "$?"
   jdk.register-path "${version}"
@@ -106,30 +114,6 @@ _jdk.darwin-formula() {
   local stable=''
   stable="$(_package.brew-formula-stable-version openjdk)" || return "$?"
   if [[ "${stable%%.*}" == "$1" ]]; then printf 'openjdk\n'; else printf 'openjdk@%s\n' "$1"; fi
-}
-
-# @description Install the OpenJDK package for a feature release.
-#
-# @arg $1 string Optional feature release, such as 21. Defaults to the latest one.
-# @exitcode 0 The JDK package was installed.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 A platform or release is unavailable.
-# @exitcode other The status of the package manager.
-# @example
-#   jdk.install-package 21
-jdk.install-package() {
-  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local version='' platform='' formula=''
-  version="$(_jdk.resolve-version "${1:-}")" || return "$?"
-  platform="$(_package.platform)" || return "$?"
-  case "${platform}" in
-    darwin)
-      formula="$(_jdk.darwin-formula "${version}")" || return "$?"
-      _package.install "${formula}" >&2
-      ;;
-    ubuntu) _package.install "openjdk-${version}-jdk" >&2 ;;
-    fedora) _package.install "java-${version}-openjdk-devel" >&2 ;;
-  esac
 }
 
 # @description Write the Java home of the specified installed JDK.

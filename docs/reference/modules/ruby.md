@@ -13,7 +13,6 @@ Ruby is installed with rbenv.
 * [ruby.rbenv.configure-shell](#rubyrbenvconfigure-shell)
 * [ruby.install](#rubyinstall)
 * [ruby.rbenv.install](#rubyrbenvinstall)
-* [ruby.install-version](#rubyinstall-version)
 * [ruby.set-default-version](#rubyset-default-version)
 
 ### ruby.version.list
@@ -112,27 +111,6 @@ ruby.rbenv.install
 ```
 
 _Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
-### ruby.install-version
-
-Install a particular Ruby version using rbenv.
-
-#### Example
-
-```bash
-ruby.install-version 3.4.7
-```
-
-#### Arguments
-
-* **$1** (string): Ruby version.
 
 #### Exit codes
 

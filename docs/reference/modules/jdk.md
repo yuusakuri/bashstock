@@ -11,7 +11,6 @@ The JDK is installed from the platform package source.
 * [jdk.version.list](#jdkversionlist)
 * [jdk.version.latest](#jdkversionlatest)
 * [jdk.install](#jdkinstall)
-* [jdk.install-package](#jdkinstall-package)
 * [jdk.select](#jdkselect)
 * [jdk.set-java-home](#jdkset-java-home)
 * [jdk.register-path](#jdkregister-path)
@@ -84,27 +83,6 @@ java -version
 * **69**: The platform is unsupported, or the version is unavailable.
 * **74**: java is missing from the selected JDK.
 * other The status of the package manager or the alternatives tool.
-
-### jdk.install-package
-
-Install the OpenJDK package for a feature release.
-
-#### Example
-
-```bash
-jdk.install-package 21
-```
-
-#### Arguments
-
-* **$1** (string): Optional feature release, such as 21. Defaults to the latest one.
-
-#### Exit codes
-
-* **0**: The JDK package was installed.
-* **64**: The arguments are invalid.
-* **69**: A platform or release is unavailable.
-* other The status of the package manager.
 
 ### jdk.select
 

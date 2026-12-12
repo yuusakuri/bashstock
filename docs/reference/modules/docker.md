@@ -23,16 +23,13 @@ Container functions wrap one docker command each and return 69 when docker is un
 * [docker.login-artifactory](#dockerlogin-artifactory)
 * [docker.versions](#dockerversions)
 * [docker.install](#dockerinstall)
-* [docker.cli.plugins.register](#dockerclipluginsregister)
 * [docker.colima.versions](#dockercolimaversions)
 * [docker.colima.install](#dockercolimainstall)
 * [docker.colima.start](#dockercolimastart)
 * [docker.rancher-desktop.versions](#dockerrancher-desktopversions)
 * [docker.rancher-desktop.install](#dockerrancher-desktopinstall)
-* [docker.rancher-desktop.install-package](#dockerrancher-desktopinstall-package)
 * [docker.rancher-desktop.start](#dockerrancher-desktopstart)
 * [docker.rancher-desktop.allow-kvm](#dockerrancher-desktopallow-kvm)
-* [docker.colima.install-package](#dockercolimainstall-package)
 * [docker.cli.install](#dockercliinstall)
 * [docker.cli.credential-helper.install](#dockerclicredential-helperinstall)
 * [docker.cli.plugins.install](#dockerclipluginsinstall)
@@ -380,25 +377,6 @@ docker run --rm hello-world
 
 * A message on macOS when no container runtime is running.
 
-### docker.cli.plugins.register
-
-Link the Homebrew Compose and Buildx plugins in the Docker CLI directory.
-
-#### Example
-
-```bash
-docker.cli.plugins.register
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
 ### docker.colima.versions
 
 Write Colima versions available from Homebrew.
@@ -438,13 +416,19 @@ docker.colima.install
 docker.install
 ```
 
+#### Options
+
+* **--no-start**
+
+  Install Colima and the Docker CLI without starting Colima. Pass before the version.
+
 #### Arguments
 
 * **$1** (string): Optional Colima version; only the current Homebrew version is accepted.
 
 #### Exit codes
 
-* **0**: Colima is installed and running.
+* **0**: Colima is installed and started, or installed with --no-start.
 * **64**: The argument count is wrong.
 * **69**: The system is not macOS, the version is not the current one, or Hypervisor.framework is unavailable.
 * other The status of brew or colima start.
@@ -525,27 +509,6 @@ docker.rancher-desktop.install
 
 * On Linux, a reminder to log in again when the user was added to the kvm group.
 
-### docker.rancher-desktop.install-package
-
-Install the Rancher Desktop package.
-
-#### Example
-
-```bash
-docker.rancher-desktop.install-package
-```
-
-#### Arguments
-
-* **$1** (string): Optional Rancher Desktop version.
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
 ### docker.rancher-desktop.start
 
 Start Rancher Desktop for the current user.
@@ -576,27 +539,6 @@ docker.rancher-desktop.allow-kvm
 ```
 
 _Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
-### docker.colima.install-package
-
-Install Colima with Homebrew.
-
-#### Example
-
-```bash
-docker.colima.install-package
-```
-
-#### Arguments
-
-* **$1** (string): Optional package version.
 
 #### Exit codes
 
@@ -647,7 +589,7 @@ _Function has no arguments._
 
 ### docker.cli.plugins.install
 
-Install the Docker Compose and Buildx CLI plugins with Homebrew.
+Install and link the Docker Compose and Buildx CLI plugins from Homebrew.
 
 #### Example
 

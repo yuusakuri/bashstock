@@ -64,10 +64,9 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.gerrit.push-review-wip](#gitgerritpush-review-wip)
 * [git.sourcetree.install](#gitsourcetreeinstall)
 * [git.credential-manager.version.list](#gitcredential-managerversionlist)
-* [git.credential-manager.install-package](#gitcredential-managerinstall-package)
+* [git.credential-manager.install](#gitcredential-managerinstall)
 * [git.install](#gitinstall)
 * [git.credential-manager.configure](#gitcredential-managerconfigure)
-* [git.credential-manager.install](#gitcredential-managerinstall)
 
 ### git.commit.edit-via-rebase
 
@@ -1328,11 +1327,11 @@ _Function has no arguments._
 
 * The installed version.
 
-### git.credential-manager.install-package
+### git.credential-manager.install
 
-Install an official Git Credential Manager release for this OS and CPU.
+Install Git Credential Manager, register its path, and configure it.
 
-Each release is built for a minimum C library: 3.0 needs glibc 2.34, so
+Each official release is built for a minimum C library: 3.0 needs glibc 2.34, so
 Ubuntu 18.04 and 20.04 run 2.9. On Linux the ICU library is installed
 first, because the program does not start without it. Without VERSION, releases are tried from
 the newest until one starts on this system. A requested VERSION that does
@@ -1341,7 +1340,7 @@ not start returns 69 without installing anything.
 #### Example
 
 ```bash
-git.credential-manager.install-package 2.6.1
+git.credential-manager.install 2.6.1
 ```
 
 #### Arguments
@@ -1392,27 +1391,6 @@ git.credential-manager.configure
 ```
 
 _Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
-### git.credential-manager.install
-
-Install Git Credential Manager, register its path, and configure it.
-
-#### Example
-
-```bash
-git.credential-manager.install
-```
-
-#### Arguments
-
-* **$1** (string): Optional release version.
 
 #### Exit codes
 

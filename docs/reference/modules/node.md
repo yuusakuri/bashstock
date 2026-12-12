@@ -9,9 +9,8 @@ Node.js is installed through a version manager.
 ## Index
 
 * [node.versions](#nodeversions)
-* [node.install-runtime](#nodeinstall-runtime)
-* [node.pnpm.install](#nodepnpminstall)
 * [node.install](#nodeinstall)
+* [node.pnpm.install](#nodepnpminstall)
 * [node.corepack.enable](#nodecorepackenable)
 * [node.pnpm.set-store-directory](#nodepnpmset-store-directory)
 
@@ -40,16 +39,16 @@ node.versions official | tail -n 3
 
 * Complete versions such as 22.11.0, one per line, oldest first.
 
-### node.install-runtime
+### node.install
 
-Install Node.js from the selected source.
+Install Node.js, enable Corepack, and configure the pnpm store.
 
 The current shell can use the installed Node.js when this function returns.
 
 #### Example
 
 ```bash
-node.install-runtime 22.11.0 official
+node.install 22.11.0 official
 node --version
 ```
 
@@ -90,28 +89,6 @@ node.pnpm.install
 * **64**: The argument count or version is invalid.
 * **69**: The platform, version, or package manager is unavailable.
 * other The status of the package manager.
-
-### node.install
-
-Install Node.js, enable Corepack, and configure the pnpm store.
-
-#### Example
-
-```bash
-node.install
-```
-
-#### Arguments
-
-* **$1** (string): Optional Node.js version.
-* **$2** (string): Optional package source (os or official).
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
 
 ### node.corepack.enable
 

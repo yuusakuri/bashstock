@@ -428,19 +428,16 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`docker.login-artifactory`](modules/docker.md#dockerlogin-artifactory) | Log in to an Artifactory Docker registry using a token on standard input. |
 | [`docker.versions`](modules/docker.md#dockerversions) | Write Docker Engine or Docker CLI versions available to the current platform. |
 | [`docker.install`](modules/docker.md#dockerinstall) | Install the Docker CLI, and Docker Engine on Linux. |
-| [`docker.cli.plugins.register`](modules/docker.md#dockerclipluginsregister) | Link the Homebrew Compose and Buildx plugins in the Docker CLI directory. |
 | [`docker.colima.versions`](modules/docker.md#dockercolimaversions) | Write Colima versions available from Homebrew. |
 | [`docker.colima.install`](modules/docker.md#dockercolimainstall) | Install Colima with Homebrew on macOS and start it. |
 | [`docker.colima.start`](modules/docker.md#dockercolimastart) | Start Colima on a Mac that supports virtualization. |
 | [`docker.rancher-desktop.versions`](modules/docker.md#dockerrancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
 | [`docker.rancher-desktop.install`](modules/docker.md#dockerrancher-desktopinstall) | Install Rancher Desktop and start it. |
-| [`docker.rancher-desktop.install-package`](modules/docker.md#dockerrancher-desktopinstall-package) | Install the Rancher Desktop package. |
 | [`docker.rancher-desktop.start`](modules/docker.md#dockerrancher-desktopstart) | Start Rancher Desktop for the current user. |
 | [`docker.rancher-desktop.allow-kvm`](modules/docker.md#dockerrancher-desktopallow-kvm) | Let the current Linux user access the KVM device after logging in again. |
-| [`docker.colima.install-package`](modules/docker.md#dockercolimainstall-package) | Install Colima with Homebrew. |
 | [`docker.cli.install`](modules/docker.md#dockercliinstall) | Install the Docker CLI with Homebrew. |
 | [`docker.cli.credential-helper.install`](modules/docker.md#dockerclicredential-helperinstall) | Install the Docker credential helper with Homebrew. |
-| [`docker.cli.plugins.install`](modules/docker.md#dockerclipluginsinstall) | Install the Docker Compose and Buildx CLI plugins with Homebrew. |
+| [`docker.cli.plugins.install`](modules/docker.md#dockerclipluginsinstall) | Install and link the Docker Compose and Buildx CLI plugins from Homebrew. |
 
 ## [`dropbox`](modules/dropbox.md)
 
@@ -582,10 +579,9 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.gerrit.push-review-wip`](modules/git.md#gitgerritpush-review-wip) | Push the current HEAD to a Gerrit review reference as work in progress. |
 | [`git.sourcetree.install`](modules/git.md#gitsourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
 | [`git.credential-manager.version.list`](modules/git.md#gitcredential-managerversionlist) | Write the installed Git Credential Manager version. |
-| [`git.credential-manager.install-package`](modules/git.md#gitcredential-managerinstall-package) | Install an official Git Credential Manager release for this OS and CPU. |
+| [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install Git Credential Manager, register its path, and configure it. |
 | [`git.install`](modules/git.md#gitinstall) | Install Git from the system package on Ubuntu and Fedora. |
 | [`git.credential-manager.configure`](modules/git.md#gitcredential-managerconfigure) | Run the Git Credential Manager configuration command. |
-| [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install Git Credential Manager, register its path, and configure it. |
 
 ## [`go`](modules/go.md)
 
@@ -662,7 +658,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`jdk.version.list`](modules/jdk.md#jdkversionlist) | Write JDK feature release numbers available to the current platform. |
 | [`jdk.version.latest`](modules/jdk.md#jdkversionlatest) | Write the newest JDK feature release number available to the current platform. |
 | [`jdk.install`](modules/jdk.md#jdkinstall) | Install a JDK, select it as the default Java, and persist JAVA_HOME and PATH. |
-| [`jdk.install-package`](modules/jdk.md#jdkinstall-package) | Install the OpenJDK package for a feature release. |
 | [`jdk.select`](modules/jdk.md#jdkselect) | Register an installed JDK on macOS or select the Java alternatives on Linux. |
 | [`jdk.set-java-home`](modules/jdk.md#jdkset-java-home) | Set JAVA_HOME to an installed JDK in this shell and shell startup files. |
 | [`jdk.register-path`](modules/jdk.md#jdkregister-path) | Add an installed JDK's bin directory to this shell and shell startup files. |
@@ -824,7 +819,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 | [`mac.homebrew.install`](modules/mac.md#machomebrewinstall) | Install Homebrew with the official installer when it is missing. |
-| [`mac.homebrew.install-package`](modules/mac.md#machomebrewinstall-package) | Install Homebrew noninteractively from its official installer. |
 | [`mac.homebrew.register-shell`](modules/mac.md#machomebrewregister-shell) | Make Homebrew available to this shell and new Zsh sessions. |
 | [`mac.homebrew.update`](modules/mac.md#machomebrewupdate) | Refresh the Homebrew package lists. |
 | [`mac.homebrew.upgrade`](modules/mac.md#machomebrewupgrade) | Upgrade the installed Homebrew packages. |
@@ -911,9 +905,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`node.versions`](modules/node.md#nodeversions) | Write complete stable Node.js versions from the selected source. |
-| [`node.install-runtime`](modules/node.md#nodeinstall-runtime) | Install Node.js from the selected source. |
-| [`node.pnpm.install`](modules/node.md#nodepnpminstall) | Install pnpm with Homebrew on macOS. |
 | [`node.install`](modules/node.md#nodeinstall) | Install Node.js, enable Corepack, and configure the pnpm store. |
+| [`node.pnpm.install`](modules/node.md#nodepnpminstall) | Install pnpm with Homebrew on macOS. |
 | [`node.corepack.enable`](modules/node.md#nodecorepackenable) | Enable Corepack and prepare pnpm for the installed Node.js. |
 | [`node.pnpm.set-store-directory`](modules/node.md#nodepnpmset-store-directory) | Set the pnpm store directory. |
 
@@ -976,9 +969,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`python.install`](modules/python.md#pythoninstall) | Install Python 3 from the platform package manager. |
 | [`python.pipx.versions`](modules/python.md#pythonpipxversions) | Write pipx versions available from the selected source. |
-| [`python.pipx.install-package`](modules/python.md#pythonpipxinstall-package) | Install pipx from the selected package source. |
+| [`python.pipx.install`](modules/python.md#pythonpipxinstall) | Install pipx from the selected package source and add its application directory to PATH. |
 | [`python.pipx.register-path`](modules/python.md#pythonpipxregister-path) | Add the pipx application directory to PATH. |
-| [`python.pipx.install`](modules/python.md#pythonpipxinstall) | Install pipx and add its application directory to PATH. |
 
 ## [`qmk`](modules/qmk.md)
 
@@ -1006,7 +998,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ruby.rbenv.configure-shell`](modules/ruby.md#rubyrbenvconfigure-shell) | Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell. |
 | [`ruby.install`](modules/ruby.md#rubyinstall) | Install rbenv, configure the shell, and install a Ruby version globally. |
 | [`ruby.rbenv.install`](modules/ruby.md#rubyrbenvinstall) | Install rbenv, ruby-build, and the necessary build dependencies. |
-| [`ruby.install-version`](modules/ruby.md#rubyinstall-version) | Install a particular Ruby version using rbenv. |
 | [`ruby.set-default-version`](modules/ruby.md#rubyset-default-version) | Select an installed Ruby version as the global default. |
 
 ## [`rust`](modules/rust.md)
@@ -1187,7 +1178,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`wireshark.versions`](modules/wireshark.md#wiresharkversions) | Write Wireshark versions available to the current platform. |
 | [`wireshark.install`](modules/wireshark.md#wiresharkinstall) | Install Wireshark and let the current user capture packets. |
-| [`wireshark.install-package`](modules/wireshark.md#wiresharkinstall-package) | Install the Wireshark packages for the current platform. |
 | [`wireshark.capture.allow-group`](modules/wireshark.md#wiresharkcaptureallow-group) | Allow the wireshark group to capture packets on Ubuntu. |
 | [`wireshark.capture.add-current-user`](modules/wireshark.md#wiresharkcaptureadd-current-user) | Add the current Linux user to the wireshark capture group. |
 
@@ -1199,7 +1189,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
 | [`xcode.app-store.open`](modules/xcode.md#xcodeapp-storeopen) | Open the App Store page of Xcode when Xcode is not installed, without waiting. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Install Xcode from the App Store and make it ready for command-line builds. |
-| [`xcode.wait-for-install`](modules/xcode.md#xcodewait-for-install) | Open the App Store if needed and wait for Xcode to be installed. |
 | [`xcode.select`](modules/xcode.md#xcodeselect) | Select the installed Xcode for command-line builds. |
 | [`xcode.license.accept`](modules/xcode.md#xcodelicenseaccept) | Accept the license for the selected Xcode. |
 | [`xcode.run-first-launch`](modules/xcode.md#xcoderun-first-launch) | Install the first-launch components for the selected Xcode. |

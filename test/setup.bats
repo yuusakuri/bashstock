@@ -676,6 +676,9 @@ chmod +x "${HOME}/.local/bin/codex"'
   [ ! -e "${COLIMA_LOG}" ]
   COLIMA_STATUS=1
   sysctl() { printf '1\n'; }
+  run docker.colima.install --no-start
+  [ "${status}" -eq 0 ]
+  [ ! -e "${COLIMA_LOG}" ]
   run docker.colima.install
   [ "${status}" -eq 0 ]
   [ "$(<"${COLIMA_LOG}")" = 'start' ]
@@ -2362,10 +2365,9 @@ ios.simulator.install' ]
   _mac.hypervisor.is-available() { return 1; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
-  [ "$(grep -A 2 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
-docker.colima.install-package
-docker.cli.install" ]
-  ! grep -Eq '^(colima|docker)\.install$' "${STEP_LOG}" || false
+  [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
+docker.colima.install --no-start" ]
+  ! grep -Eq '^(docker\.colima\.install|docker\.install)$' "${STEP_LOG}" || false
   [ "$(tail -n 1 "${STEP_LOG}")" = ios.simulator.install ]
   [[ "${stderr}" == *'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'* ]]
 

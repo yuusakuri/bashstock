@@ -180,22 +180,6 @@ _xcode.developer-path() {
 # @example
 #   xcode.install
 xcode.install() {
-  xcode.wait-for-install "$@" || return "$?"
-  xcode.select || return "$?"
-  xcode.license.accept || return "$?"
-  xcode.run-first-launch
-}
-
-# @description Open the App Store if needed and wait for Xcode to be installed.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   xcode.wait-for-install
-xcode.wait-for-install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   local app=''
@@ -210,6 +194,9 @@ xcode.wait-for-install() {
       return 69
     fi
   fi
+  xcode.select || return "$?"
+  xcode.license.accept || return "$?"
+  xcode.run-first-launch
 }
 
 # @description Select the installed Xcode for command-line builds.

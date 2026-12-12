@@ -1082,9 +1082,9 @@ _git.credential-manager.install-icu() {
   esac
 }
 
-# @description Install an official Git Credential Manager release for this OS and CPU.
+# @description Install Git Credential Manager, register its path, and configure it.
 #
-# Each release is built for a minimum C library: 3.0 needs glibc 2.34, so
+# Each official release is built for a minimum C library: 3.0 needs glibc 2.34, so
 # Ubuntu 18.04 and 20.04 run 2.9. On Linux the ICU library is installed
 # first, because the program does not start without it. Without VERSION, releases are tried from
 # the newest until one starts on this system. A requested VERSION that does
@@ -1098,8 +1098,8 @@ _git.credential-manager.install-icu() {
 # @exitcode 74 A download or file operation failed.
 # @exitcode other The status of the step that failed.
 # @example
-#   git.credential-manager.install-package 2.6.1
-git.credential-manager.install-package() {
+#   git.credential-manager.install 2.6.1
+git.credential-manager.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" platform='' architecture='' candidates='' candidate='' status=69
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
@@ -1136,6 +1136,8 @@ git.credential-manager.install-package() {
   dir.ensure-exists "${HOME}/.local/bin" || return 74
   ln -sfn -- "${HOME}/.local/lib/git-credential-manager/${version}/git-credential-manager" \
     "${HOME}/.local/bin/git-credential-manager" || return 74
+  env.add-path "${HOME}/.local/bin" || return "$?"
+  git.credential-manager.configure
 }
 
 # @description Install Git from the system package on Ubuntu and Fedora.
@@ -1169,19 +1171,4 @@ git.credential-manager.configure() {
     command="$(command -v git-credential-manager)" || return 69
   fi
   "${command}" configure
-}
-
-# @description Install Git Credential Manager, register its path, and configure it.
-#
-# @arg $1 string Optional release version.
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   git.credential-manager.install
-git.credential-manager.install() {
-  git.credential-manager.install-package "$@" || return "$?"
-  env.add-path "${HOME}/.local/bin" || return "$?"
-  git.credential-manager.configure
 }

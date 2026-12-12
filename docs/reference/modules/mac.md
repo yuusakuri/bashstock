@@ -76,7 +76,6 @@ Settings are written with defaults and take effect after the related process res
 * [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 * [mac.homebrew.install](#machomebrewinstall)
-* [mac.homebrew.install-package](#machomebrewinstall-package)
 * [mac.homebrew.register-shell](#machomebrewregister-shell)
 * [mac.homebrew.update](#machomebrewupdate)
 * [mac.homebrew.upgrade](#machomebrewupgrade)
@@ -1775,25 +1774,6 @@ _Function has no arguments._
 * **74**: The installer could not be downloaded.
 * **77**: sudo refused the credentials.
 * other The status of the official installer.
-
-### mac.homebrew.install-package
-
-Install Homebrew noninteractively from its official installer.
-
-#### Example
-
-```bash
-mac.homebrew.install-package
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
 
 ### mac.homebrew.register-shell
 

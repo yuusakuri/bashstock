@@ -1661,8 +1661,7 @@ mac.setup-external() {
   else
     # The Colima VM cannot boot without Hypervisor.framework, and docker.install
     # needs a running engine, so both are only installed here.
-    _shell.command.run-step docker.colima.install-package || return "$?"
-    _shell.command.run-step docker.cli.install || return "$?"
+    _shell.command.run-step docker.colima.install --no-start || return "$?"
     _console.write-error 'Colima and Docker are installed but not started: Hypervisor.framework is unavailable.'
   fi
   _shell.command.run-step docker.rancher-desktop.install || return "$?"
@@ -1914,36 +1913,20 @@ mac.homebrew.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   command -v brew >/dev/null 2>&1 && return 0
-  mac.homebrew.install-package || return "$?"
-  mac.homebrew.register-shell
-}
-
-# @description Install Homebrew noninteractively from its official installer.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   mac.homebrew.install-package
-mac.homebrew.install-package() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
   local prefix='' directory='' status=0
   prefix="$(_mac.homebrew.prefix)" || return "$?"
-  if command -v brew >/dev/null 2>&1 || [[ -x "${prefix}/bin/brew" ]]; then
-    return 0
+  if [[ ! -x "${prefix}/bin/brew" ]]; then
+    directory="$(_package.temporary-directory)" || return "$?"
+    _package.download https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
+      "${directory}/install.sh" || status="$?"
+    # The installer checks sudo with -n when noninteractive, so the credentials are cached first.
+    [[ "${status}" -ne 0 ]] || shell.command.run-as-root true || status="$?"
+    [[ "${status}" -ne 0 ]] || env -u INTERACTIVE NONINTERACTIVE=1 /bin/bash "${directory}/install.sh" ||
+      status="$?"
+    rm -rf -- "${directory}"
+    [[ "${status}" -eq 0 ]] || return "${status}"
   fi
-  directory="$(_package.temporary-directory)" || return "$?"
-  _package.download https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh \
-    "${directory}/install.sh" || status="$?"
-  # The installer checks sudo with -n when noninteractive, so the credentials are cached first.
-  [[ "${status}" -ne 0 ]] || shell.command.run-as-root true || status="$?"
-  [[ "${status}" -ne 0 ]] || env -u INTERACTIVE NONINTERACTIVE=1 /bin/bash "${directory}/install.sh" ||
-    status="$?"
-  rm -rf -- "${directory}"
-  return "${status}"
+  mac.homebrew.register-shell
 }
 
 # @description Make Homebrew available to this shell and new Zsh sessions.

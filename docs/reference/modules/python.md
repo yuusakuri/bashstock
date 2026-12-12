@@ -10,9 +10,8 @@ Run Python scripts with UTF-8 I/O, install Python 3, and manage pipx.
 
 * [python.install](#pythoninstall)
 * [python.pipx.versions](#pythonpipxversions)
-* [python.pipx.install-package](#pythonpipxinstall-package)
-* [python.pipx.register-path](#pythonpipxregister-path)
 * [python.pipx.install](#pythonpipxinstall)
+* [python.pipx.register-path](#pythonpipxregister-path)
 
 ### python.install
 
@@ -63,9 +62,9 @@ python.pipx.versions official | tail -n 1
 
 * pipx versions, one per line, oldest first.
 
-### python.pipx.install-package
+### python.pipx.install
 
-Install pipx from the selected package source.
+Install pipx from the selected package source and add its application directory to PATH.
 
 The os source installs the package of the system package manager. The
 official source installs the release from PyPI for the current user with
@@ -80,7 +79,7 @@ because pipx creates a virtual environment for every application.
 #### Example
 
 ```bash
-python.pipx.install-package
+python.pipx.install
 ```
 
 #### Arguments
@@ -111,28 +110,6 @@ python.pipx.register-path
 ```
 
 _Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
-### python.pipx.install
-
-Install pipx and add its application directory to PATH.
-
-#### Example
-
-```bash
-python.pipx.install
-```
-
-#### Arguments
-
-* **$1** (string): Optional pipx version.
-* **$2** (string): Optional package source (os or official).
 
 #### Exit codes
 

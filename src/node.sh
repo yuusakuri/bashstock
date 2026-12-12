@@ -80,7 +80,7 @@ for formula in data["formulae"][:1]:
   printf '%s\n' "${versions}" | _package.sort-versions
 }
 
-# @description Install Node.js from the selected source.
+# @description Install Node.js, enable Corepack, and configure the pnpm store.
 #
 # The current shell can use the installed Node.js when this function returns.
 #
@@ -93,9 +93,9 @@ for formula in data["formulae"][:1]:
 # @exitcode 74 The official archive could not be downloaded or unpacked.
 # @exitcode other The status of the package manager or installer.
 # @example
-#   node.install-runtime 22.11.0 official
+#   node.install 22.11.0 official
 #   node --version
-node.install-runtime() {
+node.install() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" platform='' available='' raw='' selected=''
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
@@ -148,6 +148,8 @@ for formula in data["formulae"][:1]:
     fi
     _package.install "nodejs=${selected}" npm || return "$?"
   fi
+  node.corepack.enable "${source}" || return "$?"
+  node.pnpm.set-store-directory "${HOME}/.pnpm-store"
 }
 
 # @description Enable Corepack, installing it through npm when the Node.js release omits it.
@@ -230,22 +232,6 @@ node.pnpm.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _package.install-version pnpm "${1:-}"
-}
-
-# @description Install Node.js, enable Corepack, and configure the pnpm store.
-#
-# @arg $1 string Optional Node.js version.
-# @arg $2 string Optional package source (os or official).
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   node.install
-node.install() {
-  node.install-runtime "$@" || return "$?"
-  node.corepack.enable "${2:-}" || return "$?"
-  node.pnpm.set-store-directory "${HOME}/.pnpm-store"
 }
 
 # @description Enable Corepack and prepare pnpm for the installed Node.js.

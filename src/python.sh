@@ -202,7 +202,7 @@ _python.pipx.install-official-venv() {
   done
 }
 
-# @description Install pipx from the selected package source.
+# @description Install pipx from the selected package source and add its application directory to PATH.
 #
 # The os source installs the package of the system package manager. The
 # official source installs the release from PyPI for the current user with
@@ -223,8 +223,8 @@ _python.pipx.install-official-venv() {
 # @exitcode 74 A pipx download or file operation failed.
 # @exitcode other The status of the package manager or pip.
 # @example
-#   python.pipx.install-package
-python.pipx.install-package() {
+#   python.pipx.install
+python.pipx.install() {
   [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }
   local version="${1:-}" source="${2:-os}" platform='' versions='' installed=''
   [[ "${source}" == os || "${source}" == official ]] || { _arg.invalid; return 64; }
@@ -265,6 +265,7 @@ python.pipx.install-package() {
       return 69
     fi
   fi
+  python.pipx.register-path
 }
 
 # @description Add the pipx application directory to PATH.
@@ -280,19 +281,4 @@ python.pipx.register-path() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   dir.ensure-exists "${HOME}/.local/bin" || return 74
   env.add-path "${HOME}/.local/bin"
-}
-
-# @description Install pipx and add its application directory to PATH.
-#
-# @arg $1 string Optional pipx version.
-# @arg $2 string Optional package source (os or official).
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   python.pipx.install
-python.pipx.install() {
-  python.pipx.install-package "$@" || return "$?"
-  python.pipx.register-path
 }

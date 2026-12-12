@@ -50,35 +50,16 @@ wireshark.install() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local platform=''
   platform="$(_package.platform)" || return "$?"
-  if [[ "${platform}" == ubuntu ]]; then
-    _wireshark.capture.preseed || return "$?"
-  fi
-  wireshark.install-package "$@" || return "$?"
   case "${platform}" in
-    darwin) return 0 ;;
-    ubuntu) _wireshark.capture.reconfigure || return "$?" ;;
+    darwin) _package.install-cask wireshark-app "${1:-}"; return "$?" ;;
+    ubuntu)
+      _wireshark.capture.preseed || return "$?"
+      _package.install "wireshark${1:+=$1}" "tshark${1:+=$1}" || return "$?"
+      _wireshark.capture.reconfigure || return "$?"
+      ;;
+    fedora) _package.install-version wireshark "${1:-}" || return "$?" ;;
   esac
   wireshark.capture.add-current-user
-}
-
-# @description Install the Wireshark packages for the current platform.
-#
-# @arg $1 string Optional Wireshark package version.
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   wireshark.install-package
-wireshark.install-package() {
-  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local platform=''
-  platform="$(_package.platform)" || return "$?"
-  case "${platform}" in
-    darwin) _package.install-cask wireshark-app "${1:-}" ;;
-    ubuntu) _package.install "wireshark${1:+=$1}" "tshark${1:+=$1}" ;;
-    fedora) _package.install-version wireshark "${1:-}" ;;
-  esac
 }
 
 # @description Allow the wireshark group to capture packets on Ubuntu.
