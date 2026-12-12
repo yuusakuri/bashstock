@@ -2273,6 +2273,7 @@ mac.finder.set-extension-change-warning
 mac.finder.set-open-shortcut
 mac.finder.set-trash-shortcut
 mac.finder.set-back-forward-shortcuts
+mac.window.set-tiling-shortcuts
 mac.app.terminal.set-show-tab-bar
 mac.app.remove-bundled
 mac.security.quarantine.remove
@@ -3004,6 +3005,49 @@ write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF70
     run "mac.finder.${function}"
     [ "${status}" -eq 69 ]
   done
+  [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "Window tiling takes Control and the arrows, and Mission Control moves to Control + Option" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
+  _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s"\n' "${BATS_TEST_TMPDIR}/activate.log" >"${ACTIVATE}"
+  chmod +x "${ACTIVATE}"
+  local hotkey='<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>%s</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>'
+  local keys='左 ^\UF702 Left ^\UF702 右 ^\UF703 Right ^\UF703 画面全体に表示 ^\UF700 Fill ^\UF700 前のサイズに戻す ^\UF701 Return to Previous Size ^\UF701'
+
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 0 ]
+  # The escapes reach defaults as written; Finder hides the shared keys, so it gets them too.
+  [ "$(<"${DEFAULTS_LOG}")" = "write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 $(printf "${hotkey}" 126)
+write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 $(printf "${hotkey}" 125)
+write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 $(printf "${hotkey}" 123)
+write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 $(printf "${hotkey}" 124)
+write NSGlobalDomain NSUserKeyEquivalents -dict-add ${keys}
+write com.apple.finder NSUserKeyEquivalents -dict-add ${keys}" ]
+  [ "$(<"${BATS_TEST_TMPDIR}/activate.log")" = '-u' ]
+  [ "$(<"${KILLALL_LOG}")" = 'Finder' ]
+
+  # A failed write stops before the menu keys.
+  rm -f "${DEFAULTS_LOG}"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; [[ "$*" != *' 33 '* ]] || return 5; }
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 5 ]
+  [ "$(wc -l <"${DEFAULTS_LOG}")" -eq 2 ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac.window.set-tiling-shortcuts extra
+  [ "${status}" -eq 64 ]
+  run _mac.window.set-mission-control-key 32
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 

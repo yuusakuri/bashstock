@@ -903,6 +903,61 @@ mac.finder.set-back-forward-shortcuts() {
   _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702' '進む' '~\UF703' 'Forward' '~\UF703'
 }
 
+# @description Write a Mission Control shortcut as an arrow key with Control and Option.
+#
+# The arguments are the symbolic hot key number and the virtual key code of the
+# arrow. 9175040 is Control, Option, and the function flag that macOS gives the
+# arrow keys.
+# @internal
+_mac.window.set-mission-control-key() {
+  [[ "$#" -eq 2 ]] || return 64
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>"
+}
+
+# @description Tile windows with Control and the arrows, and move Mission Control to Control + Option and the arrows.
+#
+# Control + Left and Right place the front window on the left or right half of
+# the screen, Control + Up fills the screen, and Control + Down returns the
+# window to its previous size. These are the Window menu items that macOS
+# tiles with Fn + Control; the keys go to every application that has them,
+# and an application opened before the change gets them when it opens again.
+# The items are named in Japanese and English, the languages that the menus
+# may show. Finder keeps its own menu keys, which hide the shared ones, so
+# Finder gets the keys too and restarts.
+#
+# Control + Option + Left and Right then switch to the space on the left or
+# right, Control + Option + Up shows Mission Control, and Control + Option +
+# Down shows the windows of the front application. On the HHKB firmware,
+# Control + Command + Fn + ; and ' reach macOS as Control + Option + Left and
+# Right, because the macOS layer sends Option for Command with the arrows.
+#
+# @noargs
+# @exitcode 0 The keys were assigned.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults, activateSettings, or killall.
+# @example
+#   mac.window.set-tiling-shortcuts
+mac.window.set-tiling-shortcuts() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  # Mission Control is 32, the application windows 33, and the spaces on the left and right 79 and 81.
+  _mac.window.set-mission-control-key 32 126 || return "$?"
+  _mac.window.set-mission-control-key 33 125 || return "$?"
+  _mac.window.set-mission-control-key 79 123 || return "$?"
+  _mac.window.set-mission-control-key 81 124 || return "$?"
+  # ^ is Control; U+F700 to U+F703 are Up, Down, Left, and Right.
+  local shortcuts=(
+    '左' '^\UF702' 'Left' '^\UF702' '右' '^\UF703' 'Right' '^\UF703'
+    '画面全体に表示' '^\UF700' 'Fill' '^\UF700'
+    '前のサイズに戻す' '^\UF701' 'Return to Previous Size' '^\UF701'
+  )
+  defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "${shortcuts[@]}" || return "$?"
+  _mac.preferences.apply || return "$?"
+  _mac.finder.add-shortcuts "${shortcuts[@]}"
+}
+
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -1474,7 +1529,7 @@ mac.animation.set-mail() {
 # installation of macOS updates are turned off; the keyboard, Windows-like
 # Japanese input keys, Dock, trackpad,
 # pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-# shortcuts, and Terminal tab bar settings follow. The bundled applications and the quarantine
+# shortcuts, window tiling keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # Mail needs: without it, the setup opens the setting and
@@ -1553,6 +1608,7 @@ mac.setup() {
   _shell.command.run-step mac.finder.set-open-shortcut || return "$?"
   _shell.command.run-step mac.finder.set-trash-shortcut || return "$?"
   _shell.command.run-step mac.finder.set-back-forward-shortcuts || return "$?"
+  _shell.command.run-step mac.window.set-tiling-shortcuts || return "$?"
   _shell.command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
   _shell.command.run-step mac.app.remove-bundled || return "$?"
   _shell.command.run-step mac.security.quarantine.remove || return "$?"
