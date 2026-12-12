@@ -51,6 +51,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-trash-shortcut](#macfinderset-trash-shortcut)
 * [mac.finder.set-back-forward-shortcuts](#macfinderset-back-forward-shortcuts)
 * [mac.window.set-tiling-shortcuts](#macwindowset-tiling-shortcuts)
+* [mac.window.set-full-screen-shortcut](#macwindowset-full-screen-shortcut)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -1052,28 +1053,24 @@ _Function has no arguments._
 
 ### mac.window.set-tiling-shortcuts
 
-Tile, fill, and restore windows with Control and the arrows, and move Mission Control off them.
+Tile, fill, and restore windows with Control + Option + Command and the arrows.
 
-Control + Left and Right place the front window on the left or right half of
-the screen. They are keys of the Window menu items, which macOS tiles with
-Fn + Control; the keys go to every application that has the items, and an
-application opened before the change gets them when it opens again. The
-items are named in Japanese and English, the languages that the menus may
-show. Finder keeps its own menu keys, which hide the shared ones, so Finder
-gets the keys too and restarts.
+Control + Option + Command + Left and Right place the front window on the
+left or right half of the screen, Up fills the screen with it, and Down
+returns it to its previous size. They are window shortcuts of the keyboard
+settings, which go to every application; keys with Command reach them even in
+applications, such as Electron ones, that take Control and the arrows for
+themselves. Each replaces the default key of its shortcut, Fn + Control with
+the arrow, F, or R; macOS gives one key to each shortcut.
 
-Control + Option + Command + Up fills the screen with the front window and
-Control + Option + Command + Down returns it to its previous size, through
-the window shortcuts of the keyboard settings. Some applications, such as
-Electron ones, take Control + Up and Down for themselves, but they leave keys
-with Command to the menus. On the HHKB firmware, Right Control + Fn + [ and
-/ send these keys.
+Control and the arrows keep the macOS defaults: the spaces on the left and
+right, Mission Control, and the windows of the front application. An earlier
+version moved them and gave Control and the arrows to the Window menu items,
+so the shortcuts are written back and the menu keys are removed from the
+shared menu keys and from Finder's, which restarts; the other menu keys stay.
 
-Control + Option + Left and Right switch to the space on the left or right,
-and Control + Command + Up and Down show Mission Control and the windows of
-the front application. On the HHKB firmware, Control + Command + Fn + ; and '
-reach macOS as Control + Option + Left and Right, because the macOS layer
-sends Option for Command with the left and right arrows.
+On the HHKB firmware, Right Control + Fn + ; ' [ / send these keys, and Right
+Control + Command with them sends Control and the arrows.
 
 #### Example
 
@@ -1086,6 +1083,37 @@ _Function has no arguments._
 #### Exit codes
 
 * **0**: The keys were assigned.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of defaults, activateSettings, or killall.
+
+### mac.window.set-full-screen-shortcut
+
+Enter and exit full screen with F11.
+
+F11 becomes the key of the Enter Full Screen and Exit Full Screen menu items,
+which macOS adds to the windows of most applications. The items are named in
+Japanese and English, the languages that the menus may show; an application
+opened before the change gets the key when it opens again. Finder keeps its
+own menu keys, which hide the shared ones, so Finder gets the key too and
+restarts.
+
+Show Desktop, which takes F11 by default, is turned off so that F11 reaches
+the menus. On a keyboard whose top row controls the Mac, such as the built-in
+keyboard, press Fn + F11 unless the keys are set to work as standard function
+keys.
+
+#### Example
+
+```bash
+mac.window.set-full-screen-shortcut
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The key was assigned.
 * **64**: An argument was given.
 * **69**: The system is not macOS.
 * other The status of defaults, activateSettings, or killall.
@@ -1564,7 +1592,7 @@ in the global ignore file. Automatic system sleep and the automatic
 installation of macOS updates are turned off; the keyboard, Windows-like
 Japanese input keys, Dock, trackpad,
 pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-shortcuts, window tiling keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
+shortcuts, window tiling and full screen keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
 Mail needs: without it, the setup opens the setting and
