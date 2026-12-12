@@ -159,7 +159,7 @@ bashstock.help.search() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   (
     local pattern="${1:-.*}" library="${BASH_SOURCE[0]}" name='' definition='' location='' status=0
-    local names=()
+    local matching_function_names=()
     shopt -u nocasematch
     # Validate even if the pattern matches no function.
     regex.is-match '' "${pattern}" 2>/dev/null || status="$?"
@@ -168,9 +168,9 @@ bashstock.help.search() {
       return 64
     fi
     while IFS= read -r name; do
-      [[ "${name}" =~ ${pattern} ]] && names+=("${name}")
+      [[ "${name}" =~ ${pattern} ]] && matching_function_names+=("${name}")
     done < <(_bashstock.help.show-args | LC_ALL=C sort)
-    [[ "${#names[@]}" -gt 0 ]] || return 1
+    [[ "${#matching_function_names[@]}" -gt 0 ]] || return 1
     shopt -s extdebug
     status=1
     while IFS= read -r definition; do
@@ -180,7 +180,7 @@ bashstock.help.search() {
       [[ "${location#* }" == "${library}" ]] || continue
       printf '%s\n' "${name}" || return "$?"
       status=0
-    done < <(declare -F "${names[@]}")
+    done < <(declare -F "${matching_function_names[@]}")
     return "${status}"
   )
 }
