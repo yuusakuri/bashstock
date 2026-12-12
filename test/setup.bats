@@ -2274,6 +2274,7 @@ mac.finder.set-open-shortcut
 mac.finder.set-trash-shortcut
 mac.finder.set-back-forward-shortcuts
 mac.window.set-tiling-shortcuts
+mac.window.set-full-screen-shortcut
 mac.app.terminal.set-show-tab-bar
 mac.app.remove-bundled
 mac.security.quarantine.remove
@@ -3008,7 +3009,52 @@ write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF70
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 
-@test "Window tiling takes Control and the arrows, and Mission Control moves to Control + Option" {
+@test "Window tiling takes Control + Option + Command and the arrows, and Control and the arrows go back to the defaults" {
+  use_platform darwin
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
+  ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
+  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
+  # Without menu keys in a domain, nothing is removed from it.
+  plutil() { return 1; }
+  _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s"\n' "${BATS_TEST_TMPDIR}/activate.log" >"${ACTIVATE}"
+  chmod +x "${ACTIVATE}"
+  local hotkey='write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add %s <dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>%s</integer><integer>%s</integer></array><key>type</key><string>standard</string></dict></dict>\n'
+
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 0 ]
+  [ "$(<"${DEFAULTS_LOG}")" = "$(printf "${hotkey}" 240 123 10223616 241 124 10223616 237 126 10223616 \
+    239 125 10223616 32 126 8650752 33 125 8650752 79 123 8650752 81 124 8650752)
+export NSGlobalDomain -
+export com.apple.finder -" ]
+  [ "$(<"${BATS_TEST_TMPDIR}/activate.log")" = '-u' ]
+  [ "$(<"${KILLALL_LOG}")" = 'Finder' ]
+
+  # A failed write stops before the menu keys.
+  rm -f "${DEFAULTS_LOG}"
+  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; [[ "$*" != *' 241 '* ]] || return 5; }
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 5 ]
+  [ "$(wc -l <"${DEFAULTS_LOG}")" -eq 2 ]
+
+  rm -f "${DEFAULTS_LOG}"
+  run mac.window.set-tiling-shortcuts extra
+  [ "${status}" -eq 64 ]
+  run _mac.window.set-system-shortcut 32 true 126
+  [ "${status}" -eq 64 ]
+  run _mac.window.set-system-shortcut 32 yes 126 0
+  [ "${status}" -eq 64 ]
+  run _mac.menu-shortcuts.remove NSGlobalDomain
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.window.set-tiling-shortcuts
+  [ "${status}" -eq 69 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "F11 enters and exits full screen, and Show Desktop lets it go" {
   use_platform darwin
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
@@ -3018,36 +3064,50 @@ write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF70
   _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
   printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s"\n' "${BATS_TEST_TMPDIR}/activate.log" >"${ACTIVATE}"
   chmod +x "${ACTIVATE}"
-  local hotkey='<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>%s</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>'
-  local keys='左 ^\UF702 Left ^\UF702 右 ^\UF703 Right ^\UF703 画面全体に表示 ^\UF700 Fill ^\UF700 前のサイズに戻す ^\UF701 Return to Previous Size ^\UF701'
+  local keys='フルスクリーンにする \UF70E Enter Full Screen \UF70E フルスクリーンを解除 \UF70E Exit Full Screen \UF70E'
 
-  run mac.window.set-tiling-shortcuts
+  run mac.window.set-full-screen-shortcut
   [ "${status}" -eq 0 ]
-  # The escapes reach defaults as written; Finder hides the shared keys, so it gets them too.
-  [ "$(<"${DEFAULTS_LOG}")" = "write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 $(printf "${hotkey}" 126)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 $(printf "${hotkey}" 125)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 $(printf "${hotkey}" 123)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 $(printf "${hotkey}" 124)
+  # The escape reaches defaults as written; Finder hides the shared keys, so it gets them too.
+  [ "$(<"${DEFAULTS_LOG}")" = "write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 36 <dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>103</integer><integer>0</integer></array><key>type</key><string>standard</string></dict></dict>
 write NSGlobalDomain NSUserKeyEquivalents -dict-add ${keys}
 write com.apple.finder NSUserKeyEquivalents -dict-add ${keys}" ]
   [ "$(<"${BATS_TEST_TMPDIR}/activate.log")" = '-u' ]
   [ "$(<"${KILLALL_LOG}")" = 'Finder' ]
 
-  # A failed write stops before the menu keys.
   rm -f "${DEFAULTS_LOG}"
-  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; [[ "$*" != *' 33 '* ]] || return 5; }
-  run mac.window.set-tiling-shortcuts
-  [ "${status}" -eq 5 ]
-  [ "$(wc -l <"${DEFAULTS_LOG}")" -eq 2 ]
-
-  rm -f "${DEFAULTS_LOG}"
-  run mac.window.set-tiling-shortcuts extra
-  [ "${status}" -eq 64 ]
-  run _mac.window.set-mission-control-key 32
+  run mac.window.set-full-screen-shortcut extra
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
-  run mac.window.set-tiling-shortcuts
+  run mac.window.set-full-screen-shortcut
   [ "${status}" -eq 69 ]
+  [ ! -e "${DEFAULTS_LOG}" ]
+}
+
+@test "Obsolete menu keys are removed and the other menu keys stay" {
+  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
+  defaults() {
+    if [[ "$1" == export ]]; then printf 'domain %s\n' "$2"; else printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; fi
+  }
+  # The stub turns the domain into its menu keys, and drops the named key unless it is missing.
+  plutil() {
+    local input=''
+    input="$(cat)"
+    case "$1" in
+      -extract) printf 'keys Back Fill Left' ;;
+      -remove) [[ " ${input} " == *" $2 "* ]] || return 1; printf '%s' "${input/ $2/}" ;;
+    esac
+  }
+
+  run _mac.menu-shortcuts.remove com.apple.finder Fill 'Return to Previous Size'
+  [ "${status}" -eq 0 ]
+  [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder NSUserKeyEquivalents keys Back Left' ]
+
+  # A domain without menu keys is not written.
+  rm -f "${DEFAULTS_LOG}"
+  plutil() { cat >/dev/null; return 1; }
+  run _mac.menu-shortcuts.remove com.apple.finder Fill
+  [ "${status}" -eq 0 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 

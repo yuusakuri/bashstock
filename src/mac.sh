@@ -903,34 +903,53 @@ mac.finder.set-back-forward-shortcuts() {
   _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702' '進む' '~\UF703' 'Forward' '~\UF703'
 }
 
-# @description Write a Mission Control shortcut as an arrow key with Control and Option.
+# @description Write a macOS system shortcut.
 #
-# The arguments are the symbolic hot key number and the virtual key code of the
-# arrow. 9175040 is Control, Option, and the function flag that macOS gives the
-# arrow keys.
+# The arguments are the symbolic hot key number, whether it is enabled (true or
+# false), the virtual key code, and the modifier flags. The arrow and function
+# keys carry the function flag, 8388608.
 # @internal
-_mac.window.set-mission-control-key() {
-  [[ "$#" -eq 2 ]] || return 64
+_mac.window.set-system-shortcut() {
+  [[ "$#" -eq 4 && ( "$2" == true || "$2" == false ) ]] || return 64
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
-    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>"
+    "<dict><key>enabled</key><$2/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
 }
 
-# @description Tile windows with Control and the arrows, and move Mission Control to Control + Option and the arrows.
+# @description Remove menu items from the menu keys of a preferences domain, keeping the other keys.
 #
-# Control + Left and Right place the front window on the left or right half of
-# the screen, Control + Up fills the screen, and Control + Down returns the
-# window to its previous size. These are the Window menu items that macOS
-# tiles with Fn + Control; the keys go to every application that has them,
-# and an application opened before the change gets them when it opens again.
-# The items are named in Japanese and English, the languages that the menus
-# may show. Finder keeps its own menu keys, which hide the shared ones, so
-# Finder gets the keys too and restarts.
+# The arguments are the domain and the menu item names. A name without a key is
+# skipped, and a domain without menu keys is left as it is.
+# @internal
+_mac.menu-shortcuts.remove() {
+  [[ "$#" -ge 2 ]] || return 64
+  local domain="$1" menu_keys='' edited='' name=''
+  shift
+  menu_keys="$(defaults export "${domain}" - | plutil -extract NSUserKeyEquivalents xml1 -o - - 2>/dev/null)" ||
+    return 0
+  for name in "$@"; do
+    edited="$(printf '%s' "${menu_keys}" | plutil -remove "${name}" -o - - 2>/dev/null)" && menu_keys="${edited}"
+  done
+  defaults write "${domain}" NSUserKeyEquivalents "${menu_keys}"
+}
+
+# @description Tile, fill, and restore windows with Control + Option + Command and the arrows.
 #
-# Control + Option + Left and Right then switch to the space on the left or
-# right, Control + Option + Up shows Mission Control, and Control + Option +
-# Down shows the windows of the front application. On the HHKB firmware,
-# Control + Command + Fn + ; and ' reach macOS as Control + Option + Left and
-# Right, because the macOS layer sends Option for Command with the arrows.
+# Control + Option + Command + Left and Right place the front window on the
+# left or right half of the screen, Up fills the screen with it, and Down
+# returns it to its previous size. They are window shortcuts of the keyboard
+# settings, which go to every application; keys with Command reach them even in
+# applications, such as Electron ones, that take Control and the arrows for
+# themselves. Each replaces the default key of its shortcut, Fn + Control with
+# the arrow, F, or R; macOS gives one key to each shortcut.
+#
+# Control and the arrows keep the macOS defaults: the spaces on the left and
+# right, Mission Control, and the windows of the front application. An earlier
+# version moved them and gave Control and the arrows to the Window menu items,
+# so the shortcuts are written back and the menu keys are removed from the
+# shared menu keys and from Finder's, which restarts; the other menu keys stay.
+#
+# On the HHKB firmware, Right Control + Fn + ; ' [ / send these keys, and Right
+# Control + Command with them sends Control and the arrows.
 #
 # @noargs
 # @exitcode 0 The keys were assigned.
@@ -942,16 +961,55 @@ _mac.window.set-mission-control-key() {
 mac.window.set-tiling-shortcuts() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
+  # Key codes: 123 Left, 124 Right, 125 Down, 126 Up. With the function flag,
+  # 8650752 is Control and 10223616 Control + Option + Command.
+  # Tile Left and Right Half are 240 and 241, Fill 237, and Return to Previous Size 239.
+  _mac.window.set-system-shortcut 240 true 123 10223616 || return "$?"
+  _mac.window.set-system-shortcut 241 true 124 10223616 || return "$?"
+  _mac.window.set-system-shortcut 237 true 126 10223616 || return "$?"
+  _mac.window.set-system-shortcut 239 true 125 10223616 || return "$?"
   # Mission Control is 32, the application windows 33, and the spaces on the left and right 79 and 81.
-  _mac.window.set-mission-control-key 32 126 || return "$?"
-  _mac.window.set-mission-control-key 33 125 || return "$?"
-  _mac.window.set-mission-control-key 79 123 || return "$?"
-  _mac.window.set-mission-control-key 81 124 || return "$?"
-  # ^ is Control; U+F700 to U+F703 are Up, Down, Left, and Right.
+  _mac.window.set-system-shortcut 32 true 126 8650752 || return "$?"
+  _mac.window.set-system-shortcut 33 true 125 8650752 || return "$?"
+  _mac.window.set-system-shortcut 79 true 123 8650752 || return "$?"
+  _mac.window.set-system-shortcut 81 true 124 8650752 || return "$?"
+  local obsolete=('左' 'Left' '右' 'Right' '画面全体に表示' 'Fill' '前のサイズに戻す' 'Return to Previous Size')
+  _mac.menu-shortcuts.remove NSGlobalDomain "${obsolete[@]}" || return "$?"
+  _mac.preferences.apply || return "$?"
+  _mac.menu-shortcuts.remove com.apple.finder "${obsolete[@]}" || return "$?"
+  _mac.finder.restart
+}
+
+# @description Enter and exit full screen with F11.
+#
+# F11 becomes the key of the Enter Full Screen and Exit Full Screen menu items,
+# which macOS adds to the windows of most applications. The items are named in
+# Japanese and English, the languages that the menus may show; an application
+# opened before the change gets the key when it opens again. Finder keeps its
+# own menu keys, which hide the shared ones, so Finder gets the key too and
+# restarts.
+#
+# Show Desktop, which takes F11 by default, is turned off so that F11 reaches
+# the menus. On a keyboard whose top row controls the Mac, such as the built-in
+# keyboard, press Fn + F11 unless the keys are set to work as standard function
+# keys.
+#
+# @noargs
+# @exitcode 0 The key was assigned.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of defaults, activateSettings, or killall.
+# @example
+#   mac.window.set-full-screen-shortcut
+mac.window.set-full-screen-shortcut() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  # Show Desktop is 36; 103 is the key code of F11, which it takes without modifiers.
+  _mac.window.set-system-shortcut 36 false 103 0 || return "$?"
+  # U+F70E is F11.
   local shortcuts=(
-    '左' '^\UF702' 'Left' '^\UF702' '右' '^\UF703' 'Right' '^\UF703'
-    '画面全体に表示' '^\UF700' 'Fill' '^\UF700'
-    '前のサイズに戻す' '^\UF701' 'Return to Previous Size' '^\UF701'
+    'フルスクリーンにする' '\UF70E' 'Enter Full Screen' '\UF70E'
+    'フルスクリーンを解除' '\UF70E' 'Exit Full Screen' '\UF70E'
   )
   defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "${shortcuts[@]}" || return "$?"
   _mac.preferences.apply || return "$?"
@@ -1529,7 +1587,7 @@ mac.animation.set-mail() {
 # installation of macOS updates are turned off; the keyboard, Windows-like
 # Japanese input keys, Dock, trackpad,
 # pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-# shortcuts, window tiling keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
+# shortcuts, window tiling and full screen keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # Mail needs: without it, the setup opens the setting and
@@ -1609,6 +1667,7 @@ mac.setup() {
   _shell.command.run-step mac.finder.set-trash-shortcut || return "$?"
   _shell.command.run-step mac.finder.set-back-forward-shortcuts || return "$?"
   _shell.command.run-step mac.window.set-tiling-shortcuts || return "$?"
+  _shell.command.run-step mac.window.set-full-screen-shortcut || return "$?"
   _shell.command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
   _shell.command.run-step mac.app.remove-bundled || return "$?"
   _shell.command.run-step mac.security.quarantine.remove || return "$?"
