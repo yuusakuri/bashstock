@@ -61,6 +61,54 @@ load test_helper
   [ "${#missing[@]}" -eq 0 ] || { printf '%s\n' "${missing[@]}" >&2; false; }
 }
 
+@test "bashstock.help.search matches only defined public names in order" {
+  sample.custom() { :; }
+  run bashstock.help.search -- '^string\.(lower|trim|upper)$'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = $'string.lower\nstring.trim\nstring.upper' ]
+
+  run bashstock.help.search 'trim$'
+  [ "${status}" -eq 0 ]
+  [[ $'\n'"${output}"$'\n' == *$'\nstring.trim\n'* ]]
+
+  run bashstock.help.search
+  [ "${status}" -eq 0 ]
+  [[ $'\n'"${output}"$'\n' == *$'\nbashstock.help.search\n'* ]]
+  [[ $'\n'"${output}"$'\n' != *$'\nsample.custom\n'* ]]
+  [[ $'\n'"${output}"$'\n' != *$'\n_'* ]]
+  [ "${output}" = "$(LC_ALL=C sort -u <<<"${output}")" ]
+
+  run bashstock.help.search '^no\.matching-function$'
+  [ "${status}" -eq 1 ]
+  [ -z "${output}" ]
+
+  run bashstock.help.search '['
+  [ "${status}" -eq 64 ]
+  [[ "${output}" == *'Invalid extended regular expression.'* ]]
+  run bashstock.help.search one two
+  [ "${status}" -eq 64 ]
+}
+
+@test "bashstock.help.search preserves matching options and works after changing directories" {
+  shopt -s nocasematch
+  [[ seed =~ (seed) ]]
+  if bashstock.help.search '^STRING\.TRIM$' >"${BATS_TEST_TMPDIR}/matches"; then
+    false
+  else
+    [ "$?" -eq 1 ]
+  fi
+  [ ! -s "${BATS_TEST_TMPDIR}/matches" ]
+  [ "${BASH_REMATCH[1]}" = seed ]
+  shopt -q nocasematch
+
+  local directory="${BATS_TEST_TMPDIR}/library with spaces"
+  mkdir -p "${directory}"
+  cp "${PROJECT_ROOT}/dist/bashstock.sh" "${directory}/bash stock.sh"
+  run bash -c 'cd "$1" && source "./bash stock.sh" && cd / && bashstock.help.search "^string\.trim$"' _ "${directory}"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = string.trim ]
+}
+
 @test "bashstock.help.location writes the file and the line of a function definition" {
   run bashstock.help.location string.trim
   [ "${status}" -eq 0 ]

@@ -42,11 +42,18 @@ run_install() {
   run env HOME="${INSTALL_HOME}" bash -lc 'string.upper login'
   [ "${status}" -eq 0 ]
   [ "${output}" = LOGIN ]
+  local pattern='^string\.(lower|upper)$' expected=$'string.lower\nstring.upper'
+  run env HOME="${INSTALL_HOME}" bash -lc 'bashstock.help.search "$1"' bash "${pattern}"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = "${expected}" ]
   if command -v zsh >/dev/null; then
     # Test the generated user startup file independently of global completion settings.
     run env HOME="${INSTALL_HOME}" ZDOTDIR="${INSTALL_HOME}/zsh" zsh -d -ic 'string.upper installed'
     [ "${status}" -eq 0 ]
     [ "${output}" = INSTALLED ]
+    run env HOME="${INSTALL_HOME}" ZDOTDIR="${INSTALL_HOME}/zsh" zsh -d -ic 'bashstock.help.search "$1"' zsh "${pattern}"
+    [ "${status}" -eq 0 ]
+    [ "${output}" = "${expected}" ]
   fi
   [[ "$(<"${INSTALL_CURL_LOG}")" == *'/releases/latest/download/bashstock.sh' ]]
 }

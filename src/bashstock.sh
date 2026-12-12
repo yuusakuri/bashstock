@@ -141,6 +141,51 @@ _bashstock.help.show-args() {
   declare -F | awk '{ print $3 }' | grep -E '^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$'
 }
 
+# @description Search loaded public BashStock function names by extended regular expression.
+#
+# Matching is case-sensitive and can match any part of a name. Omit the
+# expression to list all public function names. A leading -- ends options.
+#
+# @arg $1 string Optional Bash extended regular expression.
+# @stdout Matching function names in name order, one per line.
+# @exitcode 0 At least one name matched.
+# @exitcode 1 No name matched.
+# @exitcode 64 The regular expression or argument count is invalid.
+# @exitcode 74 A matching name could not be written.
+# @example
+#   bashstock.help.search '^docker\..*\.install$'
+#   bashstock.help.search '\.(install|select)$'
+bashstock.help.search() {
+  [[ "${1-}" != -- ]] || shift
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  (
+    local pattern="${1:-.*}" library="${BASH_SOURCE[0]}" name='' definition='' location='' status=0
+    local matching_function_names=()
+    shopt -u nocasematch
+    # Validate even if the pattern matches no function.
+    regex.is-match '' "${pattern}" 2>/dev/null || status="$?"
+    if [[ "${status}" -eq 64 ]]; then
+      _console.write-error 'Invalid extended regular expression.'
+      return 64
+    fi
+    while IFS= read -r name; do
+      [[ "${name}" =~ ${pattern} ]] && matching_function_names+=("${name}")
+    done < <(_bashstock.help.show-args | LC_ALL=C sort)
+    [[ "${#matching_function_names[@]}" -gt 0 ]] || return 1
+    shopt -s extdebug
+    status=1
+    while IFS= read -r definition; do
+      # Bash returns NAME LINE FILE. The file name may contain spaces.
+      name="${definition%% *}"
+      location="${definition#* }"
+      [[ "${location#* }" == "${library}" ]] || continue
+      printf '%s\n' "${name}" || return 74
+      status=0
+    done < <(declare -F "${matching_function_names[@]}")
+    return "${status}"
+  )
+}
+
 # @description Write the line where the documentation and the definition of a function start and end.
 # @internal
 # @arg $1 int Line of the definition.

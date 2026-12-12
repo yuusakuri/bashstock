@@ -59,6 +59,13 @@ regex.is-match 'v1.2.3' '^v[0-9]+' && printf 'version tag\n'
 archive.compress-tar-gzip --output backup.tar.gz Documents Pictures
 ```
 
+公開関数の名前は`bashstock.help.search`で正規表現検索できます。
+結果には一致する関数名が1行に1件並びます。
+
+```bash
+bashstock.help.search '^docker\..*\.install$'
+```
+
 関数の説明、引数、終了状態、例は、読み込んだ後に`bashstock.help.show`で表示できます。
 
 ```bash
