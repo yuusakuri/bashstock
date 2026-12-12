@@ -139,16 +139,9 @@ _xcode.app-path() {
 }
 
 # @description Open the App Store page of Xcode when Xcode is not installed, without waiting.
-# @noargs
-# @exitcode 0 The page opened or Xcode was already installed.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The exit status of open.
-# @example
-#   xcode.app-store.open
-xcode.app-store.open() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
+# @internal
+_xcode.app-store.open() {
+  [[ "$#" -eq 0 ]] || return 64
   [[ ! -d "$(_xcode.app-path)" ]] || return 0
   _console.write-error 'Click Get in the App Store to install Xcode.'
   open 'macappstore://apps.apple.com/app/id497799835'
@@ -185,7 +178,7 @@ xcode.install() {
   local app=''
   app="$(_xcode.app-path)"
   if [[ ! -d "${app}" ]]; then
-    xcode.app-store.open || return "$?"
+    _xcode.app-store.open || return "$?"
     if terminal.is-available; then
       shell.pause 'Press Enter after Xcode is installed. ' || return "$?"
     fi

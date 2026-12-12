@@ -1177,6 +1177,43 @@ gsettings_value() {
   [ "$output" = 21 ]
 }
 
+@test "Selecting an installed JDK switches Java, JAVA_HOME, and the startup PATH together" {
+  _platform.identifier() { printf 'ubuntu\n'; }
+  record_root_commands
+  export HOME="${BATS_TEST_TMPDIR}/home"
+  local jdk17="${BATS_TEST_TMPDIR}/jdk17" jdk21="${BATS_TEST_TMPDIR}/jdk21"
+  mkdir -p "${HOME}" "${jdk17}/bin" "${jdk21}/bin"
+  touch "${jdk17}/bin/"{java,javac} "${jdk21}/bin/"{java,javac}
+  chmod +x "${jdk17}/bin/"{java,javac} "${jdk21}/bin/"{java,javac}
+  _jdk.home() { printf '%s/jdk%s\n' "${BATS_TEST_TMPDIR}" "$1"; }
+  update-alternatives() { return 0; }
+
+  local original_path="${PATH}"
+  unset JAVA_HOME
+  jdk.select 17
+  [ "${JAVA_HOME}" = "${jdk17}" ]
+  [ "$(command -v java)" = "${jdk17}/bin/java" ]
+  jdk.select 21
+  jdk.select 21
+  [ "${JAVA_HOME}" = "${jdk21}" ]
+  [ "${PATH}" = "${jdk21}/bin:${original_path}" ]
+  [ "$(command -v javac)" = "${jdk21}/bin/javac" ]
+  grep -Fqx "update-alternatives --set java ${jdk21}/bin/java" "${ROOT_LOG}"
+  grep -Fqx "update-alternatives --set javac ${jdk21}/bin/javac" "${ROOT_LOG}"
+
+  local startup=''
+  for startup in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+    [ "$(grep -c ' # BashStock JDK PATH$' "${startup}")" -eq 1 ]
+    (
+      export PATH="${original_path}" JAVA_HOME="${jdk17}"
+      . "${startup}"
+      . "${startup}"
+      [ "${JAVA_HOME}" = "${jdk21}" ]
+      [ "${PATH}" = "${jdk21}/bin:${original_path}" ]
+    )
+  done
+}
+
 @test "GPG key generation keeps passphrases out of arguments and rejects invalid options" {
   PARAMETERS="${BATS_TEST_TMPDIR}/parameters"
   gpg() {
@@ -2123,21 +2160,21 @@ set com.aone.keka rar 7z lzh lha zipx' ]
   open() { printf '%s\n' "$*" >>"${OPEN_LOG}"; }
   _xcode.app-path() { printf '%s\n' "${XCODE}"; }
 
-  run --separate-stderr xcode.app-store.open
+  run --separate-stderr _xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ "$(<"${OPEN_LOG}")" = 'macappstore://apps.apple.com/app/id497799835' ]
   [[ "${stderr}" == *'Click Get in the App Store to install Xcode.'* ]]
 
   mkdir -p "${XCODE}"
   : >"${OPEN_LOG}"
-  run --separate-stderr xcode.app-store.open
+  run --separate-stderr _xcode.app-store.open
   [ "${status}" -eq 0 ]
   [ -z "${stderr}" ]
   [ ! -s "${OPEN_LOG}" ]
 
   rmdir "${XCODE}"
   open() { return 3; }
-  run xcode.app-store.open
+  run _xcode.app-store.open
   [ "${status}" -eq 3 ]
 }
 
@@ -2288,7 +2325,7 @@ mac.keyboard.add-shortcut" ]
   # One step per formula and cask, without duti, and VS Code through its install function.
   [ "$(<"${STEP_LOG}")" = 'security.sudo.passwordless.enable
 shell.editor.set-default code --wait bash,zsh
-xcode.app-store.open
+_xcode.app-store.open
 sqlite.install
 postgresql.install
 rust.rustup.install

@@ -10,7 +10,6 @@ The Command Line Tools are installed and upgraded with softwareupdate, and Xcode
 
 * [xcode.command-line-tools.install](#xcodecommand-line-toolsinstall)
 * [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
-* [xcode.app-store.open](#xcodeapp-storeopen)
 * [xcode.install](#xcodeinstall)
 * [xcode.select](#xcodeselect)
 * [xcode.license.accept](#xcodelicenseaccept)
@@ -77,25 +76,6 @@ _Function has no arguments._
 #### Output on stderr
 
 * A message when no update is available.
-
-### xcode.app-store.open
-
-Open the App Store page of Xcode when Xcode is not installed, without waiting.
-
-#### Example
-
-```bash
-xcode.app-store.open
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The page opened or Xcode was already installed.
-* **64**: An argument was given.
-* **69**: The system is not macOS.
-* other The exit status of open.
 
 ### xcode.install
 

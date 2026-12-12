@@ -658,9 +658,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`jdk.version.list`](modules/jdk.md#jdkversionlist) | Write JDK feature release numbers available to the current platform. |
 | [`jdk.version.latest`](modules/jdk.md#jdkversionlatest) | Write the newest JDK feature release number available to the current platform. |
 | [`jdk.install`](modules/jdk.md#jdkinstall) | Install a JDK, select it as the default Java, and persist JAVA_HOME and PATH. |
-| [`jdk.select`](modules/jdk.md#jdkselect) | Register an installed JDK on macOS or select the Java alternatives on Linux. |
-| [`jdk.set-java-home`](modules/jdk.md#jdkset-java-home) | Set JAVA_HOME to an installed JDK in this shell and shell startup files. |
-| [`jdk.register-path`](modules/jdk.md#jdkregister-path) | Add an installed JDK's bin directory to this shell and shell startup files. |
+| [`jdk.select`](modules/jdk.md#jdkselect) | Select an installed JDK and set JAVA_HOME and PATH. |
 
 ## [`jenkins`](modules/jenkins.md)
 
@@ -1187,7 +1185,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`xcode.command-line-tools.install`](modules/xcode.md#xcodecommand-line-toolsinstall) | Install the Xcode Command Line Tools from Software Update when they are missing. |
 | [`xcode.command-line-tools.upgrade`](modules/xcode.md#xcodecommand-line-toolsupgrade) | Update Xcode Command Line Tools without removing the installed tools. |
-| [`xcode.app-store.open`](modules/xcode.md#xcodeapp-storeopen) | Open the App Store page of Xcode when Xcode is not installed, without waiting. |
 | [`xcode.install`](modules/xcode.md#xcodeinstall) | Install Xcode from the App Store and make it ready for command-line builds. |
 | [`xcode.select`](modules/xcode.md#xcodeselect) | Select the installed Xcode for command-line builds. |
 | [`xcode.license.accept`](modules/xcode.md#xcodelicenseaccept) | Accept the license for the selected Xcode. |

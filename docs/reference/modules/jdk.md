@@ -12,8 +12,6 @@ The JDK is installed from the platform package source.
 * [jdk.version.latest](#jdkversionlatest)
 * [jdk.install](#jdkinstall)
 * [jdk.select](#jdkselect)
-* [jdk.set-java-home](#jdkset-java-home)
-* [jdk.register-path](#jdkregister-path)
 
 ### jdk.version.list
 
@@ -86,67 +84,33 @@ java -version
 
 ### jdk.select
 
-Register an installed JDK on macOS or select the Java alternatives on Linux.
+Select an installed JDK and set JAVA_HOME and PATH.
+
+macOS registers the JDK with the system and Linux selects its java and javac
+alternatives. The selected JDK takes priority in this shell and in new Bash
+and Zsh sessions.
 
 #### Example
 
 ```bash
 jdk.select 21
+java -version
 ```
 
 #### Arguments
 
 * **$1** (string): Installed JDK feature release.
 
+#### Variables set
+
+* **JAVA_HOME** (The): location of the selected JDK.
+* **PATH** (The): selected JDK bin directory comes first.
+
 #### Exit codes
 
-* **0**: The JDK was registered or selected.
+* **0**: JAVA_HOME, java, and javac use the selected JDK.
 * **64**: The version is invalid.
 * **69**: The platform or a required command is unavailable.
 * **74**: The JDK was not found or could not be registered.
-* other The status of the utilities that change the default Java.
-
-### jdk.set-java-home
-
-Set JAVA_HOME to an installed JDK in this shell and shell startup files.
-
-#### Example
-
-```bash
-jdk.set-java-home 21
-```
-
-#### Arguments
-
-* **$1** (string): Installed JDK feature release.
-
-#### Exit codes
-
-* **0**: JAVA_HOME was set.
-* **64**: The version is invalid.
-* **69**: The platform or a required command is unavailable.
-* **74**: The JDK was not found.
-* other The status of the file operation.
-
-### jdk.register-path
-
-Add an installed JDK's bin directory to this shell and shell startup files.
-
-#### Example
-
-```bash
-jdk.register-path 21
-```
-
-#### Arguments
-
-* **$1** (string): Installed JDK feature release.
-
-#### Exit codes
-
-* **0**: The JDK directory is on PATH.
-* **64**: The version is invalid.
-* **69**: The platform or a required command is unavailable.
-* **74**: The JDK was not found.
-* other The status of the file operation.
+* other The status of a system or file operation.
 

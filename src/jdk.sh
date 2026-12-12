@@ -88,9 +88,7 @@ jdk.install() {
     ubuntu) _package.install "openjdk-${version}-jdk" >&2 || return "$?" ;;
     fedora) _package.install "java-${version}-openjdk-devel" >&2 || return "$?" ;;
   esac
-  jdk.select "${version}" || return "$?"
-  jdk.set-java-home "${version}" || return "$?"
-  jdk.register-path "${version}"
+  jdk.select "${version}"
 }
 
 # @description Resolve an optional JDK version to a numeric feature release.
@@ -138,7 +136,7 @@ _jdk.home() {
       home="$(readlink -f "/usr/lib/jvm/java-$1-openjdk")" || return 74
       ;;
   esac
-  [[ -x "${home}/bin/java" ]] || return 74
+  [[ -x "${home}/bin/java" && -x "${home}/bin/javac" ]] || return 74
   printf '%s\n' "${home}"
 }
 
@@ -154,16 +152,23 @@ _jdk.select-alternatives() {
   done
 }
 
-# @description Register an installed JDK on macOS or select the Java alternatives on Linux.
+# @description Select an installed JDK and set JAVA_HOME and PATH.
+#
+# macOS registers the JDK with the system and Linux selects its java and javac
+# alternatives. The selected JDK takes priority in this shell and in new Bash
+# and Zsh sessions.
 #
 # @arg $1 string Installed JDK feature release.
-# @exitcode 0 The JDK was registered or selected.
+# @set JAVA_HOME The location of the selected JDK.
+# @set PATH The selected JDK bin directory comes first.
+# @exitcode 0 JAVA_HOME, java, and javac use the selected JDK.
 # @exitcode 64 The version is invalid.
 # @exitcode 69 The platform or a required command is unavailable.
 # @exitcode 74 The JDK was not found or could not be registered.
-# @exitcode other The status of the utilities that change the default Java.
+# @exitcode other The status of a system or file operation.
 # @example
 #   jdk.select 21
+#   java -version
 jdk.select() {
   local platform='' home='' destination=''
   home="$(_jdk.home "$@")" || return "$?"
@@ -171,45 +176,35 @@ jdk.select() {
   case "${platform}" in
     darwin)
       destination="/Library/Java/JavaVirtualMachines/openjdk-$1.jdk"
-      [[ "$(readlink "${destination}")" != "${home%/Contents/Home}" ]] || return 0
-      if [[ ! -d /Library/Java/JavaVirtualMachines ]]; then
-        shell.command.run-as-root mkdir -p /Library/Java/JavaVirtualMachines || return "$?"
+      if [[ "$(readlink "${destination}")" != "${home%/Contents/Home}" ]]; then
+        if [[ ! -d /Library/Java/JavaVirtualMachines ]]; then
+          shell.command.run-as-root mkdir -p /Library/Java/JavaVirtualMachines || return "$?"
+        fi
+        shell.command.run-as-root ln -sfn "${home%/Contents/Home}" "${destination}" >&2 || return 74
       fi
-      shell.command.run-as-root ln -sfn "${home%/Contents/Home}" "${destination}" >&2 || return 74
       ;;
-    ubuntu) _jdk.select-alternatives update-alternatives "${home}" ;;
-    fedora) _jdk.select-alternatives alternatives "${home}" ;;
+    ubuntu) _jdk.select-alternatives update-alternatives "${home}" || return "$?" ;;
+    fedora) _jdk.select-alternatives alternatives "${home}" || return "$?" ;;
   esac
-}
 
-# @description Set JAVA_HOME to an installed JDK in this shell and shell startup files.
-#
-# @arg $1 string Installed JDK feature release.
-# @exitcode 0 JAVA_HOME was set.
-# @exitcode 64 The version is invalid.
-# @exitcode 69 The platform or a required command is unavailable.
-# @exitcode 74 The JDK was not found.
-# @exitcode other The status of the file operation.
-# @example
-#   jdk.set-java-home 21
-jdk.set-java-home() {
-  local home=''
-  home="$(_jdk.home "$@")" || return "$?"
-  env.set-variable JAVA_HOME "${home}"
-}
+  local previous_home="${JAVA_HOME:-}" rest='' entry='' java_path="${home}/bin" startup=''
+  if [[ -n "${PATH:-}" ]]; then
+    rest="${PATH}:"
+    while [[ -n "${rest}" ]]; do
+      entry="${rest%%:*}"
+      rest="${rest#*:}"
+      [[ "${entry}" != "${home}/bin" ]] || continue
+      [[ -z "${previous_home}" || "${entry}" != "${previous_home}/bin" ]] || continue
+      java_path+=":${entry}"
+    done
+  fi
 
-# @description Add an installed JDK's bin directory to this shell and shell startup files.
-#
-# @arg $1 string Installed JDK feature release.
-# @exitcode 0 The JDK directory is on PATH.
-# @exitcode 64 The version is invalid.
-# @exitcode 69 The platform or a required command is unavailable.
-# @exitcode 74 The JDK was not found.
-# @exitcode other The status of the file operation.
-# @example
-#   jdk.register-path 21
-jdk.register-path() {
-  local home=''
-  home="$(_jdk.home "$@")" || return "$?"
-  env.add-path "${home}/bin"
+  env.set-variable JAVA_HOME "${home}" || return "$?"
+  for startup in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+    # shellcheck disable=SC2016 # Expand JAVA_HOME when Bash or Zsh reads the startup file.
+    file.replace-text-or-append "${startup}" '^.* # BashStock JDK PATH$' \
+      'case "${PATH:-}" in "$JAVA_HOME/bin" | "$JAVA_HOME/bin:"*) ;; *) export PATH="$JAVA_HOME/bin${PATH:+:$PATH}" ;; esac # BashStock JDK PATH' ||
+      return "$?"
+  done
+  export PATH="${java_path}"
 }

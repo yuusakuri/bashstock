@@ -1638,7 +1638,7 @@ mac.setup-external() {
   # Zsh is the default macOS shell, so the editor also goes into .zshrc.
   _shell.command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   # Xcode downloads from the App Store while the other steps run.
-  _shell.command.run-step xcode.app-store.open || return "$?"
+  _shell.command.run-step _xcode.app-store.open || return "$?"
   _shell.command.run-step sqlite.install || return "$?"
   _shell.command.run-step postgresql.install || return "$?"
   _shell.command.run-step rust.rustup.install || return "$?"
