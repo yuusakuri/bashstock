@@ -46,7 +46,7 @@ test -s "${RUNNER_TEMP}/screen.png"
 android.device.reboot 120 --serial "${serial}"
 android.avd.stop "${name}"
 android.avd.delete "${name}"
-if android.avd.list | grep -Fqx -- "${name}"; then
+if android.avd.list | grep -Fx -- "${name}" >/dev/null; then
   printf 'AVD was not removed.\n' >&2
   exit 1
 fi

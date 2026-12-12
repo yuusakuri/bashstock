@@ -52,7 +52,7 @@ printf '== user directories\n'
 [[ "$(<"$HOME/ドキュメント/report.txt")" == kept ]]
 
 printf '== group, Git, and SSH\n'
-sudo su -l "$(id -un)" -c 'id -nG' | grep -qw dialout
+sudo su -l "$(id -un)" -c 'id -nG' | grep -w dialout >/dev/null
 [[ "$(git config --global user.email)" == tester@example.invalid ]]
 [[ "$(git config --global user.name)" == 'Setup Tester' ]]
 [[ "$(git config --global init.defaultBranch)" == main ]]
@@ -133,7 +133,7 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommen
 keyboard.mozc.config.ime.set-henkan-on-muhenkan-off
 keyboard.mozc.config.ime.set-henkan-on-muhenkan-off
 # The half-width Space from ubuntu.setup-desktop (field 47 = 2) is kept.
-od -An -tx1 "$(_keyboard.mozc.config-file)" | tr -d ' \n' | grep -q f80202
+od -An -tx1 "$(_keyboard.mozc.config-file)" | tr -d ' \n' | grep f80202 >/dev/null
 # 32 is Space, and 97 is a. Each pair is the key and the input mode after it:
 # Muhenkan turns Mozc off with no text, while typing, and while converting;
 # Henkan turns it on, and keeps it on while typing; Hankaku/Zenkaku and Space
