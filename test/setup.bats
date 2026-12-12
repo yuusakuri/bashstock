@@ -3008,7 +3008,7 @@ write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF70
   [ ! -e "${DEFAULTS_LOG}" ]
 }
 
-@test "Window tiling takes Control and the arrows, and Mission Control moves to Control + Option" {
+@test "Window tiling takes Control and the arrows, with Command for fill and restore, and Mission Control moves off them" {
   use_platform darwin
   DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
   KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
@@ -3018,16 +3018,14 @@ write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF70
   _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
   printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s"\n' "${BATS_TEST_TMPDIR}/activate.log" >"${ACTIVATE}"
   chmod +x "${ACTIVATE}"
-  local hotkey='<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>%s</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>'
-  local keys='左 ^\UF702 Left ^\UF702 右 ^\UF703 Right ^\UF703 画面全体に表示 ^\UF700 Fill ^\UF700 前のサイズに戻す ^\UF701 Return to Previous Size ^\UF701'
+  local hotkey='write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add %s <dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>%s</integer><integer>%s</integer></array><key>type</key><string>standard</string></dict></dict>\n'
+  local keys='左 ^\UF702 Left ^\UF702 右 ^\UF703 Right ^\UF703'
 
   run mac.window.set-tiling-shortcuts
   [ "${status}" -eq 0 ]
   # The escapes reach defaults as written; Finder hides the shared keys, so it gets them too.
-  [ "$(<"${DEFAULTS_LOG}")" = "write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 $(printf "${hotkey}" 126)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 33 $(printf "${hotkey}" 125)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 $(printf "${hotkey}" 123)
-write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 $(printf "${hotkey}" 124)
+  [ "$(<"${DEFAULTS_LOG}")" = "$(printf "${hotkey}" 32 126 9699328 33 125 9699328 79 123 9175040 \
+    81 124 9175040 237 126 10223616 239 125 10223616)
 write NSGlobalDomain NSUserKeyEquivalents -dict-add ${keys}
 write com.apple.finder NSUserKeyEquivalents -dict-add ${keys}" ]
   [ "$(<"${BATS_TEST_TMPDIR}/activate.log")" = '-u' ]
@@ -3043,7 +3041,7 @@ write com.apple.finder NSUserKeyEquivalents -dict-add ${keys}" ]
   rm -f "${DEFAULTS_LOG}"
   run mac.window.set-tiling-shortcuts extra
   [ "${status}" -eq 64 ]
-  run _mac.window.set-mission-control-key 32
+  run _mac.window.set-arrow-shortcut 32 126
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
   run mac.window.set-tiling-shortcuts

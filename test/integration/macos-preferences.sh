@@ -190,11 +190,12 @@ check menu_shortcut_is com.apple.finder Open '@\u21a9'
 check menu_shortcut_is com.apple.finder 'Move to Trash' '\uf728'
 check menu_shortcut_is com.apple.finder Back '~\uf702'
 check menu_shortcut_is NSGlobalDomain Left '^\uf702'
-check menu_shortcut_is NSGlobalDomain 'Return to Previous Size' '^\uf701'
-check menu_shortcut_is com.apple.finder Fill '^\uf700'
-# Mission Control and the space on the left take Control + Option and the arrows.
-check output_is '65535 126 9175040' symbolic_hotkey 32
+check menu_shortcut_is com.apple.finder Right '^\uf703'
+# Mission Control takes Control + Command + Up, the space on the left Control +
+# Option + Left, and fill Control + Option + Command + Up.
+check output_is '65535 126 9699328' symbolic_hotkey 32
 check output_is '65535 123 9175040' symbolic_hotkey 79
+check output_is '65535 126 10223616' symbolic_hotkey 237
 check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 

@@ -903,34 +903,40 @@ mac.finder.set-back-forward-shortcuts() {
   _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702' '進む' '~\UF703' 'Forward' '~\UF703'
 }
 
-# @description Write a Mission Control shortcut as an arrow key with Control and Option.
+# @description Write a macOS system shortcut as an arrow key.
 #
-# The arguments are the symbolic hot key number and the virtual key code of the
-# arrow. 9175040 is Control, Option, and the function flag that macOS gives the
-# arrow keys.
+# The arguments are the symbolic hot key number, the virtual key code of the
+# arrow, and the modifier flags, which include the function flag that macOS
+# gives the arrow keys.
 # @internal
-_mac.window.set-mission-control-key() {
-  [[ "$#" -eq 2 ]] || return 64
+_mac.window.set-arrow-shortcut() {
+  [[ "$#" -eq 3 ]] || return 64
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
-    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>9175040</integer></array><key>type</key><string>standard</string></dict></dict>"
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$2</integer><integer>$3</integer></array><key>type</key><string>standard</string></dict></dict>"
 }
 
-# @description Tile windows with Control and the arrows, and move Mission Control to Control + Option and the arrows.
+# @description Tile, fill, and restore windows with Control and the arrows, and move Mission Control off them.
 #
 # Control + Left and Right place the front window on the left or right half of
-# the screen, Control + Up fills the screen, and Control + Down returns the
-# window to its previous size. These are the Window menu items that macOS
-# tiles with Fn + Control; the keys go to every application that has them,
-# and an application opened before the change gets them when it opens again.
-# The items are named in Japanese and English, the languages that the menus
-# may show. Finder keeps its own menu keys, which hide the shared ones, so
-# Finder gets the keys too and restarts.
+# the screen. They are keys of the Window menu items, which macOS tiles with
+# Fn + Control; the keys go to every application that has the items, and an
+# application opened before the change gets them when it opens again. The
+# items are named in Japanese and English, the languages that the menus may
+# show. Finder keeps its own menu keys, which hide the shared ones, so Finder
+# gets the keys too and restarts.
 #
-# Control + Option + Left and Right then switch to the space on the left or
-# right, Control + Option + Up shows Mission Control, and Control + Option +
-# Down shows the windows of the front application. On the HHKB firmware,
-# Control + Command + Fn + ; and ' reach macOS as Control + Option + Left and
-# Right, because the macOS layer sends Option for Command with the arrows.
+# Control + Option + Command + Up fills the screen with the front window and
+# Control + Option + Command + Down returns it to its previous size, through
+# the window shortcuts of the keyboard settings. Some applications, such as
+# Electron ones, take Control + Up and Down for themselves, but they leave keys
+# with Command to the menus. On the HHKB firmware, Right Control + Fn + [ and
+# / send these keys.
+#
+# Control + Option + Left and Right switch to the space on the left or right,
+# and Control + Command + Up and Down show Mission Control and the windows of
+# the front application. On the HHKB firmware, Control + Command + Fn + ; and '
+# reach macOS as Control + Option + Left and Right, because the macOS layer
+# sends Option for Command with the left and right arrows.
 #
 # @noargs
 # @exitcode 0 The keys were assigned.
@@ -942,17 +948,20 @@ _mac.window.set-mission-control-key() {
 mac.window.set-tiling-shortcuts() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
-  # Mission Control is 32, the application windows 33, and the spaces on the left and right 79 and 81.
-  _mac.window.set-mission-control-key 32 126 || return "$?"
-  _mac.window.set-mission-control-key 33 125 || return "$?"
-  _mac.window.set-mission-control-key 79 123 || return "$?"
-  _mac.window.set-mission-control-key 81 124 || return "$?"
-  # ^ is Control; U+F700 to U+F703 are Up, Down, Left, and Right.
-  local shortcuts=(
-    '左' '^\UF702' 'Left' '^\UF702' '右' '^\UF703' 'Right' '^\UF703'
-    '画面全体に表示' '^\UF700' 'Fill' '^\UF700'
-    '前のサイズに戻す' '^\UF701' 'Return to Previous Size' '^\UF701'
-  )
+  # Key codes: 123 Left, 124 Right, 125 Down, 126 Up. With the function flag,
+  # 9175040 is Control + Option, 9699328 Control + Command, and 10223616
+  # Control + Option + Command.
+  # Mission Control is 32 and the application windows 33.
+  _mac.window.set-arrow-shortcut 32 126 9699328 || return "$?"
+  _mac.window.set-arrow-shortcut 33 125 9699328 || return "$?"
+  # The spaces on the left and right are 79 and 81.
+  _mac.window.set-arrow-shortcut 79 123 9175040 || return "$?"
+  _mac.window.set-arrow-shortcut 81 124 9175040 || return "$?"
+  # Fill is 237 and Return to Previous Size 239.
+  _mac.window.set-arrow-shortcut 237 126 10223616 || return "$?"
+  _mac.window.set-arrow-shortcut 239 125 10223616 || return "$?"
+  # ^ is Control; U+F702 and U+F703 are Left and Right.
+  local shortcuts=('左' '^\UF702' 'Left' '^\UF702' '右' '^\UF703' 'Right' '^\UF703')
   defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "${shortcuts[@]}" || return "$?"
   _mac.preferences.apply || return "$?"
   _mac.finder.add-shortcuts "${shortcuts[@]}"

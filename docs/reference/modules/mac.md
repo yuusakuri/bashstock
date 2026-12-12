@@ -1052,22 +1052,28 @@ _Function has no arguments._
 
 ### mac.window.set-tiling-shortcuts
 
-Tile windows with Control and the arrows, and move Mission Control to Control + Option and the arrows.
+Tile, fill, and restore windows with Control and the arrows, and move Mission Control off them.
 
 Control + Left and Right place the front window on the left or right half of
-the screen, Control + Up fills the screen, and Control + Down returns the
-window to its previous size. These are the Window menu items that macOS
-tiles with Fn + Control; the keys go to every application that has them,
-and an application opened before the change gets them when it opens again.
-The items are named in Japanese and English, the languages that the menus
-may show. Finder keeps its own menu keys, which hide the shared ones, so
-Finder gets the keys too and restarts.
+the screen. They are keys of the Window menu items, which macOS tiles with
+Fn + Control; the keys go to every application that has the items, and an
+application opened before the change gets them when it opens again. The
+items are named in Japanese and English, the languages that the menus may
+show. Finder keeps its own menu keys, which hide the shared ones, so Finder
+gets the keys too and restarts.
 
-Control + Option + Left and Right then switch to the space on the left or
-right, Control + Option + Up shows Mission Control, and Control + Option +
-Down shows the windows of the front application. On the HHKB firmware,
-Control + Command + Fn + ; and ' reach macOS as Control + Option + Left and
-Right, because the macOS layer sends Option for Command with the arrows.
+Control + Option + Command + Up fills the screen with the front window and
+Control + Option + Command + Down returns it to its previous size, through
+the window shortcuts of the keyboard settings. Some applications, such as
+Electron ones, take Control + Up and Down for themselves, but they leave keys
+with Command to the menus. On the HHKB firmware, Right Control + Fn + [ and
+/ send these keys.
+
+Control + Option + Left and Right switch to the space on the left or right,
+and Control + Command + Up and Down show Mission Control and the windows of
+the front application. On the HHKB firmware, Control + Command + Fn + ; and '
+reach macOS as Control + Option + Left and Right, because the macOS layer
+sends Option for Command with the left and right arrows.
 
 #### Example
 
