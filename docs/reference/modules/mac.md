@@ -1004,12 +1004,13 @@ _Function has no arguments._
 
 ### mac.finder.set-trash-shortcut
 
-Move the selected Finder items to the Trash with the forward delete key.
+Move the selected Finder items to the Trash with the Delete key alone.
 
-On the HHKB firmware, the Delete key alone sends forward delete. The key
-replaces Command + Delete. While a name is being edited, forward delete still
-deletes text. The File menu item is named in Japanese and English, the
-languages that Finder may show. Finder restarts to apply the change.
+The key replaces Command + Delete. While a name is being edited, Delete still
+deletes text. On the HHKB firmware, the Delete key alone sends forward
+delete, so Fn + Delete moves the items to the Trash there. The File menu item
+is named in Japanese and English, the languages that Finder may show. Finder
+restarts to apply the change.
 
 #### Example
 

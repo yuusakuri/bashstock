@@ -3019,7 +3019,7 @@ write com.apple.finder FXPreferredViewStyle -string Nlsv' ]
   done
   # The escapes reach defaults as written, and each function adds its own items.
   [ "$(<"${DEFAULTS_LOG}")" = 'write com.apple.finder NSUserKeyEquivalents -dict-add 開く @\U21A9 Open @\U21A9
-write com.apple.finder NSUserKeyEquivalents -dict-add ゴミ箱に入れる \UF728 Move to Trash \UF728
+write com.apple.finder NSUserKeyEquivalents -dict-add ゴミ箱に入れる \U0008 Move to Trash \U0008
 write com.apple.finder NSUserKeyEquivalents -dict-add 戻る ~\UF702 Back ~\UF702 進む ~\UF703 Forward ~\UF703' ]
   [ "$(grep -c '^Finder$' "${KILLALL_LOG}")" -eq 3 ]
 

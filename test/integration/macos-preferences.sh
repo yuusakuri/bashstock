@@ -34,14 +34,17 @@ check() {
 
 # @description Check the key of a menu item in a preferences domain, as defaults read writes it with \U escapes.
 menu_shortcut_is() {
-  # Python's ascii() writes the key equivalent with \u escapes, whatever the
-  # format of defaults read. The expected value is single-quoted, because the
-  # Bash of macOS turns \u in double quotes into the character.
+  # Python's ascii() writes the key equivalent with \x and \u escapes, whatever
+  # the format of defaults read. The expected value is single-quoted, because
+  # the Bash of macOS turns \u in double quotes into the character. plutil reads
+  # the menu keys as JSON, because the XML of defaults export holds Delete
+  # (U+0008) as is, which XML parsers such as Python's refuse.
   local actual=''
-  actual="$(defaults export "$1" - | python3 -c '
-import plistlib
+  actual="$(defaults export "$1" - | { plutil -extract NSUserKeyEquivalents json -o - - 2>/dev/null || printf '{}'; } |
+    python3 -c '
+import json
 import sys
-value = plistlib.loads(sys.stdin.buffer.read()).get("NSUserKeyEquivalents", {}).get(sys.argv[1])
+value = json.load(sys.stdin).get(sys.argv[1])
 print(ascii(value)[1:-1] if isinstance(value, str) else "(missing)")
 ' "$2")"
   [[ "$actual" == "$3" ]] || { mismatch="    actual: $actual"; return 1; }
@@ -188,7 +191,7 @@ check output_is 1 defaults read com.apple.desktopservices DSDontWriteNetworkStor
 check output_is 1 defaults read com.apple.desktopservices DSDontWriteUSBStores
 check output_is 0 defaults read com.apple.finder FXEnableExtensionChangeWarning
 check menu_shortcut_is com.apple.finder Open '@\u21a9'
-check menu_shortcut_is com.apple.finder 'Move to Trash' '\uf728'
+check menu_shortcut_is com.apple.finder 'Move to Trash' '\x08'
 check menu_shortcut_is com.apple.finder Back '~\uf702'
 # The menu keys of an earlier version are gone; tiling and fill are system shortcuts now.
 check menu_shortcut_is NSGlobalDomain Left '(missing)'
