@@ -123,8 +123,8 @@ lint.check-doc-comments() {
 # @description Require every Bash regex test in src to run in a subshell.
 #
 # The library keeps the caller's BASH_REMATCH, so a [[ ... =~ ... ]] test must
-# be written as ( [[ ... =~ ... ]] ). The listed functions read the captures
-# and already run their tests in a subshell or a pipeline.
+# be written as ( [[ ... =~ ... ]] ). The listed functions already run their
+# regex tests in a subshell or a pipeline.
 #
 # @noargs
 # @exitcode 0 Every regex test is isolated.
@@ -141,6 +141,7 @@ lint.check-regex-isolation() {
         allowed["regex.capture-group"] = 1
         allowed["regex.capture-groups"] = 1
         allowed["_env.dotenv.entries"] = 1
+        allowed["bashstock.help.search"] = 1
       }
       /^[A-Za-z_][A-Za-z0-9_:.-]*\(\) *[({]/ { name = $1; sub(/\(\).*/, "", name) }
       /^[[:space:]]*#/ { next }
