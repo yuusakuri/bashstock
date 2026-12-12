@@ -861,12 +861,13 @@ mac.finder.set-open-shortcut() {
   _mac.finder.add-shortcuts '開く' '@\U21A9' 'Open' '@\U21A9'
 }
 
-# @description Move the selected Finder items to the Trash with the forward delete key.
+# @description Move the selected Finder items to the Trash with the Delete key alone.
 #
-# On the HHKB firmware, the Delete key alone sends forward delete. The key
-# replaces Command + Delete. While a name is being edited, forward delete still
-# deletes text. The File menu item is named in Japanese and English, the
-# languages that Finder may show. Finder restarts to apply the change.
+# The key replaces Command + Delete. While a name is being edited, Delete still
+# deletes text. On the HHKB firmware, the Delete key alone sends forward
+# delete, so Fn + Delete moves the items to the Trash there. The File menu item
+# is named in Japanese and English, the languages that Finder may show. Finder
+# restarts to apply the change.
 #
 # @noargs
 # @exitcode 0 The key was assigned.
@@ -877,8 +878,8 @@ mac.finder.set-open-shortcut() {
 #   mac.finder.set-trash-shortcut
 mac.finder.set-trash-shortcut() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  # U+F728 is forward delete.
-  _mac.finder.add-shortcuts 'ゴミ箱に入れる' '\UF728' 'Move to Trash' '\UF728'
+  # U+0008 is Delete; macOS writes the character into the preferences as is.
+  _mac.finder.add-shortcuts 'ゴミ箱に入れる' '\U0008' 'Move to Trash' '\U0008'
 }
 
 # @description Go back and forward in Finder with Option + Left and Option + Right.

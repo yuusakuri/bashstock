@@ -786,7 +786,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-search-scope`](modules/mac.md#macfinderset-search-scope) | Choose where a Finder search looks first. |
 | [`mac.finder.set-view-style`](modules/mac.md#macfinderset-view-style) | Choose the view that new Finder windows use. |
 | [`mac.finder.set-open-shortcut`](modules/mac.md#macfinderset-open-shortcut) | Open the selected Finder items with Command + Return. |
-| [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the forward delete key. |
+| [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the Delete key alone. |
 | [`mac.finder.set-back-forward-shortcuts`](modules/mac.md#macfinderset-back-forward-shortcuts) | Go back and forward in Finder with Option + Left and Option + Right. |
 | [`mac.window.set-tiling-shortcuts`](modules/mac.md#macwindowset-tiling-shortcuts) | Tile, fill, and restore windows with Control + Option + Command and the arrows. |
 | [`mac.window.set-full-screen-shortcut`](modules/mac.md#macwindowset-full-screen-shortcut) | Enter and exit full screen with F11. |
