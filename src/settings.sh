@@ -7,4 +7,4 @@
 # shellcheck disable=SC2034
 readonly BASHSTOCK_NAME='bashstock'
 # shellcheck disable=SC2034
-readonly BASHSTOCK_VERSION='0.8.0'
+readonly BASHSTOCK_VERSION='0.9.0'
