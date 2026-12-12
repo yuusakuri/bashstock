@@ -74,7 +74,7 @@ expect_window() {
   # read, so the search is repeated instead of waiting inside xdotool.
   local found=1
   for _ in $(seq 1 90); do
-    if xdotool search --onlyvisible --class "$class" 2>/dev/null | grep -q .; then
+    if xdotool search --onlyvisible --class "$class" 2>/dev/null | grep . >/dev/null; then
       found=0
       break
     fi

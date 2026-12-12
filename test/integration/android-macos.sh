@@ -46,7 +46,7 @@ else
   printf 'This runner has no Hypervisor.framework; AVD boot is verified by the Linux CI job.\n'
 fi
 android.avd.delete "${name}"
-if android.avd.list | grep -Fqx -- "${name}"; then
+if android.avd.list | grep -Fx -- "${name}" >/dev/null; then
   printf 'AVD was not removed.\n' >&2
   exit 1
 fi

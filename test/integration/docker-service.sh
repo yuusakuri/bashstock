@@ -27,5 +27,5 @@ sudo docker info >/dev/null
 # The docker group applies to sessions that start after docker.install. sudo
 # reuses the caller's groups when the target is the same user, so su starts the
 # new login session.
-id -nG "$(id -un)" | grep -qw docker
+id -nG "$(id -un)" | grep -w docker >/dev/null
 sudo su -l "$(id -un)" -c 'docker run --rm hello-world' | grep -F 'Hello from Docker!'
