@@ -164,14 +164,17 @@ _android.sdk-install() {
 # The API level of the SDK Platform is the major version of the newest stable
 # Build Tools, such as 36 for 36.1.0.
 # @internal
+# @arg $1 string Optional --without-emulator to leave the Emulator out.
 _android.setup-sdk() {
-  [[ "$#" -eq 0 ]] || return 64
+  [[ "$#" -eq 0 || ( "$#" -eq 1 && "$1" == '--without-emulator' ) ]] || return 64
   local version=''
   _shell.command.run-step android.sdk.install || return "$?"
   _shell.command.run-step android.platform-tools.install || return "$?"
   _shell.command.run-step android.build-tools.install || return "$?"
   _shell.command.run-step android.command-line-tools.install || return "$?"
-  _shell.command.run-step android.emulator.install || return "$?"
+  if [[ "$#" -eq 0 ]]; then
+    _shell.command.run-step android.emulator.install || return "$?"
+  fi
   version="$(android.build-tools.latest-version)" || return "$?"
   _shell.command.run-step android.sdk-platform.install "${version%%.*}"
 }

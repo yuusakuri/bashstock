@@ -1796,6 +1796,7 @@ _package.install python3' ]
   _claude-desktop.require-release() { :; }
   _claude-desktop.require-architecture() { :; }
   _chatgpt.architecture() { printf 'amd64\n'; }
+  _linux.glibc-at-least() { :; }
   run --separate-stderr ubuntu.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
@@ -1822,6 +1823,20 @@ claude-code.install
 claude-desktop.install
 chatgpt.install' ]
   [[ "${stderr}" != *Skipped* ]]
+
+  # With glibc older than 2.30 on x86_64, such as Ubuntu 18.04, only the Android Emulator is left out.
+  : >"${STEP_LOG}"
+  _linux.glibc-at-least() { return 1; }
+  uname() { [ "${1:-}" = -m ] && printf 'x86_64\n' || command uname "$@"; }
+  run --separate-stderr ubuntu.setup-external
+  [ "${status}" -eq 0 ]
+  [ "$(sed -n '/^android.sdk.install$/,/^flutter.install$/p' "${STEP_LOG}")" = 'android.sdk.install
+android.platform-tools.install
+android.build-tools.install
+android.command-line-tools.install
+android.sdk-platform.install 36
+flutter.install' ]
+  [ "${stderr}" = 'bashstock: Skipped the Android Emulator: it needs glibc 2.30 or later.' ]
 }
 
 @test "the host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
@@ -1894,6 +1909,8 @@ set-host-name Desk-02' ]
   _claude-code.require-system() { :; }
   _claude-desktop.require-release() { printf 'unsupported\n' >&2; return 69; }
   _chatgpt.architecture() { printf 'unsupported\n' >&2; return 69; }
+  _linux.glibc-at-least() { [ "$1" = 2.30 ]; }
+  uname() { [ "${1:-}" = -m ] && printf 'aarch64\n' || command uname "$@"; }
   run --separate-stderr fedora.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx 'security.gpg.install' "${STEP_LOG}"
@@ -1906,11 +1923,11 @@ go.install
 rust.install
 graphviz.install
 plantuml.install
-flutter.install
 codex.install
 claude-code.install' ]
   # Only the notes reach the error output, not the messages of the checks.
   [ "${stderr}" = 'bashstock: Skipped the Android SDK: its tools run only on x86_64 Linux.
+bashstock: Skipped Flutter: its Dart SDK needs glibc 2.34 or later on arm64.
 bashstock: Skipped Claude Desktop: it needs Ubuntu 22.04 or later on x86_64 or arm64.
 bashstock: Skipped the ChatGPT app: it needs Ubuntu 24.04 or later or Fedora 43 or later on x86_64 or arm64.' ]
   # A failed step stops the setup.

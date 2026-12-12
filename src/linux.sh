@@ -66,6 +66,21 @@ linux.setup() {
   _shell.command.run-step net.ssh.setup-directory
 }
 
+# @description Succeed when the C library is glibc at or above a version.
+#
+# @arg $1 string The lowest version, such as 2.30.
+# @exitcode 0 The glibc version is the given one or later.
+# @exitcode 1 The glibc version is older, or the C library is not glibc.
+# @internal
+_linux.glibc-at-least() {
+  [[ "$#" -eq 1 ]] || return 64
+  local current=''
+  current="$(getconf GNU_LIBC_VERSION 2>/dev/null)" || return 1
+  current="${current##* }"
+  [[ -n "${current}" ]] || return 1
+  [[ "$(printf '%s\n' "$1" "${current}" | sort -t. -k1,1n -k2,2n | head -n 1)" == "$1" ]]
+}
+
 # @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then the other external tools.
 #
 # Git Credential Manager is configured as Git's credential helper after it is
@@ -73,10 +88,13 @@ linux.setup() {
 # Rust, Graphviz, PlantUML, the Android SDK, Flutter, Codex, Claude Code,
 # Claude Desktop, and the ChatGPT app follow. The Android SDK, Claude Code,
 # Claude Desktop, and the ChatGPT app are skipped with a note on the systems
-# and CPUs that they do not support.
+# and CPUs that they do not support. The Android Emulator, which needs glibc
+# 2.30, and Flutter on arm64, whose Dart SDK needs glibc 2.34, are skipped
+# with a note on older systems such as Ubuntu 18.04 and 20.04 and Fedora 34.
 # @internal
 _linux.setup-external() {
   [[ "$#" -eq 0 ]] || return 64
+  local status=0
   if ! shell.command.exists gpg; then
     _shell.command.run-step security.gpg.install || return "$?"
   fi
@@ -95,12 +113,22 @@ _linux.setup-external() {
   _shell.command.run-step rust.install || return "$?"
   _shell.command.run-step graphviz.install || return "$?"
   _shell.command.run-step plantuml.install || return "$?"
-  if _android.cli-artifact >/dev/null 2>&1; then
+  if ! _android.cli-artifact >/dev/null 2>&1; then
+    _console.write-error 'Skipped the Android SDK: its tools run only on x86_64 Linux.'
+  elif _linux.glibc-at-least 2.30; then
     _android.setup-sdk || return "$?"
   else
-    _console.write-error 'Skipped the Android SDK: its tools run only on x86_64 Linux.'
+    _console.write-error 'Skipped the Android Emulator: it needs glibc 2.30 or later.'
+    _android.setup-sdk --without-emulator || return "$?"
   fi
-  _shell.command.run-step flutter.install || return "$?"
+  case "$(uname -m)" in
+    aarch64 | arm64) _linux.glibc-at-least 2.34 || status=1 ;;
+  esac
+  if [[ "${status}" -eq 0 ]]; then
+    _shell.command.run-step flutter.install || return "$?"
+  else
+    _console.write-error 'Skipped Flutter: its Dart SDK needs glibc 2.34 or later on arm64.'
+  fi
   _shell.command.run-step codex.install || return "$?"
   if _claude-code.require-system >/dev/null 2>&1; then
     _shell.command.run-step claude-code.install || return "$?"
