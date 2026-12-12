@@ -1666,7 +1666,10 @@ Run mac.setup first, which installs Homebrew. sudo is made passwordless for
 the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
-Desktop, the casks, VS Code, OpenCode, QMK, the Supabase CLI, Wireshark,
+Desktop, Go, Rust (rustup and the stable toolchain), the casks, VS Code,
+Android Studio, the Android SDK with its tools, the Emulator, and the newest
+SDK Platform, Flutter, OpenCode, Claude Code, Codex, Claude Desktop, the
+ChatGPT app, QMK, the Supabase CLI, Graphviz, PlantUML, UTM, Wireshark,
 the Samba client, and Chromium follow, each as its own step. Google Japanese Input is set so that Space types a
 half-width space and F10 cycles the case of half-width letters as on
 Windows, and it is enabled as an input source from the next login. Without Hypervisor.framework, as in a virtual machine

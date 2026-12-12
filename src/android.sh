@@ -159,6 +159,26 @@ _android.sdk-install() {
   env.set-variable ANDROID_HOME "${directory}"
 }
 
+# @description Install the Android SDK, its tools, the Emulator, and the newest stable SDK Platform, each as a setup step.
+#
+# The SDK Platform is the newest stable one, such as 37.2; see
+# android.sdk-platform.latest-version.
+# @internal
+# @arg $1 string Optional --without-emulator to leave the Emulator out.
+_android.setup-sdk() {
+  [[ "$#" -eq 0 || ( "$#" -eq 1 && "$1" == '--without-emulator' ) ]] || return 64
+  local version=''
+  _shell.command.run-step android.sdk.install || return "$?"
+  _shell.command.run-step android.platform-tools.install || return "$?"
+  _shell.command.run-step android.build-tools.install || return "$?"
+  _shell.command.run-step android.command-line-tools.install || return "$?"
+  if [[ "$#" -eq 0 ]]; then
+    _shell.command.run-step android.emulator.install || return "$?"
+  fi
+  version="$(android.sdk-platform.latest-version)" || return "$?"
+  _shell.command.run-step android.sdk-platform.install "${version}"
+}
+
 # @description Install Android Platform Tools and add adb and fastboot to PATH.
 #
 # The SDK license is accepted automatically.
@@ -183,7 +203,10 @@ android.platform-tools.install() {
 
 # @description Install an Android SDK Platform and verify its android.jar file.
 #
-# @arg $1 integer Android API level, such as 35.
+# Since Android 16 QPR2, SDK Platforms have minor versions, such as 36.1 and
+# 37.2, besides the API levels such as 36; both name the package.
+#
+# @arg $1 string SDK Platform version: an API level such as 35, or a minor version such as 37.2.
 # @arg $2 string Optional package revision. Defaults to the latest stable one.
 # @exitcode 0 The platform is installed.
 # @exitcode 64 The API level or revision is malformed.
@@ -192,7 +215,7 @@ android.platform-tools.install() {
 # @example
 #   android.sdk-platform.install 35
 android.sdk-platform.install() {
-  ( [[ "$#" -ge 1 && "$#" -le 2 && "$1" =~ ^[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  ( [[ "$#" -ge 1 && "$#" -le 2 && "$1" =~ ^[0-9]+(\.[0-9]+)?$ ]] ) || { _arg.invalid; return 64; }
   _android.sdk-install "platforms/android-$1" "${2:-}" || return "$?"
   local directory=''
   directory="$(android.sdk.directory)" || return "$?"
@@ -754,14 +777,7 @@ android.avd.delete() {
 android.build-tools.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local listing='' versions=''
-  local arguments=(--no-metrics)
-  if command -v android >/dev/null 2>&1; then
-    [[ -z "${ANDROID_HOME:-}" ]] || arguments+=("--sdk=${ANDROID_HOME}")
-    listing="$(android "${arguments[@]}" sdk list 'build-tools/*' --all --all-versions)" || return "$?"
-  else
-    shell.command.require sdkmanager || return "$?"
-    listing="$(sdkmanager --list --channel=0)" || return "$?"
-  fi
+  listing="$(_android.sdk-list build-tools)" || return "$?"
   versions="$(printf '%s\n' "${listing}" | python.run -c '
 import re
 import sys
@@ -774,6 +790,73 @@ for line in sys.stdin:
 ' | _package.sort-versions)" || return "$?"
   [[ -n "${versions}" ]] || return 1
   printf '%s\n' "${versions}"
+}
+
+# @description List the SDK packages of one kind with the Android CLI, or every stable package with sdkmanager.
+# @internal
+#
+# @arg $1 string Package kind, such as build-tools or platforms.
+_android.sdk-list() {
+  [[ "$#" -eq 1 ]] || return 64
+  local arguments=(--no-metrics)
+  if command -v android >/dev/null 2>&1; then
+    [[ -z "${ANDROID_HOME:-}" ]] || arguments+=("--sdk=${ANDROID_HOME}")
+    android "${arguments[@]}" sdk list "$1/*" --all --all-versions
+  else
+    shell.command.require sdkmanager || return "$?"
+    sdkmanager --list --channel=0
+  fi
+}
+
+# @description List the available stable Android SDK Platform versions.
+#
+# Uses the Android CLI when it is on PATH, otherwise sdkmanager. Previews,
+# such as 38.0-beta1, extension platforms, such as 37.2-ext25, and code names
+# are left out. The versions are API levels, such as 36, or the minor
+# versions of newer platforms, such as 37.2.
+#
+# @noargs
+# @stdout One version per line, oldest first.
+# @exitcode 0 The versions were written.
+# @exitcode 1 No stable version was found.
+# @exitcode 64 An argument was given.
+# @exitcode 69 Python 3, or both android and sdkmanager, are unavailable.
+# @exitcode other The status of the SDK command that failed.
+# @example
+#   android.sdk-platform.versions | tail -n 3
+android.sdk-platform.versions() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local listing='' versions=''
+  listing="$(_android.sdk-list platforms)" || return "$?"
+  versions="$(printf '%s\n' "${listing}" | python.run -c '
+import re
+import sys
+for line in sys.stdin:
+    match = re.match(r"^\s*platforms;android-([0-9]+(?:\.[0-9]+)?)\s*\|", line)
+    if not match:
+        match = re.match(r"^\s*platforms/android-([0-9]+(?:\.[0-9]+)?)\s+[0-9]", line)
+    if match:
+        print(match.group(1))
+' | _package.sort-versions)" || return "$?"
+  [[ -n "${versions}" ]] || return 1
+  printf '%s\n' "${versions}"
+}
+
+# @description Write the newest available stable Android SDK Platform version.
+#
+# @noargs
+# @stdout The newest version, such as 37.2.
+# @exitcode 0 The version was written.
+# @exitcode 1 No stable version was found.
+# @exitcode 64 An argument was given.
+# @exitcode other The status of android.sdk-platform.versions.
+# @example
+#   android.sdk-platform.install "$(android.sdk-platform.latest-version)"
+android.sdk-platform.latest-version() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local versions=''
+  versions="$(android.sdk-platform.versions)" || return "$?"
+  printf '%s\n' "${versions##*$'\n'}"
 }
 
 # @description Write the newest available stable Android Build Tools version.

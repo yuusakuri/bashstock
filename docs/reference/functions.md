@@ -253,6 +253,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`android.avd.stop`](modules/android.md#androidavdstop) | Stop the named AVD, or the only running AVD when no name is given. |
 | [`android.avd.delete`](modules/android.md#androidavddelete) | Delete one named AVD without changing other AVDs. |
 | [`android.build-tools.versions`](modules/android.md#androidbuild-toolsversions) | Write available stable Android Build Tools versions in ascending order. |
+| [`android.sdk-platform.versions`](modules/android.md#androidsdk-platformversions) | List the available stable Android SDK Platform versions. |
+| [`android.sdk-platform.latest-version`](modules/android.md#androidsdk-platformlatest-version) | Write the newest available stable Android SDK Platform version. |
 | [`android.build-tools.latest-version`](modules/android.md#androidbuild-toolslatest-version) | Write the newest available stable Android Build Tools version. |
 | [`android.device.wait`](modules/android.md#androiddevicewait) | Wait for an ADB device to connect, optionally selected with --serial. |
 | [`android.device.pull`](modules/android.md#androiddevicepull) | Copy files from an ADB device to the host. |
@@ -465,7 +467,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
-| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium. |
+| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then the other external tools. |
 
 ## [`ffmpeg`](modules/ffmpeg.md)
 
@@ -1110,7 +1112,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ubuntu.server-iso-versions`](modules/ubuntu.md#ubuntuserver-iso-versions) | Write the Ubuntu Server LTS versions whose live server ISO is published for an architecture. |
 | [`ubuntu.download-server-iso`](modules/ubuntu.md#ubuntudownload-server-iso) | Download an Ubuntu Server live ISO and check it against the official SHA256SUMS. |
 | [`ubuntu.setup`](modules/ubuntu.md#ubuntusetup) | Apply the common Ubuntu user configuration, stopping at the first failure. |
-| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium. |
+| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then the other external tools. |
 | [`ubuntu.setup-desktop`](modules/ubuntu.md#ubuntusetup-desktop) | Apply the Ubuntu user configuration and desktop settings, stopping at the first failure. |
 
 ## [`usb`](modules/usb.md)

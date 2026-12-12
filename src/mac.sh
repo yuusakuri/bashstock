@@ -1722,7 +1722,10 @@ mac.setup-hhkb() {
 # the current user and stays so after the setup, and the editor of Bash and
 # Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 # missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
-# Desktop, the casks, VS Code, OpenCode, QMK, the Supabase CLI, Wireshark,
+# Desktop, Go, Rust (rustup and the stable toolchain), the casks, VS Code,
+# Android Studio, the Android SDK with its tools, the Emulator, and the newest
+# SDK Platform, Flutter, OpenCode, Claude Code, Codex, Claude Desktop, the
+# ChatGPT app, QMK, the Supabase CLI, Graphviz, PlantUML, UTM, Wireshark,
 # the Samba client, and Chromium follow, each as its own step. Google Japanese Input is set so that Space types a
 # half-width space and F10 cycles the case of half-width letters as on
 # Windows, and it is enabled as an input source from the next login. Without Hypervisor.framework, as in a virtual machine
@@ -1754,7 +1757,7 @@ mac.setup-external() {
   _shell.command.run-step _xcode.app-store.open || return "$?"
   _shell.command.run-step sqlite.install || return "$?"
   _shell.command.run-step postgresql.install || return "$?"
-  _shell.command.run-step rust.rustup.install || return "$?"
+  _shell.command.run-step rust.install || return "$?"
   _shell.command.run-step ffmpeg.install || return "$?"
   _shell.command.run-step node.pnpm.install || return "$?"
   _shell.command.run-step dir.tree.install || return "$?"
@@ -1768,6 +1771,7 @@ mac.setup-external() {
   _shell.command.run-step node.install || return "$?"
   _shell.command.run-step jdk.install || return "$?"
   _shell.command.run-step ruby.install || return "$?"
+  _shell.command.run-step go.install || return "$?"
   if _mac.hypervisor.is-available; then
     _shell.command.run-step docker.colima.install || return "$?"
     _shell.command.run-step docker.install || return "$?"
@@ -1787,6 +1791,8 @@ mac.setup-external() {
   _shell.command.run-step webex.install || return "$?"
   _shell.command.run-step vscode.install || return "$?"
   _shell.command.run-step android.studio.install || return "$?"
+  _android.setup-sdk || return "$?"
+  _shell.command.run-step flutter.install || return "$?"
   _shell.command.run-step git.sourcetree.install || return "$?"
   _shell.command.run-step thunderbird.install || return "$?"
   _shell.command.run-step discord.install || return "$?"
@@ -1808,9 +1814,16 @@ mac.setup-external() {
   _shell.command.run-step antigravity.install || return "$?"
   _shell.command.run-step antigravity.ide.install || return "$?"
   _shell.command.run-step opencode.install || return "$?"
+  _shell.command.run-step claude-code.install || return "$?"
+  _shell.command.run-step codex.install || return "$?"
+  _shell.command.run-step claude-desktop.install || return "$?"
+  _shell.command.run-step chatgpt.install || return "$?"
   _shell.command.run-step qmk.toolbox.install || return "$?"
   _shell.command.run-step qmk.cli.install || return "$?"
   _shell.command.run-step supabase.install || return "$?"
+  _shell.command.run-step graphviz.install || return "$?"
+  _shell.command.run-step plantuml.install || return "$?"
+  _shell.command.run-step utm.install || return "$?"
   _shell.command.run-step wireshark.install || return "$?"
   _shell.command.run-step samba.client.install || return "$?"
   # The applications installed above can carry the quarantine attribute.

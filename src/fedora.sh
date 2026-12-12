@@ -31,7 +31,7 @@ fedora.setup() {
   linux.setup || return "$?"
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then the other external tools.
 #
 # GitHub CLI is installed from its official DNF repository after checking the
 # repository key against GitHub's published fingerprints. Git is configured
@@ -39,10 +39,19 @@ fedora.setup() {
 # Wireshark is installed with packet capture allowed for the current user from
 # the next login, and the Samba client without the file server; see
 # wireshark.install and samba.client.install. The Samba file server is
-# installed only by samba.server.install. Chromium is installed by
-# chromium.install. The first failing step stops the setup.
+# installed only by samba.server.install. Chromium, the OpenSSH server, Go,
+# Rust, Graphviz, PlantUML, the Android SDK with its tools, the Emulator, and
+# the newest SDK Platform, Flutter, Codex, Claude Code, Claude Desktop, and the
+# ChatGPT app follow. The Android SDK, Claude Code, Claude Desktop, and the
+# ChatGPT app are skipped with a note where they are unsupported: the Android
+# SDK tools run only on x86_64, Claude Desktop only on Ubuntu 22.04 or later,
+# and the ChatGPT app only on Ubuntu 24.04 or Fedora 43 or later. The Android
+# Emulator needs glibc 2.30, and Flutter on arm64 needs glibc 2.34, so they
+# are skipped with a note on older systems. The first failing step stops the
+# setup.
 #
 # @noargs
+# @stderr The step that failed, and the tools skipped on this system and CPU.
 # @exitcode 0 Every tool was installed or was already available.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not Fedora, or a required command is missing.

@@ -1789,14 +1789,54 @@ _package.install python3' ]
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
   ! grep -Fq 'chromium.install' "${STEP_LOG}" || false
 
-  run ubuntu.setup-external
+  # Every tool is supported here, so none is skipped.
+  _android.cli-artifact() { printf 'linux_x86_64\n'; }
+  android.sdk-platform.latest-version() { printf '37.2\n'; }
+  _claude-code.require-system() { :; }
+  _claude-desktop.require-release() { :; }
+  _claude-desktop.require-architecture() { :; }
+  _chatgpt.architecture() { printf 'amd64\n'; }
+  _linux.glibc-at-least() { :; }
+  run --separate-stderr ubuntu.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
   grep -Fqx 'gh.install' "${STEP_LOG}"
-  [ "$(tail -n 4 "${STEP_LOG}")" = 'git.config.use-credential-manager
+  # The SDK Platform is the newest stable one.
+  [ "$(sed -n '/^git.config.use-credential-manager$/,$p' "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
 samba.client.install
-chromium.install' ]
+chromium.install
+net.ssh.server.install
+go.install
+rust.install
+graphviz.install
+plantuml.install
+android.sdk.install
+android.platform-tools.install
+android.build-tools.install
+android.command-line-tools.install
+android.emulator.install
+android.sdk-platform.install 37.2
+flutter.install
+codex.install
+claude-code.install
+claude-desktop.install
+chatgpt.install' ]
+  [[ "${stderr}" != *Skipped* ]]
+
+  # With glibc older than 2.30 on x86_64, such as Ubuntu 18.04, only the Android Emulator is left out.
+  : >"${STEP_LOG}"
+  _linux.glibc-at-least() { return 1; }
+  uname() { [ "${1:-}" = -m ] && printf 'x86_64\n' || command uname "$@"; }
+  run --separate-stderr ubuntu.setup-external
+  [ "${status}" -eq 0 ]
+  [ "$(sed -n '/^android.sdk.install$/,/^flutter.install$/p' "${STEP_LOG}")" = 'android.sdk.install
+android.platform-tools.install
+android.build-tools.install
+android.command-line-tools.install
+android.sdk-platform.install 37.2
+flutter.install' ]
+  [ "${stderr}" = 'bashstock: Skipped the Android Emulator: it needs glibc 2.30 or later.' ]
 }
 
 @test "the host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
@@ -1863,13 +1903,33 @@ set-host-name Desk-02' ]
     *) [ "$(stat -c '%a' "${HOME}/.env")" = 600 ] ;;
   esac
 
-  run fedora.setup-external
+  # On arm64 Fedora 34, the Android SDK, Claude Desktop, and the ChatGPT app are skipped with notes.
+  _android.cli-artifact() { printf 'unsupported\n' >&2; return 69; }
+  android.sdk-platform.latest-version() { return 99; }
+  _claude-code.require-system() { :; }
+  _claude-desktop.require-release() { printf 'unsupported\n' >&2; return 69; }
+  _chatgpt.architecture() { printf 'unsupported\n' >&2; return 69; }
+  _linux.glibc-at-least() { [ "$1" = 2.30 ]; }
+  uname() { [ "${1:-}" = -m ] && printf 'aarch64\n' || command uname "$@"; }
+  run --separate-stderr fedora.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx 'security.gpg.install' "${STEP_LOG}"
-  [ "$(tail -n 4 "${STEP_LOG}")" = 'git.config.use-credential-manager
+  [ "$(sed -n '/^git.config.use-credential-manager$/,$p' "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
 samba.client.install
-chromium.install' ]
+chromium.install
+net.ssh.server.install
+go.install
+rust.install
+graphviz.install
+plantuml.install
+codex.install
+claude-code.install' ]
+  # Only the notes reach the error output, not the messages of the checks.
+  [ "${stderr}" = 'bashstock: Skipped the Android SDK: its tools run only on x86_64 Linux.
+bashstock: Skipped Flutter: its Dart SDK needs glibc 2.34 or later on arm64.
+bashstock: Skipped Claude Desktop: it needs Ubuntu 22.04 or later on x86_64 or arm64.
+bashstock: Skipped the ChatGPT app: it needs Ubuntu 24.04 or later or Fedora 43 or later on x86_64 or arm64.' ]
   # A failed step stops the setup.
   : >"${STEP_LOG}"
   _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" != wireshark.install ]] || return 75; }
@@ -2353,6 +2413,7 @@ mac.window.set-full-screen-shortcut' ]
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
   }
   _mac.hypervisor.is-available() { return 0; }
+  android.sdk-platform.latest-version() { printf '37.2\n'; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
   # One step per formula and cask, without duti, and VS Code through its install function.
@@ -2361,7 +2422,7 @@ shell.editor.set-default code --wait bash,zsh
 _xcode.app-store.open
 sqlite.install
 postgresql.install
-rust.rustup.install
+rust.install
 ffmpeg.install
 node.pnpm.install
 dir.tree.install
@@ -2375,6 +2436,7 @@ python.pipx.install
 node.install
 jdk.install
 ruby.install
+go.install
 docker.colima.install
 docker.install
 docker.rancher-desktop.install
@@ -2387,6 +2449,13 @@ zoom.install
 webex.install
 vscode.install
 android.studio.install
+android.sdk.install
+android.platform-tools.install
+android.build-tools.install
+android.command-line-tools.install
+android.emulator.install
+android.sdk-platform.install 37.2
+flutter.install
 git.sourcetree.install
 thunderbird.install
 discord.install
@@ -2408,9 +2477,16 @@ marta.install
 antigravity.install
 antigravity.ide.install
 opencode.install
+claude-code.install
+codex.install
+claude-desktop.install
+chatgpt.install
 qmk.toolbox.install
 qmk.cli.install
 supabase.install
+graphviz.install
+plantuml.install
+utm.install
 wireshark.install
 samba.client.install
 mac.security.quarantine.remove
@@ -2435,7 +2511,7 @@ ios.simulator.install' ]
   _mac.hypervisor.is-available() { return 1; }
   run --separate-stderr mac.setup-external
   [ "${status}" -eq 0 ]
-  [ "$(grep -A 1 -Fx ruby.install "${STEP_LOG}")" = "ruby.install
+  [ "$(grep -A 1 -Fx go.install "${STEP_LOG}")" = "go.install
 docker.colima.install --no-start" ]
   ! grep -Eq '^(docker\.colima\.install|docker\.install)$' "${STEP_LOG}" || false
   [ "$(tail -n 1 "${STEP_LOG}")" = ios.simulator.install ]

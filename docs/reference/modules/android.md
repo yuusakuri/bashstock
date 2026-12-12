@@ -26,6 +26,8 @@ The SDK directory is ANDROID_HOME, then ANDROID_SDK_ROOT, then the Android Studi
 * [android.avd.stop](#androidavdstop)
 * [android.avd.delete](#androidavddelete)
 * [android.build-tools.versions](#androidbuild-toolsversions)
+* [android.sdk-platform.versions](#androidsdk-platformversions)
+* [android.sdk-platform.latest-version](#androidsdk-platformlatest-version)
 * [android.build-tools.latest-version](#androidbuild-toolslatest-version)
 * [android.device.wait](#androiddevicewait)
 * [android.device.pull](#androiddevicepull)
@@ -167,6 +169,9 @@ adb devices
 
 Install an Android SDK Platform and verify its android.jar file.
 
+Since Android 16 QPR2, SDK Platforms have minor versions, such as 36.1 and
+37.2, besides the API levels such as 36; both name the package.
+
 #### Example
 
 ```bash
@@ -175,7 +180,7 @@ android.sdk-platform.install 35
 
 #### Arguments
 
-* **$1** (integer): Android API level, such as 35.
+* **$1** (string): SDK Platform version: an API level such as 35, or a minor version such as 37.2.
 * **$2** (string): Optional package revision. Defaults to the latest stable one.
 
 #### Exit codes
@@ -535,6 +540,58 @@ _Function has no arguments._
 #### Output on stdout
 
 * One version per line, oldest first.
+
+### android.sdk-platform.versions
+
+List the available stable Android SDK Platform versions.
+
+Uses the Android CLI when it is on PATH, otherwise sdkmanager. Previews,
+such as 38.0-beta1, extension platforms, such as 37.2-ext25, and code names
+are left out. The versions are API levels, such as 36, or the minor
+versions of newer platforms, such as 37.2.
+
+#### Example
+
+```bash
+android.sdk-platform.versions | tail -n 3
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The versions were written.
+* **1**: No stable version was found.
+* **64**: An argument was given.
+* **69**: Python 3, or both android and sdkmanager, are unavailable.
+* other The status of the SDK command that failed.
+
+#### Output on stdout
+
+* One version per line, oldest first.
+
+### android.sdk-platform.latest-version
+
+Write the newest available stable Android SDK Platform version.
+
+#### Example
+
+```bash
+android.sdk-platform.install "$(android.sdk-platform.latest-version)"
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The version was written.
+* **1**: No stable version was found.
+* **64**: An argument was given.
+* other The status of android.sdk-platform.versions.
+
+#### Output on stdout
+
+* The newest version, such as 37.2.
 
 ### android.build-tools.latest-version
 
