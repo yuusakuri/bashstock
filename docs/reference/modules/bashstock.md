@@ -10,6 +10,7 @@ Functions describe the library, such as its version, and help shows the shdoc co
 
 * [bashstock.version](#bashstockversion)
 * [bashstock.help.show](#bashstockhelpshow)
+* [bashstock.help.search](#bashstockhelpsearch)
 * [bashstock.help.location](#bashstockhelplocation)
 * [bashstock.help.source](#bashstockhelpsource)
 
@@ -64,6 +65,34 @@ bashstock.help.show string.trim
 #### Output on stdout
 
 * The function name, description, arguments, options, outputs, exit codes, and example.
+
+### bashstock.help.search
+
+Search loaded public BashStock function names by extended regular expression.
+
+Matching is case-sensitive and can match any part of a name. Omit the
+expression to list all public function names. A leading -- ends options.
+
+#### Example
+
+```bash
+bashstock.help.search '^docker\..*\.install$'
+bashstock.help.search '\.(install|select)$'
+```
+
+#### Arguments
+
+* **$1** (string): Optional Bash extended regular expression.
+
+#### Exit codes
+
+* **0**: At least one name matched.
+* **1**: No name matched.
+* **64**: The regular expression or argument count is invalid.
+
+#### Output on stdout
+
+* Matching function names in name order, one per line.
 
 ### bashstock.help.location
 
