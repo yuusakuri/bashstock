@@ -195,6 +195,18 @@ Homebrewのインストーラーや`brew install`の確認（`Press RETURN/ENTER
 `brew`が確認しない設定（`HOMEBREW_NO_ASK=1`）は起動ファイルにも書き込むため、以後の`brew install`や`brew upgrade`も確認なしで実行します。
 証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。
 
+yuusakuri/qmk_firmwareのHHKBを使う場合は、`mac.setup-hhkb`も実行します。
+
+```bash
+mac.setup-hhkb
+```
+
+右Control＋Fn＋`;` `'` `[` `/`で、ウインドウを左半分・右半分に配置し、画面全体に広げ、前のサイズに戻せるようになります（macOSが受け取るのはControl＋Option＋Command＋矢印です）。
+F11は、全画面表示を切り替えます。
+macOSのキー設定は内蔵キーボードにも効き、既定のキーを変えるため、`mac.setup`とは分けています。
+Control＋矢印は、操作スペースの切り替えとMission ControlというmacOSの既定のままです。
+設定より前に開いていたアプリは、開き直すと新しいキーが使えます。
+
 ログインできる管理者アカウントは、ログイン名と表示名を指定して作成します。
 引数を省略すると使い方を表示し、パスワードの入力を終えると作成結果を表示します。
 

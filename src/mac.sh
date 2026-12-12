@@ -1587,7 +1587,7 @@ mac.animation.set-mail() {
 # installation of macOS updates are turned off; the keyboard, Windows-like
 # Japanese input keys, Dock, trackpad,
 # pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-# shortcuts, window tiling and full screen keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
+# shortcuts and Terminal tab bar settings follow. The bundled applications and the quarantine
 # attributes below /Applications are then removed. Before the animations are
 # turned off, the setup makes sure the terminal has Full Disk Access, which
 # Mail needs: without it, the setup opens the setting and
@@ -1600,7 +1600,7 @@ mac.animation.set-mail() {
 # without duplicating settings.
 #
 # @noargs
-# @stderr The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+# @stderr The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB hint.
 # @exitcode 0 Every step succeeded.
 # @exitcode 64 An argument was given.
 # @exitcode 69 The system is not macOS.
@@ -1666,8 +1666,6 @@ mac.setup() {
   _shell.command.run-step mac.finder.set-open-shortcut || return "$?"
   _shell.command.run-step mac.finder.set-trash-shortcut || return "$?"
   _shell.command.run-step mac.finder.set-back-forward-shortcuts || return "$?"
-  _shell.command.run-step mac.window.set-tiling-shortcuts || return "$?"
-  _shell.command.run-step mac.window.set-full-screen-shortcut || return "$?"
   _shell.command.run-step mac.app.terminal.set-show-tab-bar || return "$?"
   _shell.command.run-step mac.app.remove-bundled || return "$?"
   _shell.command.run-step mac.security.quarantine.remove || return "$?"
@@ -1685,6 +1683,35 @@ mac.setup() {
   _shell.command.run-step mac.security.gatekeeper.disable || return "$?"
   _shell.command.run-step mac.keyboard.add-shortcut || return "$?"
   _console.write-error 'Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.'
+  _console.write-error 'HHKB with yuusakuri/qmk_firmware: run mac.setup-hhkb for the window keys.'
+}
+
+# @description Set the macOS keys for the HHKB with yuusakuri/qmk_firmware, stopping at the first failure.
+#
+# The window keys that the macOS layer of the firmware sends are assigned:
+# Right Control + Fn + ; ' [ / place the front window on the left or right half,
+# fill the screen with it, and return it to its previous size through Control +
+# Option + Command and the arrows, and F11 enters and exits full screen. Control
+# and the arrows keep the macOS defaults, which Right Control + Command + Fn + ;
+# ' [ / send. The keys apply to every keyboard of the Mac, so the built-in
+# keyboard uses them too; mac.setup leaves them out for a Mac without the HHKB.
+# Applications opened before the setup get the keys when they open again. The
+# setup stops at the first failed step; after fixing the cause, run it again.
+#
+# @noargs
+# @stderr The failed step, and after every step succeeded, the HHKB layer keys and a note to reopen applications.
+# @exitcode 0 Every step succeeded.
+# @exitcode 64 An argument was given.
+# @exitcode 69 The system is not macOS.
+# @exitcode other The status of the first step that failed.
+# @example
+#   mac.setup-hhkb
+mac.setup-hhkb() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _shell.command.run-step mac.window.set-tiling-shortcuts || return "$?"
+  _shell.command.run-step mac.window.set-full-screen-shortcut || return "$?"
+  _console.write-error 'Open the applications again to use the new keys.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }
 

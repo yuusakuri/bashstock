@@ -70,6 +70,7 @@ Settings are written with defaults and take effect after the related process res
 * [mac.animation.set-finder](#macanimationset-finder)
 * [mac.animation.set-mail](#macanimationset-mail)
 * [mac.setup](#macsetup)
+* [mac.setup-hhkb](#macsetup-hhkb)
 * [mac.setup-external](#macsetup-external)
 * [mac.app.default.set](#macappdefaultset)
 * [mac.app.default.get](#macappdefaultget)
@@ -1592,7 +1593,7 @@ in the global ignore file. Automatic system sleep and the automatic
 installation of macOS updates are turned off; the keyboard, Windows-like
 Japanese input keys, Dock, trackpad,
 pointer and scrolling speed, display, menu bar Sound, Finder, Finder menu
-shortcuts, window tiling and full screen keys, and Terminal tab bar settings follow. The bundled applications and the quarantine
+shortcuts and Terminal tab bar settings follow. The bundled applications and the quarantine
 attributes below /Applications are then removed. Before the animations are
 turned off, the setup makes sure the terminal has Full Disk Access, which
 Mail needs: without it, the setup opens the setting and
@@ -1621,7 +1622,40 @@ _Function has no arguments._
 
 #### Output on stderr
 
-* The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB layer keys.
+* The failed step, System Settings steps, the keyboard shortcuts to create, and after every step succeeded, the natural scrolling hint and the HHKB hint.
+
+### mac.setup-hhkb
+
+Set the macOS keys for the HHKB with yuusakuri/qmk_firmware, stopping at the first failure.
+
+The window keys that the macOS layer of the firmware sends are assigned:
+Right Control + Fn + ; ' [ / place the front window on the left or right half,
+fill the screen with it, and return it to its previous size through Control +
+Option + Command and the arrows, and F11 enters and exits full screen. Control
+and the arrows keep the macOS defaults, which Right Control + Command + Fn + ;
+' [ / send. The keys apply to every keyboard of the Mac, so the built-in
+keyboard uses them too; mac.setup leaves them out for a Mac without the HHKB.
+Applications opened before the setup get the keys when they open again. The
+setup stops at the first failed step; after fixing the cause, run it again.
+
+#### Example
+
+```bash
+mac.setup-hhkb
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: Every step succeeded.
+* **64**: An argument was given.
+* **69**: The system is not macOS.
+* other The status of the first step that failed.
+
+#### Output on stderr
+
+* The failed step, and after every step succeeded, the HHKB layer keys and a note to reopen applications.
 
 ### mac.setup-external
 

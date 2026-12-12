@@ -2273,8 +2273,6 @@ mac.finder.set-extension-change-warning
 mac.finder.set-open-shortcut
 mac.finder.set-trash-shortcut
 mac.finder.set-back-forward-shortcuts
-mac.window.set-tiling-shortcuts
-mac.window.set-full-screen-shortcut
 mac.app.terminal.set-show-tab-bar
 mac.app.remove-bundled
 mac.security.quarantine.remove
@@ -2290,7 +2288,8 @@ mac.animation.set-finder
 mac.animation.set-mail
 mac.security.gatekeeper.disable
 mac.keyboard.add-shortcut" ]
-  [[ "${stderr}" == *'press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]]
+  # The window keys for the HHKB are left to mac.setup-hhkb.
+  [[ "${stderr}" == *'run mac.setup-hhkb for the window keys.' ]]
   # The mouse hint comes right before the HHKB hint, the last line.
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.' ]
@@ -2313,6 +2312,36 @@ mac.keyboard.add-shortcut" ]
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
   run mac.setup
+  [ "${status}" -eq 69 ]
+}
+
+@test "macOS HHKB setup assigns the window keys and stops at the first failure" {
+  use_platform darwin
+  STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
+  _shell.command.run-step() {
+    printf '%s\n' "$*" >>"${STEP_LOG}"
+    [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
+  }
+  run --separate-stderr mac.setup-hhkb
+  [ "${status}" -eq 0 ]
+  [ "$(<"${STEP_LOG}")" = 'mac.window.set-tiling-shortcuts
+mac.window.set-full-screen-shortcut' ]
+  [[ "${stderr}" == *'Open the applications again to use the new keys.'* ]]
+  [ "$(tail -n 1 <<<"${stderr}")" = \
+    'bashstock: HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]
+
+  # A failed step stops the setup, and the closing hints are not shown.
+  : >"${STEP_LOG}"
+  FAILED_STEP=mac.window.set-tiling-shortcuts
+  run --separate-stderr mac.setup-hhkb
+  [ "${status}" -eq 75 ]
+  [ "$(<"${STEP_LOG}")" = mac.window.set-tiling-shortcuts ]
+  [[ "${stderr}" != *'HHKB'* ]]
+
+  run mac.setup-hhkb now
+  [ "${status}" -eq 64 ]
+  use_platform ubuntu 24.04 noble
+  run mac.setup-hhkb
   [ "${status}" -eq 69 ]
 }
 

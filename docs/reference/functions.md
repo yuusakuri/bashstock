@@ -808,6 +808,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.animation.set-finder`](modules/mac.md#macanimationset-finder) | Turn the Finder animations on or off. |
 | [`mac.animation.set-mail`](modules/mac.md#macanimationset-mail) | Turn the reply and send animations of Mail on or off. |
 | [`mac.setup`](modules/mac.md#macsetup) | Apply the macOS settings and install Homebrew and Python, stopping at the first failure. |
+| [`mac.setup-hhkb`](modules/mac.md#macsetup-hhkb) | Set the macOS keys for the HHKB with yuusakuri/qmk_firmware, stopping at the first failure. |
 | [`mac.setup-external`](modules/mac.md#macsetup-external) | Install Xcode and the external applications and tools on macOS, stopping at the first failure. |
 | [`mac.app.default.set`](modules/mac.md#macappdefaultset) | Make an application the default for file types on macOS, without duti. |
 | [`mac.app.default.get`](modules/mac.md#macappdefaultget) | Write the bundle identifier of the default application for a file type on macOS. |
