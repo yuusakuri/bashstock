@@ -129,20 +129,26 @@ check output_is osxkeychain git config --global credential.helper
 
 printf '== packages\n'
 # The QMK CLI comes from its official installer, not Homebrew, and is checked below.
-for formula in sqlite postgresql rustup ffmpeg pnpm tree ripgrep fd gh python shellcheck shfmt \
-  pipx colima rbenv samba; do
+for formula in sqlite postgresql ffmpeg pnpm tree ripgrep fd gh python shellcheck shfmt \
+  pipx colima rbenv samba go graphviz plantuml; do
   check brew list --formula "${formula}"
 done
 for cask in google-chrome brave-browser obs zoom webex visual-studio-code android-studio sourcetree thunderbird \
   discord google-drive dropbox megasync onedrive gimp adobe-acrobat-reader iina karabiner-elements \
   google-japanese-ime marta antigravity antigravity-ide rancher qmk-toolbox font-udev-gothic picview keka \
-  wireshark-app; do
+  wireshark-app claude-code codex claude chatgpt; do
   check brew list --cask "${cask}"
 done
 for command in wget node pnpm java ruby opencode qmk supabase code tshark smbclient; do
   check command -v "${command}"
 done
 check qmk --version
+# rustup, Flutter, and the Android SDK live under the home directory, outside the PATH of this shell.
+check "${HOME}/.cargo/bin/rustc" --version
+check "${HOME}/.local/flutter/bin/flutter" --version
+check test -x "${HOME}/Library/Android/sdk/platform-tools/adb"
+check test -x "${HOME}/Library/Android/sdk/emulator/emulator"
+check test -d /Applications/UTM.app
 check /Applications/Chromium.app/Contents/MacOS/Chromium --version
 
 printf '== removed applications and Gatekeeper\n'

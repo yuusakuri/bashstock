@@ -465,7 +465,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
-| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium. |
+| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then the other external tools. |
 
 ## [`ffmpeg`](modules/ffmpeg.md)
 
@@ -1110,7 +1110,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ubuntu.server-iso-versions`](modules/ubuntu.md#ubuntuserver-iso-versions) | Write the Ubuntu Server LTS versions whose live server ISO is published for an architecture. |
 | [`ubuntu.download-server-iso`](modules/ubuntu.md#ubuntudownload-server-iso) | Download an Ubuntu Server live ISO and check it against the official SHA256SUMS. |
 | [`ubuntu.setup`](modules/ubuntu.md#ubuntusetup) | Apply the common Ubuntu user configuration, stopping at the first failure. |
-| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium. |
+| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then the other external tools. |
 | [`ubuntu.setup-desktop`](modules/ubuntu.md#ubuntusetup-desktop) | Apply the Ubuntu user configuration and desktop settings, stopping at the first failure. |
 
 ## [`usb`](modules/usb.md)

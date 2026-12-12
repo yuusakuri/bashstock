@@ -159,6 +159,23 @@ _android.sdk-install() {
   env.set-variable ANDROID_HOME "${directory}"
 }
 
+# @description Install the Android SDK, its tools, the Emulator, and the newest stable SDK Platform, each as a setup step.
+#
+# The API level of the SDK Platform is the major version of the newest stable
+# Build Tools, such as 36 for 36.1.0.
+# @internal
+_android.setup-sdk() {
+  [[ "$#" -eq 0 ]] || return 64
+  local version=''
+  _shell.command.run-step android.sdk.install || return "$?"
+  _shell.command.run-step android.platform-tools.install || return "$?"
+  _shell.command.run-step android.build-tools.install || return "$?"
+  _shell.command.run-step android.command-line-tools.install || return "$?"
+  _shell.command.run-step android.emulator.install || return "$?"
+  version="$(android.build-tools.latest-version)" || return "$?"
+  _shell.command.run-step android.sdk-platform.install "${version%%.*}"
+}
+
 # @description Install Android Platform Tools and add adb and fastboot to PATH.
 #
 # The SDK license is accepted automatically.

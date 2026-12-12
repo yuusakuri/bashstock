@@ -66,10 +66,14 @@ linux.setup() {
   _shell.command.run-step net.ssh.setup-directory
 }
 
-# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium.
+# @description Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then the other external tools.
 #
 # Git Credential Manager is configured as Git's credential helper after it is
-# installed.
+# installed. Wireshark, the Samba client, Chromium, the OpenSSH server, Go,
+# Rust, Graphviz, PlantUML, the Android SDK, Flutter, Codex, Claude Code,
+# Claude Desktop, and the ChatGPT app follow. The Android SDK, Claude Code,
+# Claude Desktop, and the ChatGPT app are skipped with a note on the systems
+# and CPUs that they do not support.
 # @internal
 _linux.setup-external() {
   [[ "$#" -eq 0 ]] || return 64
@@ -85,7 +89,34 @@ _linux.setup-external() {
   _shell.command.run-step git.config.use-credential-manager || return "$?"
   _shell.command.run-step wireshark.install || return "$?"
   _shell.command.run-step samba.client.install || return "$?"
-  _shell.command.run-step chromium.install
+  _shell.command.run-step chromium.install || return "$?"
+  _shell.command.run-step net.ssh.server.install || return "$?"
+  _shell.command.run-step go.install || return "$?"
+  _shell.command.run-step rust.install || return "$?"
+  _shell.command.run-step graphviz.install || return "$?"
+  _shell.command.run-step plantuml.install || return "$?"
+  if _android.cli-artifact >/dev/null 2>&1; then
+    _android.setup-sdk || return "$?"
+  else
+    _console.write-error 'Skipped the Android SDK: its tools run only on x86_64 Linux.'
+  fi
+  _shell.command.run-step flutter.install || return "$?"
+  _shell.command.run-step codex.install || return "$?"
+  if _claude-code.require-system >/dev/null 2>&1; then
+    _shell.command.run-step claude-code.install || return "$?"
+  else
+    _console.write-error 'Skipped Claude Code: it needs Ubuntu 20.04 or later or Fedora on x86_64 or arm64.'
+  fi
+  if { _claude-desktop.require-release && _claude-desktop.require-architecture; } >/dev/null 2>&1; then
+    _shell.command.run-step claude-desktop.install || return "$?"
+  else
+    _console.write-error 'Skipped Claude Desktop: it needs Ubuntu 22.04 or later on x86_64 or arm64.'
+  fi
+  if _chatgpt.architecture >/dev/null 2>&1; then
+    _shell.command.run-step chatgpt.install || return "$?"
+  else
+    _console.write-error 'Skipped the ChatGPT app: it needs Ubuntu 24.04 or later or Fedora 43 or later on x86_64 or arm64.'
+  fi
 }
 
 # @description Require a keyboard layout name accepted by XKB.
