@@ -542,7 +542,10 @@ docker.rancher-desktop.install() {
     darwin) _package.install-cask rancher "${version}" || return "$?" ;;
     ubuntu | fedora)
       _docker.rancher-desktop.install-linux "${platform}" "${version}" || return "$?"
-      docker.rancher-desktop.allow-kvm || return "$?"
+      if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+        user.add-to-group kvm || return "$?"
+        _console.write-error 'Log in again so that the kvm group membership takes effect.'
+      fi
       ;;
   esac
   docker.rancher-desktop.start
@@ -598,24 +601,6 @@ gpgkey=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/re
     version="$(_package.select-listed-version "${versions}" '' 'Rancher Desktop')" || return "$?"
   fi
   _package.install-version rancher-desktop "${version}"
-}
-
-# @description Let the current Linux user access the KVM device after logging in again.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   docker.rancher-desktop.allow-kvm
-docker.rancher-desktop.allow-kvm() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform ubuntu fedora || return "$?"
-  if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-    user.add-to-group kvm || return "$?"
-    _console.write-error 'Log in again so that the kvm group membership takes effect.'
-  fi
 }
 
 # @description Start Rancher Desktop in the background on macOS.

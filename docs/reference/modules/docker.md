@@ -29,7 +29,6 @@ Container functions wrap one docker command each and return 69 when docker is un
 * [docker.rancher-desktop.versions](#dockerrancher-desktopversions)
 * [docker.rancher-desktop.install](#dockerrancher-desktopinstall)
 * [docker.rancher-desktop.start](#dockerrancher-desktopstart)
-* [docker.rancher-desktop.allow-kvm](#dockerrancher-desktopallow-kvm)
 * [docker.cli.install](#dockercliinstall)
 * [docker.cli.credential-helper.install](#dockerclicredential-helperinstall)
 * [docker.cli.plugins.install](#dockerclipluginsinstall)
@@ -517,25 +516,6 @@ Start Rancher Desktop for the current user.
 
 ```bash
 docker.rancher-desktop.start
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
-
-### docker.rancher-desktop.allow-kvm
-
-Let the current Linux user access the KVM device after logging in again.
-
-#### Example
-
-```bash
-docker.rancher-desktop.allow-kvm
 ```
 
 _Function has no arguments._

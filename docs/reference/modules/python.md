@@ -11,7 +11,6 @@ Run Python scripts with UTF-8 I/O, install Python 3, and manage pipx.
 * [python.install](#pythoninstall)
 * [python.pipx.versions](#pythonpipxversions)
 * [python.pipx.install](#pythonpipxinstall)
-* [python.pipx.register-path](#pythonpipxregister-path)
 
 ### python.install
 
@@ -98,23 +97,4 @@ python.pipx.install
 #### Output on stderr
 
 * A message when the source cannot provide pipx.
-
-### python.pipx.register-path
-
-Add the pipx application directory to PATH.
-
-#### Example
-
-```bash
-python.pipx.register-path
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The operation succeeded.
-* **64**: The arguments are invalid.
-* **69**: The platform, dependency, or requested version is unavailable.
-* other The status of the operation.
 

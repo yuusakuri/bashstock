@@ -903,36 +903,6 @@ mac.finder.set-back-forward-shortcuts() {
   _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702' '進む' '~\UF703' 'Forward' '~\UF703'
 }
 
-# @description Assign Option + Left to Back in Finder.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   mac.finder.set-back-shortcut
-mac.finder.set-back-shortcut() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  _mac.finder.add-shortcuts '戻る' '~\UF702' 'Back' '~\UF702'
-}
-
-# @description Assign Option + Right to Forward in Finder.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   mac.finder.set-forward-shortcut
-mac.finder.set-forward-shortcut() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  _mac.finder.add-shortcuts '進む' '~\UF703' 'Forward' '~\UF703'
-}
-
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -1926,23 +1896,7 @@ mac.homebrew.install() {
     rm -rf -- "${directory}"
     [[ "${status}" -eq 0 ]] || return "${status}"
   fi
-  mac.homebrew.register-shell
-}
 
-# @description Make Homebrew available to this shell and new Zsh sessions.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   mac.homebrew.register-shell
-mac.homebrew.register-shell() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  local prefix=''
-  prefix="$(_mac.homebrew.prefix)" || return "$?"
   [[ -x "${prefix}/bin/brew" ]] || return 69
   file.ensure "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^.*brew shellenv.*$' \

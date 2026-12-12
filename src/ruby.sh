@@ -92,31 +92,6 @@ _ruby.rbenv-command() {
   printf '%s\n' "${candidate}"
 }
 
-# @description Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell.
-# @noargs
-# @exitcode 0 The shell was configured.
-# @exitcode 64 An argument was given.
-# @exitcode other The status of the file operation.
-# @example
-#   ruby.rbenv.configure-shell
-ruby.rbenv.configure-shell() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local shell='' startup='' root=''
-  root="$(_ruby.rbenv-root)"
-  for shell in bash zsh; do
-    startup="${HOME}/.${shell}rc"
-    [[ -e "${startup}" ]] || : >"${startup}" || return 74
-    if [[ -d "${root}/bin" ]]; then
-      file.replace-text-or-append "${startup}" '^export PATH=.*\.rbenv/bin.*$' \
-        "export PATH=\"${root}/bin:\${PATH}\"" || return "$?"
-    fi
-    file.replace-text-or-append "${startup}" '^.*rbenv init.*$' "eval \"\$(rbenv init - ${shell})\"" || return "$?"
-  done
-  [[ ! -d "${root}/bin" || ":${PATH}:" == *":${root}/bin:"* ]] || PATH="${root}/bin:${PATH}"
-  [[ ":${PATH}:" == *":${root}/shims:"* ]] || PATH="${root}/shims:${PATH}"
-  export PATH
-}
-
 # @description Install rbenv, configure the shell, and install a Ruby version globally.
 #
 # @arg $1 string Optional Ruby version such as 3.4.7. Defaults to ruby.version.latest.
@@ -132,16 +107,15 @@ ruby.install() {
   local version="${1:-}" rbenv=''
   ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   ruby.rbenv.install || return "$?"
-  ruby.rbenv.configure-shell || return "$?"
   if [[ -z "${version}" ]]; then
     version="$(ruby.version.latest)" || return "$?"
   fi
   rbenv="$(_ruby.rbenv-command)" || return "$?"
   "${rbenv}" install --skip-existing "${version}" || return "$?"
-  ruby.set-default-version "${version}"
+  ruby.select "${version}"
 }
 
-# @description Install rbenv, ruby-build, and the necessary build dependencies.
+# @description Install rbenv and ruby-build and configure Bash and Zsh to initialize rbenv.
 #
 # @noargs
 # @exitcode 0 The operation succeeded.
@@ -164,7 +138,22 @@ ruby.rbenv.install() {
         zlib-devel libyaml-devel libffi-devel || return "$?"
       ;;
   esac
-  _ruby.install-rbenv
+  _ruby.install-rbenv || return "$?"
+
+  local shell='' startup='' root=''
+  root="$(_ruby.rbenv-root)"
+  for shell in bash zsh; do
+    startup="${HOME}/.${shell}rc"
+    [[ -e "${startup}" ]] || : >"${startup}" || return 74
+    if [[ -d "${root}/bin" ]]; then
+      file.replace-text-or-append "${startup}" '^export PATH=.*\.rbenv/bin.*$' \
+        "export PATH=\"${root}/bin:\${PATH}\"" || return "$?"
+    fi
+    file.replace-text-or-append "${startup}" '^.*rbenv init.*$' "eval \"\$(rbenv init - ${shell})\"" || return "$?"
+  done
+  [[ ! -d "${root}/bin" || ":${PATH}:" == *":${root}/bin:"* ]] || PATH="${root}/bin:${PATH}"
+  [[ ":${PATH}:" == *":${root}/shims:"* ]] || PATH="${root}/shims:${PATH}"
+  export PATH
 }
 
 # @description Select an installed Ruby version as the global default.
@@ -175,8 +164,8 @@ ruby.rbenv.install() {
 # @exitcode 69 The platform, dependency, or requested version is unavailable.
 # @exitcode other The status of the operation.
 # @example
-#   ruby.set-default-version 3.4.7
-ruby.set-default-version() {
+#   ruby.select 3.4.7
+ruby.select() {
   ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
   local rbenv=''
   rbenv="$(_ruby.rbenv-command)" || return "$?"

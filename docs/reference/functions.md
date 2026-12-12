@@ -433,7 +433,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`docker.rancher-desktop.versions`](modules/docker.md#dockerrancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
 | [`docker.rancher-desktop.install`](modules/docker.md#dockerrancher-desktopinstall) | Install Rancher Desktop and start it. |
 | [`docker.rancher-desktop.start`](modules/docker.md#dockerrancher-desktopstart) | Start Rancher Desktop for the current user. |
-| [`docker.rancher-desktop.allow-kvm`](modules/docker.md#dockerrancher-desktopallow-kvm) | Let the current Linux user access the KVM device after logging in again. |
 | [`docker.cli.install`](modules/docker.md#dockercliinstall) | Install the Docker CLI with Homebrew. |
 | [`docker.cli.credential-helper.install`](modules/docker.md#dockerclicredential-helperinstall) | Install the Docker credential helper with Homebrew. |
 | [`docker.cli.plugins.install`](modules/docker.md#dockerclipluginsinstall) | Install and link the Docker Compose and Buildx CLI plugins from Homebrew. |
@@ -729,8 +728,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`linux.gnome.input-source.set-layout`](modules/linux.md#linuxgnomeinput-sourceset-layout) | Set GNOME input sources to Mozc followed by one XKB layout. |
 | [`linux.gnome.input-source.set-shortcuts`](modules/linux.md#linuxgnomeinput-sourceset-shortcuts) | Set GNOME input-source switching shortcuts and direct US and Mozc shortcuts. |
 | [`linux.gnome.input-source.set-henkan-mozc-muhenkan-us`](modules/linux.md#linuxgnomeinput-sourceset-henkan-mozc-muhenkan-us) | Bind Nonconvert to the US input source and Convert to Mozc. |
-| [`linux.gnome.input-source.bind-henkan-to-mozc`](modules/linux.md#linuxgnomeinput-sourcebind-henkan-to-mozc) | Bind Convert to the Mozc input source. |
-| [`linux.gnome.input-source.bind-muhenkan-to-us`](modules/linux.md#linuxgnomeinput-sourcebind-muhenkan-to-us) | Bind Nonconvert to the US input source. |
 | [`linux.gnome.input-source.set-mozc-first`](modules/linux.md#linuxgnomeinput-sourceset-mozc-first) | Put Mozc first in GNOME input sources while keeping the current XKB layout. |
 | [`linux.gnome.window.set-button-layout`](modules/linux.md#linuxgnomewindowset-button-layout) | Set the GNOME window title-bar button layout. |
 | [`linux.gnome.animation.set`](modules/linux.md#linuxgnomeanimationset) | Turn the GNOME animations on or off. |
@@ -790,8 +787,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-open-shortcut`](modules/mac.md#macfinderset-open-shortcut) | Open the selected Finder items with Command + Return. |
 | [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the forward delete key. |
 | [`mac.finder.set-back-forward-shortcuts`](modules/mac.md#macfinderset-back-forward-shortcuts) | Go back and forward in Finder with Option + Left and Option + Right. |
-| [`mac.finder.set-back-shortcut`](modules/mac.md#macfinderset-back-shortcut) | Assign Option + Left to Back in Finder. |
-| [`mac.finder.set-forward-shortcut`](modules/mac.md#macfinderset-forward-shortcut) | Assign Option + Right to Forward in Finder. |
 | [`mac.app.remove-bundled`](modules/mac.md#macappremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac.security.quarantine.remove`](modules/mac.md#macsecurityquarantineremove) | Remove the quarantine attribute from the applications below /Applications that carry it. |
 | [`mac.security.full-disk-access.target-paths`](modules/mac.md#macsecurityfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |
@@ -816,7 +811,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.keyboard.add-shortcut`](modules/mac.md#mackeyboardadd-shortcut) | Open the Shortcuts app and guide through the keyboard shortcuts to create. |
 | [`mac.keyboard.disable-option-t`](modules/mac.md#mackeyboarddisable-option-t) | Disable the Option+T key binding on macOS. |
 | [`mac.homebrew.install`](modules/mac.md#machomebrewinstall) | Install Homebrew with the official installer when it is missing. |
-| [`mac.homebrew.register-shell`](modules/mac.md#machomebrewregister-shell) | Make Homebrew available to this shell and new Zsh sessions. |
 | [`mac.homebrew.update`](modules/mac.md#machomebrewupdate) | Refresh the Homebrew package lists. |
 | [`mac.homebrew.upgrade`](modules/mac.md#machomebrewupgrade) | Upgrade the installed Homebrew packages. |
 | [`mac.homebrew.cask.disable-quarantine`](modules/mac.md#machomebrewcaskdisable-quarantine) | Install Homebrew casks without the quarantine attribute from now on. |
@@ -967,7 +961,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`python.install`](modules/python.md#pythoninstall) | Install Python 3 from the platform package manager. |
 | [`python.pipx.versions`](modules/python.md#pythonpipxversions) | Write pipx versions available from the selected source. |
 | [`python.pipx.install`](modules/python.md#pythonpipxinstall) | Install pipx from the selected package source and add its application directory to PATH. |
-| [`python.pipx.register-path`](modules/python.md#pythonpipxregister-path) | Add the pipx application directory to PATH. |
 
 ## [`qmk`](modules/qmk.md)
 
@@ -992,10 +985,9 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`ruby.version.list`](modules/ruby.md#rubyversionlist) | Write stable Ruby versions that rbenv can install in ascending order. |
 | [`ruby.version.latest`](modules/ruby.md#rubyversionlatest) | Write the newest stable Ruby version that rbenv can install. |
-| [`ruby.rbenv.configure-shell`](modules/ruby.md#rubyrbenvconfigure-shell) | Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell. |
 | [`ruby.install`](modules/ruby.md#rubyinstall) | Install rbenv, configure the shell, and install a Ruby version globally. |
-| [`ruby.rbenv.install`](modules/ruby.md#rubyrbenvinstall) | Install rbenv, ruby-build, and the necessary build dependencies. |
-| [`ruby.set-default-version`](modules/ruby.md#rubyset-default-version) | Select an installed Ruby version as the global default. |
+| [`ruby.rbenv.install`](modules/ruby.md#rubyrbenvinstall) | Install rbenv and ruby-build and configure Bash and Zsh to initialize rbenv. |
+| [`ruby.select`](modules/ruby.md#rubyselect) | Select an installed Ruby version as the global default. |
 
 ## [`rust`](modules/rust.md)
 

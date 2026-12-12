@@ -78,6 +78,9 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | 数量 | 要素数と文字数には`length`、バイト数には`byte-length`を使用します。 | `string.byte-length` |
 | 複数結果 | 複数形を使用します。 | `regex.capture-groups` |
 | 単位 | 単位を省略せず複数形で記載します。 | `time.unix-milliseconds` |
+| 導入済みの版の選択 | 使う版を切り替える操作には`select`を使用します。 | `jdk.select`、`ruby.select` |
+
+PATHへの追加やグループへの加入など、対象を引数で指定できる操作には既存の公開関数を使います。
 
 ## 内部関数
 

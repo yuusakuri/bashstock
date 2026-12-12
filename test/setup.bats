@@ -3800,8 +3800,10 @@ use_fake_sudoers() {
   HOME="${BATS_TEST_TMPDIR}/home"
   unset RBENV_ROOT
   mkdir -p "$HOME/.rbenv/bin"
-  ruby.rbenv.configure-shell
-  ruby.rbenv.configure-shell
+  _platform.identifier() { printf 'darwin\n'; }
+  _ruby.install-rbenv() { :; }
+  ruby.rbenv.install
+  ruby.rbenv.install
   [ "$(grep -c 'rbenv/bin' "$HOME/.bashrc")" -eq 1 ]
   [ "$(grep -c 'rbenv init' "$HOME/.bashrc")" -eq 1 ]
   grep -Fqx "export PATH=\"$HOME/.rbenv/bin:\${PATH}\"" "$HOME/.bashrc"

@@ -265,20 +265,6 @@ python.pipx.install() {
       return 69
     fi
   fi
-  python.pipx.register-path
-}
-
-# @description Add the pipx application directory to PATH.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   python.pipx.register-path
-python.pipx.register-path() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   dir.ensure "${HOME}/.local/bin" || return 74
   env.add-path "${HOME}/.local/bin"
 }

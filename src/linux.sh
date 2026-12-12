@@ -610,42 +610,11 @@ linux.gnome.input-source.set-shortcuts() {
 #   linux.gnome.input-source.set-henkan-mozc-muhenkan-us
 linux.gnome.input-source.set-henkan-mozc-muhenkan-us() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  linux.gnome.input-source.bind-muhenkan-to-us || return "$?"
-  linux.gnome.input-source.bind-henkan-to-mozc
-}
-
-# @description Bind Convert to the Mozc input source.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   linux.gnome.input-source.bind-henkan-to-mozc
-linux.gnome.input-source.bind-henkan-to-mozc() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   [[ "$(system.operating-system)" == 'linux' ]] || return 69
   shell.command.require gsettings || return "$?"
   shell.command.require ibus || return "$?"
+  linux.gnome.keybinding.set-custom bashstock-ime-off 'Disable IME (Nonconvert)' "ibus engine 'xkb:us::eng'" Muhenkan || return "$?"
   linux.gnome.keybinding.set-custom bashstock-ime-on 'Enable IME (Convert)' "ibus engine 'mozc-jp'" Henkan_Mode
-}
-
-# @description Bind Nonconvert to the US input source.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   linux.gnome.input-source.bind-muhenkan-to-us
-linux.gnome.input-source.bind-muhenkan-to-us() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  [[ "$(system.operating-system)" == 'linux' ]] || return 69
-  shell.command.require gsettings || return "$?"
-  shell.command.require ibus || return "$?"
-  linux.gnome.keybinding.set-custom bashstock-ime-off 'Disable IME (Nonconvert)' "ibus engine 'xkb:us::eng'" Muhenkan
 }
 
 # @description Write the first XKB layout from GNOME input sources.

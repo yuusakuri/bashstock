@@ -10,10 +10,9 @@ Ruby is installed with rbenv.
 
 * [ruby.version.list](#rubyversionlist)
 * [ruby.version.latest](#rubyversionlatest)
-* [ruby.rbenv.configure-shell](#rubyrbenvconfigure-shell)
 * [ruby.install](#rubyinstall)
 * [ruby.rbenv.install](#rubyrbenvinstall)
-* [ruby.set-default-version](#rubyset-default-version)
+* [ruby.select](#rubyselect)
 
 ### ruby.version.list
 
@@ -60,24 +59,6 @@ _Function has no arguments._
 
 * The newest version, such as 3.3.5.
 
-### ruby.rbenv.configure-shell
-
-Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell.
-
-#### Example
-
-```bash
-ruby.rbenv.configure-shell
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The shell was configured.
-* **64**: An argument was given.
-* other The status of the file operation.
-
 ### ruby.install
 
 Install rbenv, configure the shell, and install a Ruby version globally.
@@ -102,7 +83,7 @@ ruby --version
 
 ### ruby.rbenv.install
 
-Install rbenv, ruby-build, and the necessary build dependencies.
+Install rbenv and ruby-build and configure Bash and Zsh to initialize rbenv.
 
 #### Example
 
@@ -119,14 +100,14 @@ _Function has no arguments._
 * **69**: The platform, dependency, or requested version is unavailable.
 * other The status of the operation.
 
-### ruby.set-default-version
+### ruby.select
 
 Select an installed Ruby version as the global default.
 
 #### Example
 
 ```bash
-ruby.set-default-version 3.4.7
+ruby.select 3.4.7
 ```
 
 #### Arguments
