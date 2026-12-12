@@ -151,6 +151,7 @@ _bashstock.help.show-args() {
 # @exitcode 0 At least one name matched.
 # @exitcode 1 No name matched.
 # @exitcode 64 The regular expression or argument count is invalid.
+# @exitcode 74 A matching name could not be written.
 # @example
 #   bashstock.help.search '^docker\..*\.install$'
 #   bashstock.help.search '\.(install|select)$'
@@ -178,7 +179,7 @@ bashstock.help.search() {
       name="${definition%% *}"
       location="${definition#* }"
       [[ "${location#* }" == "${library}" ]] || continue
-      printf '%s\n' "${name}" || return "$?"
+      printf '%s\n' "${name}" || return 74
       status=0
     done < <(declare -F "${matching_function_names[@]}")
     return "${status}"

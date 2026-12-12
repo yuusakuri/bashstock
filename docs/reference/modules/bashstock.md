@@ -89,6 +89,7 @@ bashstock.help.search '\.(install|select)$'
 * **0**: At least one name matched.
 * **1**: No name matched.
 * **64**: The regular expression or argument count is invalid.
+* **74**: A matching name could not be written.
 
 #### Output on stdout
 
