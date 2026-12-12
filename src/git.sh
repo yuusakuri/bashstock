@@ -1133,7 +1133,7 @@ git.credential-manager.install() {
     fi
     version="${candidate}"
   fi
-  dir.ensure-exists "${HOME}/.local/bin" || return 74
+  dir.ensure "${HOME}/.local/bin" || return 74
   ln -sfn -- "${HOME}/.local/lib/git-credential-manager/${version}/git-credential-manager" \
     "${HOME}/.local/bin/git-credential-manager" || return 74
   env.add-path "${HOME}/.local/bin" || return "$?"

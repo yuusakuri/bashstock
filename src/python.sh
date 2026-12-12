@@ -279,6 +279,6 @@ python.pipx.install() {
 #   python.pipx.register-path
 python.pipx.register-path() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  dir.ensure-exists "${HOME}/.local/bin" || return 74
+  dir.ensure "${HOME}/.local/bin" || return 74
   env.add-path "${HOME}/.local/bin"
 }

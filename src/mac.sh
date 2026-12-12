@@ -1530,10 +1530,10 @@ mac.setup() {
   # Homebrew and Git need the tools, and an outdated macOS is found before any change.
   _shell.command.run-step xcode.command-line-tools.install || return "$?"
   _shell.command.run-step security.sudo.passwordless.enable || return "$?"
-  file.ensure-exists "${HOME}/.env" 0600 || return "$?"
+  file.ensure "${HOME}/.env" 0600 || return "$?"
   _shell.command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
   _shell.command.run-step shell.zsh.enable-interactive-comments || return "$?"
-  _shell.command.run-step dir.ensure-exists "${HOME}/.local/bin" || return "$?"
+  _shell.command.run-step dir.ensure "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
   _shell.command.run-step mac.homebrew.cask.disable-quarantine || return "$?"
@@ -1545,7 +1545,7 @@ mac.setup() {
     _shell.command.run-step net.wget.install || return "$?"
   fi
   _shell.command.run-step python.install || return "$?"
-  _shell.command.run-step system.setup-host-name || return "$?"
+  _shell.command.run-step system.set-host-name || return "$?"
   _shell.command.run-step git.config.setup || return "$?"
   _shell.command.run-step git.config.use-osx-keychain || return "$?"
   _shell.command.run-step git.global-ignore.add .DS_Store xcuserdata/ DerivedData/ || return "$?"
@@ -1944,7 +1944,7 @@ mac.homebrew.register-shell() {
   local prefix=''
   prefix="$(_mac.homebrew.prefix)" || return "$?"
   [[ -x "${prefix}/bin/brew" ]] || return 69
-  file.ensure-exists "${HOME}/.zshrc" || return "$?"
+  file.ensure "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^.*brew shellenv.*$' \
     "eval \"\$(${prefix}/bin/brew shellenv)\"" || return "$?"
   case ":${PATH:-}:" in *":${prefix}/sbin:"*) ;; *) PATH="${prefix}/sbin${PATH:+:${PATH}}" ;; esac

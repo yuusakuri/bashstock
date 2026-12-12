@@ -61,8 +61,8 @@ _file.require-no-nul() {
 # @exitcode 66 The path is not a regular file.
 # @exitcode 74 The file could not be created with the requested mode.
 # @example
-#   file.ensure-exists "${HOME}/.env" 0600
-file.ensure-exists() {
+#   file.ensure "${HOME}/.env" 0600
+file.ensure() {
   [[ "$#" -ge 1 && "$#" -le 2 ]] || { _arg.invalid; return 64; }
   [[ -n "$1" ]] || { _arg.invalid; return 64; }
   ( [[ "${2:-0644}" =~ ^0[0-7]{3}$ ]] ) || { _arg.invalid; return 64; }

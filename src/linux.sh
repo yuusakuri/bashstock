@@ -55,13 +55,13 @@ linux.setup() {
   _linux.setup-prerequisites || return "$?"
   _shell.command.run-step electron.wayland.enable || return "$?"
   # ~/.env holds secrets, so only the user may read a new one.
-  file.ensure-exists "${HOME}/.env" 0600 || return "$?"
+  file.ensure "${HOME}/.env" 0600 || return "$?"
   _shell.command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
   _shell.command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
   _shell.command.run-step user.directory.create-english-links || return "$?"
   _shell.command.run-step user.add-to-group dialout || return "$?"
-  _shell.command.run-step system.setup-host-name || return "$?"
+  _shell.command.run-step system.set-host-name || return "$?"
   _shell.command.run-step git.config.setup || return "$?"
   _shell.command.run-step net.ssh.setup-directory
 }

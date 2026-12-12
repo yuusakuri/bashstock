@@ -8,7 +8,7 @@ Text is written to a temporary file in the target directory and then moved into 
 
 ## Index
 
-* [file.ensure-exists](#fileensure-exists)
+* [file.ensure](#fileensure)
 * [file.contains-match](#filecontains-match)
 * [file.replace-matches](#filereplace-matches)
 * [file.verify-sha256](#fileverify-sha256)
@@ -34,7 +34,7 @@ Text is written to a temporary file in the target directory and then moved into 
 * [file.modified-time-unix-seconds](#filemodified-time-unix-seconds)
 * [file.ripgrep.install](#fileripgrepinstall)
 
-### file.ensure-exists
+### file.ensure
 
 Create an empty regular file when it does not exist.
 
@@ -44,7 +44,7 @@ caller's umask. An existing regular file is left unchanged.
 #### Example
 
 ```bash
-file.ensure-exists "${HOME}/.env" 0600
+file.ensure "${HOME}/.env" 0600
 ```
 
 #### Arguments

@@ -104,7 +104,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`system.disable-sleep`](modules/system.md#systemdisable-sleep) | Disable system sleep. |
 | [`system.disable-auto-lock`](modules/system.md#systemdisable-auto-lock) | Disable automatic screen locking for the current user. |
 | [`system.enable-auto-lock`](modules/system.md#systemenable-auto-lock) | Enable automatic screen locking for the current user. |
-| [`system.setup-host-name`](modules/system.md#systemsetup-host-name) | Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal. |
 
 ## [`shell`](modules/shell.md)
 
@@ -199,7 +198,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`file.ensure-exists`](modules/file.md#fileensure-exists) | Create an empty regular file when it does not exist. |
+| [`file.ensure`](modules/file.md#fileensure) | Create an empty regular file when it does not exist. |
 | [`file.contains-match`](modules/file.md#filecontains-match) | Test whether any file line matches a Python regular expression. |
 | [`file.replace-matches`](modules/file.md#filereplace-matches) | Replace Python regular-expression matches on each file line, with group references. |
 | [`file.verify-sha256`](modules/file.md#fileverify-sha256) | Test a file against an expected SHA-256 digest. |
@@ -395,7 +394,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`dir.create-with-date-time`](modules/dir.md#dircreate-with-date-time) | Create a directory named with the local date and time and write its path. |
 | [`dir.clear`](modules/dir.md#dirclear) | Remove every entry of a directory, including hidden ones, and keep the directory. |
 | [`dir.tree.install`](modules/dir.md#dirtreeinstall) | Install tree with Homebrew on macOS. |
-| [`dir.ensure-exists`](modules/dir.md#dirensure-exists) | Create a directory and any missing parent directories. |
+| [`dir.ensure`](modules/dir.md#dirensure) | Create a directory and any missing parent directories. |
 
 ## [`discord`](modules/discord.md)
 

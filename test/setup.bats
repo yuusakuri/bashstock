@@ -1782,7 +1782,7 @@ _package.install git
 python.install
 _package.install python3' ]
   # The host name is set right before Git.
-  [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
+  [ "$(grep -A1 -Fx 'system.set-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
   ! grep -Fq 'gh.install' "${STEP_LOG}" || false
   ! grep -Fq 'git.credential-manager.install' "${STEP_LOG}" || false
@@ -1799,41 +1799,43 @@ samba.client.install
 chromium.install' ]
 }
 
-@test "setup host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
-  LOG="${BATS_TEST_TMPDIR}/host.log"
-  system.set-host-name() { printf 'set %s\n' "$*" >>"${LOG}"; }
+@test "the host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
+  use_platform darwin
+  ROOT_LOG="${BATS_TEST_TMPDIR}/host.log"
+  _bashstock.run-as-root() { printf '%s\n' "$*" >>"${ROOT_LOG}"; }
+  unset HOST_NAME
   system.host-name() { printf 'old-name\n'; }
   terminal.is-available() { return 1; }
 
-  run system.setup-host-name Workstation-01
+  HOST_NAME=Desk-02 run system.set-host-name Workstation-01
   [ "${status}" -eq 0 ]
-  HOST_NAME=Desk-02 run system.setup-host-name
+  HOST_NAME=Desk-02 run system.set-host-name
   [ "${status}" -eq 0 ]
   # Unattended without a name: the current name stays.
-  run system.setup-host-name
+  run system.set-host-name
   [ "${status}" -eq 0 ]
-  [ "$(<"${LOG}")" = 'set Workstation-01
-set Desk-02' ]
+  [ "$(<"${ROOT_LOG}")" = 'set-host-name Workstation-01
+set-host-name Desk-02' ]
 
   # From the terminal: a typed name is set, and Enter keeps the current one.
-  : >"${LOG}"
+  : >"${ROOT_LOG}"
   terminal.is-available() { return 0; }
   _system.read-host-name() { [ "$1" = old-name ] || return 99; printf '%s\n' "${TYPED-}"; }
-  TYPED=Laptop-03 run system.setup-host-name
+  TYPED=Laptop-03 run system.set-host-name
   [ "${status}" -eq 0 ]
-  TYPED='' run system.setup-host-name
+  TYPED='' run system.set-host-name
   [ "${status}" -eq 0 ]
-  [ "$(<"${LOG}")" = 'set Laptop-03' ]
+  [ "$(<"${ROOT_LOG}")" = 'set-host-name Laptop-03' ]
 
-  # An unreadable terminal and a refused name are reported.
+  # An unreadable terminal and an invalid name stop before calling the root helper.
   _system.read-host-name() { return 74; }
-  run system.setup-host-name
+  run system.set-host-name
   [ "${status}" -eq 74 ]
-  system.set-host-name() { return 64; }
-  run system.setup-host-name 'bad name'
+  run system.set-host-name 'bad name'
   [ "${status}" -eq 64 ]
-  run system.setup-host-name a b
+  run system.set-host-name a b
   [ "${status}" -eq 64 ]
+  [ "$(<"${ROOT_LOG}")" = 'set-host-name Laptop-03' ]
 }
 
 @test "Fedora setup leaves external tools for the optional follow-up function" {
@@ -1852,7 +1854,7 @@ set Desk-02' ]
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'security.sudo.passwordless.enable' ]
   ! grep -Fq '_package.install python3' "${STEP_LOG}" || false
   # The host name is set right before Git.
-  [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
+  [ "$(grep -A1 -Fx 'system.set-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
   ! grep -Fq '_package.install gnupg2' "${STEP_LOG}" || false
   ! grep -Fq 'git.credential-manager.install' "${STEP_LOG}" || false
@@ -2211,7 +2213,7 @@ set com.aone.keka rar 7z lzh lha zipx' ]
   _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
-    if [[ "$1" == dir.ensure-exists ]]; then "$@"; fi
+    if [[ "$1" == dir.ensure ]]; then "$@"; fi
   }
   run --separate-stderr mac.setup
   [ "${status}" -eq 0 ]
@@ -2223,7 +2225,7 @@ set com.aone.keka rar 7z lzh lha zipx' ]
 security.sudo.passwordless.enable
 env.dotenv.register ${HOME}/.env
 shell.zsh.enable-interactive-comments
-dir.ensure-exists ${HOME}/.local/bin
+dir.ensure ${HOME}/.local/bin
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
 mac.homebrew.cask.disable-quarantine
@@ -2233,7 +2235,7 @@ mac.homebrew.update
 mac.homebrew.upgrade
 net.wget.install
 python.install
-system.setup-host-name
+system.set-host-name
 git.config.setup
 git.config.use-osx-keychain
 git.global-ignore.add .DS_Store xcuserdata/ DerivedData/

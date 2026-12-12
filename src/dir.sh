@@ -146,8 +146,8 @@ dir.tree.install() {
 # @exitcode 64 The directory path was missing.
 # @exitcode other The status of mkdir.
 # @example
-#   dir.ensure-exists "${HOME}/.local/bin"
-dir.ensure-exists() {
+#   dir.ensure "${HOME}/.local/bin"
+dir.ensure() {
   [[ "$#" -eq 1 && -n "$1" ]] || { _arg.invalid; return 64; }
   mkdir -p -- "$1"
 }

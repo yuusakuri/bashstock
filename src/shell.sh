@@ -88,7 +88,7 @@ shell.completion.enable-ignore-case() {
 #   shell.zsh.enable-interactive-comments
 shell.zsh.enable-interactive-comments() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  file.ensure-exists "${HOME}/.zshrc" || return "$?"
+  file.ensure "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^setopt interactivecomments.*$' 'setopt interactivecomments'
 }
 

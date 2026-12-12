@@ -691,7 +691,7 @@ docker.cli.plugins.install() {
   for plugin in docker-buildx docker-compose; do
     [[ -x "${prefix}/opt/${plugin}/bin/${plugin}" ]] || return 69
   done
-  dir.ensure-exists "${HOME}/.docker/cli-plugins" || return 74
+  dir.ensure "${HOME}/.docker/cli-plugins" || return 74
   for plugin in docker-buildx docker-compose; do
     ln -sfn "${prefix}/opt/${plugin}/bin/${plugin}" "${HOME}/.docker/cli-plugins/${plugin}" || return 74
   done

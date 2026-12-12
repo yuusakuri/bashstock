@@ -13,7 +13,7 @@ Operations keep the directory itself and act on its entries.
 * [dir.create-with-date-time](#dircreate-with-date-time)
 * [dir.clear](#dirclear)
 * [dir.tree.install](#dirtreeinstall)
-* [dir.ensure-exists](#dirensure-exists)
+* [dir.ensure](#dirensure)
 
 ### dir.diff
 
@@ -145,14 +145,14 @@ dir.tree.install
 * **69**: The platform, version, or package manager is unavailable.
 * other The status of the package manager.
 
-### dir.ensure-exists
+### dir.ensure
 
 Create a directory and any missing parent directories.
 
 #### Example
 
 ```bash
-dir.ensure-exists "${HOME}/.local/bin"
+dir.ensure "${HOME}/.local/bin"
 ```
 
 #### Arguments

@@ -72,6 +72,7 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | 値の取得 | `get-`を付けず、値を表す名詞句を使用します。 | `system.host-name` |
 | 状態の述語 | `is-`で始め、終了状態で真偽を返します。 | `path.is-directory` |
 | 存在の述語 | `exists`を使用します。 | `shell.command.exists` |
+| ファイルやディレクトリの確保 | 存在しない場合に作成する操作には`ensure`を使用します。 | `file.ensure`、`dir.ensure` |
 | 関係の述語 | 関係を表す動詞を使用します。 | `array.contains` |
 | 変換 | 動詞を先頭に置きます。 | `string.encode-url` |
 | 数量 | 要素数と文字数には`length`、バイト数には`byte-length`を使用します。 | `string.byte-length` |
