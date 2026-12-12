@@ -8,6 +8,8 @@ Static addresses are written to the Netplan configuration of Ubuntu; SSH keys an
 
 ## Index
 
+* [net.curl.install](#netcurlinstall)
+* [net.wget.install](#netwgetinstall)
 * [net.ip.set-static](#netipset-static)
 * [net.interface.default](#netinterfacedefault)
 * [net.gateway.default](#netgatewaydefault)
@@ -38,6 +40,50 @@ Static addresses are written to the Netplan configuration of Ubuntu; SSH keys an
 * [net.ssh.kill-all](#netsshkill-all)
 * [net.ssh.server.versions](#netsshserverversions)
 * [net.ssh.server.install](#netsshserverinstall)
+
+### net.curl.install
+
+Install curl when the command is missing.
+
+macOS includes curl. If it is unavailable, Homebrew provides it; Ubuntu
+and Fedora use the curl package. An existing system curl or curl-minimal
+can be used as-is.
+
+#### Example
+
+```bash
+net.curl.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The curl command is already available or its package was installed.
+* **64**: An argument was given.
+* **69**: The platform or package manager is unsupported.
+* other The status of the package manager.
+
+### net.wget.install
+
+Install wget when the command is missing.
+
+Homebrew, APT, or DNF installs the wget package for the current platform.
+
+#### Example
+
+```bash
+net.wget.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The wget command is already available or its package was installed.
+* **64**: An argument was given.
+* **69**: The platform or package manager is unsupported.
+* other The status of the package manager.
 
 ### net.ip.set-static
 

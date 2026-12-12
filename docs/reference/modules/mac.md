@@ -1512,7 +1512,7 @@ asks to update macOS. sudo is then made passwordless for the current user
 and stays so after the setup. The setup registers ~/.env and writes the
 shell startup settings. Homebrew is told to install casks without
 quarantine and without asking for confirmation, installed, updated, and
-upgraded, and Python is installed. Neither the Homebrew installer nor brew
+upgraded. wget is installed if missing, and Python is installed. Neither the Homebrew installer nor brew
 waits for Return or y.
 The host name is set from HOST_NAME or the terminal, where Enter keeps it,
 and Git is configured next, with .DS_Store, xcuserdata/, and DerivedData/
@@ -1560,7 +1560,7 @@ the current user and stays so after the setup, and the editor of Bash and
 Zsh becomes code --wait. The App Store page of Xcode opens when Xcode is
 missing. The formulae, Node.js, a JDK, Ruby, Colima, Docker, Rancher
 Desktop, the casks, VS Code, OpenCode, QMK, the Supabase CLI, Wireshark,
-and the Samba client follow, each as its own step. Google Japanese Input is set so that Space types a
+the Samba client, and Chromium follow, each as its own step. Google Japanese Input is set so that Space types a
 half-width space and F10 cycles the case of half-width letters as on
 Windows, and it is enabled as an input source from the next login. Without Hypervisor.framework, as in a virtual machine
 without nested virtualization, Colima and the Docker CLI are installed but

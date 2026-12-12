@@ -1709,13 +1709,13 @@ linux.gnome.animation.set' ]
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   local installed=''
   mkdir -p "${HOME}"
+  _security.certificate.bundle.is-available() { return 1; }
   shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
   _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
-    if [[ "$1" == _package.install ]]; then
-      shift
-      _package.install "$@"
-    fi
+    case "$1" in
+      _package.install | security.certificate.bundle.install | net.curl.install | net.wget.install) "$@" ;;
+    esac
   }
   _package.install() {
     printf '_package.install %s\n' "$*" >>"${STEP_LOG}"
@@ -1731,22 +1731,30 @@ linux.gnome.animation.set' ]
   run ubuntu.setup
   [ "${status}" -eq 0 ]
   [ "$(sed -n '1p' "${STEP_LOG}")" = 'security.sudo.passwordless.enable' ]
-  [ "$(sed -n '2p' "${STEP_LOG}")" = '_package.install curl git python3' ]
-  [ "$(sed -n '3p' "${STEP_LOG}")" = '_package.install curl git python3' ]
+  [ "$(sed -n '2,9p' "${STEP_LOG}")" = 'security.certificate.bundle.install
+_package.install ca-certificates
+net.curl.install
+_package.install curl
+net.wget.install
+_package.install wget
+_package.install git python3
+_package.install git python3' ]
   # The host name is set right before Git.
   [ "$(grep -A1 -Fx 'system.setup-host-name' "${STEP_LOG}" | tail -n 1)" = git.config.setup ]
   ! grep -Fq '_package.install gnupg' "${STEP_LOG}" || false
   ! grep -Fq 'gh.install' "${STEP_LOG}" || false
   ! grep -Fq 'git.credential-manager.install' "${STEP_LOG}" || false
   ! grep -Fq 'git.config.use-credential-manager' "${STEP_LOG}" || false
+  ! grep -Fq 'chromium.install' "${STEP_LOG}" || false
 
   run ubuntu.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg' "${STEP_LOG}"
   grep -Fqx 'gh.install' "${STEP_LOG}"
-  [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
+  [ "$(tail -n 4 "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
-samba.client.install' ]
+samba.client.install
+chromium.install' ]
 }
 
 @test "setup host name comes from the argument, HOST_NAME, or the terminal, and stays without them" {
@@ -1790,7 +1798,8 @@ set Desk-02' ]
   use_platform fedora 34
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  local installed='curl git python3'
+  local installed='curl wget git python3'
+  _security.certificate.bundle.is-available() { [ "$1" = fedora ]; }
   mkdir -p "${HOME}"
   shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
   _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
@@ -1813,9 +1822,10 @@ set Desk-02' ]
   run fedora.setup-external
   [ "${status}" -eq 0 ]
   grep -Fqx '_package.install gnupg2' "${STEP_LOG}"
-  [ "$(tail -n 3 "${STEP_LOG}")" = 'git.config.use-credential-manager
+  [ "$(tail -n 4 "${STEP_LOG}")" = 'git.config.use-credential-manager
 wireshark.install
-samba.client.install' ]
+samba.client.install
+chromium.install' ]
   # A failed step stops the setup.
   : >"${STEP_LOG}"
   _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; [[ "$1" != wireshark.install ]] || return 75; }
@@ -1875,7 +1885,8 @@ samba.client.install' ]
 @test "Ubuntu setup installs Python 3 when it is missing" {
   use_platform ubuntu 24.04 noble
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
-  local installed='curl git python3'
+  local installed='curl wget git python3'
+  _security.certificate.bundle.is-available() { [ "$1" = ubuntu ]; }
   shell.command.exists() { [[ " ${installed} " == *" $1 "* ]]; }
   _shell.command.run-step() { printf '%s\n' "$*" >>"${STEP_LOG}"; }
   _package.install() {
@@ -1887,7 +1898,7 @@ samba.client.install' ]
   [ "${status}" -eq 0 ]
   [ ! -e "${STEP_LOG}" ]
 
-  installed='curl git'
+  installed='curl wget git'
   run _linux.setup-prerequisites
   [ "${status}" -eq 0 ]
   [ "$(<"${STEP_LOG}")" = '_package.install python3' ]
@@ -2154,6 +2165,7 @@ set com.aone.keka rar 7z lzh lha zipx' ]
   HOME="${BATS_TEST_TMPDIR}/home"
   STEP_LOG="${BATS_TEST_TMPDIR}/steps.log"
   mkdir -p "${HOME}"
+  shell.command.exists() { [[ "$1" != wget || "${WGET_PRESENT:-0}" == 1 ]]; }
   _shell.command.run-step() {
     printf '%s\n' "$*" >>"${STEP_LOG}"
     [[ "$1" != "${FAILED_STEP:-}" ]] || return 75
@@ -2175,6 +2187,7 @@ mac.homebrew.disable-ask
 mac.homebrew.install
 brew update
 brew upgrade
+net.wget.install
 brew install python
 system.setup-host-name
 git.config.setup
@@ -2234,6 +2247,11 @@ mac.keyboard.add-shortcut" ]
   [ "$(tail -n 2 <<<"${stderr}" | head -n 1)" = \
     'bashstock: Natural scrolling is unchanged: run mac.pointer.natural-scrolling.disable to turn it off, or mac.pointer.natural-scrolling.enable to turn it on.' ]
 
+  : >"${STEP_LOG}"
+  WGET_PRESENT=1 run mac.setup
+  [ "${status}" -eq 0 ]
+  ! grep -Fxq net.wget.install "${STEP_LOG}" || false
+
   # A failed step stops the setup, and the closing hints are not shown.
   : >"${STEP_LOG}"
   FAILED_STEP=mac.keyboard.set-repeat
@@ -2284,6 +2302,7 @@ docker.colima.install
 docker.install
 docker.rancher-desktop.install
 brew install --cask google-chrome
+chromium.install
 brew install --cask brave-browser
 brew install --cask firefox
 brew install --cask obs
@@ -4019,4 +4038,86 @@ installer NONINTERACTIVE=1 INTERACTIVE=unset" ]
   [ "$(wc -l <"${CURL_LOG}" | tr -d ' ')" -eq 1 ]
   [ ! -e "${BATS_TEST_TMPDIR}/slept" ]
   [ ! -e "${HOME}" ]
+}
+
+@test "the download tools and CA bundle use the platform package manager" {
+  local platform=''
+  _package.install() { printf 'install %s\n' "$*"; }
+  shell.command.exists() { return 1; }
+  for platform in darwin ubuntu fedora; do
+    use_platform "${platform}"
+    run net.curl.install
+    [ "${status}" -eq 0 ] && [ "${output}" = 'install curl' ]
+    run net.wget.install
+    [ "${status}" -eq 0 ] && [ "${output}" = 'install wget' ]
+    run security.certificate.bundle.install
+    [ "${status}" -eq 0 ] && [ "${output}" = 'install ca-certificates' ]
+  done
+  shell.command.exists() { return 0; }
+  run net.curl.install
+  [ "${status}" -eq 0 ] && [ -z "${output}" ]
+  run net.wget.install
+  [ "${status}" -eq 0 ] && [ -z "${output}" ]
+  run security.certificate.bundle.install unexpected
+  [ "${status}" -eq 64 ]
+}
+
+@test "Chromium uses Ubuntu's stable snap and Fedora's system package" {
+  use_platform ubuntu 24.04 noble
+  _package.install() { printf 'package %s\n' "$*"; }
+  shell.command.exists() { [ "${SNAP_PRESENT:-0}" -eq 1 ]; }
+  shell.command.run-as-root() { printf 'root %s\n' "$*"; }
+  snap() { [[ "$*" == 'list chromium' && "${CHROMIUM_PRESENT:-0}" -eq 1 ]]; }
+
+  run chromium.install
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'package snapd
+root snap install chromium --stable' ]
+  SNAP_PRESENT=1 CHROMIUM_PRESENT=1 run chromium.install
+  [ "${status}" -eq 0 ] && [ -z "${output}" ]
+
+  use_platform fedora 44
+  run chromium.install
+  [ "${status}" -eq 0 ] && [ "${output}" = 'package chromium' ]
+  run chromium.install "$BATS_TEST_TMPDIR"
+  [ "${status}" -eq 64 ]
+}
+
+@test "Chromium installs the macOS snapshot once and preserves an occupied destination" {
+  use_platform darwin
+  local destination="${BATS_TEST_TMPDIR}/Applications"
+  mkdir -p "${destination}"
+  uname() { [ "$1" = -m ] && printf 'arm64\n'; }
+  _package.fetch() {
+    [ "$1" = 'https://storage.googleapis.com/chromium-browser-snapshots/Mac_Arm/LAST_CHANGE' ] || return 74
+    printf '1234567\n'
+  }
+  _package.download() {
+    [ "$1" = 'https://storage.googleapis.com/chromium-browser-snapshots/Mac_Arm/1234567/chrome-mac.zip' ] || return 74
+    printf 'downloaded\n' >"$2"
+  }
+  ditto() {
+    if [ "$1" = -x ]; then
+      local executable="$4/chrome-mac/Chromium.app/Contents/MacOS/Chromium"
+      mkdir -p "$(dirname -- "${executable}")" || return
+      touch "${executable}" && chmod +x "${executable}"
+    else
+      cp -R -- "$1" "$2"
+    fi
+  }
+
+  run chromium.install "${destination}"
+  [ "${status}" -eq 0 ]
+  [ -x "${destination}/Chromium.app/Contents/MacOS/Chromium" ]
+  [ -z "$(find "${destination}" -name '.bashstock-chromium.*' -print)" ]
+
+  _package.fetch() { return 74; }
+  run chromium.install "${destination}"
+  [ "${status}" -eq 0 ]
+  mkdir -p "${destination}/other/Chromium.app"
+  run chromium.install "${destination}/other"
+  [ "${status}" -eq 74 ]
+  [ -d "${destination}/other/Chromium.app" ]
+  run chromium.install "${destination}/missing"
+  [ "${status}" -eq 66 ]
 }

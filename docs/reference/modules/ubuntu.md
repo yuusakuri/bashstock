@@ -75,7 +75,7 @@ ubuntu.download-server-iso 24.04.3 amd64 "${HOME}/iso/ubuntu.iso"
 Apply the common Ubuntu user configuration, stopping at the first failure.
 
 sudo is first made passwordless for the current user and stays so after
-the setup. Missing curl, Git, and Python 3 are then installed.
+the setup. The CA bundle, curl, wget, Git, and Python 3 are installed if missing.
 The steps then register ~/.env, set the editor of Bash and Zsh to
 code --wait, ignore case in completion, link English names to localized
 user directories, add the user to dialout, configure Git, and fix ~/.ssh
@@ -105,7 +105,7 @@ _Function has no arguments._
 
 ### ubuntu.setup-external
 
-Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and the Samba client.
+Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium.
 
 GitHub CLI is installed from its official Ubuntu APT repository after checking
 the repository key against GitHub's published fingerprints. Git is configured
@@ -113,8 +113,8 @@ to use Git Credential Manager after the missing external tools are installed.
 Wireshark is installed with packet capture allowed for the current user from
 the next login, and the Samba client without the file server; see
 wireshark.install and samba.client.install. The Samba file server is
-installed only by samba.server.install. The first failing step stops the
-setup.
+installed only by samba.server.install. Chromium is installed by
+chromium.install. The first failing step stops the setup.
 
 #### Example
 

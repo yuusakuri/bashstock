@@ -338,6 +338,12 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`chrome.versions`](modules/chrome.md#chromeversions) | Write Google Chrome versions available to the current platform. |
 | [`chrome.install`](modules/chrome.md#chromeinstall) | Install Google Chrome from the Google repository or Homebrew. |
 
+## [`chromium`](modules/chromium.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`chromium.install`](modules/chromium.md#chromiuminstall) | Install the Chromium web browser. |
+
 ## [`claude-code`](modules/claude-code.md)
 
 | 関数 | 説明 |
@@ -428,7 +434,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`fedora.setup`](modules/fedora.md#fedorasetup) | Apply the common Fedora user configuration, stopping at the first failure. |
-| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and the Samba client. |
+| [`fedora.setup-external`](modules/fedora.md#fedorasetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium. |
 
 ## [`flutter`](modules/flutter.md)
 
@@ -784,6 +790,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
+| [`net.curl.install`](modules/net.md#netcurlinstall) | Install curl when the command is missing. |
+| [`net.wget.install`](modules/net.md#netwgetinstall) | Install wget when the command is missing. |
 | [`net.ip.set-static`](modules/net.md#netipset-static) | Replace one Ubuntu Netplan file with a static IPv4 configuration. |
 | [`net.interface.default`](modules/net.md#netinterfacedefault) | Write the first default-route interface. |
 | [`net.gateway.default`](modules/net.md#netgatewaydefault) | Write the first default-route gateway. |
@@ -927,6 +935,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`security.pass.store.init`](modules/security.md#securitypassstoreinit) | Initialize a pass store for a GPG key without removing an existing store. |
 | [`security.pass.versions`](modules/security.md#securitypassversions) | Write pass versions available to the current platform. |
 | [`security.pass.install`](modules/security.md#securitypassinstall) | Install pass from the platform package manager. |
+| [`security.certificate.bundle.install`](modules/security.md#securitycertificatebundleinstall) | Install the public CA bundle provided by the package manager. |
 | [`security.certificate.install-ca`](modules/security.md#securitycertificateinstall-ca) | Install a CA certificate into the operating system's trust store. |
 | [`security.sudo.start-keep-alive`](modules/security.md#securitysudostart-keep-alive) | Keep the sudo credentials of the calling process fresh in the background. |
 | [`security.sudo.passwordless.enable`](modules/security.md#securitysudopasswordlessenable) | Let a user run every command through sudo without entering a password. |
@@ -997,7 +1006,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`ubuntu.server-iso-versions`](modules/ubuntu.md#ubuntuserver-iso-versions) | Write the Ubuntu Server LTS versions whose live server ISO is published for an architecture. |
 | [`ubuntu.download-server-iso`](modules/ubuntu.md#ubuntudownload-server-iso) | Download an Ubuntu Server live ISO and check it against the official SHA256SUMS. |
 | [`ubuntu.setup`](modules/ubuntu.md#ubuntusetup) | Apply the common Ubuntu user configuration, stopping at the first failure. |
-| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark and the Samba client. |
+| [`ubuntu.setup-external`](modules/ubuntu.md#ubuntusetup-external) | Install GnuPG, GitHub CLI, and Git Credential Manager when they are missing, then Wireshark, the Samba client, and Chromium. |
 | [`ubuntu.setup-desktop`](modules/ubuntu.md#ubuntusetup-desktop) | Apply the Ubuntu user configuration and desktop settings, stopping at the first failure. |
 
 ## [`usb`](modules/usb.md)

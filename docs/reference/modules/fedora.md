@@ -16,7 +16,7 @@ Setup functions configure a fresh Fedora installation.
 Apply the common Fedora user configuration, stopping at the first failure.
 
 The same steps as ubuntu.setup run on Fedora: sudo is made passwordless
-for the current user, missing curl, Git, and Python 3 are installed,
+for the current user, missing curl, wget, Git, Python 3, and the CA bundle are installed,
 ~/.env is registered, the editor
 of Bash and Zsh is set to code --wait, completion ignores case, English
 names are linked to localized user directories, the user joins dialout, Git
@@ -46,7 +46,7 @@ _Function has no arguments._
 
 ### fedora.setup-external
 
-Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark and the Samba client.
+Install GnuPG, GitHub CLI, and Git Credential Manager on Fedora when they are missing, then Wireshark, the Samba client, and Chromium.
 
 GitHub CLI is installed from its official DNF repository after checking the
 repository key against GitHub's published fingerprints. Git is configured
@@ -54,8 +54,8 @@ to use Git Credential Manager after the missing external tools are installed.
 Wireshark is installed with packet capture allowed for the current user from
 the next login, and the Samba client without the file server; see
 wireshark.install and samba.client.install. The Samba file server is
-installed only by samba.server.install. The first failing step stops the
-setup.
+installed only by samba.server.install. Chromium is installed by
+chromium.install. The first failing step stops the setup.
 
 #### Example
 

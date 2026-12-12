@@ -18,6 +18,7 @@ GPG keys are managed with gpg, pass stores are initialized for a GPG key, CA cer
 * [security.pass.store.init](#securitypassstoreinit)
 * [security.pass.versions](#securitypassversions)
 * [security.pass.install](#securitypassinstall)
+* [security.certificate.bundle.install](#securitycertificatebundleinstall)
 * [security.certificate.install-ca](#securitycertificateinstall-ca)
 * [security.sudo.start-keep-alive](#securitysudostart-keep-alive)
 * [security.sudo.passwordless.enable](#securitysudopasswordlessenable)
@@ -280,6 +281,28 @@ pass init "$(security.gpg.secret-key.fingerprints | head -n 1)"
 * **0**: pass is installed.
 * **64**: The argument count is wrong.
 * **69**: The platform is unsupported, or the version is unavailable.
+* other The status of the package manager.
+
+### security.certificate.bundle.install
+
+Install the public CA bundle provided by the package manager.
+
+Ubuntu and Fedora use the system ca-certificates package. Homebrew installs
+a bundle for software that reads it; macOS uses its own system trust store.
+
+#### Example
+
+```bash
+security.certificate.bundle.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The ca-certificates package is installed.
+* **64**: An argument was given.
+* **69**: The platform or package manager is unsupported.
 * other The status of the package manager.
 
 ### security.certificate.install-ca
