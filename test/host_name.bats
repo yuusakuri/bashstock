@@ -96,8 +96,6 @@ prepare_names() {
     [ "${status}" -eq 64 ]
     [[ "${output}" == *'Use a host name of 1 to 63'* ]]
   done
-  run system.set-host-name
-  [ "${status}" -eq 64 ]
   run system.set-host-name valid extra
   [ "${status}" -eq 64 ]
   [ ! -e "${BATS_TEST_TMPDIR}/escalated" ]

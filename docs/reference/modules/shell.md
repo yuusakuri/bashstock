@@ -20,6 +20,8 @@ Tests return 0 or 1 without output; prompts read from the controlling terminal a
 * [shell.command.exists](#shellcommandexists)
 * [shell.command.require](#shellcommandrequire)
 * [shell.command.run-as-root](#shellcommandrun-as-root)
+* [shell.shellcheck.install](#shellshellcheckinstall)
+* [shell.shfmt.install](#shellshfmtinstall)
 
 ### shell.is-function-defined
 
@@ -335,4 +337,46 @@ shell.command.run-as-root install -m 0644 ./rule /etc/udev/rules.d/90-device.rul
 #### Output on stderr
 
 * A message when sudo is missing or authentication fails.
+
+### shell.shellcheck.install
+
+Install ShellCheck with Homebrew on macOS.
+
+#### Example
+
+```bash
+shell.shellcheck.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: ShellCheck is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
+
+### shell.shfmt.install
+
+Install shfmt with Homebrew on macOS.
+
+#### Example
+
+```bash
+shell.shfmt.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: shfmt is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

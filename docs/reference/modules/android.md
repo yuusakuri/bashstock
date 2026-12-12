@@ -56,6 +56,7 @@ The SDK directory is ANDROID_HOME, then ANDROID_SDK_ROOT, then the Android Studi
 * [android.adb-server.start](#androidadb-serverstart)
 * [android.adb-server.stop](#androidadb-serverstop)
 * [android.adb-server.restart](#androidadb-serverrestart)
+* [android.studio.install](#androidstudioinstall)
 
 ### android.sdk.directory
 
@@ -1318,4 +1319,25 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: adb is unavailable.
 * other The status of adb.
+
+### android.studio.install
+
+Install Android Studio with Homebrew on macOS.
+
+#### Example
+
+```bash
+android.studio.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Only the current Homebrew cask release is available.
+
+#### Exit codes
+
+* **0**: Android Studio is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

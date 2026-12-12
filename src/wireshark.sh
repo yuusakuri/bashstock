@@ -51,20 +51,44 @@ wireshark.install() {
   local platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
-    darwin)
-      _package.install-cask wireshark-app "${1:-}"
-      return
-      ;;
+    darwin) _package.install-cask wireshark-app "${1:-}"; return "$?" ;;
     ubuntu)
-      printf 'wireshark-common wireshark-common/install-setuid boolean true\n' |
-        shell.command.run-as-root debconf-set-selections || return 74
+      _wireshark.capture.preseed || return "$?"
       _package.install "wireshark${1:+=$1}" "tshark${1:+=$1}" || return "$?"
-      # A package installed earlier keeps its answer until it is configured again.
-      shell.command.run-as-root dpkg-reconfigure -f noninteractive wireshark-common || return "$?"
+      _wireshark.capture.reconfigure || return "$?"
       ;;
-    fedora)
-      _package.install-version wireshark "${1:-}" || return "$?"
-      ;;
+    fedora) _package.install-version wireshark "${1:-}" || return "$?" ;;
   esac
-  _package.add-current-user-to-group wireshark
+  user.add-to-group wireshark
+}
+
+# @description Allow the wireshark group to capture packets on Ubuntu.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   wireshark.capture.allow-group
+wireshark.capture.allow-group() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform ubuntu || return "$?"
+  _wireshark.capture.preseed || return "$?"
+  local status=''
+  status="$(dpkg-query -W -f '${Status}' wireshark-common 2>/dev/null)" || return 0
+  [[ "${status}" != 'install ok installed' ]] || _wireshark.capture.reconfigure
+}
+
+# @description Store the Ubuntu debconf answer that grants the wireshark group permission to capture.
+# @internal
+_wireshark.capture.preseed() {
+  printf 'wireshark-common wireshark-common/install-setuid boolean true\n' |
+    shell.command.run-as-root debconf-set-selections || return 74
+}
+
+# @description Apply the saved Ubuntu debconf answer to the installed Wireshark capture tool.
+# @internal
+_wireshark.capture.reconfigure() {
+  shell.command.run-as-root dpkg-reconfigure -f noninteractive wireshark-common
 }

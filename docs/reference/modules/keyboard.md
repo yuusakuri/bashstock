@@ -23,6 +23,7 @@ Mozc is installed from the platform package source on Linux; Google Japanese Inp
 * [keyboard.google-japanese-input.set-half-width-space](#keyboardgoogle-japanese-inputset-half-width-space)
 * [keyboard.google-japanese-input.use-windows-keys](#keyboardgoogle-japanese-inputuse-windows-keys)
 * [keyboard.google-japanese-input.enable](#keyboardgoogle-japanese-inputenable)
+* [keyboard.karabiner-elements.install](#keyboardkarabiner-elementsinstall)
 
 ### keyboard.mozc.config.open
 
@@ -392,4 +393,25 @@ _Function has no arguments._
 #### Output on stderr
 
 * That Google Japanese Input appears after logging in again when it is still missing.
+
+### keyboard.karabiner-elements.install
+
+Install Karabiner-Elements with Homebrew on macOS.
+
+#### Example
+
+```bash
+keyboard.karabiner-elements.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Only the current Homebrew cask release is available.
+
+#### Exit codes
+
+* **0**: Karabiner-Elements is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

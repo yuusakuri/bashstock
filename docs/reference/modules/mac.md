@@ -74,10 +74,13 @@ Settings are written with defaults and take effect after the related process res
 * [mac.keyboard.add-shortcut](#mackeyboardadd-shortcut)
 * [mac.keyboard.disable-option-t](#mackeyboarddisable-option-t)
 * [mac.homebrew.install](#machomebrewinstall)
+* [mac.homebrew.update](#machomebrewupdate)
+* [mac.homebrew.upgrade](#machomebrewupgrade)
 * [mac.homebrew.cask.disable-quarantine](#machomebrewcaskdisable-quarantine)
 * [mac.homebrew.disable-ask](#machomebrewdisable-ask)
 * [mac.plist.set](#macplistset)
 * [mac.rosetta.install](#macrosettainstall)
+* [mac.font.udev-gothic.install](#macfontudev-gothicinstall)
 
 ### mac.power.wake-on-lan.enable
 
@@ -1731,6 +1734,44 @@ _Function has no arguments._
 * **77**: sudo refused the credentials.
 * other The status of the official installer.
 
+### mac.homebrew.update
+
+Refresh the Homebrew package lists.
+
+#### Example
+
+```bash
+mac.homebrew.update
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### mac.homebrew.upgrade
+
+Upgrade the installed Homebrew packages.
+
+#### Example
+
+```bash
+mac.homebrew.upgrade
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
 ### mac.homebrew.cask.disable-quarantine
 
 Install Homebrew casks without the quarantine attribute from now on.
@@ -1823,4 +1864,25 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The system is not macOS or softwareupdate is unavailable.
 * other The status of softwareupdate.
+
+### mac.font.udev-gothic.install
+
+Install UDEV Gothic with Homebrew on macOS.
+
+#### Example
+
+```bash
+mac.font.udev-gothic.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Only the current Homebrew cask release is available.
+
+#### Exit codes
+
+* **0**: UDEV Gothic is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

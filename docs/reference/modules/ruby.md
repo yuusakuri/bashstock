@@ -11,6 +11,8 @@ Ruby is installed with rbenv.
 * [ruby.version.list](#rubyversionlist)
 * [ruby.version.latest](#rubyversionlatest)
 * [ruby.install](#rubyinstall)
+* [ruby.rbenv.install](#rubyrbenvinstall)
+* [ruby.select](#rubyselect)
 
 ### ruby.version.list
 
@@ -78,4 +80,44 @@ ruby --version
 * **64**: The version is not major.minor.patch.
 * **69**: rbenv is unavailable after installation.
 * other The status of the package manager, git, or rbenv install.
+
+### ruby.rbenv.install
+
+Install rbenv and ruby-build and configure Bash and Zsh to initialize rbenv.
+
+#### Example
+
+```bash
+ruby.rbenv.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### ruby.select
+
+Select an installed Ruby version as the global default.
+
+#### Example
+
+```bash
+ruby.select 3.4.7
+```
+
+#### Arguments
+
+* **$1** (string): Ruby version.
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

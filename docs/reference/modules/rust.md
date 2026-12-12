@@ -10,6 +10,7 @@ Rust is installed with rustup.
 
 * [rust.install](#rustinstall)
 * [rust.versions](#rustversions)
+* [rust.rustup.install](#rustrustupinstall)
 
 ### rust.install
 
@@ -55,4 +56,25 @@ _Function has no arguments._
 #### Output on stdout
 
 * One version per line, oldest first.
+
+### rust.rustup.install
+
+Install rustup with Homebrew on macOS.
+
+#### Example
+
+```bash
+rust.rustup.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: rustup is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

@@ -17,7 +17,6 @@ Values are normalized so that callers can branch on them without parsing uname o
 * [system.disable-sleep](#systemdisable-sleep)
 * [system.disable-auto-lock](#systemdisable-auto-lock)
 * [system.enable-auto-lock](#systemenable-auto-lock)
-* [system.setup-host-name](#systemsetup-host-name)
 
 ### system.operating-system
 
@@ -70,6 +69,10 @@ _Function has no arguments._
 
 Set the persistent device name and host name on macOS, Ubuntu, or Fedora.
 
+With no argument, use HOST_NAME if it is set, or prompt on the controlling
+terminal. Pressing Enter or running without a terminal or name keeps the
+current name.
+
 macOS preserves the input case in ComputerName and uses lowercase for
 LocalHostName and HostName. Ubuntu and Fedora preserve the input case in
 the pretty name and use lowercase for static and transient names.
@@ -80,20 +83,19 @@ The names are read back, and a failed operation restores the saved names.
 
 ```bash
 system.set-host-name Workstation-01
-system.host-name
-# workstation-01
+system.set-host-name
 ```
 
 #### Arguments
 
-* **$1** (string): One DNS label of 1 to 63 ASCII letters, digits, or hyphens; the first and last characters must be letters or digits.
+* **$1** (string): Optional DNS label of 1 to 63 ASCII letters, digits, or hyphens; the first and last characters must be letters or digits.
 
 #### Exit codes
 
-* **0**: Display names preserve the input case and network names match its lowercase form.
+* **0**: The names were set or kept.
 * **64**: The name or argument count is invalid.
 * **69**: The platform or its naming command is unavailable.
-* **74**: A name could not be read, written, verified, or restored.
+* **74**: Terminal input or a name could not be read, or a name could not be written, verified, or restored.
 * **77**: sudo authentication failed.
 * other The status of the root helper.
 
@@ -238,36 +240,4 @@ system.enable-auto-lock 300
 * **64**: The argument count is wrong, or the delay is not a non-negative integer.
 * **69**: The operating system is unsupported, or a required command is missing.
 * **74**: The screen-lock setting could not be changed, such as after a wrong password.
-
-### system.setup-host-name
-
-Set the device and host name during a setup, from an argument, HOST_NAME, or the terminal.
-
-The name comes from the argument, then from HOST_NAME, then from the
-controlling terminal, where Enter keeps the current name. Without any of
-them, as in an unattended run, the current name stays. A given name goes
-to system.set-host-name, so running the setup again with the same name
-changes nothing.
-
-#### Example
-
-```bash
-HOST_NAME=Workstation-01 system.setup-host-name
-system.setup-host-name
-```
-
-#### Arguments
-
-* **$1** (string): Optional name. Defaults to HOST_NAME, then to input from the controlling terminal.
-
-#### Exit codes
-
-* **0**: The name was set or kept.
-* **64**: More than one argument was given, or the name is invalid.
-* **74**: The terminal could not be read.
-* other The status of system.set-host-name.
-
-#### Output on stderr
-
-* An invalid name, or what system.set-host-name reports.
 

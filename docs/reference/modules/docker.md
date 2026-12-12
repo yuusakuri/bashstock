@@ -25,8 +25,13 @@ Container functions wrap one docker command each and return 69 when docker is un
 * [docker.install](#dockerinstall)
 * [docker.colima.versions](#dockercolimaversions)
 * [docker.colima.install](#dockercolimainstall)
+* [docker.colima.start](#dockercolimastart)
 * [docker.rancher-desktop.versions](#dockerrancher-desktopversions)
 * [docker.rancher-desktop.install](#dockerrancher-desktopinstall)
+* [docker.rancher-desktop.start](#dockerrancher-desktopstart)
+* [docker.cli.install](#dockercliinstall)
+* [docker.cli.credential-helper.install](#dockerclicredential-helperinstall)
+* [docker.cli.plugins.install](#dockerclipluginsinstall)
 
 ### docker.container.list-running
 
@@ -410,13 +415,19 @@ docker.colima.install
 docker.install
 ```
 
+#### Options
+
+* **--no-start**
+
+  Install Colima and the Docker CLI without starting Colima. Pass before the version.
+
 #### Arguments
 
 * **$1** (string): Optional Colima version; only the current Homebrew version is accepted.
 
 #### Exit codes
 
-* **0**: Colima is installed and running.
+* **0**: Colima is installed and started, or installed with --no-start.
 * **64**: The argument count is wrong.
 * **69**: The system is not macOS, the version is not the current one, or Hypervisor.framework is unavailable.
 * other The status of brew or colima start.
@@ -424,6 +435,25 @@ docker.install
 #### Output on stderr
 
 * A message when Hypervisor.framework is unavailable.
+
+### docker.colima.start
+
+Start Colima on a Mac that supports virtualization.
+
+#### Example
+
+```bash
+docker.colima.start
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 
 ### docker.rancher-desktop.versions
 
@@ -477,4 +507,82 @@ docker.rancher-desktop.install
 #### Output on stderr
 
 * On Linux, a reminder to log in again when the user was added to the kvm group.
+
+### docker.rancher-desktop.start
+
+Start Rancher Desktop for the current user.
+
+#### Example
+
+```bash
+docker.rancher-desktop.start
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### docker.cli.install
+
+Install the Docker CLI with Homebrew.
+
+#### Example
+
+```bash
+docker.cli.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version.
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### docker.cli.credential-helper.install
+
+Install the Docker credential helper with Homebrew.
+
+#### Example
+
+```bash
+docker.cli.credential-helper.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### docker.cli.plugins.install
+
+Install and link the Docker Compose and Buildx CLI plugins from Homebrew.
+
+#### Example
+
+```bash
+docker.cli.plugins.install
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

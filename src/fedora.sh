@@ -53,5 +53,5 @@ fedora.setup() {
 fedora.setup-external() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform fedora || return "$?"
-  _linux.setup-external gnupg2
+  _linux.setup-external
 }

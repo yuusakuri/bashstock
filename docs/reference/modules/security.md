@@ -23,6 +23,7 @@ GPG keys are managed with gpg, pass stores are initialized for a GPG key, CA cer
 * [security.sudo.start-keep-alive](#securitysudostart-keep-alive)
 * [security.sudo.passwordless.enable](#securitysudopasswordlessenable)
 * [security.sudo.passwordless.disable](#securitysudopasswordlessdisable)
+* [security.gpg.install](#securitygpginstall)
 
 ### security.gpg.decrypt
 
@@ -445,4 +446,25 @@ security.sudo.passwordless.disable
 * **64**: More than one argument was given.
 * **74**: The file could not be removed.
 * other The status of the user lookup.
+
+### security.gpg.install
+
+Install GnuPG from the Ubuntu or Fedora repositories.
+
+#### Example
+
+```bash
+security.gpg.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the current version.
+
+#### Exit codes
+
+* **0**: GnuPG is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform or package manager is unavailable.
+* other The status of the package manager.
 

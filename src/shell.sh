@@ -88,7 +88,7 @@ shell.completion.enable-ignore-case() {
 #   shell.zsh.enable-interactive-comments
 shell.zsh.enable-interactive-comments() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  file.ensure-exists "${HOME}/.zshrc" || return "$?"
+  file.ensure "${HOME}/.zshrc" || return "$?"
   file.replace-text-or-append "${HOME}/.zshrc" '^setopt interactivecomments.*$' 'setopt interactivecomments'
 }
 
@@ -431,4 +431,34 @@ _shell.command.run-step() {
   local status="$?"
   [[ "${status}" -eq 0 ]] || _console.write-error "Setup step failed with status ${status}: $*"
   return "${status}"
+}
+
+# @description Install ShellCheck with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Defaults to the package manager's current version.
+# @exitcode 0 ShellCheck is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   shell.shellcheck.install
+shell.shellcheck.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version shellcheck "${1:-}"
+}
+
+# @description Install shfmt with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Defaults to the package manager's current version.
+# @exitcode 0 shfmt is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   shell.shfmt.install
+shell.shfmt.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version shfmt "${1:-}"
 }

@@ -11,6 +11,7 @@ The JDK is installed from the platform package source.
 * [jdk.version.list](#jdkversionlist)
 * [jdk.version.latest](#jdkversionlatest)
 * [jdk.install](#jdkinstall)
+* [jdk.select](#jdkselect)
 
 ### jdk.version.list
 
@@ -80,4 +81,36 @@ java -version
 * **69**: The platform is unsupported, or the version is unavailable.
 * **74**: java is missing from the selected JDK.
 * other The status of the package manager or the alternatives tool.
+
+### jdk.select
+
+Select an installed JDK and set JAVA_HOME and PATH.
+
+macOS registers the JDK with the system and Linux selects its java and javac
+alternatives. The selected JDK takes priority in this shell and in new Bash
+and Zsh sessions.
+
+#### Example
+
+```bash
+jdk.select 21
+java -version
+```
+
+#### Arguments
+
+* **$1** (string): Installed JDK feature release.
+
+#### Variables set
+
+* **JAVA_HOME** (The): location of the selected JDK.
+* **PATH** (The): selected JDK bin directory comes first.
+
+#### Exit codes
+
+* **0**: JAVA_HOME, java, and javac use the selected JDK.
+* **64**: The version is invalid.
+* **69**: The platform or a required command is unavailable.
+* **74**: The JDK was not found or could not be registered.
+* other The status of a system or file operation.
 

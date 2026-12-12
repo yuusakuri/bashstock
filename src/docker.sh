@@ -310,13 +310,9 @@ _docker.install-darwin() {
     _console.write-error 'Install and start Colima or Rancher Desktop before installing Docker.'
     return 69
   fi
-  local plugin='' prefix=''
-  _package.install "docker${1:+=$1}" docker-credential-helper docker-compose docker-buildx || return "$?"
-  prefix="$(brew --prefix)" || return 74
-  mkdir -p -- "${HOME}/.docker/cli-plugins" || return 74
-  for plugin in docker-buildx docker-compose; do
-    ln -sfn "${prefix}/opt/${plugin}/bin/${plugin}" "${HOME}/.docker/cli-plugins/${plugin}" || return 74
-  done
+  docker.cli.install "$1" || return "$?"
+  docker.cli.credential-helper.install || return "$?"
+  docker.cli.plugins.install
 }
 
 # @description Install Docker Engine from the official repository on Ubuntu.
@@ -355,7 +351,7 @@ _docker.install-ubuntu() {
     return "${status}"
   fi
   _package.enable-service docker || return "$?"
-  _package.add-current-user-to-group docker
+  user.add-to-group docker
 }
 
 # @description Install Docker Engine from the official repository on Fedora.
@@ -394,7 +390,7 @@ _docker.install-fedora() {
     _docker.install-buildx-plugin || return "$?"
   fi
   _package.enable-service docker || return "$?"
-  _package.add-current-user-to-group docker
+  user.add-to-group docker
 }
 
 # @description Install the official Buildx CLI plugin when the Docker RPM repository does not package it.
@@ -446,9 +442,10 @@ docker.colima.versions() {
 # a virtual machine without nested virtualization, the VM cannot boot, so the
 # function returns 69 instead of starting it.
 #
+# @option --no-start Install Colima and the Docker CLI without starting Colima. Pass before the version.
 # @arg $1 string Optional Colima version; only the current Homebrew version is accepted.
 # @stderr A message when Hypervisor.framework is unavailable.
-# @exitcode 0 Colima is installed and running.
+# @exitcode 0 Colima is installed and started, or installed with --no-start.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The system is not macOS, the version is not the current one, or Hypervisor.framework is unavailable.
 # @exitcode other The status of brew or colima start.
@@ -456,10 +453,31 @@ docker.colima.versions() {
 #   docker.colima.install
 #   docker.install
 docker.colima.install() {
+  local start=1
+  if [[ "${1:-}" == --no-start ]]; then
+    start=0
+    shift
+  fi
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _package.install-version colima "${1:-}" || return "$?"
-  _package.install docker || return "$?"
+  docker.cli.install || return "$?"
+  [[ "${start}" -eq 0 ]] || docker.colima.start
+}
+
+# @description Start Colima on a Mac that supports virtualization.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   docker.colima.start
+docker.colima.start() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  shell.command.require colima || return "$?"
   if colima status >/dev/null 2>&1; then
     return 0
   fi
@@ -521,14 +539,34 @@ docker.rancher-desktop.install() {
   local version="${1:-}" platform=''
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
-    darwin)
-      _package.install-cask rancher "${version}" || return "$?"
-      _docker.rancher-desktop.start-darwin
-      ;;
+    darwin) _package.install-cask rancher "${version}" || return "$?" ;;
     ubuntu | fedora)
       _docker.rancher-desktop.install-linux "${platform}" "${version}" || return "$?"
-      _docker.rancher-desktop.start-linux
+      if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+        user.add-to-group kvm || return "$?"
+        _console.write-error 'Log in again so that the kvm group membership takes effect.'
+      fi
       ;;
+  esac
+  docker.rancher-desktop.start
+}
+
+# @description Start Rancher Desktop for the current user.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   docker.rancher-desktop.start
+docker.rancher-desktop.start() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local platform=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    darwin) _docker.rancher-desktop.start-darwin ;;
+    ubuntu | fedora) _docker.rancher-desktop.start-linux ;;
   esac
 }
 
@@ -562,11 +600,7 @@ gpgkey=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/re
     versions="$(docker.rancher-desktop.versions)" || return "$?"
     version="$(_package.select-listed-version "${versions}" '' 'Rancher Desktop')" || return "$?"
   fi
-  _package.install-version rancher-desktop "${version}" || return "$?"
-  if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-    _package.add-current-user-to-group kvm || return "$?"
-    _console.write-error 'Log in again so that the kvm group membership takes effect.'
-  fi
+  _package.install-version rancher-desktop "${version}"
 }
 
 # @description Start Rancher Desktop in the background on macOS.
@@ -591,4 +625,59 @@ _docker.rancher-desktop.start-linux() {
   [[ "$#" -eq 0 ]] || return 64
   shell.command.require rancher-desktop || return "$?"
   (rancher-desktop >/dev/null 2>&1 &)
+}
+
+# @description Install the Docker CLI with Homebrew.
+#
+# @arg $1 string Optional package version.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   docker.cli.install
+docker.cli.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install-version docker "${1:-}"
+}
+
+# @description Install the Docker credential helper with Homebrew.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   docker.cli.credential-helper.install
+docker.cli.credential-helper.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install docker-credential-helper
+}
+
+# @description Install and link the Docker Compose and Buildx CLI plugins from Homebrew.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   docker.cli.plugins.install
+docker.cli.plugins.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  _package.require-platform darwin || return "$?"
+  _package.install docker-compose docker-buildx || return "$?"
+  shell.command.require brew || return "$?"
+  local plugin='' prefix=''
+  prefix="$(brew --prefix)" || return 74
+  for plugin in docker-buildx docker-compose; do
+    [[ -x "${prefix}/opt/${plugin}/bin/${plugin}" ]] || return 69
+  done
+  dir.ensure "${HOME}/.docker/cli-plugins" || return 74
+  for plugin in docker-buildx docker-compose; do
+    ln -sfn "${prefix}/opt/${plugin}/bin/${plugin}" "${HOME}/.docker/cli-plugins/${plugin}" || return 74
+  done
 }

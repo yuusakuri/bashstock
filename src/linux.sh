@@ -11,7 +11,6 @@
 _linux.setup-prerequisites() {
   [[ "$#" -eq 0 ]] || return 64
   local platform=''
-  local packages=()
   platform="$(_package.platform)" || return "$?"
   case "${platform}" in
     ubuntu | fedora) ;;
@@ -26,9 +25,12 @@ _linux.setup-prerequisites() {
   if ! shell.command.exists wget; then
     _shell.command.run-step net.wget.install || return "$?"
   fi
-  shell.command.exists git || packages+=(git)
-  shell.command.exists python3 || packages+=(python3)
-  [[ "${#packages[@]}" -eq 0 ]] || _shell.command.run-step _package.install "${packages[@]}"
+  if ! shell.command.exists git; then
+    _shell.command.run-step git.install || return "$?"
+  fi
+  if ! shell.command.exists python3; then
+    _shell.command.run-step python.install || return "$?"
+  fi
 }
 
 # @description Apply the common Linux user configuration, stopping at the first failure.
@@ -53,13 +55,13 @@ linux.setup() {
   _linux.setup-prerequisites || return "$?"
   _shell.command.run-step electron.wayland.enable || return "$?"
   # ~/.env holds secrets, so only the user may read a new one.
-  file.ensure-exists "${HOME}/.env" 0600 || return "$?"
+  file.ensure "${HOME}/.env" 0600 || return "$?"
   _shell.command.run-step env.dotenv.register "${HOME}/.env" || return "$?"
   _shell.command.run-step shell.editor.set-default 'code --wait' bash,zsh || return "$?"
   _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
   _shell.command.run-step user.directory.create-english-links || return "$?"
   _shell.command.run-step user.add-to-group dialout || return "$?"
-  _shell.command.run-step system.setup-host-name || return "$?"
+  _shell.command.run-step system.set-host-name || return "$?"
   _shell.command.run-step git.config.setup || return "$?"
   _shell.command.run-step net.ssh.setup-directory
 }
@@ -69,11 +71,10 @@ linux.setup() {
 # Git Credential Manager is configured as Git's credential helper after it is
 # installed.
 # @internal
-# @arg $1 string GnuPG package name of the platform.
 _linux.setup-external() {
-  [[ "$#" -eq 1 && -n "$1" ]] || return 64
+  [[ "$#" -eq 0 ]] || return 64
   if ! shell.command.exists gpg; then
-    _shell.command.run-step _package.install "$1" || return "$?"
+    _shell.command.run-step security.gpg.install || return "$?"
   fi
   if ! shell.command.exists gh; then
     _shell.command.run-step gh.install || return "$?"

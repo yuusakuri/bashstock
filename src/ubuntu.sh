@@ -165,7 +165,7 @@ ubuntu.setup() {
 ubuntu.setup-external() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu || return "$?"
-  _linux.setup-external gnupg
+  _linux.setup-external
 }
 
 # @description Apply the Ubuntu user configuration and desktop settings, stopping at the first failure.

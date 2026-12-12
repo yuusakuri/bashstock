@@ -65,6 +65,8 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.sourcetree.install](#gitsourcetreeinstall)
 * [git.credential-manager.version.list](#gitcredential-managerversionlist)
 * [git.credential-manager.install](#gitcredential-managerinstall)
+* [git.install](#gitinstall)
+* [git.credential-manager.configure](#gitcredential-managerconfigure)
 
 ### git.commit.edit-via-rebase
 
@@ -1327,9 +1329,9 @@ _Function has no arguments._
 
 ### git.credential-manager.install
 
-Install an official Git Credential Manager release for this OS and CPU.
+Install Git Credential Manager, register its path, and configure it.
 
-Each release is built for a minimum C library: 3.0 needs glibc 2.34, so
+Each official release is built for a minimum C library: 3.0 needs glibc 2.34, so
 Ubuntu 18.04 and 20.04 run 2.9. On Linux the ICU library is installed
 first, because the program does not start without it. Without VERSION, releases are tried from
 the newest until one starts on this system. A requested VERSION that does
@@ -1347,7 +1349,7 @@ git.credential-manager.install 2.6.1
 
 #### Exit codes
 
-* **0**: Git Credential Manager was installed and configured.
+* **0**: Git Credential Manager was installed.
 * **64**: More than one argument was given or the version is malformed.
 * **69**: The platform or CPU is unsupported, or no release starts.
 * **74**: A download or file operation failed.
@@ -1356,4 +1358,44 @@ git.credential-manager.install 2.6.1
 #### Output on stderr
 
 * A message when no release starts on this system.
+
+### git.install
+
+Install Git from the system package on Ubuntu and Fedora.
+
+#### Example
+
+```bash
+git.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: Git is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
+
+### git.credential-manager.configure
+
+Run the Git Credential Manager configuration command.
+
+#### Example
+
+```bash
+git.credential-manager.configure
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 

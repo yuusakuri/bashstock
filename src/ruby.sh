@@ -92,10 +92,54 @@ _ruby.rbenv-command() {
   printf '%s\n' "${candidate}"
 }
 
-# @description Configure Bash and Zsh startup files to initialize rbenv and apply it to this shell.
-# @internal
-_ruby.configure-shell() {
-  [[ "$#" -eq 0 ]] || return 64
+# @description Install rbenv, configure the shell, and install a Ruby version globally.
+#
+# @arg $1 string Optional Ruby version such as 3.4.7. Defaults to ruby.version.latest.
+# @exitcode 0 Ruby is installed and selected with rbenv global.
+# @exitcode 64 The version is not major.minor.patch.
+# @exitcode 69 rbenv is unavailable after installation.
+# @exitcode other The status of the package manager, git, or rbenv install.
+# @example
+#   ruby.install 3.4.7
+#   ruby --version
+ruby.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  local version="${1:-}" rbenv=''
+  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  ruby.rbenv.install || return "$?"
+  if [[ -z "${version}" ]]; then
+    version="$(ruby.version.latest)" || return "$?"
+  fi
+  rbenv="$(_ruby.rbenv-command)" || return "$?"
+  "${rbenv}" install --skip-existing "${version}" || return "$?"
+  ruby.select "${version}"
+}
+
+# @description Install rbenv and ruby-build and configure Bash and Zsh to initialize rbenv.
+#
+# @noargs
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
+# @example
+#   ruby.rbenv.install
+ruby.rbenv.install() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local platform=''
+  platform="$(_package.platform)" || return "$?"
+  case "${platform}" in
+    ubuntu)
+      _package.install build-essential autoconf bison libssl-dev libreadline-dev \
+        zlib1g-dev libyaml-dev libffi-dev || return "$?"
+      ;;
+    fedora)
+      _package.install gcc gcc-c++ make autoconf bison openssl-devel readline-devel \
+        zlib-devel libyaml-devel libffi-devel || return "$?"
+      ;;
+  esac
+  _ruby.install-rbenv || return "$?"
+
   local shell='' startup='' root=''
   root="$(_ruby.rbenv-root)"
   for shell in bash zsh; do
@@ -112,38 +156,19 @@ _ruby.configure-shell() {
   export PATH
 }
 
-# @description Install rbenv, configure the shell, and install a Ruby version globally.
+# @description Select an installed Ruby version as the global default.
 #
-# @arg $1 string Optional Ruby version such as 3.4.7. Defaults to ruby.version.latest.
-# @exitcode 0 Ruby is installed and selected with rbenv global.
-# @exitcode 64 The version is not major.minor.patch.
-# @exitcode 69 rbenv is unavailable after installation.
-# @exitcode other The status of the package manager, git, or rbenv install.
+# @arg $1 string Ruby version.
+# @exitcode 0 The operation succeeded.
+# @exitcode 64 The arguments are invalid.
+# @exitcode 69 The platform, dependency, or requested version is unavailable.
+# @exitcode other The status of the operation.
 # @example
-#   ruby.install 3.4.7
-#   ruby --version
-ruby.install() {
-  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local version="${1:-}" rbenv='' platform=''
-  ( [[ -z "${version}" || "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
-  platform="$(_package.platform)" || return "$?"
-  case "${platform}" in
-    ubuntu)
-      _package.install build-essential autoconf bison libssl-dev libreadline-dev \
-        zlib1g-dev libyaml-dev libffi-dev || return "$?"
-      ;;
-    fedora)
-      _package.install gcc gcc-c++ make autoconf bison openssl-devel readline-devel \
-        zlib-devel libyaml-devel libffi-devel || return "$?"
-      ;;
-  esac
-  _ruby.install-rbenv || return "$?"
-  _ruby.configure-shell || return "$?"
+#   ruby.select 3.4.7
+ruby.select() {
+  ( [[ "$#" -eq 1 && "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ) || { _arg.invalid; return 64; }
+  local rbenv=''
   rbenv="$(_ruby.rbenv-command)" || return "$?"
-  if [[ -z "${version}" ]]; then
-    version="$(ruby.version.latest)" || return "$?"
-  fi
-  "${rbenv}" install --skip-existing "${version}" || return "$?"
-  "${rbenv}" global "${version}" || return "$?"
+  "${rbenv}" global "$1" || return "$?"
   "${rbenv}" rehash
 }

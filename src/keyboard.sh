@@ -754,3 +754,17 @@ sys.stdout.write(plistlib.dumps(settings).decode("utf-8"))
   killall TextInputMenuAgent >/dev/null 2>&1 || true
   _console.write-error 'Google Japanese Input appears in the input menu after macOS registers it; right after installing it, log out and in again.'
 }
+
+# @description Install Karabiner-Elements with Homebrew on macOS.
+#
+# @arg $1 string Optional package version. Only the current Homebrew cask release is available.
+# @exitcode 0 Karabiner-Elements is installed.
+# @exitcode 64 The argument count or version is invalid.
+# @exitcode 69 The platform, version, or package manager is unavailable.
+# @exitcode other The status of the package manager.
+# @example
+#   keyboard.karabiner-elements.install
+keyboard.karabiner-elements.install() {
+  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
+  _package.install-cask karabiner-elements "${1:-}"
+}

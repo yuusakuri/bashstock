@@ -25,6 +25,7 @@ Lexical functions never touch the file system; tests follow the Bash test semant
 * [path.config-home](#pathconfig-home)
 * [path.change-owner-recursively](#pathchange-owner-recursively)
 * [path.find](#pathfind)
+* [path.fd.install](#pathfdinstall)
 
 ### path.directory-name
 
@@ -421,4 +422,25 @@ path.find '\.(jpe?g|png)$' "${HOME}/Pictures" | xargs -0 ls -l
 #### Output on stdout
 
 * NUL-separated matching paths.
+
+### path.fd.install
+
+Install fd with Homebrew on macOS.
+
+#### Example
+
+```bash
+path.fd.install
+```
+
+#### Arguments
+
+* **$1** (string): Optional package version. Defaults to the package manager's current version.
+
+#### Exit codes
+
+* **0**: fd is installed.
+* **64**: The argument count or version is invalid.
+* **69**: The platform, version, or package manager is unavailable.
+* other The status of the package manager.
 

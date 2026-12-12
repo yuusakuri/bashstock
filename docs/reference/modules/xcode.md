@@ -11,6 +11,9 @@ The Command Line Tools are installed and upgraded with softwareupdate, and Xcode
 * [xcode.command-line-tools.install](#xcodecommand-line-toolsinstall)
 * [xcode.command-line-tools.upgrade](#xcodecommand-line-toolsupgrade)
 * [xcode.install](#xcodeinstall)
+* [xcode.select](#xcodeselect)
+* [xcode.license.accept](#xcodelicenseaccept)
+* [xcode.run-first-launch](#xcoderun-first-launch)
 
 ### xcode.command-line-tools.install
 
@@ -105,4 +108,61 @@ _Function has no arguments._
 #### Output on stderr
 
 * What to do in the App Store while Xcode is missing.
+
+### xcode.select
+
+Select the installed Xcode for command-line builds.
+
+#### Example
+
+```bash
+xcode.select
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### xcode.license.accept
+
+Accept the license for the selected Xcode.
+
+#### Example
+
+```bash
+xcode.license.accept
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
+
+### xcode.run-first-launch
+
+Install the first-launch components for the selected Xcode.
+
+#### Example
+
+```bash
+xcode.run-first-launch
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The operation succeeded.
+* **64**: The arguments are invalid.
+* **69**: The platform, dependency, or requested version is unavailable.
+* other The status of the operation.
 
