@@ -660,27 +660,6 @@ _package.enable-service() {
   shell.command.run-as-root systemctl enable --now "$1"
 }
 
-# @description Add the current user to a group through administrator execution.
-# @internal
-_package.add-current-user-to-group() {
-  ( [[ "$#" -eq 1 && "$1" =~ ^[a-z_][a-z0-9_-]*$ ]] ) || return 64
-  local user=''
-  user="$(user.name)" || return "$?"
-  case "$(system.operating-system)" in
-    darwin)
-      shell.command.require dseditgroup || return "$?"
-      shell.command.run-as-root dseditgroup -o edit -a "${user}" -t user "$1"
-      ;;
-    linux)
-      shell.command.require usermod || return "$?"
-      shell.command.run-as-root usermod -a -G "$1" "${user}"
-      ;;
-    *)
-      return 69
-      ;;
-  esac
-}
-
 # @description Sort tab-separated lines by the version in their first field and drop that field.
 # @internal
 _package.sort-by-first-field() {

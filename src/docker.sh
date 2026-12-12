@@ -351,7 +351,7 @@ _docker.install-ubuntu() {
     return "${status}"
   fi
   _package.enable-service docker || return "$?"
-  _package.add-current-user-to-group docker
+  user.add-to-group docker
 }
 
 # @description Install Docker Engine from the official repository on Fedora.
@@ -390,7 +390,7 @@ _docker.install-fedora() {
     _docker.install-buildx-plugin || return "$?"
   fi
   _package.enable-service docker || return "$?"
-  _package.add-current-user-to-group docker
+  user.add-to-group docker
 }
 
 # @description Install the official Buildx CLI plugin when the Docker RPM repository does not package it.
@@ -613,7 +613,7 @@ docker.rancher-desktop.allow-kvm() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform ubuntu fedora || return "$?"
   if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-    _package.add-current-user-to-group kvm || return "$?"
+    user.add-to-group kvm || return "$?"
     _console.write-error 'Log in again so that the kvm group membership takes effect.'
   fi
 }

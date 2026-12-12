@@ -750,7 +750,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   _package.rpm-repository-versions() { printf '%s\n' "$1" >"${write_log}.query"; printf '1.23.1-3.1\n1.24.0-2.1\n'; }
   _package.install-version() { printf '%s\n' "$*" >"${write_log}.install"; }
   _docker.rancher-desktop.start-linux() { :; }
-  [[ -w /dev/kvm ]] || _package.add-current-user-to-group() { :; }
+  [[ -w /dev/kvm ]] || user.add-to-group() { :; }
 
   run docker.rancher-desktop.install
   [ "${status}" -eq 0 ]
@@ -3892,7 +3892,8 @@ use_fake_sudoers() {
   use_platform darwin
   BREW_LOG="${BATS_TEST_TMPDIR}/brew.log"
   brew() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
-  _package.add-current-user-to-group() { printf 'group %s\n' "$*" >>"${BREW_LOG}"; }
+  dseditgroup() { :; }
+  shell.command.run-as-root() { printf '%s\n' "$*" >>"${BREW_LOG}"; }
   run wireshark.install
   [ "${status}" -eq 0 ]
   # The cask's ChmodBPF package grants capture on macOS, so no group is changed here.
@@ -3911,7 +3912,8 @@ use_fake_sudoers() {
   }
   apt-get() { :; }
   dpkg-reconfigure() { :; }
-  _package.add-current-user-to-group() { printf 'group %s\n' "$*" >>"${ROOT_LOG}"; }
+  user.name() { printf 'testuser\n'; }
+  usermod() { :; }
   run wireshark.install
   [ "${status}" -eq 0 ]
   [ "$(<"${SELECTIONS}")" = 'wireshark-common wireshark-common/install-setuid boolean true' ]
@@ -3919,7 +3921,7 @@ use_fake_sudoers() {
   [ "$(sed -n 1p "${ROOT_LOG}")" = debconf-set-selections ]
   [[ "$(sed -n 2p "${ROOT_LOG}")" == *'apt-get install -y wireshark tshark' ]]
   [ "$(sed -n 3p "${ROOT_LOG}")" = 'dpkg-reconfigure -f noninteractive wireshark-common' ]
-  [ "$(sed -n 4p "${ROOT_LOG}")" = 'group wireshark' ]
+  [ "$(sed -n 4p "${ROOT_LOG}")" = 'usermod -a -G wireshark testuser' ]
 
   : >"${ROOT_LOG}"
   use_platform fedora 44
@@ -3927,14 +3929,14 @@ use_fake_sudoers() {
   run wireshark.install 1:4.4.9-1.fc44
   [ "${status}" -eq 0 ]
   [ "$(<"${ROOT_LOG}")" = 'dnf install -y wireshark-1:4.4.9-1.fc44
-group wireshark' ]
+usermod -a -G wireshark testuser' ]
 
   # A failed installation leaves the group alone.
   : >"${ROOT_LOG}"
   _package.install-version() { return 100; }
   run wireshark.install
   [ "${status}" -eq 100 ]
-  ! grep -Fq 'group wireshark' "${ROOT_LOG}" || false
+  ! grep -Fq 'usermod -a -G wireshark testuser' "${ROOT_LOG}" || false
 }
 
 @test "Samba installs the client and the file server separately" {

@@ -59,7 +59,7 @@ wireshark.install() {
       ;;
     fedora) _package.install-version wireshark "${1:-}" || return "$?" ;;
   esac
-  wireshark.capture.add-current-user
+  user.add-to-group wireshark
 }
 
 # @description Allow the wireshark group to capture packets on Ubuntu.
@@ -78,21 +78,6 @@ wireshark.capture.allow-group() {
   local status=''
   status="$(dpkg-query -W -f '${Status}' wireshark-common 2>/dev/null)" || return 0
   [[ "${status}" != 'install ok installed' ]] || _wireshark.capture.reconfigure
-}
-
-# @description Add the current Linux user to the wireshark capture group.
-#
-# @noargs
-# @exitcode 0 The operation succeeded.
-# @exitcode 64 The arguments are invalid.
-# @exitcode 69 The platform, dependency, or requested version is unavailable.
-# @exitcode other The status of the operation.
-# @example
-#   wireshark.capture.add-current-user
-wireshark.capture.add-current-user() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform ubuntu fedora || return "$?"
-  _package.add-current-user-to-group wireshark
 }
 
 # @description Store the Ubuntu debconf answer that grants the wireshark group permission to capture.

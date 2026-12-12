@@ -1176,7 +1176,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`wireshark.versions`](modules/wireshark.md#wiresharkversions) | Write Wireshark versions available to the current platform. |
 | [`wireshark.install`](modules/wireshark.md#wiresharkinstall) | Install Wireshark and let the current user capture packets. |
 | [`wireshark.capture.allow-group`](modules/wireshark.md#wiresharkcaptureallow-group) | Allow the wireshark group to capture packets on Ubuntu. |
-| [`wireshark.capture.add-current-user`](modules/wireshark.md#wiresharkcaptureadd-current-user) | Add the current Linux user to the wireshark capture group. |
 
 ## [`xcode`](modules/xcode.md)
 
