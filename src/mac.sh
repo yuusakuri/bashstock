@@ -1578,7 +1578,9 @@ mac.animation.set-mail() {
 # changing anything, opens the Software Update pane of System Settings, and
 # asks to update macOS. sudo is then made passwordless for the current user
 # and stays so after the setup. The setup registers ~/.env and writes the
-# shell startup settings. Homebrew is told to install casks without
+# shell startup settings. Before installing Homebrew, the setup exports the
+# system keychains' trusted CA certificates to ~/corp-ca.pem and sets that
+# file as curl's CA bundle. Homebrew is told to install casks without
 # quarantine and without asking for confirmation, installed, updated, and
 # upgraded. wget is installed if missing, and Python is installed. Neither the Homebrew installer nor brew
 # waits for Return or y.
@@ -1620,6 +1622,7 @@ mac.setup() {
   _shell.command.run-step dir.ensure "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step env.add-path "${HOME}/.local/bin" || return "$?"
   _shell.command.run-step shell.completion.enable-ignore-case || return "$?"
+  _shell.command.run-step security.certificate.configure-curl || return "$?"
   _shell.command.run-step mac.homebrew.cask.disable-quarantine || return "$?"
   _shell.command.run-step mac.homebrew.disable-ask || return "$?"
   _shell.command.run-step mac.homebrew.install || return "$?"

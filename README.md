@@ -192,6 +192,7 @@ Appleは新しいmacOSにしかCommand Line Toolsを提供しないため、macO
 macOSを更新してから、もう一度実行します。
 続けて、現在の利用者のsudoをパスワードなしで実行できるように設定し、設定後もその状態を維持します。
 Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定をします。
+`mac.setup`は、Homebrewの導入前にシステムキーチェーンとシステムルートの認証局証明書を`~/corp-ca.pem`に書き出し、curlが参照するように設定します。
 終わりに、作るキーボードショートカットが一覧にあれば、ショートカットアプリを開いて手順を表示します（今は一覧が空です）。
 アニメーションを無効にする前に、ターミナルにフルディスクアクセスがあるかを確かめます。
 ない場合はシステム設定を開き、オンにしてEnterを押すまで待ちます。
@@ -201,6 +202,15 @@ Ubuntuの`ubuntu.setup`とFedoraの`fedora.setup`も、最初に同じ設定を�
 Homebrewのインストーラーや`brew install`の確認（`Press RETURN/ENTER`や`[y/n]`）は表示せずに進みます。
 `brew`が確認しない設定（`HOMEBREW_NO_ASK=1`）は起動ファイルにも書き込むため、以後の`brew install`や`brew upgrade`も確認なしで実行します。
 証明書の検証に失敗した場合は、信頼するCA証明書を登録してから同じコマンドを実行します。
+
+macOSの自動画面ロックは、画面が消えるかスクリーンセーバーが始まってからパスワードを求める設定です。
+次の関数で無効化や有効化ができ、実行時には現在の利用者のログインパスワードを求めます。
+
+```bash
+system.disable-auto-lock      # 自動画面ロックを無効にする
+system.enable-auto-lock       # すぐにパスワードを要求する
+system.enable-auto-lock 300   # 5分後にパスワードを要求する
+```
 
 yuusakuri/qmk_firmwareのHHKBを使う場合は、`mac.setup-hhkb`も実行します。
 

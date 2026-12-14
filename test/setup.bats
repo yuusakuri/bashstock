@@ -2288,6 +2288,7 @@ shell.zsh.enable-interactive-comments
 dir.ensure ${HOME}/.local/bin
 env.add-path ${HOME}/.local/bin
 shell.completion.enable-ignore-case
+security.certificate.configure-curl
 mac.homebrew.cask.disable-quarantine
 mac.homebrew.disable-ask
 mac.homebrew.install
@@ -2358,6 +2359,12 @@ mac.keyboard.add-shortcut" ]
   WGET_PRESENT=1 run mac.setup
   [ "${status}" -eq 0 ]
   ! grep -Fxq net.wget.install "${STEP_LOG}" || false
+
+  : >"${STEP_LOG}"
+  FAILED_STEP=security.certificate.configure-curl run mac.setup
+  [ "${status}" -eq 75 ]
+  [ "$(tail -n 1 "${STEP_LOG}")" = security.certificate.configure-curl ]
+  ! grep -Fxq mac.homebrew.install "${STEP_LOG}" || false
 
   # A failed step stops the setup, and the closing hints are not shown.
   : >"${STEP_LOG}"

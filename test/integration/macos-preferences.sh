@@ -79,6 +79,7 @@ apply_settings() {
   check shell.zsh.enable-interactive-comments
   check env.add-path "${HOME}/.local/bin"
   check shell.completion.enable-ignore-case
+  check security.certificate.configure-curl
   check mac.homebrew.cask.disable-quarantine
   check mac.homebrew.disable-ask
   # Git uses the runner's Command Line Tools.
@@ -159,6 +160,12 @@ apply_settings
 printf '== sudo\n'
 check sudo -n true
 check test -f "$(_security.sudo.passwordless.file "$(id -un)")"
+
+printf '== curl certificates\n'
+curl_config="$(_security.certificate.configure-curl-config)"
+check grep -q '^-----BEGIN CERTIFICATE-----$' "${HOME}/corp-ca.pem"
+check grep -Fxq "cacert = \"${HOME}/corp-ca.pem\"" "${curl_config}"
+check output_is 1 grep -cE '^[[:blank:]]*(--)?cacert([[:space:]=:]|$)' "${curl_config}"
 
 printf '== preferences\n'
 check output_is 1 defaults read NSGlobalDomain com.apple.keyboard.fnState
