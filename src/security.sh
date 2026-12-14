@@ -381,6 +381,103 @@ _security.certificate.is-installed() {
   [[ -e "$1" ]]
 }
 
+# @description Write the trusted macOS TLS CA certificates into a PEM bundle.
+# @internal
+_security.certificate.configure-curl-export() {
+  local workspace="$1" bundle="$2" certificate_names='' name='' keychain=''
+  for keychain in /System/Library/Keychains/SystemRootCertificates.keychain /Library/Keychains/System.keychain; do
+    security find-certificate -a -p "${keychain}" || return 66
+  done >"${workspace}/keychains.pem" || return 74
+  _security.certificate.write-pem "${workspace}/keychains.pem" "${workspace}/certificates.pem" || return "$?"
+  certificate_names="$(_security.certificate.split-pem "${workspace}/certificates.pem" "${workspace}" ca)" || return "$?"
+  while IFS= read -r name; do
+    if ! LC_ALL=C openssl x509 -in "${workspace}/${name}" -noout -text -purpose >"${workspace}/details" 2>/dev/null ||
+      ! grep -Eq '^[[:space:]]*CA:TRUE([,[:space:]]|$)' "${workspace}/details" ||
+      ! grep -Fqx 'SSL server CA : Yes' "${workspace}/details" ||
+      ! security verify-cert -c "${workspace}/${name}" -p basic -l -L -P >"${workspace}/chain.pem" 2>/dev/null; then
+      continue
+    fi
+    # The certificate must be a trust anchor itself. A valid chain through
+    # another certificate is not enough to make it an anchor for curl.
+    if [[ "$(grep -c '^-----BEGIN CERTIFICATE-----$' "${workspace}/chain.pem")" -eq 1 ]]; then
+      cat -- "${workspace}/${name}" || return 74
+    fi
+  done <<<"${certificate_names}" >"${bundle}" || return 74
+  if [[ ! -s "${bundle}" ]]; then
+    _console.write-error 'The macOS keychains have no exportable trusted TLS CA certificates.'
+    return 65
+  fi
+}
+
+# @description Select the first existing curl configuration in curl's lookup order.
+# @internal
+_security.certificate.configure-curl-config() {
+  local candidate=''
+  for candidate in "${CURL_HOME:+${CURL_HOME}/.curlrc}" "${XDG_CONFIG_HOME:+${XDG_CONFIG_HOME}/curlrc}" "${HOME}/.curlrc"; do
+    if [[ -n "${candidate}" && ( -e "${candidate}" || -L "${candidate}" ) ]]; then
+      printf '%s\n' "${candidate}"
+      return
+    fi
+  done
+  printf '%s\n' "${HOME}/.curlrc"
+}
+
+# @description Configure curl on macOS to use trusted CA certificates exported from the system keychains.
+#
+# Save a PEM bundle at ~/corp-ca.pem with trusted CA certificates from System Roots
+# and System that can sign TLS server certificates. Set cacert in curl's default
+# configuration, preserving its other settings. The bundle is a snapshot of the
+# certificates, and curl applies its TLS backend's verification policy.
+# Re-run after the keychains change.
+#
+# @noargs
+# @exitcode 0 The bundle and the curl configuration were written.
+# @exitcode 64 An argument was given.
+# @exitcode 65 No trusted TLS CA could be exported.
+# @exitcode 66 The home directory or a keychain could not be read.
+# @exitcode 69 The system is not macOS or a required command is unavailable.
+# @exitcode 74 The configuration or bundle could not be written as a regular file.
+# @example
+#   security.certificate.configure-curl
+security.certificate.configure-curl() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  if [[ "$(system.operating-system)" != darwin ]]; then
+    _console.write-error 'Exporting keychain certificates for curl requires macOS.'
+    return 69
+  fi
+  if [[ "${HOME:-}" != /* || ! -d "${HOME}" ]] || ! _string.require-one-line "${HOME}"; then
+    _console.write-error 'An absolute home directory is required to configure curl.'
+    return 66
+  fi
+  local bundle="${HOME}/corp-ca.pem" config='' workspace='' new_bundle='' new_config='' escaped='' required=''
+  for required in security openssl awk grep mktemp; do
+    shell.command.require "${required}" || return "$?"
+  done
+  config="$(_security.certificate.configure-curl-config)" || return 74
+  if [[ "${bundle}" -ef "${config}" ]] || ! _file.can-update "${bundle}" || ! _file.can-update "${config}"; then
+    _console.write-error "Cannot update the curl certificate bundle or configuration: ${bundle}, ${config}"
+    return 74
+  fi
+
+  (
+    workspace="$(mktemp -d "${TMPDIR:-/tmp}/bashstock-curl-ca.XXXXXX")" || return 74
+    trap 'rm -rf -- "${workspace}"; rm -f -- "${new_bundle}" "${new_config}"' EXIT
+    new_bundle="$(_file.temporary-path "${bundle}")" || return "$?"
+    new_config="$(_file.temporary-path "${config}")" || return "$?"
+    _security.certificate.configure-curl-export "${workspace}" "${new_bundle}" || return "$?"
+
+    if [[ -f "${config}" ]]; then
+      _file.require-no-nul "${config}" || return "$?"
+      cp -p -- "${config}" "${new_config}" || return 74
+      awk '!/^[[:blank:]]*(--)?cacert([[:space:]=:]|$)/' "${config}" >"${new_config}" || return 74
+    fi
+    escaped="${bundle//\\/\\\\}"
+    escaped="${escaped//\"/\\\"}"
+    printf 'cacert = "%s"\n' "${escaped}" >>"${new_config}" || return 74
+    mv -f -- "${new_bundle}" "${bundle}" && mv -f -- "${new_config}" "${config}" || return 74
+  )
+}
+
 # @description Split a PEM file into one file per certificate and write their names.
 #
 # One certificate becomes NAME.crt, and several become NAME-1.crt, NAME-2.crt,
