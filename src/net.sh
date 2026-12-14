@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @file net
-# @brief IP addresses, DNS, routes, connectivity checks, and SSH.
+# @brief HTTPS downloads, IP addresses, DNS, routes, connectivity checks, and SSH.
 # @description Static addresses are written to the Netplan configuration of Ubuntu; SSH keys and host entries live in the user's ~/.ssh directory.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2317,SC2319,SC2329
@@ -22,6 +22,153 @@ net.curl.install() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin ubuntu fedora || return "$?"
   shell.command.exists curl || _package.install curl
+}
+
+# @description Write status, range length and validators from the final HTTP response.
+# @internal
+_net.curl.download-headers() {
+  awk '
+    { sub(/\r$/, "") }
+    /^HTTP\// { status = $2; total = modified = date = etag = "" }
+    {
+      colon = index($0, ":")
+      if (!colon) next
+      name = tolower(substr($0, 1, colon - 1))
+      value = substr($0, colon + 1)
+      sub(/^[[:blank:]]+/, "", value)
+      sub(/[[:blank:]]+$/, "", value)
+      if (name == "etag") etag = value
+      if (name == "date") date = value
+      if (name == "last-modified") modified = value
+      if (name == "content-range" && value ~ /^bytes [0-9]+-[0-9]+\/[1-9][0-9]*$/) {
+        sub(/^.*\//, "", value)
+        total = value
+      }
+    }
+    END { print status "|" total "|" modified "|" date "|" etag }
+  ' "$1"
+}
+
+# @description Convert an HTTP date to seconds since the epoch on macOS or Linux.
+# @internal
+_net.curl.download-http-time() {
+  local format='%a, %d %b %Y %H:%M:%S GMT'
+  if [[ "$(system.operating-system)" == darwin ]]; then
+    LC_ALL=C date -j -u -f "${format}" "$1" +%s
+  else
+    LC_ALL=C date -u -d "$1" +%s
+  fi
+}
+
+# @description Write an If-Range validator when the response supplies a strong one.
+# @internal
+_net.curl.download-validator() {
+  local tag="$1" modified="$2" response_date="$3" modified_at='' response_at=''
+  if ( [[ "${tag}" =~ ^\"[^\"]*\"$ ]] ); then
+    printf '%s\n' "${tag}"
+  elif [[ -z "${tag}" && -n "${modified}" && -n "${response_date}" ]]; then
+    modified_at="$(_net.curl.download-http-time "${modified}" 2>/dev/null)" || return 0
+    response_at="$(_net.curl.download-http-time "${response_date}" 2>/dev/null)" || return 0
+    # HTTP permits a Last-Modified date as a strong validator when it is at
+    # least 60 seconds older than the Date of the original response.
+    if ((response_at - modified_at >= 60)); then
+      printf '%s\n' "${modified}"
+    fi
+  fi
+}
+
+# @description Retry one download, keeping only bytes from the same HTTPS representation.
+# @internal
+_net.curl.download-to-stage() {
+  local url="$1" part="$2/payload" headers="$2/headers"
+  local validator='' previous_url='' effective_url='' state='' http_status='' total=''
+  local modified='' response_date='' tag='' received_validator='' bytes=''
+  local attempt=0 curl_status=0
+  local resume_options=()
+  for attempt in 0 1 2 3; do
+    resume_options=()
+    curl_status=0
+    if [[ -n "${validator}" && -s "${part}" ]]; then
+      resume_options=(--continue-at - --header "If-Range: ${validator}")
+    else
+      : >"${part}" || return 74
+      validator=''
+    fi
+    : >"${headers}" || return 74
+    effective_url="$(curl --fail --silent --show-error --location --globoff --retry 0 \
+      --proto '=https' --proto-redir '=https' --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
+      --no-compressed --header 'Accept-Encoding: identity' --dump-header "${headers}" \
+      --output "${part}" --write-out '%{url_effective}' ${resume_options[@]+"${resume_options[@]}"} \
+      --url "${url}")" || curl_status="$?"
+    [[ "${curl_status}" -ne 60 ]] || return 74
+
+    state="$(_net.curl.download-headers "${headers}")" || return 74
+    IFS='|' read -r http_status total modified response_date tag <<<"${state}"
+    if [[ -z "${validator}" && "${http_status}" == 200 ]]; then
+      [[ "${curl_status}" -ne 0 ]] || return 0
+      validator="$(_net.curl.download-validator "${tag}" "${modified}" "${response_date}")"
+      previous_url="${effective_url}"
+    elif [[ -n "${validator}" && "${http_status}" == 206 ]]; then
+      received_validator="${modified}"
+      [[ "${validator}" != \"* ]] || received_validator="${tag}"
+      if [[ "${previous_url}" != "${effective_url}" || -z "${total}" ||
+        ( -n "${received_validator}" && "${received_validator}" != "${validator}" ) ]]; then
+        validator=''
+        curl_status=18
+      elif [[ "${curl_status}" -eq 0 ]]; then
+        bytes="$(wc -c <"${part}")" || return 74
+        [[ "${bytes//[[:blank:]]/}" != "${total}" ]] || return 0
+        curl_status=18
+      fi
+    elif [[ -n "${validator}" && ( "${http_status}" == 200 ||
+      "${http_status}" == 416 || "${curl_status}" -eq 33 ) ]]; then
+      # A full response or a rejected range cannot be appended safely.
+      # Clear the validator so the next attempt starts with an empty file.
+      validator=''
+      curl_status=18
+    fi
+
+    case "${curl_status}:${http_status}" in
+      5:*|6:*|7:*|16:*|18:*|28:*|35:*|52:*|55:*|56:*|92:*|95:*|96:*|22:408|22:429|22:500|22:502|22:503|22:504) ;;
+      *) return 74 ;;
+    esac
+    [[ "${attempt}" -eq 3 ]] || sleep "$((1 << attempt))"
+  done
+  return 74
+}
+
+# @description Download an HTTPS URL to a file, resuming interrupted transfers.
+#
+# Retry up to three times. Continue from the first missing byte when the server
+# supports ranges and supplies a validator. Start again if the file changes or
+# a range cannot be used. Publish the destination only after the download is
+# complete. The existing destination is kept if the download fails.
+#
+# @arg $1 string HTTPS URL.
+# @arg $2 string Destination file in an existing directory.
+# @exitcode 0 The file was saved.
+# @exitcode 64 The argument count, URL scheme or destination is invalid.
+# @exitcode 69 A required command is unavailable.
+# @exitcode 74 The download or file write failed.
+# @example
+#   net.curl.download https://example.org/archive.tar.gz ./archive.tar.gz
+net.curl.download() {
+  [[ "$#" -eq 2 && "$1" == https://?* && -n "$2" ]] || { _arg.invalid; return 64; }
+  local destination="$2" directory='' stage='' required=''
+  for required in curl awk date mktemp wc; do
+    shell.command.require "${required}" || return "$?"
+  done
+  _file.can-update "${destination}" || return 74
+  directory="$(path.directory-name "${destination}")" || return "$?"
+  (
+    stage="$(mktemp -d "${directory}/.bashstock-download.XXXXXX")" || return 74
+    trap 'rm -f -- "${stage}/payload" "${stage}/headers"; rmdir -- "${stage}"' EXIT
+    if ! _net.curl.download-to-stage "$1" "${stage}"; then
+      _console.write-error 'The download did not complete.'
+      return 74
+    fi
+    _file.can-update "${destination}" && mv -f -- "${stage}/payload" "${destination}" || return 74
+  )
 }
 
 # @description Install wget when the command is missing.

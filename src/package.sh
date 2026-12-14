@@ -222,14 +222,14 @@ _package.install-macos-pkg() {
   _package.require-platform darwin || return "$?"
   local url="$1" expected_signer="$2" required='' temporary='' pkg='' signature='' signer=''
   local developer_status='Status: signed by a developer certificate issued by Apple for distribution'
-  for required in curl pkgutil sed; do
+  for required in pkgutil sed; do
     shell.command.require "${required}" || return "$?"
   done
   (
     temporary="$(_package.temporary-directory)" || return "$?"
     pkg="${temporary}/installer.pkg"
     trap 'rm -f -- "${pkg}"; rmdir -- "${temporary}"' EXIT
-    _package.curl --proto '=https' --proto-redir '=https' --output "${pkg}" "${url}" || return "$?"
+    net.curl.download "${url}" "${pkg}" || return "$?"
     [[ -s "${pkg}" ]] || return 74
     if ! signature="$(LC_ALL=C pkgutil --check-signature "${pkg}")" ||
       ! signer="$(sed -n 's/^[[:blank:]]*1\.[[:blank:]]*//p' <<<"${signature}")" ||

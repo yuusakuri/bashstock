@@ -11,19 +11,24 @@ prepare_microsoft_install() {
   _package.platform() { printf 'darwin\n'; }
   # shellcheck disable=SC2317
   curl() {
-    local url="${!#}" pkg=''
+    local url="${!#}" pkg='' headers=''
     [[ "$*" == *"--proto =https --proto-redir =https"* ]] || return 22
     while [[ "$#" -gt 1 ]]; do
-      if [[ "$1" == --output ]]; then pkg="$2"; break; fi
+      case "$1" in
+        --output) pkg="$2"; shift ;;
+        --dump-header) headers="$2"; shift ;;
+      esac
       shift
     done
-    [[ -n "${pkg}" ]] || return 22
+    [[ -n "${pkg}" && -n "${headers}" ]] || return 22
     printf 'download %s\n' "${url##*=}" >>"${MS_INSTALL_LOG}"
     if [[ "${DOWNLOAD_FAILURE:-0}" != 0 ]]; then
       printf 'partial download' >"${pkg}"
       return 22
     fi
     printf '%s\n' "${url##*=}" >"${pkg}"
+    printf 'HTTP/2 200\r\n\r\n' >"${headers}"
+    printf '%s' "${url}"
   }
   # shellcheck disable=SC2317
   pkgutil() {

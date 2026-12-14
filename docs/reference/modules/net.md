@@ -1,6 +1,6 @@
 # net
 
-IP addresses, DNS, routes, connectivity checks, and SSH.
+HTTPS downloads, IP addresses, DNS, routes, connectivity checks, and SSH.
 
 ## Overview
 
@@ -9,6 +9,7 @@ Static addresses are written to the Netplan configuration of Ubuntu; SSH keys an
 ## Index
 
 * [net.curl.install](#netcurlinstall)
+* [net.curl.download](#netcurldownload)
 * [net.wget.install](#netwgetinstall)
 * [net.ip.set-static](#netipset-static)
 * [net.interface.default](#netinterfacedefault)
@@ -63,6 +64,33 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: The platform or package manager is unsupported.
 * other The status of the package manager.
+
+### net.curl.download
+
+Download an HTTPS URL to a file, resuming interrupted transfers.
+
+Retry up to three times. Continue from the first missing byte when the server
+supports ranges and supplies a validator. Start again if the file changes or
+a range cannot be used. Publish the destination only after the download is
+complete. The existing destination is kept if the download fails.
+
+#### Example
+
+```bash
+net.curl.download https://example.org/archive.tar.gz ./archive.tar.gz
+```
+
+#### Arguments
+
+* **$1** (string): HTTPS URL.
+* **$2** (string): Destination file in an existing directory.
+
+#### Exit codes
+
+* **0**: The file was saved.
+* **64**: The argument count, URL scheme or destination is invalid.
+* **69**: A required command is unavailable.
+* **74**: The download or file write failed.
 
 ### net.wget.install
 
