@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2317
 
-set -euo pipefail
+# errtrace runs the ERR trap below also when a library function fails.
+set -Eeuo pipefail
 
 # Run on a disposable GitHub Actions Ubuntu runner. Most runner images link
 # /etc/resolv.conf to systemd-resolved, but some write it as a plain file, so
