@@ -72,6 +72,7 @@ arm64のports.ubuntu.comにはAzure内のミラーがないため、やり直し
 | `docker-package.sh`、`languages.sh`、`desktop-apps.sh`、`tools.sh` | Docker、言語処理系、エディターとブラウザー、各種ツールを導入して起動します。この順に同じコンテナで実行します。 | rootのLinuxコンテナ | `Integration` |
 | `flutter.sh`、`claude-desktop.sh`、`ai-apps-linux.sh` | Flutter、Claude Desktop、Claude Code・Codex・ChatGPTを導入します。 | rootのLinuxコンテナ | `Integration` |
 | `ai-apps-macos.sh`、`macos-setup.sh`、`android-macos.sh` | macOSでのアプリ導入、`mac.setup`全体、Android SDKを確かめます。 | macOSの実行環境 | `Integration` |
+| `microsoft-office-macos.sh` | OfficeとTeamsを導入し、Wordを単体で入れ直して、Appleシリコン向けの実行ファイルを確かめます。 | macOSの実行環境 | `Integration` |
 | `boot-systemd-container.sh` | コンテナのPID 1として実行し、systemdと検査用の利用者を用意します。 | rootのLinuxコンテナ | `Integration` |
 | `docker-service.sh`、`ubuntu-setup.sh` | Dockerサービスと、`ubuntu.setup`とデスクトップ設定を確かめます。 | systemdを起動したコンテナと、sudoを使える利用者 | `Integration` |
 | `dns-host.sh`、`docker-host.sh`、`tools-host.sh` | DNSの切替、Dockerサービス、SSHサーバーなどを確かめます。 | Ubuntuの実行環境 | `Integration` |
@@ -84,7 +85,7 @@ arm64のports.ubuntu.comにはAzure内のミラーがないため、やり直し
 | ワークフロー | 契機 | 内容 |
 | --- | --- | --- |
 | `CI` | 毎回のプッシュとPR | lint、単体テスト、システムテスト |
-| `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR | 統合テスト |
+| `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR、OfficeやTeamsの導入に関するPR | 統合テスト |
 | `Release` | リリースPRのマージ | `just verify`と公開 |
 
 GitHubのmacOS実行環境は台数が少なく、空きを待つ間にジョブが取り消されることがあります。
@@ -93,6 +94,7 @@ GitHubのmacOS実行環境は台数が少なく、空きを待つ間にジョブ
 
 リリースPRは`src/settings.sh`の版だけを変えるため、`Integration`はその変更と`release/`で始まるブランチ名でリリースPRを見分けます。
 統合テストの結果を確かめてから、リリースPRをマージします。
+OfficeやTeamsの関数、または専用の統合テストに関するPRでは、OfficeとTeamsを導入するテストを実行します。
 導入処理を変えるPRでは、マージ前に`Integration`を手動で実行します。
 
 ## ローカルでの実行

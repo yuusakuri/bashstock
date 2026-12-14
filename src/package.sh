@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file package
 # @brief Package manager access shared by the installers.
-# @description The module defines internal functions for apt, dnf, and Homebrew that the installers share.
+# @description The module defines functions shared by installers that use apt, dnf, Homebrew, or signed macOS packages.
 
 # shellcheck disable=SC2119,SC2120
 
@@ -211,6 +211,34 @@ _package.download() {
   shell.command.require curl || return "$?"
   _package.curl -o "$2" "$1" || return 74
   [[ -f "$2" && -s "$2" ]] || return 74
+}
+
+# @description Install a signed macOS package from an HTTPS URL.
+# @internal
+# @arg $1 string HTTPS download URL.
+# @arg $2 string Expected Developer ID Installer certificate name.
+_package.install-macos-pkg() {
+  [[ "$#" -eq 2 && "$1" == https://* && -n "$2" ]] || return 64
+  _package.require-platform darwin || return "$?"
+  local url="$1" expected_signer="$2" required='' temporary='' pkg='' signature='' signer=''
+  local developer_status='Status: signed by a developer certificate issued by Apple for distribution'
+  for required in curl pkgutil sed; do
+    shell.command.require "${required}" || return "$?"
+  done
+  (
+    temporary="$(_package.temporary-directory)" || return "$?"
+    pkg="${temporary}/installer.pkg"
+    trap 'rm -f -- "${pkg}"; rmdir -- "${temporary}"' EXIT
+    _package.curl --proto '=https' --proto-redir '=https' --output "${pkg}" "${url}" || return "$?"
+    [[ -s "${pkg}" ]] || return 74
+    if ! signature="$(LC_ALL=C pkgutil --check-signature "${pkg}")" ||
+      ! signer="$(sed -n 's/^[[:blank:]]*1\.[[:blank:]]*//p' <<<"${signature}")" ||
+      [[ "${signature}" != *"${developer_status}"$'\n'* || "${signer}" != "${expected_signer}" ]]; then
+      _console.write-error "The package does not have a trusted signature from ${expected_signer}."
+      return 65
+    fi
+    shell.command.run-as-root /usr/sbin/installer -pkg "${pkg}" -target /
+  )
 }
 
 # @description Write the Debian architecture name of the current system.

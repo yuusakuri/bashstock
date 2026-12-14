@@ -56,6 +56,7 @@ Dockerパッケージ、実行ファイル、リポジトリの検査には実�
 | M02 | M01の後に設定と起動ファイルを読む | キー・Dock・trackpadのdefaults、`DefaultKeyBinding.dict`のOption+T、Gitの設定が変わり、新しいZshとBashのセッションで`.env`の値と`EDITOR`が有効になる。起動ファイルの各行は一つだけ | 同上 |
 | M03 | M01の後に導入物と既定アプリを確認する | 各formulaとcaskが導入済みで、標準アプリが削除され、アプリにquarantine属性が残らない。既定アプリのなかったMarkdown・JSON・シェルスクリプトはVS Code、MKVはIINA、RARはKekaで開く設定になる（txtやmp4、PNGのように既定アプリがある種類は、LaunchServicesが設定を受け付けても確認する人がいない実行環境では変わらないため記録だけにする）。QMK ToolboxとIINAが起動する | 同上 |
 | M04 | QMK Toolboxを現在の版・古い版で指定し、Command Line Toolsを更新し、Rosettaを導入する | 現在の版は成功し、古い版は終了状態69。clangでCプログラムをビルドして実行でき、x86_64のコマンドが動く | 同上 |
+| M05 | 使い捨てのmacOS実行環境でOffice一式とTeamsを導入し、Wordを単体で入れ直す | 各アプリの実行ファイルが`arm64`に対応し、Wordの単体導入後も`arm64`で使える | `test/integration/microsoft-office-macos.sh` |
 | J01 | 公式配布物からNode.js 16.20.2を導入し、同じ版で再実行する | 両方成功し、Node.js、npm、Corepack、pnpmが起動する | `test/integration/languages.sh` |
 | J04 | J01のNode.jsでOpenCodeを二度導入する | 両方成功し、`$HOME/.local/bin/opencode --version`が版番号を表示する | 同上 |
 | J02 | OSのJDK最新版を導入・再実行し、小さなJavaプログラムをコンパイルして動かす | 版とJAVA_HOMEが一致し、実行結果が期待値になる | `test/integration/languages.sh` |
