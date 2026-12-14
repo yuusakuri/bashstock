@@ -4,6 +4,6 @@ Package manager access shared by the installers.
 
 ## Overview
 
-The module defines internal functions for apt, dnf, and Homebrew that the installers share.
+The module defines functions shared by installers that use apt, dnf, Homebrew, or signed macOS packages.
 
 

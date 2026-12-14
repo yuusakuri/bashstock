@@ -861,6 +861,18 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`microsoft-edge.versions`](modules/microsoft-edge.md#microsoft-edgeversions) | Write Microsoft Edge versions available to the current platform. |
 | [`microsoft-edge.install`](modules/microsoft-edge.md#microsoft-edgeinstall) | Install Microsoft Edge from vendor metadata, the vendor repository, or Homebrew. |
 
+## [`microsoft-office`](modules/microsoft-office.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`microsoft-office.install`](modules/microsoft-office.md#microsoft-officeinstall) | Install or update Microsoft Office and Teams on macOS. |
+
+## [`microsoft-teams`](modules/microsoft-teams.md)
+
+| 関数 | 説明 |
+|---|---|
+| [`microsoft-teams.install`](modules/microsoft-teams.md#microsoft-teamsinstall) | Install or update Microsoft Teams on macOS. |
+
 ## [`net`](modules/net.md)
 
 | 関数 | 説明 |

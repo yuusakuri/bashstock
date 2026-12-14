@@ -3,8 +3,8 @@ name: Integration
 # These jobs install vendor packages on disposable runners and containers and
 # take up to an hour. They run when started by hand from the Actions tab or
 # with the GitHub CLI, once a month to notice changes of the runners and the
-# vendor packages, and on a release pull request, which changes only the
-# version in src/settings.sh, before the release is published.
+# vendor packages, and before a release. The Office test also runs on pull
+# requests for its installers or integration script.
 on:
   workflow_dispatch:
   schedule:
@@ -15,6 +15,9 @@ on:
       - main
     paths:
       - src/settings.sh
+      - src/microsoft-office.sh
+      - src/microsoft-teams.sh
+      - test/integration/microsoft-office-macos.sh
 
 permissions:
   contents: read
@@ -29,6 +32,17 @@ env:
   GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
+  microsoft-office:
+    name: Microsoft Office and Teams on macOS
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the standalone library
+        run: ./scripts/build
+      - name: Install Office and Teams and verify Apple silicon executables
+        run: /bin/bash test/integration/microsoft-office-macos.sh
+
   docker-packages:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'release/')
     name: Docker, languages, editors, browsers, and tools on ${{ matrix.image }} (${{ matrix.arch }})
