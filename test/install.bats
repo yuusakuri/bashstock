@@ -6,11 +6,13 @@ load test_helper
 prepare_install() {
   export INSTALL_HOME="${BATS_TEST_TMPDIR}/home with spaces"
   export INSTALL_SOURCE="${PROJECT_ROOT}/dist/bashstock.sh"
+  export INSTALL_SCRIPT="${PROJECT_ROOT}/install.sh"
   export INSTALL_CURL_LOG="${BATS_TEST_TMPDIR}/curl.log"
   mkdir -p "${INSTALL_HOME}" "${BATS_TEST_TMPDIR}/bin"
   cat >"${BATS_TEST_TMPDIR}/bin/curl" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"${INSTALL_CURL_LOG}"
+url="${*: -1}"
 while [[ "$#" -gt 0 ]]; do
   if [[ "$1" == --output ]]; then output="$2"; shift 2; else shift; fi
  done
@@ -18,7 +20,10 @@ if [[ "${INSTALL_FAIL:-0}" != 0 ]]; then
   printf 'partial download\n' >"${output}"
   exit "${INSTALL_FAIL}"
 fi
-cp "${INSTALL_SOURCE}" "${output}"
+case "${url}" in
+  https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh) cp "${INSTALL_SCRIPT}" "${output}" ;;
+  *) cp "${INSTALL_SOURCE}" "${output}" ;;
+esac
 SH
   chmod +x "${BATS_TEST_TMPDIR}/bin/curl"
   export PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
@@ -175,6 +180,53 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   [ ! -e "${INSTALL_HOME}/.bash_profile" ]
   [[ "$(tail -n 1 "${INSTALL_CURL_LOG}")" == *'/releases/download/v0.3.0/bashstock.sh' ]]
   cmp "${INSTALL_SOURCE}" "${INSTALL_HOME}/data/bashstock/bashstock.sh"
+}
+
+@test "bashstock.update installs the latest release in the configured directory from Bash and Zsh" {
+  prepare_install
+  run_install
+  local version="42.1.2" directory="${INSTALL_HOME}/data/bashstock"
+  export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
+  export INSTALL_SOURCE="${BATS_TEST_TMPDIR}/release.sh"
+  sed "s/^readonly BASHSTOCK_VERSION=.*/readonly BASHSTOCK_VERSION='${version}'/" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" >"${INSTALL_SOURCE}"
+  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 0 ]
+  run bash -c 'source "$HOME/.bashrc" && bashstock.version'
+  [ "${output}" = "${version}" ]
+  if command -v zsh >/dev/null; then
+    run zsh -d -ic 'bashstock.update && bashstock.version'
+    [ "${status}" -eq 0 ]
+    [[ "${output}" == *"${version}" ]]
+  fi
+  grep -Fq 'https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh' "${INSTALL_CURL_LOG}"
+  [[ "$(tail -n 1 "${INSTALL_CURL_LOG}")" == *'/releases/latest/download/bashstock.sh' ]]
+  [ "$(grep -c '^source ' "${HOME}/.bashrc")" -eq 1 ]
+  [ "$(grep -c '^source ' "${ZDOTDIR}/.zshrc")" -eq 1 ]
+  cmp "${INSTALL_SOURCE}" "${directory}/bashstock.sh"
+}
+
+@test "bashstock.update rejects a standalone library and preserves the installed copy on download failure" {
+  prepare_install
+  export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
+  export TMPDIR="${BATS_TEST_TMPDIR}"
+  run bashstock.update extra
+  [ "${status}" -eq 64 ]
+  run bashstock.update
+  [ "${status}" -eq 66 ]
+  [ ! -e "${INSTALL_CURL_LOG}" ]
+
+  run_install
+  export INSTALL_FAIL=60
+  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 60 ]
+  unset INSTALL_FAIL
+  INSTALL_SCRIPT="${BATS_TEST_TMPDIR}/empty-installer.sh"
+  : >"${INSTALL_SCRIPT}"
+  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
+  cmp "${INSTALL_SOURCE}" "${XDG_DATA_HOME}/bashstock/bashstock.sh"
+  [ -z "$(find "${TMPDIR}" -maxdepth 1 -name 'bashstock-update.*')" ]
 }
 
 @test "failed empty and invalid downloads preserve the installed library and shell configuration" {

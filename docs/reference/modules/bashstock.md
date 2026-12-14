@@ -1,14 +1,15 @@
 # bashstock
 
-The loaded BashStock library itself and the documentation of its functions.
+The installed BashStock library and the documentation of its functions.
 
 ## Overview
 
-Functions describe the library, such as its version, and help shows the shdoc comment block above each function in the terminal.
+Functions update the installed library, report its loaded version, and show function documentation in the terminal.
 
 ## Index
 
 * [bashstock.version](#bashstockversion)
+* [bashstock.update](#bashstockupdate)
 * [bashstock.help.show](#bashstockhelpshow)
 * [bashstock.help.search](#bashstockhelpsearch)
 * [bashstock.help.location](#bashstockhelplocation)
@@ -37,6 +38,31 @@ _Function has no arguments._
 #### Output on stdout
 
 * The version.
+
+### bashstock.update
+
+Update an installer-managed copy of BashStock to the latest published release.
+
+Run the official installer with the current installation settings. Open a new terminal
+to load the updated functions and version.
+
+#### Example
+
+```bash
+bashstock.update
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The installer completed.
+* **64**: An argument was given.
+* **65**: The downloaded installer is empty.
+* **66**: The loaded library is outside the install directory for the current environment.
+* **69**: A required command is unavailable.
+* **74**: A temporary file could not be created.
+* other The status of curl or the installer.
 
 ### bashstock.help.show
 

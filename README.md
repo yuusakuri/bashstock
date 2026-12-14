@@ -19,6 +19,13 @@ curl -fsSL https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh
 特定の版を指定する場合は、末尾を`bash -s -- --version VERSION`とします。
 インストーラーは公開リリースを取得します。
 
+インストーラーで導入したBashStockは、次の関数で最新の公開リリースへ更新できます。
+更新した関数は、新しく開いた端末で使えます。
+
+```bash
+bashstock.update
+```
+
 対話型BashではTab補完も有効になります。
 Bashの通常起動とログイン起動、Zshの起動に必要な読み込み行はインストーラーが登録します。
 ログイン用の`.bash_profile`を新しく作る場合は、`.profile`と`.bashrc`も読み込むようにします。

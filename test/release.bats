@@ -51,7 +51,7 @@ merge_release() {
   git -C "${PROJECT}" merge --quiet --no-ff --message "Merge release/${version}" "release/${version}"
   git -C "${PROJECT}" push --quiet origin main
   mkdir -p "${PROJECT}/dist"
-  printf 'distribution\n' >"${PROJECT}/dist/bashstock.sh"
+  printf "readonly BASHSTOCK_VERSION='%s'\n" "${version}" >"${PROJECT}/dist/bashstock.sh"
 }
 
 @test "bump opens a pull request from a release branch with the new version" {
@@ -171,6 +171,19 @@ merge_release() {
   run bash "${PROJECT}/scripts/release" publish "${commit}" --branch release/2.0.0-preview1
   [ "${status}" -eq 0 ]
   [[ "${output}" == *'already published'* ]]
+}
+
+@test "publish refuses a stale distribution before creating a tag or GitHub Release" {
+  setup_release_project
+  bash "${PROJECT}/scripts/release" bump 1.2.0
+  merge_release 1.2.0
+  : >"${GH_LOG}"
+  printf "readonly BASHSTOCK_VERSION='1.0.0'\n" >"${PROJECT}/dist/bashstock.sh"
+  run bash "${PROJECT}/scripts/release" publish HEAD --branch release/1.2.0
+  [ "${status}" -eq 65 ]
+  [[ "${output}" == *'dist/bashstock.sh declares 1.0.0, not 1.2.0.'* ]]
+  [ -z "$(git -C "${PROJECT}" ls-remote --tags origin v1.2.0)" ]
+  [ ! -s "${GH_LOG}" ]
 }
 
 @test "publish rejects a version mismatch, an unmerged commit, and a moved tag" {

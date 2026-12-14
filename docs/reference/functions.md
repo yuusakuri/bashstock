@@ -87,6 +87,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`bashstock.version`](modules/bashstock.md#bashstockversion) | Write the version of the loaded BashStock library. |
+| [`bashstock.update`](modules/bashstock.md#bashstockupdate) | Update an installer-managed copy of BashStock to the latest published release. |
 | [`bashstock.help.show`](modules/bashstock.md#bashstockhelpshow) | Show the documentation of a BashStock function, like Get-Help in PowerShell. |
 | [`bashstock.help.search`](modules/bashstock.md#bashstockhelpsearch) | Search loaded public BashStock function names by extended regular expression. |
 | [`bashstock.help.location`](modules/bashstock.md#bashstockhelplocation) | Write where a BashStock function is defined, as FILE:LINE. |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file bashstock
-# @brief The loaded BashStock library itself and the documentation of its functions.
-# @description Functions describe the library, such as its version, and help shows the shdoc comment block above each function in the terminal.
+# @brief The installed BashStock library and the documentation of its functions.
+# @description Functions update the installed library, report its loaded version, and show function documentation in the terminal.
 
 # @description Write the version of the loaded BashStock library.
 #
@@ -17,6 +17,46 @@
 bashstock.version() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   printf '%s\n' "${BASHSTOCK_VERSION}"
+}
+
+# @description Update an installer-managed copy of BashStock to the latest published release.
+#
+# Run the official installer with the current installation settings. Open a new terminal
+# to load the updated functions and version.
+#
+# @noargs
+# @exitcode 0 The installer completed.
+# @exitcode 64 An argument was given.
+# @exitcode 65 The downloaded installer is empty.
+# @exitcode 66 The loaded library is outside the install directory for the current environment.
+# @exitcode 69 A required command is unavailable.
+# @exitcode 74 A temporary file could not be created.
+# @exitcode other The status of curl or the installer.
+# @example
+#   bashstock.update
+bashstock.update() {
+  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
+  local directory="${XDG_DATA_HOME:-${HOME:-}/.local/share}/bashstock" installer='' required=''
+  if [[ ! -f "${directory}/bashstock.sh" ||
+    ! "${directory}/bashstock.sh" -ef "${_BASHSTOCK_FILE}" ]]; then
+    _console.write-error 'Load BashStock from the install directory for this environment before updating.'
+    return 66
+  fi
+  for required in curl bash mktemp; do
+    shell.command.require "${required}" || return "$?"
+  done
+  (
+    installer="$(mktemp "${TMPDIR:-/tmp}/bashstock-update.XXXXXX")" || return 74
+    trap 'rm -f -- "${installer}"' EXIT
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+      --output "${installer}" https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh || return "$?"
+    if [[ ! -s "${installer}" ]]; then
+      _console.write-error 'The downloaded BashStock installer is empty.'
+      return 65
+    fi
+    bash -n "${installer}" || return "$?"
+    bash "${installer}"
+  )
 }
 
 # @description Write the line number and source file of a function, separated by a tab.
