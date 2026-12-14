@@ -106,6 +106,32 @@ record_root_commands() {
   [ "$output" = $'8.8.8.8\n2001:4860:4860::8888\n192.168.122.1' ]
 }
 
+@test "systemd-resolved verification waits for the global servers after a restart" {
+  local count="${BATS_TEST_TMPDIR}/reads"
+  : >"${count}"
+  _net.dns.manager() { printf 'systemd-resolved\n'; }
+  readlink() { printf '/run/systemd/resolve/stub-resolv.conf\n'; }
+  sleep() { :; }
+  net.dns.test() { :; }
+  # The first read comes before systemd-resolved has loaded its global servers.
+  _net.dns.resolved-servers() {
+    printf 'x' >>"${count}"
+    if [ "$(wc -c <"${count}")" -ge 2 ]; then printf '8.8.8.8\n8.8.4.4\n'; fi
+    printf '168.63.129.16\n'
+  }
+  run _net.dns.verify systemd-resolved 8.8.8.8 8.8.4.4
+  [ "$status" -eq 0 ]
+  [ "$(<"${count}")" = xx ]
+
+  # Servers that never appear fail after the last read.
+  : >"${count}"
+  _net.dns.resolved-servers() { printf 'x' >>"${count}"; printf '168.63.129.16\n'; }
+  run --separate-stderr _net.dns.verify systemd-resolved 8.8.8.8
+  [ "$status" -eq 75 ]
+  [ "$(wc -c <"${count}" | tr -d ' ')" = 21 ]
+  [ "$stderr" = 'bashstock: DNS server is not configured: 8.8.8.8' ]
+}
+
 @test "swap creation registers the file once and refuses existing paths" {
   system.operating-system() { printf 'linux\n'; }
   record_root_commands

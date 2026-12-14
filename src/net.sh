@@ -780,7 +780,7 @@ _net.dns.restart-network-manager() {
 # @arg $2 string SERVER... DNS servers that must be configured.
 _net.dns.verify() {
   [[ "$#" -ge 1 ]] || return 64
-  local manager="$1" actual='' configured='' server=''
+  local manager="$1" actual='' configured='' server='' attempt=0
   shift
   actual="$(_net.dns.manager)" || return "$?"
   if [[ "${actual}" != "${manager}" ]]; then
@@ -790,7 +790,17 @@ _net.dns.verify() {
   case "${manager}" in
     systemd-resolved)
       [[ "$(readlink /etc/resolv.conf 2>/dev/null)" == */run/systemd/resolve/*resolv.conf ]] || return 75
-      configured="$(_net.dns.resolved-servers)" || return "$?"
+      # Right after a restart, systemd-resolved can report no global servers
+      # for a moment, so the servers are read again for up to 10 seconds.
+      while :; do
+        configured="$(_net.dns.resolved-servers)" || return "$?"
+        for server in "$@"; do
+          [[ "${configured}" == *"${server}"* ]] || break
+        done
+        [[ "${configured}" != *"${server}"* && "${attempt}" -lt 20 ]] || break
+        attempt=$((attempt + 1))
+        sleep 0.5 || return 74
+      done
       ;;
     network-manager)
       [[ "$(readlink /etc/resolv.conf 2>/dev/null)" == */run/NetworkManager/resolv.conf ]] || return 75
