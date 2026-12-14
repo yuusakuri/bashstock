@@ -36,14 +36,12 @@ git submodule update --init --recursive
 | `just docs` | `src/`のDocコメントから`docs/reference/functions.md`と`docs/reference/modules/`を生成します。 |
 | `just lint` | ソースと配布ファイルのBash構文、ShellCheck、Docコメント、文書の書き方、生成済みリファレンスとの差分、名前付き引数とTab補完の対応、正規表現の判定のサブシェル化、差分の空白エラーを検査します。 |
 | `just test` | 配布物を生成してから単体テスト（`test/*.bats`）を実行します。どのOSとCPUでも実行でき、最初に実行環境と、足りないコマンドでスキップするテストを表示します。 |
-| `just verify` | 静的検査、配布物の生成、全テストを順に実行します。 |
+| `just verify` | 静的検査、配布物の生成、単体テストを順に実行します。 |
 | `just bump VERSION` | リリース用のブランチとPRを作成します。手順は[リリース手順](docs/how-to/release.md)で説明します。 |
 
-開発では`src/`の名前空間別ファイルと`src/runtime/`の実行制御を編集します。
-公開関数は、最上位の名前空間と同じ名前のファイル（`git.commit.create`なら`src/git.sh`）へ置きます。
-`scripts/build`が基盤モジュールの結合順を管理し、それ以外のモジュールは名前順に結合します。
-生成した`dist/bashstock.sh`は直接編集せず、テストではこの配布ファイルを読み込みます。
-`dist/`はローカルとCIで生成するため、Gitの追跡対象には含めません。
+公開関数は、最上位の名前空間と同じ名前のソースファイル（`git.commit.create`なら`src/git.sh`）へ置きます。
+配布物や関数リファレンスを更新する場合は、`src/`のソースを編集してから生成します。
+ファイルの役割と生成の仕組みは[アーキテクチャ](docs/explanation/architecture.md)を参照してください。
 
 ## 実装規則
 
@@ -56,9 +54,8 @@ git submodule update --init --recursive
 - 外部コマンドを使わずに実装できる処理は、Bashの組み込み機能を使用します。
 - PythonコードはPython 3.6.9で動作する構文と標準ライブラリAPIに限ります。
 - 正規表現の判定は`( [[ ... =~ ... ]] )`のようにサブシェルで行い、呼び出し元の`BASH_REMATCH`を変えません。
-- ライブラリの読み込みと公開関数の実行では、呼び出し元のシェルオプション、`IFS`、カレントディレクトリを保持します。
 - 新しい動作には正常系と異常系のテストを用意します。
-- 単体テストはOSとCPUに依存させず、分岐する関数は`_platform.identifier`や`uname`を置き換えて検査します。実際にマシンを変えるテストは`test/integration/`に置きます。テストの種類と実行環境は[テスト構成](docs/testing/strategy.md)に従います。
+- テストの置き場所、OSやCPUの置き換え、実行環境は[テスト構成](docs/testing/strategy.md)に従います。
 - 関数にはライブラリ仕様のDocコメントの規則に従ってshdoc形式のコメントと実行例を付け、変更後は`just docs`で`docs/reference/`を再生成します。
 
 ## 文書の書き方
@@ -71,7 +68,7 @@ READMEと`docs/`の文書は、次の規則でそろえます。
 - 日本語と英数字やコードの間に空白を入れません。
 - 冒頭の段落で、その文書が何を説明するかを書きます。
 - 用語は「利用者」「アカウント」「実行環境」「コンテナ」にそろえます。
-- 新しい文書は、READMEの「ドキュメント」の表へ追加します。
+- 新しい文書は、[ドキュメント一覧](docs/README.md)からたどれるようにします。
 
 ## PRの作成
 
@@ -81,3 +78,7 @@ PRは一つの目的へ絞り、変更後の動作と確認方法を説明しま
 ```bash
 just verify
 ```
+
+## 開発ツールのライセンス
+
+開発に使うBats-coreとshdocのライセンス本文は、それぞれ`vendor/bats-core`と`vendor/shdoc`に格納されています。

@@ -11,15 +11,12 @@
 | --- | --- |
 | シェル | Bash 3.2以上 |
 | Python | 3.6.9以上 |
-| OS | macOS（Apple silicon）、Ubuntu、Fedora |
+| OS | macOS（Apple silicon、最新のメジャーリリース）、Ubuntu、Fedora |
 
 Linux向けの導入関数は、Fedora 34と、Ubuntu 18.04以降のすべてのLTSメジャー版で、実行中のOSに適合するソフトウェアを導入して動作させます。
 Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTSメジャー版です。
 版を省略した場合は、そのOSで動作する最新安定版を選びます。
 版を指定した場合も、依存パッケージと実行環境に適合することを確認します。
-
-導入の確認には、初回導入、再実行、版の指定、導入したソフトウェアの起動を含めます。
-サービス、シェルの起動設定、GUIの設定を伴う関数は、サービスの再起動、再ログイン、OSの再起動後にも設定が有効であることを確認します。
 
 ## 読み込み
 
@@ -103,16 +100,24 @@ Bashには関数の可視性を制限する仕組みがないため、内部関�
 Docコメントは`# @description`で始まり、関数定義の行まで空行を挟まずに続けます。
 
 ```bash
-# @description Remove leading and trailing whitespace.
+# @description Convert ASCII lowercase letters to uppercase.
 #
-# @arg $1 string Value to trim.
-# @stdout The value without leading and trailing whitespace.
+# Letters outside ASCII are left unchanged, whatever the locale.
+#
+# @arg $1 string Value to convert.
+# @stdout The converted value.
 # @exitcode 0 The value was written.
 # @exitcode 64 The argument count is not one.
 # @example
-#   string.trim '  hello world  '
-#   # hello world
-string.trim() {
+#   string.upper 'Hello World'
+#   # HELLO WORLD
+string.upper() {
+  if [[ "$#" -ne 1 ]]; then
+    _arg.invalid
+    return 64
+  fi
+  _string.translate-ascii "$1" upper
+}
 ```
 
 公開関数は次のタグを持ちます。
@@ -195,6 +200,14 @@ Docコメントに`TODO`は残しません。
 
 Tab補完の登録は、対話型Bashでの初回読み込み時、または`arg.completion.register-all`を明示的に呼び出した場合に実行します。
 ライブラリは呼び出し元の`set -e`、`set -u`、`pipefail`を変更せず、失敗を終了状態で返します。
+`env.dotenv.import`など、シェルの状態を設定する関数は、その関数のリファレンスに記載された値を変更します。
+
+### Zshから呼び出す場合
+
+インストーラーが登録した関数は、別プロセスのBashで実行します。
+関数による環境変数の追加・変更・削除と、カレントディレクトリの変更は、呼び出し元のZshに反映します。
+エクスポートしていないシェル変数や、シェルオプションは反映しません。
+`security.sudo.start-keep-alive`は、呼び出したZshが終了するまで認証を更新します。
 
 ## ファイル更新と権限
 
@@ -212,11 +225,7 @@ Zshから別プロセスのBashを起動した場合も同じです。
 制御端末を利用できない場合は`sudo -n`を使い、認証を確認できなければ案内を表示し、入力を待たずに終了状態77を返します。
 利用者自身が管理する配布ファイルを管理者権限で実行するため、そのファイルを信頼して利用する構成です。
 
-Zshの関数は、インストーラーが作る`bashstock.zsh`から別プロセスのBashで実行します。
-Bash側は内部関数`_bashstock.run-for-zsh`で関数を実行し、変更・追加・削除されたエクスポート済みの環境変数とカレントディレクトリを、Zshで実行できるコードとして一時ファイルへ書き出します。
-Zshは呼び出しの後にそのファイルを読み込み、ファイルを削除します。
-パイプではなくファイルを使うのは、関数が起動した背景処理が書き出し先を開いたままにして、呼び出しが終わらなくなることを防ぐためです。
-Zshは自身のプロセスIDを`BASHSTOCK_CALLER_PID`で渡し、`security.sudo.start-keep-alive`はこのプロセスが終了するまで認証を更新します。
+読み込んだ配布ファイルを移動した場合は、新しいBashプロセスで移動先から読み込みます。
 
 ファイル更新関数は通常ファイルを同じディレクトリの一時ファイルで置き換え、所有者、グループ、モード、ACL、拡張属性を保持します。
 複数ファイルを更新する関数は、すべての入力を検査してから更新を開始し、途中で失敗した場合は保存した内容を復元します。
