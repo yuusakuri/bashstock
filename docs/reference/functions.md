@@ -878,6 +878,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | 関数 | 説明 |
 |---|---|
 | [`net.curl.install`](modules/net.md#netcurlinstall) | Install curl when the command is missing. |
+| [`net.curl.download`](modules/net.md#netcurldownload) | Download an HTTPS URL to a file, resuming interrupted transfers. |
 | [`net.wget.install`](modules/net.md#netwgetinstall) | Install wget when the command is missing. |
 | [`net.ip.set-static`](modules/net.md#netipset-static) | Replace one Ubuntu Netplan file with a static IPv4 configuration. |
 | [`net.interface.default`](modules/net.md#netinterfacedefault) | Write the first default-route interface. |
