@@ -1034,6 +1034,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`security.pass.store.init`](modules/security.md#securitypassstoreinit) | Initialize a pass store for a GPG key without removing an existing store. |
 | [`security.pass.versions`](modules/security.md#securitypassversions) | Write pass versions available to the current platform. |
 | [`security.pass.install`](modules/security.md#securitypassinstall) | Install pass from the platform package manager. |
+| [`security.certificate.configure-curl`](modules/security.md#securitycertificateconfigure-curl) | Configure curl on macOS to use trusted CA certificates exported from the system keychains. |
 | [`security.certificate.bundle.install`](modules/security.md#securitycertificatebundleinstall) | Install the public CA bundle provided by the package manager. |
 | [`security.certificate.install-ca`](modules/security.md#securitycertificateinstall-ca) | Install a CA certificate into the operating system's trust store. |
 | [`security.sudo.start-keep-alive`](modules/security.md#securitysudostart-keep-alive) | Keep the sudo credentials of the calling process fresh in the background. |

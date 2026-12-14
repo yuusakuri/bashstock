@@ -232,3 +232,100 @@ ${dir}/Organization-Root-CA-2.crt" ]
   run _security.certificate.split-pem "${pem}" "${dir}" org
   [ "$status" -eq 65 ]
 }
+
+# @description Isolate the user configuration and simulate macOS TLS trust decisions.
+prepare_curl_keychains() {
+  export HOME="${BATS_TEST_TMPDIR}/home with spaces"
+  export TMPDIR="${BATS_TEST_TMPDIR}"
+  unset CURL_HOME XDG_CONFIG_HOME
+  mkdir "${HOME}"
+  # shellcheck disable=SC2317
+  system.operating-system() { printf 'darwin\n'; }
+  # shellcheck disable=SC2317
+  openssl() {
+    if grep -q 'server certificate' "$3"; then
+      printf '                CA:FALSE\n'
+    elif grep -q 'code signing CA' "$3"; then
+      printf '                CA:TRUE\nSSL server CA : No\n'
+    else
+      printf '                CA:TRUE, pathlen:0\nSSL server CA : Yes\n'
+    fi
+  }
+  # shellcheck disable=SC2317
+  security() {
+    case "$1" in
+      find-certificate)
+        [ "$2 $3" = '-a -p' ] || return 1
+        case "$4" in
+          /System/Library/Keychains/SystemRootCertificates.keychain)
+            printf -- '-----BEGIN CERTIFICATE-----\npublic CA\n-----END CERTIFICATE-----\n'
+            ;;
+          /Library/Keychains/System.keychain)
+            printf -- '-----BEGIN CERTIFICATE-----\n%s\n-----END CERTIFICATE-----\n' \
+              'organization CA' 'untrusted CA' 'intermediate CA' 'server certificate' 'code signing CA'
+            ;;
+          *) return 1 ;;
+        esac
+        ;;
+      verify-cert)
+        [ "$4 $5 $6 $7 $8" = '-p basic -l -L -P' ] || return 1
+        grep -q 'untrusted CA' "$3" && return 1
+        cat "$3" || return 1
+        if grep -q 'intermediate CA' "$3"; then
+          printf -- '-----BEGIN CERTIFICATE-----\norganization CA\n-----END CERTIFICATE-----\n'
+        fi
+        ;;
+      *) return 1 ;;
+    esac
+  }
+}
+
+@test "curl uses the exported System and System Roots trust anchors without adding duplicate settings" {
+  prepare_curl_keychains
+  local expected="cacert = \"${HOME}/corp-ca.pem\""
+  run security.certificate.configure-curl
+  [ "$status" -eq 0 ]
+  [ "$(<"${HOME}/.curlrc")" = "${expected}" ]
+  [ "$(grep -v '^-----' "${HOME}/corp-ca.pem")" = $'public CA\norganization CA' ]
+
+  export CURL_HOME="${HOME}/curl" XDG_CONFIG_HOME="${HOME}/config"
+  mkdir "${CURL_HOME}" "${XDG_CONFIG_HOME}"
+  printf 'silent\n  --cacert old.pem\ncacert: older.pem\n# curl settings' >"${XDG_CONFIG_HOME}/curlrc"
+  run security.certificate.configure-curl
+  [ "$status" -eq 0 ]
+  run security.certificate.configure-curl
+  [ "$status" -eq 0 ]
+  [ "$(<"${XDG_CONFIG_HOME}/curlrc")" = $'silent\n# curl settings\n'"${expected}" ]
+  [ ! -e "${CURL_HOME}/.curlrc" ]
+  printf 'show-error\n' >"${CURL_HOME}/.curlrc"
+  run security.certificate.configure-curl
+  [ "$status" -eq 0 ]
+  [ "$(<"${CURL_HOME}/.curlrc")" = $'show-error\n'"${expected}" ]
+}
+
+@test "curl CA configuration keeps the existing bundle and settings on keychain failures" {
+  prepare_curl_keychains
+  printf 'existing bundle\n' >"${HOME}/corp-ca.pem"
+  printf 'silent\n' >"${HOME}/.curlrc"
+  run security.certificate.configure-curl extra
+  [ "$status" -eq 64 ]
+  system.operating-system() { printf 'linux\n'; }
+  run security.certificate.configure-curl
+  [ "$status" -eq 69 ]
+  system.operating-system() { printf 'darwin\n'; }
+  security() { return 1; }
+  run security.certificate.configure-curl
+  [ "$status" -eq 66 ]
+  security() {
+    if [[ "$1" == find-certificate ]]; then
+      printf -- '-----BEGIN CERTIFICATE-----\nvalid PEM\n-----END CERTIFICATE-----\n'
+    else
+      return 1
+    fi
+  }
+  run security.certificate.configure-curl
+  [ "$status" -eq 65 ]
+  [ "$(<"${HOME}/corp-ca.pem")" = 'existing bundle' ]
+  [ "$(<"${HOME}/.curlrc")" = 'silent' ]
+  [ -z "$(find "${BATS_TEST_TMPDIR}" -name 'bashstock-curl-ca.*' -o -name '*.bashstock.*')" ]
+}

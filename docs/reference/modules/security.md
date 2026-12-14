@@ -18,6 +18,7 @@ GPG keys are managed with gpg, pass stores are initialized for a GPG key, CA cer
 * [security.pass.store.init](#securitypassstoreinit)
 * [security.pass.versions](#securitypassversions)
 * [security.pass.install](#securitypassinstall)
+* [security.certificate.configure-curl](#securitycertificateconfigure-curl)
 * [security.certificate.bundle.install](#securitycertificatebundleinstall)
 * [security.certificate.install-ca](#securitycertificateinstall-ca)
 * [security.sudo.start-keep-alive](#securitysudostart-keep-alive)
@@ -283,6 +284,33 @@ pass init "$(security.gpg.secret-key.fingerprints | head -n 1)"
 * **64**: The argument count is wrong.
 * **69**: The platform is unsupported, or the version is unavailable.
 * other The status of the package manager.
+
+### security.certificate.configure-curl
+
+Configure curl on macOS to use trusted CA certificates exported from the system keychains.
+
+Save a PEM bundle at ~/corp-ca.pem with trusted CA certificates from System Roots
+and System that can sign TLS server certificates. Set cacert in curl's default
+configuration, preserving its other settings. The bundle is a snapshot of the
+certificates, and curl applies its TLS backend's verification policy.
+Re-run after the keychains change.
+
+#### Example
+
+```bash
+security.certificate.configure-curl
+```
+
+_Function has no arguments._
+
+#### Exit codes
+
+* **0**: The bundle and the curl configuration were written.
+* **64**: An argument was given.
+* **65**: No trusted TLS CA could be exported.
+* **66**: The home directory or a keychain could not be read.
+* **69**: The system is not macOS or a required command is unavailable.
+* **74**: The configuration or bundle could not be written as a regular file.
 
 ### security.certificate.bundle.install
 
