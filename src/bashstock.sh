@@ -21,13 +21,14 @@ bashstock.version() {
 
 # @description Update an installer-managed copy of BashStock to the latest published release.
 #
-# Run the official installer with the current installation settings. Open a new terminal
-# to load the updated functions and version.
+# Run the official installer with the current installation settings. If the download
+# returns HTML or another invalid installer, retry the download up to twice. Open a
+# new terminal to load the updated functions and version.
 #
 # @noargs
 # @exitcode 0 The installer completed.
 # @exitcode 64 An argument was given.
-# @exitcode 65 The downloaded installer is empty.
+# @exitcode 65 The downloaded response is still not a valid Bash installer after retries.
 # @exitcode 66 The loaded library is outside the install directory for the current environment.
 # @exitcode 69 A required command is unavailable.
 # @exitcode 74 A temporary file could not be created.
@@ -42,20 +43,28 @@ bashstock.update() {
     _console.write-error 'Load BashStock from the install directory for this environment before updating.'
     return 66
   fi
-  for required in curl bash mktemp; do
+  for required in curl bash mktemp sleep; do
     shell.command.require "${required}" || return "$?"
   done
   (
+    local attempt=0 first_line=''
     installer="$(mktemp "${TMPDIR:-/tmp}/bashstock-update.XXXXXX")" || return 74
     trap 'rm -f -- "${installer}"' EXIT
-    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-      --output "${installer}" https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh || return "$?"
-    if [[ ! -s "${installer}" ]]; then
-      _console.write-error 'The downloaded BashStock installer is empty.'
-      return 65
-    fi
-    bash -n "${installer}" || return "$?"
-    bash "${installer}"
+    for attempt in 1 2 3; do
+      curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --connect-timeout 10 --max-time 30 --output "${installer}" \
+        https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh || return "$?"
+      if IFS= read -r first_line <"${installer}" &&
+        [[ "${first_line}" == '#!/usr/bin/env bash' ]] && bash -n "${installer}" 2>/dev/null; then
+        bash "${installer}"
+        return "$?"
+      fi
+      if [[ "${attempt}" -lt 3 ]]; then
+        sleep "${attempt}"
+      fi
+    done
+    _console.write-error 'GitHub did not return a valid BashStock installer after 3 attempts. Check your network connection and retry bashstock.update.'
+    return 65
   )
 }
 

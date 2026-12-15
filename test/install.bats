@@ -21,7 +21,13 @@ if [[ "${INSTALL_FAIL:-0}" != 0 ]]; then
   exit "${INSTALL_FAIL}"
 fi
 case "${url}" in
-  https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh) cp "${INSTALL_SCRIPT}" "${output}" ;;
+  https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh)
+    if [[ -n "${INSTALL_FIRST_RESPONSE:-}" && -f "${INSTALL_FIRST_RESPONSE}" ]]; then
+      mv "${INSTALL_FIRST_RESPONSE}" "${output}"
+    else
+      cp "${INSTALL_SCRIPT}" "${output}"
+    fi
+    ;;
   *) cp "${INSTALL_SOURCE}" "${output}" ;;
 esac
 SH
@@ -206,6 +212,26 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   cmp "${INSTALL_SOURCE}" "${directory}/bashstock.sh"
 }
 
+@test "bashstock.update retries an HTML response and installs the release in the same call" {
+  prepare_install
+  run_install
+  export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
+  export INSTALL_FIRST_RESPONSE="${BATS_TEST_TMPDIR}/first-response.html"
+  printf '<html>Temporary error</html>\n' >"${INSTALL_FIRST_RESPONSE}"
+  INSTALL_SOURCE="${BATS_TEST_TMPDIR}/release.sh"
+  sed "s/^readonly BASHSTOCK_VERSION=.*/readonly BASHSTOCK_VERSION='42.1.2'/" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" >"${INSTALL_SOURCE}"
+  if command -v zsh >/dev/null; then
+    run zsh -d -ic 'bashstock.update'
+  else
+    run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  fi
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == 'BashStock installed in '* ]]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 2 ]
+  cmp "${INSTALL_SOURCE}" "${XDG_DATA_HOME}/bashstock/bashstock.sh"
+}
+
 @test "bashstock.update rejects a standalone library and preserves the installed copy on download failure" {
   prepare_install
   export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
@@ -220,8 +246,17 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   export INSTALL_FAIL=60
   run bash -c 'source "$HOME/.bashrc" && bashstock.update'
   [ "${status}" -eq 60 ]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 1 ]
   unset INSTALL_FAIL
-  INSTALL_SCRIPT="${BATS_TEST_TMPDIR}/empty-installer.sh"
+  INSTALL_SCRIPT="${BATS_TEST_TMPDIR}/invalid-installer.sh"
+  printf '<html>Sign in</html>\n' >"${INSTALL_SCRIPT}"
+  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
+  [[ "${output}" == 'GitHub did not return a valid BashStock installer after 3 attempts.'* ]]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 4 ]
+  printf '#!/usr/bin/env bash\nif\n' >"${INSTALL_SCRIPT}"
+  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
   : >"${INSTALL_SCRIPT}"
   run bash -c 'source "$HOME/.bashrc" && bashstock.update'
   [ "${status}" -eq 65 ]
