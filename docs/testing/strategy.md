@@ -1,19 +1,20 @@
 # テスト構成
 
 この文書では、BashStockのテストの種類、置き場所、実行する環境と契機を説明します。
-テストは、実行するマシンを変えるかどうかで3種類に分けます。
+テストは、公開関数を模擬環境で確かめる単体テストと、実際にOSやパッケージを操作するシステムテスト・統合テストに分かれます。
 
-| 種類 | 置き場所 | 実行する環境 | 契機 | 所要時間 |
-| --- | --- | --- | --- | --- |
-| 単体テスト | `test/*.bats` | 開発に使うどのマシンでも実行できます。OS、CPU、ネットワーク、root権限は模擬します。 | 毎回のプッシュとPR（`CI`）。ローカルでは`just test` | 数分 |
-| システムテスト | `test/integration/`のうち、`CI`から呼ぶもの | 使い捨てのGitHub Actions実行環境と、テストが作るコンテナ | 毎回のプッシュとPR（`CI`） | 数分 |
-| 統合テスト | `test/integration/` | 使い捨てのGitHub Actions実行環境とコンテナ | 手動実行、毎月1日3:00 UTC、リリースPR（`Integration`） | 最長1時間 |
+| 種類 | 置き場所 | 実行環境 | 実行方法 |
+| --- | --- | --- | --- |
+| 単体テスト | `test/*.bats` | 開発マシンとGitHub Actionsの実行環境 | ローカルの`just test`と`CI` |
+| システムテスト | `test/integration/` | 使い捨てのGitHub Actions実行環境と、テストが作るコンテナ | `CI` |
+| 統合テスト | `test/integration/` | 使い捨てのGitHub Actions実行環境とコンテナ | `Integration` |
 
 ## 単体テスト
 
 単体テストは、実行するマシンのOSとCPUに結果が左右されないように書きます。
 関数がOS、CPU、外部コマンドの有無で分岐する場合は、テストの中で`_platform.identifier`、`uname`、`_android.cli-artifact`などを置き換えます。
-ネットワーク、root権限、利用者のホームディレクトリは使いません。
+ネットワーク、root権限、利用者の通常のホームディレクトリに依存しないようにします。
+たとえば[インストーラーの単体テスト](../../test/install.bats)では、一時ディレクトリを使ってBash・Zshでの読み込み、環境変数とカレントディレクトリの反映、版の指定、失敗時の既存ファイルの保持を検査します。
 
 `CI`は単体テストを次の環境で実行し、OSやCPUに依存するテストを見つけます。
 
@@ -37,26 +38,18 @@
 そのため、使い捨ての実行環境でだけ実行します。
 
 各スクリプトは、何かを変える前に`integration.require`で必要な環境を宣言します。
-環境が合わない場合は、足りない条件をすべて表示し、何も変えずに終了状態69で終了します。
-
-```text
-integration: languages.sh on macOS 27.0.1 arm64, Bash 3.2.57(1)-release
-integration: languages.sh does not run on this machine. It needs:
-  - a container (Docker or Podman)
-  - Linux
-  - root
-```
+条件を満たさなければ、満たしていない項目を表示し、設定を変える前に終了状態69を返します。
 
 | 条件 | 意味 |
 | --- | --- |
 | `container` | DockerまたはPodmanのコンテナの中です。 |
 | `runner` | GitHub Actions実行環境そのものです。その上のコンテナは含みません。 |
-| `disposable` | 上の2つのどちらかです。 |
+| `disposable` | `container`または`runner`です。 |
 | `os=NAME` | `darwin`、`linux`、`ubuntu`、`fedora`のいずれかです。 |
 | `root`、`sudo` | rootで実行するか、パスワードなしでsudoを使える一般利用者で実行します。 |
 | `systemd` | systemdがPID 1です。 |
 | `kvm` | `/dev/kvm`を読み書きできます。 |
-| `full-disk-access` | macOSがこのプロセスにフルディスクアクセスを与えています。アクセスはシステム設定でしか与えられないため、`mac.setup`を実行する`macos-setup.sh`は、アクセスのあるランナーでだけ動きます。`macos-preferences.sh`は、アクセスがなければ、アクセスが必要な設定（メール）だけを飛ばします。 |
+| `full-disk-access` | macOSがこのプロセスにフルディスクアクセスを与えています。`macos-setup.sh`は、この権限があるランナーで実行します。`macos-preferences.sh`は、アクセスがなければ、アクセスが必要な設定（メール）だけを飛ばします。 |
 | `command=NAME`、`variable=NAME` | コマンドがあるか、環境変数が設定されています。 |
 
 Ubuntuのコンテナでaptを使うスクリプトは、`integration.require`の直後に`integration.prepare-apt`を実行します。
@@ -66,9 +59,9 @@ arm64のports.ubuntu.comにはAzure内のミラーがないため、やり直し
 
 | スクリプト | 内容 | 必要な環境 | ワークフロー |
 | --- | --- | --- | --- |
-| `macos-preferences.sh` | `mac.setup`の設定関数を二度適用して読み戻します。 | macOSの実行環境 | `CI` |
-| `host-name.sh` | 機器名を二度設定して読み戻します。 | 実行環境またはコンテナ | `CI` |
-| `host-name-containers.sh` | systemdを起動したUbuntuとFedoraのコンテナで`host-name.sh`を実行します。 | Docker | `CI` |
+| `macos-preferences.sh` | `mac.setup`の設定関数を二度適用して読み戻します。 | macOSの実行環境 | [`CI`](../../.github/workflows/ci.yml) |
+| `host-name.sh` | 機器名を二度設定して読み戻します。 | 実行環境またはコンテナ | [`CI`](../../.github/workflows/ci.yml) |
+| `host-name-containers.sh` | systemdを起動したUbuntuとFedoraのコンテナで`host-name.sh`を実行します。 | Docker | [`CI`](../../.github/workflows/ci.yml) |
 | `docker-package.sh`、`languages.sh`、`desktop-apps.sh`、`tools.sh` | Docker、言語処理系、エディターとブラウザー、各種ツールを導入して起動します。この順に同じコンテナで実行します。 | rootのLinuxコンテナ | `Integration` |
 | `flutter.sh`、`claude-desktop.sh`、`ai-apps-linux.sh` | Flutter、Claude Desktop、Claude Code・Codex・ChatGPTを導入します。 | rootのLinuxコンテナ | `Integration` |
 | `ai-apps-macos.sh`、`macos-setup.sh`、`android-macos.sh` | macOSでのアプリ導入、`mac.setup`全体、Android SDKを確かめます。 | macOSの実行環境 | `Integration` |
@@ -78,23 +71,23 @@ arm64のports.ubuntu.comにはAzure内のミラーがないため、やり直し
 | `dns-host.sh`、`docker-host.sh`、`tools-host.sh` | DNSの切替、Dockerサービス、SSHサーバーなどを確かめます。 | Ubuntuの実行環境 | `Integration` |
 | `android-container.sh`、`android-linux.sh` | Android SDKとAVDを確かめます。 | Linuxのコンテナまたは実行環境と、KVM | `Integration` |
 
-各スクリプトが確かめる条件と期待結果は、[統合テストの条件と期待結果](integration.md)で説明します。
+[統合テストの条件と期待結果](integration.md)では、初回導入、再実行、版の指定、導入したソフトウェアの起動など、操作ごとの期待結果を説明します。
+設定の永続性は、操作の種類に応じてサービスの再起動、再ログイン、OSの再起動後に検査します。
 
 ## 実行の契機
 
 | ワークフロー | 契機 | 内容 |
 | --- | --- | --- |
-| `CI` | 毎回のプッシュとPR | lint、単体テスト、システムテスト |
-| `Integration` | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR、OfficeやTeamsの導入に関するPR | 統合テスト |
-| `Release` | リリースPRのマージ | `just verify`と公開 |
+| [`CI`](../../.github/workflows/ci.yml) | PR、`main`へのプッシュ | lint、単体テスト、システムテスト |
+| [`Integration`](../../.github/workflows/installers.yml) | 手動実行（Actionsタブ、または`gh workflow run installers.yml --ref BRANCH`）、毎月1日3:00 UTC、リリースPR、OfficeやTeamsの導入に関するPR | 統合テスト |
+| [`Release`](../../.github/workflows/release.yml) | リリースPRのマージ | `just verify`と公開 |
 
 GitHubのmacOS実行環境は台数が少なく、空きを待つ間にジョブが取り消されることがあります。
 そのため`CI`は、macOSでの単体テストとシステムテストを1つのジョブにまとめ、1回の実行で使うmacOSの実行環境を1台にします。
 ジョブが「The job was not acquired by Runner」で取り消された場合は、テストの失敗ではないため、`gh run rerun RUN_ID --failed`で再実行します。
 
-リリースPRは`src/settings.sh`の版だけを変えるため、`Integration`はその変更と`release/`で始まるブランチ名でリリースPRを見分けます。
-統合テストの結果を確かめてから、リリースPRをマージします。
-OfficeやTeamsの関数、または専用の統合テストに関するPRでは、OfficeとTeamsを導入するテストを実行します。
+`Integration`は、`src/settings.sh`、Office・Teamsの導入関数、またはその統合テストが変更されたPRで始まります。
+Office・Teamsの導入をすべての起動契機で検査し、その他の統合テストはリリース用の`release/`ブランチからのPR、手動実行、定期実行で実施します。
 導入処理を変えるPRでは、マージ前に`Integration`を手動で実行します。
 
 ## ローカルでの実行

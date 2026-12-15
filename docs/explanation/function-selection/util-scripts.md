@@ -359,10 +359,8 @@ downloadした内容について、呼び出し側によるSHA-256などのhash�
 
 ## DNS管理の契約
 
-DNS管理方式の判定は非公開関数`_net.dns.manager`が行い、`systemd-resolved`、`network-manager`、`unknown`のいずれかを標準出力へ書きます。
+[ネットワーク関数](../../reference/modules/net.md)の`net.dns.manager`で、`systemd-resolved`、`network-manager`、`unknown`のどれが選ばれたかを確認できます。
 判定では`/etc/resolv.conf`のlink先、NetworkManagerの有効なDNS pluginと`rc-manager`、systemd-resolvedとの連携状態を確認します。
-`systemctl is-active systemd-resolved`の結果だけでは判定しません。
-公開関数からDNS管理方式を取得する要件が生じた場合は、同じ契約を持つ`net.dns.manager`を提供します。
 
 | 非公開関数 | 責務 |
 |---|---|
