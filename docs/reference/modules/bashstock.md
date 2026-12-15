@@ -44,7 +44,7 @@ _Function has no arguments._
 Update an installer-managed copy of BashStock to the latest published release.
 
 Run the official installer with the current installation settings. If the download
-returns HTML or another invalid installer, retry the download up to twice. Open a
+returns an invalid installer, retry the download up to twice. Open a
 new terminal to load the updated functions and version.
 
 #### Example
@@ -64,6 +64,14 @@ _Function has no arguments._
 * **69**: A required command is unavailable.
 * **74**: A temporary file could not be created.
 * other The status of curl or the installer.
+
+#### Output on stdout
+
+* Confirmation when the update completes.
+
+#### Output on stderr
+
+* The reason the update failed.
 
 ### bashstock.help.show
 
