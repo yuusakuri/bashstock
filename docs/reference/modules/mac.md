@@ -51,7 +51,6 @@ Settings are written with defaults and take effect after the related process res
 * [mac.finder.set-trash-shortcut](#macfinderset-trash-shortcut)
 * [mac.finder.set-back-forward-shortcuts](#macfinderset-back-forward-shortcuts)
 * [mac.window.set-tiling-shortcuts](#macwindowset-tiling-shortcuts)
-* [mac.window.set-full-screen-shortcut](#macwindowset-full-screen-shortcut)
 * [mac.app.remove-bundled](#macappremove-bundled)
 * [mac.security.quarantine.remove](#macsecurityquarantineremove)
 * [mac.security.full-disk-access.target-paths](#macsecurityfull-disk-accesstarget-paths)
@@ -1089,37 +1088,6 @@ _Function has no arguments._
 * **69**: The system is not macOS.
 * other The status of defaults, activateSettings, or killall.
 
-### mac.window.set-full-screen-shortcut
-
-Enter and exit full screen with F11.
-
-F11 becomes the key of the Enter Full Screen and Exit Full Screen menu items,
-which macOS adds to the windows of most applications. The items are named in
-Japanese and English, the languages that the menus may show; an application
-opened before the change gets the key when it opens again. Finder keeps its
-own menu keys, which hide the shared ones, so Finder gets the key too and
-restarts.
-
-Show Desktop, which takes F11 by default, is turned off so that F11 reaches
-the menus. On a keyboard whose top row controls the Mac, such as the built-in
-keyboard, press Fn + F11 unless the keys are set to work as standard function
-keys.
-
-#### Example
-
-```bash
-mac.window.set-full-screen-shortcut
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The key was assigned.
-* **64**: An argument was given.
-* **69**: The system is not macOS.
-* other The status of defaults, activateSettings, or killall.
-
 ### mac.app.remove-bundled
 
 Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
@@ -1634,9 +1602,9 @@ Set the macOS keys for the HHKB with yuusakuri/qmk_firmware, stopping at the fir
 The window keys that the macOS layer of the firmware sends are assigned:
 Right Control + Fn + ; ' [ / place the front window on the left or right half,
 fill the screen with it, and return it to its previous size through Control +
-Option + Command and the arrows, and F11 enters and exits full screen. Control
-and the arrows keep the macOS defaults, which Right Control + Command + Fn + ;
-' [ / send. The keys apply to every keyboard of the Mac, so the built-in
+Option + Command and the arrows. Control and the arrows keep the macOS
+defaults, which Right Control + Command + Fn + ; ' [ / send.
+The keys apply to every keyboard of the Mac, so the built-in
 keyboard uses them too; mac.setup leaves them out for a Mac without the HHKB.
 Applications opened before the setup get the keys when they open again. The
 setup stops at the first failed step; after fixing the cause, run it again.

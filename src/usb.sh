@@ -278,6 +278,12 @@ usb.boot.write-iso() {
   )
 }
 
+# @description List the named arguments of usb.boot.write-iso.
+# @internal
+_usb.boot.write-iso-args() {
+  if [[ -z "${1-}" ]]; then printf '%s\n' --disk --dry-run --yes; fi
+}
+
 # @description Call the system disk utility.
 # @internal
 _usb.boot.diskutil() { /usr/sbin/diskutil "$@"; }

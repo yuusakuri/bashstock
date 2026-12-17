@@ -1,16 +1,16 @@
 # HHKBのIMEとウインドウのキーを設定する
 
-左右Altの単押しで入力を切り替え、macOSでウインドウの配置を操作する手順です。
+左右Altの単押しで入力を切り替え、macOSでウインドウの配置と全画面表示を操作する手順です。
 対象は、[yuusakuri/qmk_firmware](https://github.com/yuusakuri/qmk_firmware)のファームウェアを使うHHKBです。
 キーボードはUS ANSI配列で、交換用コントローラーのHHKB Alternate Controllerを搭載した構成です。
 QMKでのキーボード識別子は`hhkb/ansi`です。
 
-[コミット6f094edf1e11513ab82850c2991c33abb9cb8bab](https://github.com/yuusakuri/qmk_firmware/commit/6f094edf1e11513ab82850c2991c33abb9cb8bab)にある`alt_convert_non_convert`キーマップを使います。
+`alt_convert_non_convert`キーマップを使います。
 同じフォルダにあるほかのキーマップは、このHHKB向けには保守していません。
 
 | キーマップ | Windows／Linux用レイヤーの左Altの単押し | Windows／Linux用レイヤーの右Altの単押し |
 | --- | --- | --- |
-| [`alt_convert_non_convert`](https://github.com/yuusakuri/qmk_firmware/tree/6f094edf1e11513ab82850c2991c33abb9cb8bab/keyboards/hhkb/ansi/keymaps/alt_convert_non_convert) | 無変換（`KC_INT5`）で英数入力 | 変換（`KC_INT4`）で日本語入力 |
+| [`alt_convert_non_convert`](https://github.com/yuusakuri/qmk_firmware/tree/master/keyboards/hhkb/ansi/keymaps/alt_convert_non_convert) | 無変換（`KC_INT5`）で英数入力 | 変換（`KC_INT4`）で日本語入力 |
 
 ## レイヤーを切り替える
 
@@ -108,7 +108,11 @@ mac.setup-hhkb
 | `右Control + Fn + '` | ウインドウを右半分に配置 |
 | `右Control + Fn + [` | ウインドウを画面全体に広げる |
 | `右Control + Fn + /` | ウインドウを元のサイズに戻す |
-| `Fn + -`（F11） | 全画面表示の切り替え |
 
 表の最初の4つのキー操作にCommandを加えると、操作スペースの左右移動、Mission Control、手前のアプリのウインドウ表示に切り替わります。
-`mac.setup-hhkb`が登録するウインドウと全画面表示のショートカットは、Macの内蔵キーボードにも適用されます。
+`mac.setup-hhkb`が登録するウインドウ配置のショートカットは、Macの内蔵キーボードにも適用されます。
+
+### 全画面表示を切り替える
+
+macOS用レイヤーで`Fn + -`（F11の位置）を押すと、HHKBが`Control + Command + F`を送ります。
+このショートカットに対応しているアプリで全画面表示を切り替えられます。
