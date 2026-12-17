@@ -12,6 +12,7 @@ Devices are listed with lsusb and lsblk.
 * [usb.partition.select](#usbpartitionselect)
 * [usb.filesystem.repair](#usbfilesystemrepair)
 * [usb.filesystem.format-fat32](#usbfilesystemformat-fat32)
+* [usb.boot.write-iso](#usbbootwrite-iso)
 
 ### usb.device.list
 
@@ -104,4 +105,51 @@ _Function has no arguments._
 * **1**: No USB block device is connected.
 * **64**: An argument was given.
 * other The status of the unmount or of mkfs.vfat.
+
+### usb.boot.write-iso
+
+Write a UEFI hybrid ISO, such as the official Ubuntu installer, to a USB disk on macOS.
+
+This overwrites the selected disk's existing partition layout and data. The ISO
+must be on another disk. If no disk is specified, exactly one external USB disk
+must be connected. The command confirms the target on the terminal, writes the
+image with administrator privileges, reads it back, and ejects the disk.
+The selected USB disk must expose 512-byte logical sectors.
+
+#### Example
+
+```bash
+usb.boot.write-iso ./ubuntu-24.04-live-server-amd64.iso --disk disk4
+```
+
+#### Options
+
+* **--disk**
+
+  diskN Select a whole device shown by diskutil list. /dev/diskN is also accepted.
+
+* **--yes**
+
+  Skip confirmation. Requires --disk.
+
+* **--dry-run**
+
+  Check the ISO and target without changing the disk.
+
+#### Arguments
+
+* **$1** (string): Path to the hybrid ISO file.
+
+#### Exit codes
+
+* **0**: The write was verified and the disk ejected, or the dry run passed.
+* **1**: The user declined.
+* **64**: The arguments are invalid.
+* **65**: The image or target is unsuitable.
+* **69**: macOS or a controlling terminal is unavailable.
+* **74**: The image or disk could not be read, written, verified, or ejected.
+
+#### Output on stdout
+
+* The verified device, or the selected device for a dry run.
 
