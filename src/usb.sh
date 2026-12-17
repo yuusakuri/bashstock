@@ -162,7 +162,7 @@ usb.filesystem.format-fat32() {
 usb.boot.write-iso() {
   (
     local image='' disk='' mode='' candidates='' count='' index=0 candidate='' info='' original=''
-    local size='' capacity='' block_size='' label='' source_device='' mount='' selected_disk=''
+    local size='' capacity='' block_size='' label='' source_device='' mount='' selected_disk='' registry_id=''
     local -a usb_disks=()
     if [[ "$#" -eq 0 || -z "$1" ]]; then _arg.invalid; return 64; fi
     image="$1"
@@ -220,6 +220,8 @@ usb.boot.write-iso() {
       _console.write-error 'The selected disk is not a writable external USB whole disk.'
       return 65
     fi
+    registry_id="$(_usb.boot.registry-id "${selected_disk}")" ||
+      { _console.write-error 'Could not identify the selected USB disk in the system registry.'; return 74; }
     capacity="$(_usb.boot.plist TotalSize integer <<<"${original}")" || return 74
     block_size="$(_usb.boot.plist DeviceBlockSize integer <<<"${original}")" || return 74
     if ((size > capacity || block_size != 512)); then
@@ -257,15 +259,13 @@ usb.boot.write-iso() {
     fi
 
     _usb.boot.authorize || return 74
-    info="$(_usb.boot.diskutil info -plist "${selected_disk}")" || return 74
-    if [[ "${original}" != "${info}" ]]; then
+    if [[ "$(_usb.boot.registry-id "${selected_disk}")" != "${registry_id}" ]]; then
       _console.write-error 'The selected USB disk changed. Run the command again to select it.'
       return 65
     fi
     _usb.boot.diskutil unmountDisk "/dev/${selected_disk}" >&2 ||
       { _console.write-error 'Could not unmount the USB disk.'; return 74; }
-    info="$(_usb.boot.diskutil info -plist "${selected_disk}")" || return 74
-    if [[ "${original}" != "${info}" ]]; then
+    if [[ "$(_usb.boot.registry-id "${selected_disk}")" != "${registry_id}" ]]; then
       _console.write-error 'The selected USB disk changed after unmounting.'
       return 65
     fi
@@ -298,6 +298,23 @@ _usb.boot.writable-disk() {
     "$(_usb.boot.plist Internal bool <<<"${info}")" == false &&
     "$(_usb.boot.plist BusProtocol string <<<"${info}")" == USB &&
     "$(_usb.boot.plist WritableMedia bool <<<"${info}")" == true ]]
+}
+
+# @description Identify the attached disk instance independently of its reusable BSD name.
+# @internal
+_usb.boot.registry-id() {
+  LC_ALL=C /usr/sbin/ioreg -r -c IOMedia -l -w0 |
+    /usr/bin/awk -v device="$1" '
+      /<class .* id 0x[[:xdigit:]]+,/ {
+        match($0, / id 0x[[:xdigit:]]+,/)
+        identifier = substr($0, RSTART + 4, RLENGTH - 5)
+      }
+      /"BSD Name" = "/ && $NF == "\"" device "\"" && identifier != "" {
+        print identifier
+        found = 1
+      }
+      END { if (!found) exit 1 }
+    '
 }
 
 # @description Check whether the selected disk backs a startup or source volume.

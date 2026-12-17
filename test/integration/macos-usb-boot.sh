@@ -31,6 +31,7 @@ device="$(_usb.boot.plist system-entities.0.dev-entry string <<<"${attached}")"
 metadata="$(/usr/sbin/diskutil info -plist "${device}")"
 [[ "$(_usb.boot.plist BusProtocol string <<<"${metadata}")" == 'Disk Image' ]]
 [[ "$(_usb.boot.plist VirtualOrPhysical string <<<"${metadata}")" == Virtual ]]
+[[ "$(_usb.boot.registry-id "${device#/dev/}")" == 0x* ]]
 
 status=0
 usb.boot.write-iso "${iso}" --disk "${device}" --dry-run || status="$?"

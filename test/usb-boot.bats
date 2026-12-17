@@ -19,6 +19,13 @@ make_iso_fixture() {
 # @description Model the USB disk plist and record destructive operations.
 mock_usb_disk() {
   _usb.boot.authorize() { :; }
+  _usb.boot.registry-id() {
+    if [[ "${SWAP_DISK:-0}" == 1 && -s "${LOG}" ]]; then
+      printf '0x100001246\n'
+    else
+      printf '0x100001245\n'
+    fi
+  }
   _usb.boot.diskutil() {
     case "$1:$2" in
       list:-plist)
@@ -102,6 +109,10 @@ mock_usb_disk() {
   [ "$status" -eq 0 ]
   [[ "$output" == *'/dev/disk987'* ]]
   [ ! -e "${LOG}" ]
+  SWAP_DISK=1 run usb.boot.write-iso "${iso}" --disk disk987 --yes
+  [ "$status" -eq 65 ]
+  [ "$(<"${LOG}")" = 'unmountDisk /dev/disk987' ]
+  : >"${LOG}"
   WRITE_EXIT=74 run usb.boot.write-iso "${iso}" --disk disk987 --yes
   [ "$status" -eq 74 ]
   [ "$(<"${LOG}")" = $'unmountDisk /dev/disk987\nwrite /dev/rdisk987' ]
