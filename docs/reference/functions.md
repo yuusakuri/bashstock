@@ -1138,6 +1138,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`usb.partition.select`](modules/usb.md#usbpartitionselect) | Select a USB partition, or a USB disk without partitions, and write its device path. |
 | [`usb.filesystem.repair`](modules/usb.md#usbfilesystemrepair) | Select a USB file system, unmount it, and repair it through administrator execution. |
 | [`usb.filesystem.format-fat32`](modules/usb.md#usbfilesystemformat-fat32) | Select a USB partition, unmount it, and format it as FAT32 through administrator execution. |
+| [`usb.boot.write-iso`](modules/usb.md#usbbootwrite-iso) | Write a UEFI hybrid ISO, such as the official Ubuntu installer, to a USB disk on macOS. |
 
 ## [`user`](modules/user.md)
 

@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -19,6 +20,7 @@ jobs:
   # developer may use, so they run on x86_64 and arm64 Linux here and on arm64
   # macOS in the macos job.
   check:
+    if: github.event_name != 'workflow_dispatch'
     name: Check on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -65,6 +67,7 @@ jobs:
   # check shares one runner: the unit tests first, then the system tests that
   # change the runner itself.
   macos:
+    if: github.event_name != 'workflow_dispatch'
     name: Check and system tests on macOS
     runs-on: macos-latest
     timeout-minutes: 40
@@ -108,6 +111,7 @@ jobs:
         run: bash test/integration/macos-preferences.sh
 
   check-fedora:
+    if: github.event_name != 'workflow_dispatch'
     name: Check on Fedora 44
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -146,6 +150,7 @@ jobs:
   # System tests change the runner itself, so they run only on disposable
   # runners and in the containers that they create.
   host-name:
+    if: github.event_name != 'workflow_dispatch'
     name: Device names on ubuntu-latest
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -157,6 +162,7 @@ jobs:
         run: bash test/integration/host-name.sh
 
   linux-host-names:
+    if: github.event_name != 'workflow_dispatch'
     name: Device names on Ubuntu and Fedora with systemd
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -166,3 +172,20 @@ jobs:
         run: bash scripts/build
       - name: Set and verify names and restart the naming service
         run: bash test/integration/host-name-containers.sh
+
+  macos-usb-boot:
+    if: github.event_name == 'workflow_dispatch'
+    name: Bootable USB image on macOS
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+      - name: Build and test the USB writer with macOS Bash
+        run: |
+          mkdir "$RUNNER_TEMP/bashstock-system-bash"
+          ln -s /bin/bash "$RUNNER_TEMP/bashstock-system-bash/bash"
+          export PATH="$RUNNER_TEMP/bashstock-system-bash:$PATH"
+          ./scripts/build
+          vendor/bats-core/bin/bats --print-output-on-failure test/usb-boot.bats
