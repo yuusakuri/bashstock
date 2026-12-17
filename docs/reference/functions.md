@@ -792,7 +792,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.finder.set-trash-shortcut`](modules/mac.md#macfinderset-trash-shortcut) | Move the selected Finder items to the Trash with the Delete key alone. |
 | [`mac.finder.set-back-forward-shortcuts`](modules/mac.md#macfinderset-back-forward-shortcuts) | Go back and forward in Finder with Option + Left and Option + Right. |
 | [`mac.window.set-tiling-shortcuts`](modules/mac.md#macwindowset-tiling-shortcuts) | Tile, fill, and restore windows with Control + Option + Command and the arrows. |
-| [`mac.window.set-full-screen-shortcut`](modules/mac.md#macwindowset-full-screen-shortcut) | Enter and exit full screen with F11. |
 | [`mac.app.remove-bundled`](modules/mac.md#macappremove-bundled) | Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications. |
 | [`mac.security.quarantine.remove`](modules/mac.md#macsecurityquarantineremove) | Remove the quarantine attribute from the applications below /Applications that carry it. |
 | [`mac.security.full-disk-access.target-paths`](modules/mac.md#macsecurityfull-disk-accesstarget-paths) | Write the programs that Full Disk Access must list for a command, a path, or an application. |

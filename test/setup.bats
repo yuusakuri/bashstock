@@ -2391,8 +2391,7 @@ mac.keyboard.add-shortcut" ]
   }
   run --separate-stderr mac.setup-hhkb
   [ "${status}" -eq 0 ]
-  [ "$(<"${STEP_LOG}")" = 'mac.window.set-tiling-shortcuts
-mac.window.set-full-screen-shortcut' ]
+  [ "$(<"${STEP_LOG}")" = 'mac.window.set-tiling-shortcuts' ]
   [[ "${stderr}" == *'Open the applications again to use the new keys.'* ]]
   [ "$(tail -n 1 <<<"${stderr}")" = \
     'bashstock: HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.' ]
@@ -3162,36 +3161,6 @@ export com.apple.finder -" ]
   [ "${status}" -eq 64 ]
   use_platform ubuntu 24.04 noble
   run mac.window.set-tiling-shortcuts
-  [ "${status}" -eq 69 ]
-  [ ! -e "${DEFAULTS_LOG}" ]
-}
-
-@test "F11 enters and exits full screen, and Show Desktop lets it go" {
-  use_platform darwin
-  DEFAULTS_LOG="${BATS_TEST_TMPDIR}/defaults.log"
-  KILLALL_LOG="${BATS_TEST_TMPDIR}/killall.log"
-  ACTIVATE="${BATS_TEST_TMPDIR}/activateSettings"
-  defaults() { printf '%s\n' "$*" >>"${DEFAULTS_LOG}"; }
-  killall() { printf '%s\n' "$*" >>"${KILLALL_LOG}"; }
-  _mac.activate-settings.path() { printf '%s\n' "${ACTIVATE}"; }
-  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s"\n' "${BATS_TEST_TMPDIR}/activate.log" >"${ACTIVATE}"
-  chmod +x "${ACTIVATE}"
-  local keys='フルスクリーンにする \UF70E Enter Full Screen \UF70E フルスクリーンを解除 \UF70E Exit Full Screen \UF70E'
-
-  run mac.window.set-full-screen-shortcut
-  [ "${status}" -eq 0 ]
-  # The escape reaches defaults as written; Finder hides the shared keys, so it gets them too.
-  [ "$(<"${DEFAULTS_LOG}")" = "write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 36 <dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>103</integer><integer>0</integer></array><key>type</key><string>standard</string></dict></dict>
-write NSGlobalDomain NSUserKeyEquivalents -dict-add ${keys}
-write com.apple.finder NSUserKeyEquivalents -dict-add ${keys}" ]
-  [ "$(<"${BATS_TEST_TMPDIR}/activate.log")" = '-u' ]
-  [ "$(<"${KILLALL_LOG}")" = 'Finder' ]
-
-  rm -f "${DEFAULTS_LOG}"
-  run mac.window.set-full-screen-shortcut extra
-  [ "${status}" -eq 64 ]
-  use_platform ubuntu 24.04 noble
-  run mac.window.set-full-screen-shortcut
   [ "${status}" -eq 69 ]
   [ ! -e "${DEFAULTS_LOG}" ]
 }

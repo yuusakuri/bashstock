@@ -981,42 +981,6 @@ mac.window.set-tiling-shortcuts() {
   _mac.finder.restart
 }
 
-# @description Enter and exit full screen with F11.
-#
-# F11 becomes the key of the Enter Full Screen and Exit Full Screen menu items,
-# which macOS adds to the windows of most applications. The items are named in
-# Japanese and English, the languages that the menus may show; an application
-# opened before the change gets the key when it opens again. Finder keeps its
-# own menu keys, which hide the shared ones, so Finder gets the key too and
-# restarts.
-#
-# Show Desktop, which takes F11 by default, is turned off so that F11 reaches
-# the menus. On a keyboard whose top row controls the Mac, such as the built-in
-# keyboard, press Fn + F11 unless the keys are set to work as standard function
-# keys.
-#
-# @noargs
-# @exitcode 0 The key was assigned.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults, activateSettings, or killall.
-# @example
-#   mac.window.set-full-screen-shortcut
-mac.window.set-full-screen-shortcut() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  # Show Desktop is 36; 103 is the key code of F11, which it takes without modifiers.
-  _mac.window.set-system-shortcut 36 false 103 0 || return "$?"
-  # U+F70E is F11.
-  local shortcuts=(
-    'フルスクリーンにする' '\UF70E' 'Enter Full Screen' '\UF70E'
-    'フルスクリーンを解除' '\UF70E' 'Exit Full Screen' '\UF70E'
-  )
-  defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "${shortcuts[@]}" || return "$?"
-  _mac.preferences.apply || return "$?"
-  _mac.finder.add-shortcuts "${shortcuts[@]}"
-}
-
 # @description Remove the bundled iMovie, Pages, GarageBand, Keynote, and Numbers applications.
 #
 # GarageBand's sound library is removed with it. Missing applications are skipped.
@@ -1695,9 +1659,9 @@ mac.setup() {
 # The window keys that the macOS layer of the firmware sends are assigned:
 # Right Control + Fn + ; ' [ / place the front window on the left or right half,
 # fill the screen with it, and return it to its previous size through Control +
-# Option + Command and the arrows, and F11 enters and exits full screen. Control
-# and the arrows keep the macOS defaults, which Right Control + Command + Fn + ;
-# ' [ / send. The keys apply to every keyboard of the Mac, so the built-in
+# Option + Command and the arrows. Control and the arrows keep the macOS
+# defaults, which Right Control + Command + Fn + ; ' [ / send.
+# The keys apply to every keyboard of the Mac, so the built-in
 # keyboard uses them too; mac.setup leaves them out for a Mac without the HHKB.
 # Applications opened before the setup get the keys when they open again. The
 # setup stops at the first failed step; after fixing the cause, run it again.
@@ -1714,7 +1678,6 @@ mac.setup-hhkb() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   _package.require-platform darwin || return "$?"
   _shell.command.run-step mac.window.set-tiling-shortcuts || return "$?"
-  _shell.command.run-step mac.window.set-full-screen-shortcut || return "$?"
   _console.write-error 'Open the applications again to use the new keys.'
   _console.write-error 'HHKB with yuusakuri/qmk_firmware: press Fn + E for the macOS layer, or Fn + W for the Windows/Linux layer.'
 }

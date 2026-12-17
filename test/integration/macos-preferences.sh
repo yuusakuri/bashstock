@@ -115,7 +115,6 @@ apply_settings() {
   check mac.finder.set-trash-shortcut
   check mac.finder.set-back-forward-shortcuts
   check mac.window.set-tiling-shortcuts
-  check mac.window.set-full-screen-shortcut
   check mac.app.terminal.set-show-tab-bar
   check mac.app.remove-bundled
   check mac.security.full-disk-access.show-hint
@@ -209,9 +208,6 @@ check output_is '65535 123 10223616' symbolic_hotkey 240
 check output_is '65535 126 10223616' symbolic_hotkey 237
 check output_is '65535 126 8650752' symbolic_hotkey 32
 check output_is '65535 123 8650752' symbolic_hotkey 79
-# F11 enters and exits full screen, in Finder too.
-check menu_shortcut_is NSGlobalDomain 'Enter Full Screen' '\uf70e'
-check menu_shortcut_is com.apple.finder 'Exit Full Screen' '\uf70e'
 check output_is 1 defaults read com.apple.Terminal NSWindowTabbingShoudShowTabBarKey-TTWindow-TTWindowController-TTWindowController-VT-FS
 pmset -g | grep -i womp || printf 'pmset reports no wake-on-LAN setting on this runner\n'
 
