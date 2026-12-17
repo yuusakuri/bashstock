@@ -5,7 +5,7 @@ set -euo pipefail
 # @description Install the latest release and register it for Bash and Zsh.
 # @arg $@ string Optional --version VERSION to install a specific release.
 main() (
-  local version=latest directory='' temporary='' login_file='' zsh_directory='' line=''
+  local version=latest directory='' temporary='' login_file='' zsh_directory='' line='' status=0
   local release_url='https://github.com/yuusakuri/bashstock/releases'
   case "$#:${1-}" in
     0:) ;;
@@ -33,18 +33,32 @@ main() (
   else
     release_url+="/download/v${version}/bashstock.sh"
   fi
-  curl --fail --silent --show-error --location --output "${temporary}/bashstock.sh" "${release_url}"
+  curl --fail --silent --show-error --location --output "${temporary}/bashstock.sh" "${release_url}" || {
+    status="$?"
+    printf 'bashstock-install: Could not download the release library.\n' >&2
+    return "${status}"
+  }
   [[ -s "${temporary}/bashstock.sh" ]] || {
     printf 'bashstock-install: The downloaded library is empty.\n' >&2
     return 65
   }
-  bash -n "${temporary}/bashstock.sh"
+  if ! IFS= read -r line <"${temporary}/bashstock.sh" || [[ "${line}" != '#!/usr/bin/env bash' ]]; then
+    printf 'bashstock-install: The release download did not contain the BashStock library.\n' >&2
+    return 65
+  fi
+  if ! bash -n "${temporary}/bashstock.sh" 2>/dev/null; then
+    printf 'bashstock-install: The downloaded library contains invalid Bash syntax.\n' >&2
+    return 65
+  fi
   # Validate the expected library interface before replacing an existing install.
   # Releases before the namespace reorganization name them command.run-as-root and help.show.
-  bash -c 'source "$1" &&
+  if ! bash -c 'source "$1" &&
     { declare -F shell.command.run-as-root >/dev/null || declare -F command.run-as-root >/dev/null; } &&
     { declare -F bashstock.help.show >/dev/null || declare -F help.show >/dev/null; }' \
-    bashstock-install "${temporary}/bashstock.sh"
+    bashstock-install "${temporary}/bashstock.sh" >/dev/null 2>&1; then
+    printf 'bashstock-install: The downloaded library could not be loaded or is missing required functions.\n' >&2
+    return 65
+  fi
   cat >"${temporary}/bashstock.zsh" <<'ZSH'
 _bashstock_file="${${(%):-%x}:A:h}/bashstock.sh"
 # Run a function in Bash, then apply its exported variables and working

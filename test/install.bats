@@ -1,5 +1,6 @@
 #!/usr/bin/env bats
 
+bats_require_minimum_version 1.5.0
 load test_helper
 
 # @description Supply the built distribution at the curl boundary and isolate all installation paths.
@@ -18,10 +19,19 @@ while [[ "$#" -gt 0 ]]; do
  done
 if [[ "${INSTALL_FAIL:-0}" != 0 ]]; then
   printf 'partial download\n' >"${output}"
+  if [[ "${INSTALL_FAIL}" == 60 ]]; then
+    printf 'curl: (60) SSL certificate problem\n' >&2
+  fi
   exit "${INSTALL_FAIL}"
 fi
 case "${url}" in
-  https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh) cp "${INSTALL_SCRIPT}" "${output}" ;;
+  https://raw.githubusercontent.com/yuusakuri/bashstock/main/install.sh)
+    if [[ -n "${INSTALL_FIRST_RESPONSE:-}" && -f "${INSTALL_FIRST_RESPONSE}" ]]; then
+      mv "${INSTALL_FIRST_RESPONSE}" "${output}"
+    else
+      cp "${INSTALL_SCRIPT}" "${output}"
+    fi
+    ;;
   *) cp "${INSTALL_SOURCE}" "${output}" ;;
 esac
 SH
@@ -206,6 +216,27 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   cmp "${INSTALL_SOURCE}" "${directory}/bashstock.sh"
 }
 
+@test "bashstock.update retries an HTML response and installs the release in the same call" {
+  prepare_install
+  run_install
+  export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
+  export INSTALL_FIRST_RESPONSE="${BATS_TEST_TMPDIR}/first-response.html"
+  printf '<html>Temporary error</html>\n' >"${INSTALL_FIRST_RESPONSE}"
+  INSTALL_SOURCE="${BATS_TEST_TMPDIR}/release.sh"
+  sed "s/^readonly BASHSTOCK_VERSION=.*/readonly BASHSTOCK_VERSION='42.1.2'/" \
+    "${PROJECT_ROOT}/dist/bashstock.sh" >"${INSTALL_SOURCE}"
+  if command -v zsh >/dev/null; then
+    run --separate-stderr zsh -d -ic 'bashstock.update'
+  else
+    run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  fi
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'BashStock update complete. Open a new terminal to use it.' ]
+  [ -z "${stderr}" ]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 2 ]
+  cmp "${INSTALL_SOURCE}" "${XDG_DATA_HOME}/bashstock/bashstock.sh"
+}
+
 @test "bashstock.update rejects a standalone library and preserves the installed copy on download failure" {
   prepare_install
   export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
@@ -218,15 +249,44 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
 
   run_install
   export INSTALL_FAIL=60
-  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
   [ "${status}" -eq 60 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = $'curl: (60) SSL certificate problem\nbashstock: Update failed. Could not download the installer.' ]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 1 ]
   unset INSTALL_FAIL
-  INSTALL_SCRIPT="${BATS_TEST_TMPDIR}/empty-installer.sh"
-  : >"${INSTALL_SCRIPT}"
-  run bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  INSTALL_SCRIPT="${BATS_TEST_TMPDIR}/invalid-installer.sh"
+  printf '<html>Sign in</html>\n' >"${INSTALL_SCRIPT}"
+  run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
   [ "${status}" -eq 65 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = 'bashstock: Update failed after 3 download attempts. The download did not contain the BashStock installer.' ]
+  [ "$(grep -c 'raw.githubusercontent.com' "${INSTALL_CURL_LOG}")" -eq 4 ]
+  printf '#!/usr/bin/env bash\nif\n' >"${INSTALL_SCRIPT}"
+  run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = 'bashstock: Update failed after 3 download attempts. The downloaded installer contains invalid Bash syntax.' ]
+  : >"${INSTALL_SCRIPT}"
+  run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = 'bashstock: Update failed after 3 download attempts. The installer download was empty.' ]
   cmp "${INSTALL_SOURCE}" "${XDG_DATA_HOME}/bashstock/bashstock.sh"
   [ -z "$(find "${TMPDIR}" -maxdepth 1 -name 'bashstock-update.*')" ]
+}
+
+@test "bashstock.update reports an invalid release download without printing its HTML" {
+  prepare_install
+  run_install
+  export HOME="${INSTALL_HOME}" XDG_DATA_HOME="${INSTALL_HOME}/data" ZDOTDIR="${INSTALL_HOME}/zsh"
+  INSTALL_SOURCE="${BATS_TEST_TMPDIR}/invalid-release.sh"
+  printf '<html>Sign in</html>\n' >"${INSTALL_SOURCE}"
+  run --separate-stderr bash -c 'source "$HOME/.bashrc" && bashstock.update'
+  [ "${status}" -eq 65 ]
+  [ -z "${output}" ]
+  [ "${stderr}" = $'bashstock-install: The release download did not contain the BashStock library.\nbashstock: Update failed. Could not install the release.' ]
+  cmp "${PROJECT_ROOT}/dist/bashstock.sh" "${XDG_DATA_HOME}/bashstock/bashstock.sh"
 }
 
 @test "failed empty and invalid downloads preserve the installed library and shell configuration" {
@@ -243,9 +303,10 @@ lines|unset|${BATS_TEST_TMPDIR}/sub dir" ]
   export INSTALL_SOURCE="${broken}"
   run run_install
   [ "${status}" -eq 65 ]
-  printf 'invalid syntax() {\n' >"${broken}"
+  printf '#!/usr/bin/env bash\ninvalid syntax() {\n' >"${broken}"
   run run_install
-  [ "${status}" -ne 0 ]
+  [ "${status}" -eq 65 ]
+  [ "${output}" = 'bashstock-install: The downloaded library contains invalid Bash syntax.' ]
   cmp "${BATS_TEST_TMPDIR}/saved.sh" "${directory}/bashstock.sh"
   cmp "${BATS_TEST_TMPDIR}/saved.bashrc" "${INSTALL_HOME}/.bashrc"
   [ -z "$(find "${directory}" -name '.install.*' -print)" ]
