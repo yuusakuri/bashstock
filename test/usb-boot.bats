@@ -130,3 +130,20 @@ mock_usb_disk() {
   [ "$status" -eq 0 ]
   [ -s "${BATS_TEST_TMPDIR}/usb.img" ]
 }
+
+@test "USB boot comparison detects a changed byte or an incomplete write" {
+  [[ "$(uname -s)" == Darwin ]] || skip 'requires macOS'
+  local iso="${BATS_TEST_TMPDIR}/test.iso" image="${BATS_TEST_TMPDIR}/output.img"
+  _usb.boot.io() { "$@"; }
+  make_iso_fixture "${iso}"
+  /bin/cp "${iso}" "${image}"
+  printf 'extra disk space' >>"${image}"
+  run _usb.boot.compare "${image}" 49152 <"${iso}"
+  [ "$status" -eq 0 ]
+  printf '\001' | /bin/dd "of=${image}" bs=1 seek=49151 conv=notrunc 2>/dev/null
+  run _usb.boot.compare "${image}" 49152 <"${iso}"
+  [ "$status" -ne 0 ]
+  /bin/dd "if=${iso}" "of=${image}" bs=512 count=95 2>/dev/null
+  run _usb.boot.compare "${image}" 49152 <"${iso}"
+  [ "$status" -ne 0 ]
+}

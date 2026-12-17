@@ -40,4 +40,4 @@ _usb.boot.authorize
 _usb.boot.write-and-verify "/dev/r${device#/dev/}" "${size}" <&3
 /usr/sbin/diskutil eject "${device}"
 device=''
-/usr/bin/cmp -n "${size}" "${backing}" - <"${iso}"
+_usb.boot.compare "${backing}" "${size}" <"${iso}"

@@ -427,9 +427,38 @@ _usb.boot.write-and-verify() {
   fi
   /bin/sync || return 74
   printf 'Verifying the USB disk against the ISO.\n' >&2
-  if ! /usr/bin/perl -e 'defined(sysseek(STDIN, 0, 0)) or exit 1' ||
-    ! _usb.boot.io /usr/bin/cmp -n "${size}" "${raw_disk}" -; then
+  if ! _usb.boot.compare "${raw_disk}" "${size}"; then
     _console.write-error 'The USB disk did not match the ISO or could not be read.'
     return 74
   fi
+}
+
+# @description Compare the ISO on standard input to exactly the written portion of a disk.
+# @internal
+_usb.boot.compare() {
+  # shellcheck disable=SC2016 # Keep Perl variables in the Perl program.
+  _usb.boot.io /usr/bin/perl -e '
+    use strict;
+    use warnings;
+
+    sub read_block {
+      my ($file, $length) = @_;
+      my $block = "";
+      while (length($block) < $length) {
+        my $read = sysread($file, $block, $length - length($block), length($block));
+        defined($read) && $read > 0 or exit 1;
+      }
+      return $block;
+    }
+
+    my ($path, $remaining) = @ARGV;
+    open(my $disk, "<", $path) or exit 1;
+    defined(sysseek(STDIN, 0, 0)) or exit 1;
+    my $block_size = 4 * 1024 * 1024;
+    while ($remaining > 0) {
+      my $length = $remaining > $block_size ? $block_size : $remaining;
+      read_block(\*STDIN, $length) eq read_block($disk, $length) or exit 1;
+      $remaining -= $length;
+    }
+  ' -- "$1" "$2"
 }
