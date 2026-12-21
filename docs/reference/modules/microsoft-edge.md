@@ -8,31 +8,7 @@ Edge is installed from Microsoft's package source.
 
 ## Index
 
-* [microsoft-edge.versions](#microsoft-edgeversions)
 * [microsoft-edge.install](#microsoft-edgeinstall)
-
-### microsoft-edge.versions
-
-Write Microsoft Edge versions available to the current platform.
-
-#### Example
-
-```bash
-microsoft-edge.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform or CPU is unsupported.
-* **74**: The vendor metadata could not be downloaded.
-
-#### Output on stdout
-
-* Microsoft Edge versions, one per line; on Linux only builds for this CPU, and on Ubuntu only builds the C library can run.
 
 ### microsoft-edge.install
 
@@ -50,7 +26,7 @@ microsoft-edge.install
 
 #### Arguments
 
-* **$1** (string): Optional version from microsoft-edge.versions; on macOS only the current version. Defaults to the newest runnable one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest runnable one.
 
 #### Exit codes
 

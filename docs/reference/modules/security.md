@@ -16,7 +16,6 @@ GPG keys are managed with gpg, pass stores are initialized for a GPG key, CA cer
 * [security.gpg.key.generate](#securitygpgkeygenerate)
 * [security.pass.store.remove](#securitypassstoreremove)
 * [security.pass.store.init](#securitypassstoreinit)
-* [security.pass.versions](#securitypassversions)
 * [security.pass.install](#securitypassinstall)
 * [security.certificate.configure-curl](#securitycertificateconfigure-curl)
 * [security.certificate.bundle.install](#securitycertificatebundleinstall)
@@ -241,28 +240,6 @@ security.pass.store.init "$(security.gpg.secret-key.fingerprints | head -n 1)"
 * **69**: pass is unavailable.
 * other The status of pass init.
 
-### security.pass.versions
-
-Write pass versions available to the current platform.
-
-#### Example
-
-```bash
-security.pass.versions
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-
-#### Output on stdout
-
-* pass versions from the platform package manager, one per line.
-
 ### security.pass.install
 
 Install pass from the platform package manager.
@@ -276,7 +253,7 @@ pass init "$(security.gpg.secret-key.fingerprints | head -n 1)"
 
 #### Arguments
 
-* **$1** (string): Optional version from security.pass.versions. Defaults to the newest one.
+* **$1** (string): Optional version. Defaults to the newest one.
 
 #### Exit codes
 

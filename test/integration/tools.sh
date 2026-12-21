@@ -34,7 +34,7 @@ plantuml -tsvg "$work/sequence.puml"
 grep -F Hello "$work/sequence.svg"
 
 printf '== GIMP and G'"'"'MIC\n'
-if [[ "$ID" == ubuntu && -z "$(gimp.gmic.versions)" ]]; then
+if [[ "$ID" == ubuntu && -z "$(_gimp.gmic.versions)" ]]; then
   # Ubuntu 26.04 ships GIMP 3 without a G'MIC plugin package.
   status=0
   gimp.install || status="$?"
