@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file git
 # @brief Git repositories, history, configuration, remotes, Gerrit uploads, Sourcetree, and Git Credential Manager.
-# @description Functions wrap one git command each; git.commit.edit-via-rebase stops an interactive rebase at one commit without an editor. Git Credential Manager comes from its GitHub releases, and Sourcetree from Homebrew on macOS.
+# @description Git helpers operate on repositories, commits, branches, remotes, and configuration. git.commit.edit starts an interactive rebase that stops at the selected commit. Git Credential Manager comes from its GitHub releases, and Sourcetree from Homebrew on macOS.
 
 # shellcheck disable=SC2015,SC2034,SC2046,SC2119,SC2120,SC2155,SC2163,SC2234,SC2317,SC2319,SC2329
 
@@ -45,10 +45,10 @@ _git.sequence-editor() {
 # @exitcode 75 Git could not read the commit's parents.
 # @exitcode other The status of git rebase.
 # @example
-#   git.commit.edit-via-rebase HEAD~3
+#   git.commit.edit HEAD~3
 #   git commit --amend --no-edit --author 'Alice <alice@example.com>'
 #   git rebase --continue
-git.commit.edit-via-rebase() {
+git.commit.edit() {
   if [[ "$#" -lt 1 || "$#" -gt 2 ]] ||
     ! _string.require-non-empty-line "$1" ||
     [[ "$1" == -* ]]; then
@@ -644,7 +644,7 @@ git.reset-remote() {
   _git.run-in-directory "${directory}" reset --hard "${remote}/${branch}" --
 }
 
-# @description Pull the configured base branch with fast-forward-only semantics.
+# @description Fast-forward the local base branch from origin, then rebase the current branch onto it.
 #
 # The base branch is checked out and fast-forwarded from origin, and the original branch is then rebased onto it.
 #
@@ -656,8 +656,8 @@ git.reset-remote() {
 # @exitcode 75 The base branch could not be fast-forwarded, or the original branch could not be checked out again.
 # @exitcode other The status of git checkout or git rebase.
 # @example
-#   git.pull-base-branch develop
-git.pull-base-branch() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; local base="${1:-main}" directory="${2:-.}" current=''; current="$(git.branch.current "$directory")" || return 65; _git.run-in-directory "$directory" checkout "$base" -- || return "$?"; if ! _git.run-in-directory "$directory" pull --ff-only origin "$base"; then _git.run-in-directory "$directory" checkout "$current" -- >/dev/null 2>&1 || true; return 75; fi; _git.run-in-directory "$directory" checkout "$current" -- || return 75; _git.run-in-directory "$directory" rebase "$base"; }
+#   git.pull-base develop
+git.pull-base() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; local base="${1:-main}" directory="${2:-.}" current=''; current="$(git.branch.current "$directory")" || return 65; _git.run-in-directory "$directory" checkout "$base" -- || return "$?"; if ! _git.run-in-directory "$directory" pull --ff-only origin "$base"; then _git.run-in-directory "$directory" checkout "$current" -- >/dev/null 2>&1 || true; return 75; fi; _git.run-in-directory "$directory" checkout "$current" -- || return 75; _git.run-in-directory "$directory" rebase "$base"; }
 
 # @description Fetch a remote base branch, switch to the local branch, and rebase it onto the remote one.
 #
@@ -668,8 +668,8 @@ git.pull-base-branch() { [[ "$#" -le 2 ]] || { _arg.invalid; return 64; }; local
 # @exitcode 64 More than three arguments were given.
 # @exitcode other The status of the git command that failed.
 # @example
-#   git.rebase-base-branch develop origin
-git.rebase-base-branch() {
+#   git.rebase-base develop origin
+git.rebase-base() {
   [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-main}" remote="${2:-upstream}" directory="${3:-.}"
   _git.require-operands "${branch}" "${remote}" || { _arg.invalid; return 64; }

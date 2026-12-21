@@ -58,7 +58,7 @@ Ubuntuの対象は18.04、20.04、22.04、24.04、26.04と、それ以降のLTS�
 | --- | --- |
 | `string.upper` | 文字列そのものを変換するため、`string`の直下に置きます。 |
 | `path.config-home` | パスとして返す一つの値を表すため、`path`の直下に置きます。 |
-| `git.commit.edit-via-rebase` | Gitが所有するコミットを操作し、ブランチ、差分、stashとは異なる語彙を持つため、`commit`を下位概念にします。 |
+| `git.commit.edit` | Gitが所有するコミットを操作し、ブランチ、差分、stashとは異なる語彙を持つため、`commit`を下位概念にします。 |
 | `arg.completion.dispatch` | 引数処理が所有する補完機構を操作するため、`completion`を下位概念にします。 |
 | `android.device.bootloader.enter` | 接続した機器が所有するブートローダーを操作し、画面やパーティションとは異なる操作を持つため、`device`の下に`bootloader`を置きます。 |
 
@@ -88,7 +88,7 @@ Bashには関数の可視性を制限する仕組みがないため、内部関�
 | 用途 | 公開関数 | 内部関数 |
 | --- | --- | --- |
 | 名前付き引数の補完 | `user.create` | `_user.create-args` |
-| 下位名前空間にある関数の補完 | `git.commit.edit-via-rebase` | `_git.commit.edit-via-rebase-args` |
+| 下位名前空間にある関数の補完 | `git.commit.edit` | `_git.commit.edit-args` |
 | 一つの公開関数に従属する検査 | `file.replace-text` | `_file.replace-text-validate` |
 | 名前空間内で共有する検査 | 対象外 | `_file.validate-regular-file` |
 

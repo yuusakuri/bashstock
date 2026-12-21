@@ -525,7 +525,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`git.commit.edit-via-rebase`](modules/git.md#gitcommitedit-via-rebase) | Start an interactive rebase that stops at one non-merge commit for editing. |
+| [`git.commit.edit`](modules/git.md#gitcommitedit) | Start an interactive rebase that stops at one non-merge commit for editing. |
 | [`git.clone-shallow`](modules/git.md#gitclone-shallow) | Clone a repository with depth one. |
 | [`git.rebase-abort`](modules/git.md#gitrebase-abort) | Abort an in-progress rebase. |
 | [`git.rebase-continue`](modules/git.md#gitrebase-continue) | Continue an in-progress rebase. |
@@ -561,8 +561,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.submodule.update-all`](modules/git.md#gitsubmoduleupdate-all) | Update all submodules recursively. |
 | [`git.commit.discard`](modules/git.md#gitcommitdiscard) | Discard all changes in a working tree. |
 | [`git.reset-remote`](modules/git.md#gitreset-remote) | Hard reset the current branch to the branch with the same name on a remote. |
-| [`git.pull-base-branch`](modules/git.md#gitpull-base-branch) | Pull the configured base branch with fast-forward-only semantics. |
-| [`git.rebase-base-branch`](modules/git.md#gitrebase-base-branch) | Fetch a remote base branch, switch to the local branch, and rebase it onto the remote one. |
+| [`git.pull-base`](modules/git.md#gitpull-base) | Fast-forward the local base branch from origin, then rebase the current branch onto it. |
+| [`git.rebase-base`](modules/git.md#gitrebase-base) | Fetch a remote base branch, switch to the local branch, and rebase it onto the remote one. |
 | [`git.credentials.remove`](modules/git.md#gitcredentialsremove) | Remove $HOME/.git-credentials and the global credential.helper; both may be absent. |
 | [`git.config.enable-origin-all-fetch`](modules/git.md#gitconfigenable-origin-all-fetch) | Make origin fetch every branch in a repository. |
 | [`git.config.enable-prune-fetch`](modules/git.md#gitconfigenable-prune-fetch) | Enable pruning on fetch in the global Git configuration. |

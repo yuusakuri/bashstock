@@ -4,11 +4,11 @@ Git repositories, history, configuration, remotes, Gerrit uploads, Sourcetree, a
 
 ## Overview
 
-Functions wrap one git command each; git.commit.edit-via-rebase stops an interactive rebase at one commit without an editor. Git Credential Manager comes from its GitHub releases, and Sourcetree from Homebrew on macOS.
+Git helpers operate on repositories, commits, branches, remotes, and configuration. git.commit.edit starts an interactive rebase that stops at the selected commit. Git Credential Manager comes from its GitHub releases, and Sourcetree from Homebrew on macOS.
 
 ## Index
 
-* [git.commit.edit-via-rebase](#gitcommitedit-via-rebase)
+* [git.commit.edit](#gitcommitedit)
 * [git.clone-shallow](#gitclone-shallow)
 * [git.rebase-abort](#gitrebase-abort)
 * [git.rebase-continue](#gitrebase-continue)
@@ -44,8 +44,8 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.submodule.update-all](#gitsubmoduleupdate-all)
 * [git.commit.discard](#gitcommitdiscard)
 * [git.reset-remote](#gitreset-remote)
-* [git.pull-base-branch](#gitpull-base-branch)
-* [git.rebase-base-branch](#gitrebase-base-branch)
+* [git.pull-base](#gitpull-base)
+* [git.rebase-base](#gitrebase-base)
 * [git.credentials.remove](#gitcredentialsremove)
 * [git.config.enable-origin-all-fetch](#gitconfigenable-origin-all-fetch)
 * [git.config.enable-prune-fetch](#gitconfigenable-prune-fetch)
@@ -68,7 +68,7 @@ Functions wrap one git command each; git.commit.edit-via-rebase stops an interac
 * [git.install](#gitinstall)
 * [git.credential-manager.configure](#gitcredential-managerconfigure)
 
-### git.commit.edit-via-rebase
+### git.commit.edit
 
 Start an interactive rebase that stops at one non-merge commit for editing.
 
@@ -81,7 +81,7 @@ flatten that merge.
 #### Example
 
 ```bash
-git.commit.edit-via-rebase HEAD~3
+git.commit.edit HEAD~3
 git commit --amend --no-edit --author 'Alice <alice@example.com>'
 git rebase --continue
 ```
@@ -892,16 +892,16 @@ git.reset-remote upstream
 * **64**: More than two arguments were given.
 * other The status of the git command that failed.
 
-### git.pull-base-branch
+### git.pull-base
 
-Pull the configured base branch with fast-forward-only semantics.
+Fast-forward the local base branch from origin, then rebase the current branch onto it.
 
 The base branch is checked out and fast-forwarded from origin, and the original branch is then rebased onto it.
 
 #### Example
 
 ```bash
-git.pull-base-branch develop
+git.pull-base develop
 ```
 
 #### Arguments
@@ -917,14 +917,14 @@ git.pull-base-branch develop
 * **75**: The base branch could not be fast-forwarded, or the original branch could not be checked out again.
 * other The status of git checkout or git rebase.
 
-### git.rebase-base-branch
+### git.rebase-base
 
 Fetch a remote base branch, switch to the local branch, and rebase it onto the remote one.
 
 #### Example
 
 ```bash
-git.rebase-base-branch develop origin
+git.rebase-base develop origin
 ```
 
 #### Arguments

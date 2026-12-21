@@ -50,8 +50,18 @@ for line in sys.stdin:
 @test "the library loads every standard module by default" {
   declare -F aws.instance-id >/dev/null
   declare -F aws.auto-scaling-group >/dev/null
-  declare -F git.commit.edit-via-rebase >/dev/null
+  declare -F git.commit.edit >/dev/null
   declare -F net.ip.set-static >/dev/null
+}
+
+@test "Git editing and base branch commands use their public operation names" {
+  declare -F git.commit.edit >/dev/null
+  declare -F git.pull-base >/dev/null
+  declare -F git.rebase-base >/dev/null
+
+  ! declare -F git.commit.edit-via-rebase >/dev/null || false
+  ! declare -F git.pull-base-branch >/dev/null || false
+  ! declare -F git.rebase-base-branch >/dev/null || false
 }
 
 @test "public mutation names do not encode mandatory administrator execution" {
