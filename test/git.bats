@@ -22,7 +22,7 @@ git_test.commit() {
   git -C "${directory}" rev-parse HEAD
 }
 
-git_test.edit-via-rebase-preserves-state() {
+git_test.commit-edit-preserves-state() {
   local revision="$1"
   local directory="$2"
   local directory_before="${PWD}"
@@ -34,9 +34,9 @@ git_test.edit-via-rebase-preserves-state() {
   shell_options_before="$(shopt -p)"
   BASH_REMATCH=('caller-value')
   local status=0
-  git.commit.edit-via-rebase "${revision}" "${directory}" || status="$?"
+  git.commit.edit "${revision}" "${directory}" || status="$?"
   if [[ "${status}" -ne 0 ]]; then
-    printf 'edit-via-rebase returned %s\n' "${status}"
+    printf 'commit-edit returned %s\n' "${status}"
     git -C "${directory}" status
     return "${status}"
   fi
@@ -48,12 +48,12 @@ git_test.edit-via-rebase-preserves-state() {
   [[ "${BASH_REMATCH[0]}" == 'caller-value' ]] || { printf 'BASH_REMATCH changed\n'; return 1; }
 }
 
-git_test.edit-via-rebase-in-directory() {
+git_test.commit-edit-in-directory() {
   local revision="$1"
   local directory="$2"
 
   cd "${directory}" || return 74
-  git.commit.edit-via-rebase "${revision}"
+  git.commit.edit "${revision}"
 }
 
 @test "the sequence editor marks exactly one target with file replacement" {
@@ -103,7 +103,7 @@ git_test.edit-via-rebase-in-directory() {
   cmp "${original}" "${todo}"
 }
 
-@test "edit-via-rebase stops at a requested single-parent commit" {
+@test "commit-edit stops at a requested single-parent commit" {
   local repository="${BATS_TEST_TMPDIR}/repository with spaces"
   local first=''
   local second=''
@@ -114,7 +114,7 @@ git_test.edit-via-rebase-in-directory() {
   second="$(git_test.commit "${repository}" two second)"
   third="$(git_test.commit "${repository}" three third)"
 
-  run git_test.edit-via-rebase-preserves-state "${second}" "${repository}"
+  run git_test.commit-edit-preserves-state "${second}" "${repository}"
 
   [ "${status}" -eq 0 ]
   [ "$(git -C "${repository}" rev-parse REBASE_HEAD)" = "${second}" ]
@@ -124,7 +124,7 @@ git_test.edit-via-rebase-in-directory() {
   [ "$(git -C "${repository}" rev-parse "${first}^{commit}")" = "${first}" ]
 }
 
-@test "edit-via-rebase stops at a requested root commit" {
+@test "commit-edit stops at a requested root commit" {
   local repository="${BATS_TEST_TMPDIR}/repository"
   local root=''
   local head=''
@@ -133,7 +133,7 @@ git_test.edit-via-rebase-in-directory() {
   root="$(git_test.commit "${repository}" one root)"
   head="$(git_test.commit "${repository}" two second)"
 
-  run git_test.edit-via-rebase-in-directory 'HEAD~1' "${repository}"
+  run git_test.commit-edit-in-directory 'HEAD~1' "${repository}"
 
   [ "${status}" -eq 0 ]
   [ "$(git -C "${repository}" rev-parse REBASE_HEAD)" = "${root}" ]
@@ -142,7 +142,7 @@ git_test.edit-via-rebase-in-directory() {
   [ "$(git -C "${repository}" rev-parse HEAD)" = "${head}" ]
 }
 
-@test "edit-via-rebase validates arguments repository ancestry and merge commits" {
+@test "commit-edit validates arguments repository ancestry and merge commits" {
   local repository="${BATS_TEST_TMPDIR}/repository"
   local initial_branch=''
   local root=''
@@ -150,17 +150,17 @@ git_test.edit-via-rebase-in-directory() {
   local side=''
   local merge=''
 
-  run git.commit.edit-via-rebase
+  run git.commit.edit
   [ "${status}" -eq 64 ]
-  run git.commit.edit-via-rebase ''
+  run git.commit.edit ''
   [ "${status}" -eq 64 ]
-  run git.commit.edit-via-rebase --help
+  run git.commit.edit --help
   [ "${status}" -eq 64 ]
-  run git.commit.edit-via-rebase $'HEAD\nmain'
+  run git.commit.edit $'HEAD\nmain'
   [ "${status}" -eq 64 ]
-  run git.commit.edit-via-rebase HEAD . excess
+  run git.commit.edit HEAD . excess
   [ "${status}" -eq 64 ]
-  run git.commit.edit-via-rebase HEAD "${BATS_TEST_TMPDIR}/missing"
+  run git.commit.edit HEAD "${BATS_TEST_TMPDIR}/missing"
   [ "${status}" -eq 66 ]
 
   git_test.create-repository "${repository}"
@@ -171,16 +171,16 @@ git_test.edit-via-rebase-in-directory() {
   git -C "${repository}" switch --quiet "${initial_branch}"
   main="$(git_test.commit "${repository}" main main)"
 
-  run git.commit.edit-via-rebase missing "${repository}"
+  run git.commit.edit missing "${repository}"
   [ "${status}" -eq 65 ]
-  run git.commit.edit-via-rebase "${side}" "${repository}"
+  run git.commit.edit "${side}" "${repository}"
   [ "${status}" -eq 65 ]
 
   git -C "${repository}" merge --quiet --no-ff --strategy=ours side -m merge
   merge="$(git -C "${repository}" rev-parse HEAD)"
-  run git.commit.edit-via-rebase "${merge}" "${repository}"
+  run git.commit.edit "${merge}" "${repository}"
   [ "${status}" -eq 65 ]
-  run git.commit.edit-via-rebase "${main}" "${repository}"
+  run git.commit.edit "${main}" "${repository}"
   [ "${status}" -eq 65 ]
   [ "$(git -C "${repository}" rev-parse HEAD)" = "${merge}" ]
   [ "$(git -C "${repository}" rev-parse "${root}^{commit}")" = "${root}" ]
@@ -294,6 +294,27 @@ git_test.create-remote-and-clone() {
   git -C "${remote}" rev-parse --verify --quiet 'refs/for/stable%wip'
 }
 
+@test "pull-base fast-forwards the local base and returns to the rebased topic" {
+  local remote="${BATS_TEST_TMPDIR}/remote.git" clone="${BATS_TEST_TMPDIR}/clone" other="${BATS_TEST_TMPDIR}/other"
+  git_test.create-remote-and-clone "${remote}" "${clone}"
+  git clone --quiet "${remote}" "${other}"
+  git -C "${other}" config user.name 'BashStock Test'
+  git -C "${other}" config user.email 'bashstock@example.invalid'
+  git_test.commit "${other}" upstream upstream >/dev/null
+  git -C "${other}" push --quiet origin main
+
+  git -C "${clone}" checkout --quiet -b topic
+  printf 'topic\n' >"${clone}/topic"
+  git -C "${clone}" add topic
+  git -C "${clone}" commit --quiet -m topic
+
+  run git.pull-base '' "${clone}"
+  [ "${status}" -eq 0 ]
+  [ "$(git -C "${clone}" symbolic-ref --short HEAD)" = topic ]
+  [ "$(git -C "${clone}" rev-parse main)" = "$(git -C "${remote}" rev-parse main)" ]
+  [ "$(git -C "${clone}" rev-parse 'HEAD^')" = "$(git -C "${clone}" rev-parse main)" ]
+}
+
 @test "base branch rebase and unshallow fetch use every remote by default" {
   local upstream="${BATS_TEST_TMPDIR}/upstream.git" clone="${BATS_TEST_TMPDIR}/clone" other="${BATS_TEST_TMPDIR}/other" shallow="${BATS_TEST_TMPDIR}/shallow"
   git_test.create-remote-and-clone "${upstream}" "${clone}"
@@ -305,7 +326,7 @@ git_test.create-remote-and-clone() {
   git_test.commit "${other}" third third >/dev/null
   git -C "${other}" push --quiet origin main
   git -C "${clone}" checkout --quiet -b feature
-  run git.rebase-base-branch '' '' "${clone}"
+  run git.rebase-base '' '' "${clone}"
   [ "${status}" -eq 0 ]
   [ "$(git -C "${clone}" branch --show-current)" = main ]
   [ "$(git -C "${clone}" rev-parse HEAD)" = "$(git -C "${upstream}" rev-parse main)" ]
