@@ -20,8 +20,6 @@ Settings are written with defaults and take effect after the related process res
 * [mac.keyboard.set-globe-key](#mackeyboardset-globe-key)
 * [mac.pointer.set-tracking-speed](#macpointerset-tracking-speed)
 * [mac.pointer.set-scrolling-speed](#macpointerset-scrolling-speed)
-* [mac.pointer.set-double-click-speed](#macpointerset-double-click-speed)
-* [mac.pointer.set-acceleration](#macpointerset-acceleration)
 * [mac.pointer.set-momentum-scrolling](#macpointerset-momentum-scrolling)
 * [mac.pointer.natural-scrolling.enable](#macpointernatural-scrollingenable)
 * [mac.pointer.natural-scrolling.disable](#macpointernatural-scrollingdisable)
@@ -348,52 +346,6 @@ mac.pointer.set-scrolling-speed 0.5
 
 * **0**: The settings were written and applied.
 * **64**: The argument count is invalid or the value is not a non-negative decimal.
-* **69**: The system is not macOS.
-* other The status of defaults or activateSettings.
-
-### mac.pointer.set-double-click-speed
-
-Set the double-click speed of the mouse and the trackpad.
-
-macOS uses one threshold for both devices.
-
-#### Example
-
-```bash
-mac.pointer.set-double-click-speed
-mac.pointer.set-double-click-speed 1.5
-```
-
-#### Arguments
-
-* **$1** (number): Optional double-click threshold in seconds. Defaults to 0.5.
-
-#### Exit codes
-
-* **0**: The setting was written and applied.
-* **64**: The argument count is invalid or the value is not a non-negative decimal.
-* **69**: The system is not macOS.
-* other The status of defaults or activateSettings.
-
-### mac.pointer.set-acceleration
-
-Enable or disable pointer acceleration, and apply it now.
-
-#### Example
-
-```bash
-mac.pointer.set-acceleration
-mac.pointer.set-acceleration false
-```
-
-#### Arguments
-
-* **$1** (boolean): Optional value, true or false. Defaults to true.
-
-#### Exit codes
-
-* **0**: The setting was written and applied.
-* **64**: The argument count is invalid or the value is not true or false.
 * **69**: The system is not macOS.
 * other The status of defaults or activateSettings.
 

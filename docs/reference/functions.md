@@ -753,8 +753,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`mac.keyboard.set-globe-key`](modules/mac.md#mackeyboardset-globe-key) | Choose what pressing the Globe (fn) key alone does. |
 | [`mac.pointer.set-tracking-speed`](modules/mac.md#macpointerset-tracking-speed) | Set the pointer tracking speed of the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.set-scrolling-speed`](modules/mac.md#macpointerset-scrolling-speed) | Set the scrolling speed of the mouse and the trackpad, and apply it now. |
-| [`mac.pointer.set-double-click-speed`](modules/mac.md#macpointerset-double-click-speed) | Set the double-click speed of the mouse and the trackpad. |
-| [`mac.pointer.set-acceleration`](modules/mac.md#macpointerset-acceleration) | Enable or disable pointer acceleration, and apply it now. |
 | [`mac.pointer.set-momentum-scrolling`](modules/mac.md#macpointerset-momentum-scrolling) | Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now. |
 | [`mac.pointer.natural-scrolling.enable`](modules/mac.md#macpointernatural-scrollingenable) | Turn on natural scrolling, where the content follows the fingers. |
 | [`mac.pointer.natural-scrolling.disable`](modules/mac.md#macpointernatural-scrollingdisable) | Turn off natural scrolling, so the content moves against the fingers like a classic scroll wheel. |

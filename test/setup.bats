@@ -2711,20 +2711,12 @@ xcuserdata/' ]
   [ "${status}" -eq 0 ]
   run mac.pointer.set-scrolling-speed 0.5
   [ "${status}" -eq 0 ]
-  run mac.pointer.set-double-click-speed
-  [ "${status}" -eq 0 ]
-  run mac.pointer.set-double-click-speed 1.5
-  [ "${status}" -eq 0 ]
-  run mac.pointer.set-acceleration
-  [ "${status}" -eq 0 ]
-  run mac.pointer.set-acceleration false
-  [ "${status}" -eq 0 ]
   run mac.pointer.set-momentum-scrolling
   [ "${status}" -eq 0 ]
   run mac.pointer.set-momentum-scrolling false
   [ "${status}" -eq 0 ]
   # Every pointer call applied its settings once.
-  [ "$(grep -c '^-u$' "${ACTIVATE_LOG}")" -eq 10 ]
+  [ "$(grep -c '^-u$' "${ACTIVATE_LOG}")" -eq 6 ]
   # The scrolling speed goes to the mouse wheel and to the trackpad.
   grep -qx 'write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5' "${DEFAULTS_LOG}"
   grep -qx 'write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5' "${DEFAULTS_LOG}"
@@ -2782,10 +2774,6 @@ write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
 write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5
 write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
 write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5
-write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 0.5
-write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 1.5
-write NSGlobalDomain com.apple.mouse.linear -bool false
-write NSGlobalDomain com.apple.mouse.linear -bool true
 write com.apple.driver.AppleBluetoothMultitouch.mouse MouseMomentumScroll -bool true
 write com.apple.AppleMultitouchMouse MouseMomentumScroll -bool true
 write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadMomentumScroll -bool true
@@ -2843,9 +2831,9 @@ defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstal
   _mac.activate-settings.path() { printf '%s\n' "${BATS_TEST_TMPDIR}/missing-activateSettings"; }
   local function='' value=''
   local speed_functions=(
-    mac.pointer.set-tracking-speed mac.pointer.set-scrolling-speed mac.pointer.set-double-click-speed
+    mac.pointer.set-tracking-speed mac.pointer.set-scrolling-speed
   )
-  local switch_functions=(mac.pointer.set-acceleration mac.pointer.set-momentum-scrolling)
+  local switch_functions=(mac.pointer.set-momentum-scrolling)
 
   for function in "${speed_functions[@]}"; do
     for value in fast -1 1.2.3 1e2 . ' 1' '1 '; do
@@ -2870,13 +2858,10 @@ defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstal
   [ "${status}" -eq 0 ]
   run mac.pointer.set-tracking-speed .5
   [ "${status}" -eq 0 ]
-  run mac.pointer.set-double-click-speed 2.
-  [ "${status}" -eq 0 ]
   [ "$(<"${DEFAULTS_LOG}")" = 'write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
 write NSGlobalDomain com.apple.trackpad.scrolling -float 0.5
 write NSGlobalDomain com.apple.mouse.scaling -float .5
-write NSGlobalDomain com.apple.trackpad.scaling -float .5
-write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float 2.' ]
+write NSGlobalDomain com.apple.trackpad.scaling -float .5' ]
 
   rm -f "${DEFAULTS_LOG}"
   use_platform ubuntu 24.04 noble
