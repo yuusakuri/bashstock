@@ -1493,25 +1493,9 @@ _net.ssh.server.names() {
   esac
 }
 
-# @description Write OpenSSH server versions available to the current platform.
-#
-# @noargs
-# @stdout OpenSSH server package versions, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @example
-#   net.ssh.server.versions
-net.ssh.server.versions() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local server_names=''
-  server_names="$(_net.ssh.server.names)" || return "$?"
-  _package.versions "${server_names%% *}"
-}
-
 # @description Install the OpenSSH server, enable it at boot, and start it.
 #
-# @arg $1 string Optional version from net.ssh.server.versions. Defaults to the newest one.
+# @arg $1 string Optional version. Defaults to the newest one.
 # @exitcode 0 The server is installed, enabled at boot, and running.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable.

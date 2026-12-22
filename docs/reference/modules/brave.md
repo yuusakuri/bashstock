@@ -8,31 +8,7 @@ Brave is installed from its official package source.
 
 ## Index
 
-* [brave.versions](#braveversions)
 * [brave.install](#braveinstall)
-
-### brave.versions
-
-Write Brave versions available to the current platform.
-
-#### Example
-
-```bash
-brave.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-* **74**: The repository index could not be downloaded.
-
-#### Output on stdout
-
-* Brave versions, one per line; on Ubuntu only builds that the installed C library can run.
 
 ### brave.install
 
@@ -49,7 +25,7 @@ brave.install
 
 #### Arguments
 
-* **$1** (string): Optional version from brave.versions; on macOS only the current version. Defaults to the newest runnable one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest runnable one.
 
 #### Exit codes
 

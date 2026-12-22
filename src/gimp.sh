@@ -5,29 +5,9 @@
 
 # shellcheck disable=SC2119,SC2120
 
-# @description Write GIMP versions available to the current platform.
-#
-# @noargs
-# @stdout GIMP versions, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @example
-#   gimp.versions
-gimp.versions() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local platform=''
-  platform="$(_package.platform)" || return "$?"
-  if [[ "${platform}" == 'darwin' ]]; then
-    _package.cask-versions gimp
-  else
-    _package.versions gimp
-  fi
-}
-
 # @description Install GIMP, and on Linux the G'MIC plugin from the selected source.
 #
-# @arg $1 string Optional GIMP version from gimp.versions; on macOS only the current version.
+# @arg $1 string Optional GIMP version; on macOS only the current version.
 # @arg $2 string Optional G'MIC source on Linux: os (default) or official; see gimp.gmic.install.
 # @exitcode 0 GIMP, and on Linux the G'MIC plugin, are installed.
 # @exitcode 64 The argument count is wrong.
@@ -83,16 +63,8 @@ _gimp.gmic.official-entries() {
 }
 
 # @description Write G'MIC GIMP plugin versions available from the selected source.
-#
-# @arg $1 string Optional source: os (default) or official.
-# @stdout G'MIC plugin versions, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 The source is not os or official.
-# @exitcode 69 The platform or CPU is unsupported by the source.
-# @exitcode 74 The official package list could not be downloaded.
-# @example
-#   gimp.gmic.versions official
-gimp.gmic.versions() {
+# @internal
+_gimp.gmic.versions() {
   [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
   local source="${1:-os}" package='' official_entries=''
   case "${source}" in
@@ -116,7 +88,7 @@ gimp.gmic.versions() {
 # GIMP 3 plugin. A source that cannot provide the plugin returns 69 instead
 # of switching to the other source.
 #
-# @arg $1 string Optional version from gimp.gmic.versions for the same source.
+# @arg $1 string Optional version for the same source.
 # @arg $2 string Optional source: os (default) or official. The official source supports Ubuntu on amd64, the only CPU the G'MIC project builds packages for.
 # @stderr A message when the source cannot provide the plugin.
 # @exitcode 0 The G'MIC plugin is installed.

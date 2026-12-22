@@ -34,16 +34,8 @@ _brave.register-repository() {
 }
 
 # @description Write Brave versions available to the current platform.
-#
-# @noargs
-# @stdout Brave versions, one per line; on Ubuntu only builds that the installed C library can run.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @exitcode 74 The repository index could not be downloaded.
-# @example
-#   brave.versions | tail -n 1
-brave.versions() {
+# @internal
+_brave.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
@@ -70,7 +62,7 @@ brave.versions() {
 # On Ubuntu, a version is accepted only when the installed C library can run it,
 # and an omitted version selects the newest such build.
 #
-# @arg $1 string Optional version from brave.versions; on macOS only the current version. Defaults to the newest runnable one.
+# @arg $1 string Optional version; on macOS only the current version. Defaults to the newest runnable one.
 # @exitcode 0 Brave is installed.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable or cannot run here.
@@ -88,7 +80,7 @@ brave.install() {
   fi
   local version="${1:-}" versions=''
   if [[ "${platform}" == 'ubuntu' ]]; then
-    versions="$(brave.versions)" || return "$?"
+    versions="$(_brave.versions)" || return "$?"
     version="$(_package.select-listed-version "${versions}" "${version}" 'Brave')" || return "$?"
   fi
   _brave.register-repository "${platform}" || return "$?"

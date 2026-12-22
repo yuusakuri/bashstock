@@ -98,16 +98,8 @@ gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 }
 
 # @description Write VS Code versions available to the current platform.
-#
-# @noargs
-# @stdout VS Code versions, one per line; on Ubuntu only builds that the installed C library can run.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @exitcode 74 The repository index could not be downloaded.
-# @example
-#   vscode.versions | tail -n 1
-vscode.versions() {
+# @internal
+_vscode.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
@@ -147,7 +139,7 @@ vscode.show-extensions() {
 # On Ubuntu, a version is accepted only when the installed C library can run it,
 # and an omitted version selects the newest such build.
 #
-# @arg $1 string Optional version from vscode.versions; on macOS only the current version. Defaults to the newest runnable one.
+# @arg $1 string Optional version; on macOS only the current version. Defaults to the newest runnable one.
 # @exitcode 0 VS Code is installed.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable or cannot run here.
@@ -167,7 +159,7 @@ vscode.install() {
   local version="${1:-}" versions=''
   if [[ "${platform}" == 'ubuntu' ]]; then
     # APT would pick the newest build even when the installed C library cannot run it.
-    versions="$(vscode.versions)" || return "$?"
+    versions="$(_vscode.versions)" || return "$?"
     version="$(_package.select-listed-version "${versions}" "${version}" 'VS Code')" || return "$?"
   fi
   _vscode.register-repository "${platform}" || return "$?"

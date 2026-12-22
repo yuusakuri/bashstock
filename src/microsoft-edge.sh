@@ -36,16 +36,8 @@ _microsoft-edge.artifact-url() {
 }
 
 # @description Write Microsoft Edge versions available to the current platform.
-#
-# @noargs
-# @stdout Microsoft Edge versions, one per line; on Linux only builds for this CPU, and on Ubuntu only builds the C library can run.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform or CPU is unsupported.
-# @exitcode 74 The vendor metadata could not be downloaded.
-# @example
-#   microsoft-edge.versions | tail -n 1
-microsoft-edge.versions() {
+# @internal
+_microsoft-edge.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' index=''
   platform="$(_package.platform)" || return "$?"
@@ -69,7 +61,7 @@ microsoft-edge.versions() {
 # running CPU, and on Ubuntu only when the installed C library can run it.
 # Microsoft builds Edge for Linux on amd64 only, so arm64 returns 69.
 #
-# @arg $1 string Optional version from microsoft-edge.versions; on macOS only the current version. Defaults to the newest runnable one.
+# @arg $1 string Optional version; on macOS only the current version. Defaults to the newest runnable one.
 # @exitcode 0 Microsoft Edge is installed.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform or CPU is unsupported, or the version is unavailable.
@@ -85,7 +77,7 @@ microsoft-edge.install() {
     _package.install-cask microsoft-edge "${version}"
     return
   fi
-  versions="$(microsoft-edge.versions)" || return "$?"
+  versions="$(_microsoft-edge.versions)" || return "$?"
   version="$(_package.select-listed-version "${versions}" "${version}" 'Microsoft Edge')" || return "$?"
   case "${platform}" in
     ubuntu)

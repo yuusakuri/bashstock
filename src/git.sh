@@ -997,18 +997,6 @@ git.sourcetree.install() {
   _package.install-cask sourcetree "${1:-}"
 }
 
-# @description Write the installed Git Credential Manager version.
-#
-# @noargs
-# @stdout The installed version.
-# @exitcode 0 The version was written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 git-credential-manager is unavailable.
-# @exitcode other The status of git-credential-manager.
-# @example
-#   git.credential-manager.version.list
-git.credential-manager.version.list() { [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }; _docker.run-command git-credential-manager --version; }
-
 # @description Write the release asset names that may hold one Git Credential Manager version.
 #
 # Releases before 2.7 name the Linux x64 archive gcm-linux_amd64.VERSION.tar.gz.

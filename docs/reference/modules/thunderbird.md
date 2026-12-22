@@ -8,30 +8,7 @@ Thunderbird is installed with Homebrew on macOS and from the system package on U
 
 ## Index
 
-* [thunderbird.versions](#thunderbirdversions)
 * [thunderbird.install](#thunderbirdinstall)
-
-### thunderbird.versions
-
-Write Thunderbird versions available to the current platform.
-
-#### Example
-
-```bash
-thunderbird.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-
-#### Output on stdout
-
-* Thunderbird versions, one per line.
 
 ### thunderbird.install
 
@@ -49,7 +26,7 @@ thunderbird.install
 
 #### Arguments
 
-* **$1** (string): Optional version from thunderbird.versions; on macOS only the current version. Defaults to the newest one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest one.
 
 #### Exit codes
 
