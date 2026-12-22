@@ -140,16 +140,8 @@ gpgkey=https://dl.google.com/linux/linux_signing_key.pub
 }
 
 # @description Write Google Chrome versions available to the current platform.
-#
-# @noargs
-# @stdout Google Chrome versions, one per line; on Ubuntu only builds that the installed C library can run.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @exitcode 74 The repository index could not be downloaded.
-# @example
-#   chrome.versions | tail -n 1
-chrome.versions() {
+# @internal
+_chrome.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture=''
   platform="$(_package.platform)" || return "$?"
@@ -176,7 +168,7 @@ chrome.versions() {
 # On Ubuntu, a version is accepted only when the installed C library can run it,
 # and an omitted version selects the newest such build.
 #
-# @arg $1 string Optional version from chrome.versions; on macOS only the current version. Defaults to the newest runnable one.
+# @arg $1 string Optional version; on macOS only the current version. Defaults to the newest runnable one.
 # @exitcode 0 Google Chrome is installed.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable or cannot run here.
@@ -195,7 +187,7 @@ chrome.install() {
   local version="${1:-}" versions=''
   if [[ "${platform}" == 'ubuntu' ]]; then
     # APT would pick the newest build even when the installed C library cannot run it.
-    versions="$(chrome.versions)" || return "$?"
+    versions="$(_chrome.versions)" || return "$?"
     version="$(_package.select-listed-version "${versions}" "${version}" 'Google Chrome')" || return "$?"
   fi
   _chrome.register-repository "${platform}" || return "$?"

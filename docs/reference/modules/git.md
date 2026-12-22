@@ -63,7 +63,6 @@ Git helpers operate on repositories, commits, branches, remotes, and configurati
 * [git.gerrit.push-review](#gitgerritpush-review)
 * [git.gerrit.push-review-wip](#gitgerritpush-review-wip)
 * [git.sourcetree.install](#gitsourcetreeinstall)
-* [git.credential-manager.version.list](#gitcredential-managerversionlist)
 * [git.credential-manager.install](#gitcredential-managerinstall)
 * [git.install](#gitinstall)
 * [git.credential-manager.configure](#gitcredential-managerconfigure)
@@ -1303,29 +1302,6 @@ git.sourcetree.install
 * **64**: The argument count is wrong.
 * **69**: The system is not macOS, or the version is not the current one.
 * other The status of brew.
-
-### git.credential-manager.version.list
-
-Write the installed Git Credential Manager version.
-
-#### Example
-
-```bash
-git.credential-manager.version.list
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The version was written.
-* **64**: An argument was given.
-* **69**: git-credential-manager is unavailable.
-* other The status of git-credential-manager.
-
-#### Output on stdout
-
-* The installed version.
 
 ### git.credential-manager.install
 

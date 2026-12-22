@@ -48,7 +48,7 @@ Dockerサービスは、Ubuntuの実行環境と、systemdをPID 1で動かすFe
 
 | ID | 条件と操作 | 期待結果 | 実行箇所 |
 | --- | --- | --- | --- |
-| D01 | 対象OSで`docker.versions`を呼ぶ | 導入可能な版が一つ以上返る | [`docker-package.sh`](../../test/integration/docker-package.sh) |
+| D01 | 対象OSでDockerの導入候補を確認する | 導入可能な版が一つ以上返る | [`docker-package.sh`](../../test/integration/docker-package.sh) |
 | D02 | 返された最新版を指定して`docker.install`を呼ぶ | 終了状態が0で、導入済みのDocker Engineが指定版と一致する | [`docker-package.sh`](../../test/integration/docker-package.sh) |
 | D03 | 同じ版で二度目の導入を行う | 終了状態が0で、版が変わらない | [`docker-package.sh`](../../test/integration/docker-package.sh) |
 | D04 | 導入済みのDocker CLI、Compose、Buildxを起動する | 各コマンドが版を表示して終了する | [`docker-package.sh`](../../test/integration/docker-package.sh) |
@@ -84,7 +84,7 @@ Dockerサービスは、Ubuntuの実行環境と、systemdをPID 1で動かすFe
 
 | ID | 条件と操作 | 期待結果 | 実行箇所 |
 | --- | --- | --- | --- |
-| V01 | 各OSで版を省略してVS Codeを導入し、`vscode.versions`の最新版を指定して再実行する | 導入済みの版が一覧の最新版と一致し、`code --version`が同じ版を表示する。Ubuntu 18.04ではglibc 2.27で動く1.85系が選ばれる | [`desktop-apps.sh`](../../test/integration/desktop-apps.sh) |
+| V01 | 各OSで版を省略してVS Codeを導入し、対応する最新版を指定して再実行する | 導入済みの版が一覧の最新版と一致し、`code --version`が同じ版を表示する。Ubuntu 18.04ではglibc 2.27で動く1.85系が選ばれる | [`desktop-apps.sh`](../../test/integration/desktop-apps.sh) |
 | B01 | 仮想ディスプレイでVS Codeを起動する | VS Codeのウィンドウが表示される | [`desktop-apps.sh`](../../test/integration/desktop-apps.sh) |
 | B02 | Google Chromeを導入し、ヘッドレスでHTMLを描画してから仮想ディスプレイで起動する | 描画結果に元の要素が含まれ、ウィンドウが表示される | [`desktop-apps.sh`](../../test/integration/desktop-apps.sh) |
 | B03 | amd64でMicrosoft Edgeを導入し、仮想ディスプレイで起動する。arm64では導入を試す | amd64ではウィンドウが表示される。arm64ではMicrosoftがLinux版を公開していないため終了状態69を返す | [`desktop-apps.sh`](../../test/integration/desktop-apps.sh) |

@@ -220,16 +220,8 @@ docker.login-artifactory() {
 }
 
 # @description Write Docker Engine or Docker CLI versions available to the current platform.
-#
-# @noargs
-# @stdout Docker Engine versions on Linux, or Docker CLI versions from Homebrew on macOS, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported, or Docker publishes nothing for this release.
-# @exitcode 74 The repository index could not be downloaded.
-# @example
-#   docker.versions | tail -n 1
-docker.versions() {
+# @internal
+_docker.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' architecture='' codename='' index_entries=''
   platform="$(_package.platform)" || return "$?"
@@ -271,7 +263,7 @@ _docker.ubuntu-codename() {
 # docker.io are removed only after the repository is ready, and are installed
 # again when Docker cannot be installed.
 #
-# @arg $1 string Optional version from docker.versions. Defaults to the newest stable version.
+# @arg $1 string Optional version. Defaults to the newest stable version.
 # @stderr A message on macOS when no container runtime is running.
 # @exitcode 0 Docker is installed, and on Linux the service is enabled and running.
 # @exitcode 64 The argument count is wrong.
@@ -489,16 +481,8 @@ docker.colima.start() {
 }
 
 # @description Write Rancher Desktop versions available to the current platform.
-#
-# @noargs
-# @stdout Rancher Desktop versions, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @exitcode 74 The repository index could not be downloaded.
-# @example
-#   docker.rancher-desktop.versions
-docker.rancher-desktop.versions() {
+# @internal
+_docker.rancher-desktop.versions() {
   [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
   local platform='' index_entries=''
   platform="$(_package.platform)" || return "$?"
@@ -525,7 +509,7 @@ docker.rancher-desktop.versions() {
 # Ubuntu 22.04 or later and Fedora 35 or later install from Rancher's
 # repository; Fedora uses the packages that Rancher builds for Fedora.
 #
-# @arg $1 string Optional version from docker.rancher-desktop.versions; on macOS only the current version.
+# @arg $1 string Optional version; on macOS only the current version.
 # @stderr On Linux, a reminder to log in again when the user was added to the kvm group.
 # @exitcode 0 Rancher Desktop is installed and was started.
 # @exitcode 64 The argument count is wrong.
@@ -597,7 +581,7 @@ gpgkey=https://download.opensuse.org/repositories/isv:/Rancher:/stable/fedora/re
   local version="$2" versions=''
   if [[ "$1" == fedora && -z "${version}" ]]; then
     # dnf install keeps an installed older package, so the newest version is named explicitly.
-    versions="$(docker.rancher-desktop.versions)" || return "$?"
+    versions="$(_docker.rancher-desktop.versions)" || return "$?"
     version="$(_package.select-listed-version "${versions}" '' 'Rancher Desktop')" || return "$?"
   fi
   _package.install-version rancher-desktop "${version}"

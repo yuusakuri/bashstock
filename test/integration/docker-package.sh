@@ -28,7 +28,7 @@ export PATH="/tmp/bashstock-test-bin:$PATH"
 touch /root/.bashrc /root/.zshrc
 integration.load-library
 
-versions="$(docker.versions)"
+versions="$(_docker.versions)"
 [[ -n "$versions" ]]
 version="$(printf '%s\n' "$versions" | tail -n 1)"
 [[ -n "$version" ]]

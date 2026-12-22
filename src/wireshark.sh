@@ -5,26 +5,6 @@
 
 # shellcheck disable=SC2119,SC2120
 
-# @description Write Wireshark versions available to the current platform.
-#
-# @noargs
-# @stdout Wireshark versions, one per line.
-# @exitcode 0 The versions were written.
-# @exitcode 64 An argument was given.
-# @exitcode 69 The platform is unsupported.
-# @example
-#   wireshark.versions | tail -n 1
-wireshark.versions() {
-  [[ "$#" -eq 0 ]] || { _arg.invalid; return 64; }
-  local platform=''
-  platform="$(_package.platform)" || return "$?"
-  if [[ "${platform}" == 'darwin' ]]; then
-    _package.cask-versions wireshark-app
-  else
-    _package.versions wireshark
-  fi
-}
-
 # @description Install Wireshark and let the current user capture packets.
 #
 # macOS installs the Homebrew cask wireshark-app, which updates itself and
@@ -37,7 +17,7 @@ wireshark.versions() {
 # so the answer is set to yes, also for an earlier installation. The group
 # applies from the next login.
 #
-# @arg $1 string Optional version from wireshark.versions; on macOS only the current version. Defaults to the newest one.
+# @arg $1 string Optional version; on macOS only the current version. Defaults to the newest one.
 # @exitcode 0 Wireshark is installed, and the current user may capture packets.
 # @exitcode 64 The argument count is wrong.
 # @exitcode 69 The platform is unsupported, or the version is unavailable.

@@ -10,7 +10,6 @@ VS Code is installed from Microsoft's package source.
 
 * [vscode.remove-user-data](#vscoderemove-user-data)
 * [vscode.set-default-app](#vscodeset-default-app)
-* [vscode.versions](#vscodeversions)
 * [vscode.show-extensions](#vscodeshow-extensions)
 * [vscode.install](#vscodeinstall)
 
@@ -67,29 +66,6 @@ _Function has no arguments._
 * **69**: The system is not macOS, or osascript is unavailable.
 * other The status of osascript.
 
-### vscode.versions
-
-Write VS Code versions available to the current platform.
-
-#### Example
-
-```bash
-vscode.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-* **74**: The repository index could not be downloaded.
-
-#### Output on stdout
-
-* VS Code versions, one per line; on Ubuntu only builds that the installed C library can run.
-
 ### vscode.show-extensions
 
 Open the Extensions view in VS Code.
@@ -125,7 +101,7 @@ code --version
 
 #### Arguments
 
-* **$1** (string): Optional version from vscode.versions; on macOS only the current version. Defaults to the newest runnable one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest runnable one.
 
 #### Exit codes
 

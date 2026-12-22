@@ -337,7 +337,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`brave.versions`](modules/brave.md#braveversions) | Write Brave versions available to the current platform. |
 | [`brave.install`](modules/brave.md#braveinstall) | Install Brave from its official repository or Homebrew. |
 
 ## [`chatgpt`](modules/chatgpt.md)
@@ -356,7 +355,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`chrome.profile.email`](modules/chrome.md#chromeprofileemail) | Write the first known email address from a Chrome profile. |
 | [`chrome.profile.find-by-email`](modules/chrome.md#chromeprofilefind-by-email) | Find Chrome profiles whose known email matches literally. |
 | [`chrome.profile.export-user-data-by-email`](modules/chrome.md#chromeprofileexport-user-data-by-email) | Export Chrome Preferences and Bookmarks for profiles whose email matches literally. |
-| [`chrome.versions`](modules/chrome.md#chromeversions) | Write Google Chrome versions available to the current platform. |
 | [`chrome.install`](modules/chrome.md#chromeinstall) | Install Google Chrome from the Google repository or Homebrew. |
 
 ## [`chromium`](modules/chromium.md)
@@ -429,12 +427,10 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`docker.volume.remove-all`](modules/docker.md#dockervolumeremove-all) | Remove every Docker volume. |
 | [`docker.remove-all`](modules/docker.md#dockerremove-all) | Remove every container and then every volume, stopping at the first failure. |
 | [`docker.login-artifactory`](modules/docker.md#dockerlogin-artifactory) | Log in to an Artifactory Docker registry using a token on standard input. |
-| [`docker.versions`](modules/docker.md#dockerversions) | Write Docker Engine or Docker CLI versions available to the current platform. |
 | [`docker.install`](modules/docker.md#dockerinstall) | Install the Docker CLI, and Docker Engine on Linux. |
 | [`docker.colima.versions`](modules/docker.md#dockercolimaversions) | Write Colima versions available from Homebrew. |
 | [`docker.colima.install`](modules/docker.md#dockercolimainstall) | Install Colima with Homebrew on macOS and start it. |
 | [`docker.colima.start`](modules/docker.md#dockercolimastart) | Start Colima on a Mac that supports virtualization. |
-| [`docker.rancher-desktop.versions`](modules/docker.md#dockerrancher-desktopversions) | Write Rancher Desktop versions available to the current platform. |
 | [`docker.rancher-desktop.install`](modules/docker.md#dockerrancher-desktopinstall) | Install Rancher Desktop and start it. |
 | [`docker.rancher-desktop.start`](modules/docker.md#dockerrancher-desktopstart) | Start Rancher Desktop for the current user. |
 | [`docker.cli.install`](modules/docker.md#dockercliinstall) | Install the Docker CLI with Homebrew. |
@@ -516,9 +512,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`gimp.versions`](modules/gimp.md#gimpversions) | Write GIMP versions available to the current platform. |
 | [`gimp.install`](modules/gimp.md#gimpinstall) | Install GIMP, and on Linux the G'MIC plugin from the selected source. |
-| [`gimp.gmic.versions`](modules/gimp.md#gimpgmicversions) | Write G'MIC GIMP plugin versions available from the selected source. |
 | [`gimp.gmic.install`](modules/gimp.md#gimpgmicinstall) | Install the G'MIC GIMP plugin. |
 
 ## [`git`](modules/git.md)
@@ -580,7 +574,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.gerrit.push-review`](modules/git.md#gitgerritpush-review) | Push the current HEAD to a Gerrit review reference. |
 | [`git.gerrit.push-review-wip`](modules/git.md#gitgerritpush-review-wip) | Push the current HEAD to a Gerrit review reference as work in progress. |
 | [`git.sourcetree.install`](modules/git.md#gitsourcetreeinstall) | Install Sourcetree with Homebrew on macOS. |
-| [`git.credential-manager.version.list`](modules/git.md#gitcredential-managerversionlist) | Write the installed Git Credential Manager version. |
 | [`git.credential-manager.install`](modules/git.md#gitcredential-managerinstall) | Install Git Credential Manager, register its path, and configure it. |
 | [`git.install`](modules/git.md#gitinstall) | Install Git from the system package on Ubuntu and Fedora. |
 | [`git.credential-manager.configure`](modules/git.md#gitcredential-managerconfigure) | Run the Git Credential Manager configuration command. |
@@ -611,7 +604,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`graphviz.versions`](modules/graphviz.md#graphvizversions) | Write Graphviz versions available to the current platform. |
 | [`graphviz.install`](modules/graphviz.md#graphvizinstall) | Install Graphviz from the platform package manager. |
 
 ## [`i2c`](modules/i2c.md)
@@ -855,7 +847,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`microsoft-edge.versions`](modules/microsoft-edge.md#microsoft-edgeversions) | Write Microsoft Edge versions available to the current platform. |
 | [`microsoft-edge.install`](modules/microsoft-edge.md#microsoft-edgeinstall) | Install Microsoft Edge from vendor metadata, the vendor repository, or Homebrew. |
 
 ## [`microsoft-office`](modules/microsoft-office.md)
@@ -905,7 +896,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`net.ssh.key.generate-rsa4096`](modules/net.md#netsshkeygenerate-rsa4096) | Generate a 4096-bit RSA SSH key and write its public key. |
 | [`net.ssh.key.generate-ed25519`](modules/net.md#netsshkeygenerate-ed25519) | Generate an Ed25519 SSH key and write its public key. |
 | [`net.ssh.kill-all`](modules/net.md#netsshkill-all) | End every SSH process of the current user. |
-| [`net.ssh.server.versions`](modules/net.md#netsshserverversions) | Write OpenSSH server versions available to the current platform. |
 | [`net.ssh.server.install`](modules/net.md#netsshserverinstall) | Install the OpenSSH server, enable it at boot, and start it. |
 
 ## [`node`](modules/node.md)
@@ -953,7 +943,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`plantuml.versions`](modules/plantuml.md#plantumlversions) | Write PlantUML versions available to the current platform. |
 | [`plantuml.install`](modules/plantuml.md#plantumlinstall) | Install PlantUML from the platform package manager. |
 
 ## [`postgresql`](modules/postgresql.md)
@@ -1018,9 +1007,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`samba.client.versions`](modules/samba.md#sambaclientversions) | Write Samba client versions available to the current platform. |
 | [`samba.client.install`](modules/samba.md#sambaclientinstall) | Install the Samba client, smbclient, to use SMB shares of other computers. |
-| [`samba.server.versions`](modules/samba.md#sambaserverversions) | Write Samba file server versions available to the current platform. |
 | [`samba.server.install`](modules/samba.md#sambaserverinstall) | Install the Samba file server on Ubuntu or Fedora, enable it at boot, and start it. |
 
 ## [`screen`](modules/screen.md)
@@ -1043,7 +1030,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`security.gpg.key.generate`](modules/security.md#securitygpgkeygenerate) | Generate a GPG primary key and an encryption subkey in one operation. |
 | [`security.pass.store.remove`](modules/security.md#securitypassstoreremove) | Remove a pass store and everything in it. |
 | [`security.pass.store.init`](modules/security.md#securitypassstoreinit) | Initialize a pass store for a GPG key without removing an existing store. |
-| [`security.pass.versions`](modules/security.md#securitypassversions) | Write pass versions available to the current platform. |
 | [`security.pass.install`](modules/security.md#securitypassinstall) | Install pass from the platform package manager. |
 | [`security.certificate.configure-curl`](modules/security.md#securitycertificateconfigure-curl) | Configure curl on macOS to use trusted CA certificates exported from the system keychains. |
 | [`security.certificate.bundle.install`](modules/security.md#securitycertificatebundleinstall) | Install the public CA bundle provided by the package manager. |
@@ -1114,7 +1100,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`thunderbird.versions`](modules/thunderbird.md#thunderbirdversions) | Write Thunderbird versions available to the current platform. |
 | [`thunderbird.install`](modules/thunderbird.md#thunderbirdinstall) | Install the Thunderbird email client. |
 
 ## [`ubuntu`](modules/ubuntu.md)
@@ -1170,7 +1155,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 |---|---|
 | [`vscode.remove-user-data`](modules/vscode.md#vscoderemove-user-data) | Remove the VS Code user data directory. |
 | [`vscode.set-default-app`](modules/vscode.md#vscodeset-default-app) | Set VS Code as the default application for text and source file types on macOS. |
-| [`vscode.versions`](modules/vscode.md#vscodeversions) | Write VS Code versions available to the current platform. |
 | [`vscode.show-extensions`](modules/vscode.md#vscodeshow-extensions) | Open the Extensions view in VS Code. |
 | [`vscode.install`](modules/vscode.md#vscodeinstall) | Install VS Code from the Microsoft repository or Homebrew. |
 
@@ -1184,7 +1168,6 @@ BashStockが公開する関数を名前空間ごとに示します。
 
 | 関数 | 説明 |
 |---|---|
-| [`wireshark.versions`](modules/wireshark.md#wiresharkversions) | Write Wireshark versions available to the current platform. |
 | [`wireshark.install`](modules/wireshark.md#wiresharkinstall) | Install Wireshark and let the current user capture packets. |
 | [`wireshark.capture.allow-group`](modules/wireshark.md#wiresharkcaptureallow-group) | Allow the wireshark group to capture packets on Ubuntu. |
 

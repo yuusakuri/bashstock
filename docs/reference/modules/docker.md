@@ -21,12 +21,10 @@ Container functions wrap one docker command each and return 69 when docker is un
 * [docker.volume.remove-all](#dockervolumeremove-all)
 * [docker.remove-all](#dockerremove-all)
 * [docker.login-artifactory](#dockerlogin-artifactory)
-* [docker.versions](#dockerversions)
 * [docker.install](#dockerinstall)
 * [docker.colima.versions](#dockercolimaversions)
 * [docker.colima.install](#dockercolimainstall)
 * [docker.colima.start](#dockercolimastart)
-* [docker.rancher-desktop.versions](#dockerrancher-desktopversions)
 * [docker.rancher-desktop.install](#dockerrancher-desktopinstall)
 * [docker.rancher-desktop.start](#dockerrancher-desktopstart)
 * [docker.cli.install](#dockercliinstall)
@@ -320,29 +318,6 @@ docker.login-artifactory example.jfrog.io builder "$(pass show jfrog/token)"
 * **69**: docker is unavailable.
 * other The status of docker login.
 
-### docker.versions
-
-Write Docker Engine or Docker CLI versions available to the current platform.
-
-#### Example
-
-```bash
-docker.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported, or Docker publishes nothing for this release.
-* **74**: The repository index could not be downloaded.
-
-#### Output on stdout
-
-* Docker Engine versions on Linux, or Docker CLI versions from Homebrew on macOS, one per line.
-
 ### docker.install
 
 Install the Docker CLI, and Docker Engine on Linux.
@@ -362,7 +337,7 @@ docker run --rm hello-world
 
 #### Arguments
 
-* **$1** (string): Optional version from docker.versions. Defaults to the newest stable version.
+* **$1** (string): Optional version. Defaults to the newest stable version.
 
 #### Exit codes
 
@@ -455,29 +430,6 @@ _Function has no arguments._
 * **69**: The platform, dependency, or requested version is unavailable.
 * other The status of the operation.
 
-### docker.rancher-desktop.versions
-
-Write Rancher Desktop versions available to the current platform.
-
-#### Example
-
-```bash
-docker.rancher-desktop.versions
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-* **74**: The repository index could not be downloaded.
-
-#### Output on stdout
-
-* Rancher Desktop versions, one per line.
-
 ### docker.rancher-desktop.install
 
 Install Rancher Desktop and start it.
@@ -494,7 +446,7 @@ docker.rancher-desktop.install
 
 #### Arguments
 
-* **$1** (string): Optional version from docker.rancher-desktop.versions; on macOS only the current version.
+* **$1** (string): Optional version; on macOS only the current version.
 
 #### Exit codes
 
