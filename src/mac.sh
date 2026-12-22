@@ -253,47 +253,6 @@ mac.pointer.set-scrolling-speed() {
   _mac.preferences.apply
 }
 
-# @description Set the double-click speed of the mouse and the trackpad.
-#
-# macOS uses one threshold for both devices.
-#
-# @arg $1 number Optional double-click threshold in seconds. Defaults to 0.5.
-# @exitcode 0 The setting was written and applied.
-# @exitcode 64 The argument count is invalid or the value is not a non-negative decimal.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults or activateSettings.
-# @example
-#   mac.pointer.set-double-click-speed
-#   mac.pointer.set-double-click-speed 1.5
-mac.pointer.set-double-click-speed() {
-  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local speed="${1:-0.5}"
-  _mac.pointer.require-non-negative-decimal "${speed}" || { _arg.invalid; return 64; }
-  _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.doubleClickThreshold -float "${speed}" || return "$?"
-  _mac.preferences.apply
-}
-
-# @description Enable or disable pointer acceleration, and apply it now.
-#
-# @arg $1 boolean Optional value, true or false. Defaults to true.
-# @exitcode 0 The setting was written and applied.
-# @exitcode 64 The argument count is invalid or the value is not true or false.
-# @exitcode 69 The system is not macOS.
-# @exitcode other The status of defaults or activateSettings.
-# @example
-#   mac.pointer.set-acceleration
-#   mac.pointer.set-acceleration false
-mac.pointer.set-acceleration() {
-  [[ "$#" -le 1 ]] || { _arg.invalid; return 64; }
-  local enabled="${1:-true}" linear='true'
-  _mac.pointer.require-boolean "${enabled}" || { _arg.invalid; return 64; }
-  [[ "${enabled}" == false ]] || linear='false'
-  _package.require-platform darwin || return "$?"
-  defaults write NSGlobalDomain com.apple.mouse.linear -bool "${linear}" || return "$?"
-  _mac.preferences.apply
-}
-
 # @description Enable or disable momentum scrolling for the mouse and the trackpad, and apply it now.
 #
 # Built-in, USB, and Bluetooth devices get the same value.
