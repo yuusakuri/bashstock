@@ -593,7 +593,7 @@ chmod +x "${HOME}/.local/bin/codex"'
     [[ " $* " == *' --arch=aarch64,noarch '* ]] || return 1
     printf '1.141.0-1791276900\n'
   }
-  run vscode.versions
+  run _vscode.versions
   [ "${status}" -eq 0 ]
   [ "${output}" = '1.141.0-1791276900' ]
 }
@@ -603,7 +603,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   dpkg() { printf 'arm64\n'; }
   CURL_BODY=$'Package: docker-ce\nVersion: 5:24.0.2-1~ubuntu.18.04~bionic\nFilename: newest.deb\n\nPackage: docker-ce\nVersion: 18.06.3~ce~3-0~ubuntu\nFilename: legacy.deb\n\nPackage: docker-ce\nVersion: 5:24.0.1-1~ubuntu.18.04~bionic\nFilename: previous.deb\n'
   use_fake_curl
-  run docker.versions
+  run _docker.versions
   [ "${status}" -eq 0 ]
   [ "${output}" = $'18.06.3~ce~3-0~ubuntu\n5:24.0.1-1~ubuntu.18.04~bionic\n5:24.0.2-1~ubuntu.18.04~bionic' ]
 }
@@ -840,7 +840,7 @@ chmod +x "${HOME}/.local/bin/codex"'
   }
   dpkg-query() { printf '2.39-0ubuntu8'; }
   linux.apt.deb.install-from-url() { printf '%s\n' "$*"; }
-  run microsoft-edge.versions
+  run _microsoft-edge.versions
   [ "${output}" = $'153.0.1-1\n154.0.2-1' ]
   run microsoft-edge.install
   [ "${status}" -eq 0 ]
@@ -3581,7 +3581,7 @@ use_fake_sudoers() {
   }
   dpkg-query() { printf '2.27-3ubuntu1.6'; }
 
-  run vscode.versions
+  run _vscode.versions
   [ "${status}" -eq 0 ]
   [ "${output}" = '1.85.2-1705561292' ]
 
@@ -3826,7 +3826,7 @@ use_fake_sudoers() {
   [ "${status}" -eq 69 ]
   [ ! -s "${ROOT_LOG}" ]
 
-  run gimp.gmic.versions official
+  run _gimp.gmic.versions official
   [ "${status}" -eq 0 ]
   [ "${output}" = $'4.0.4\n4.0.5' ]
 
@@ -3842,7 +3842,7 @@ use_fake_sudoers() {
   dpkg() { [[ "$1" == '--print-architecture' ]] && printf 'arm64\n'; }
   curl() { printf '<a href="get_file.php?file=linux/gmic_4.0.5_ubuntu26-04_resolute_amd64.deb">'; }
 
-  run gimp.gmic.versions official
+  run _gimp.gmic.versions official
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
 
@@ -4125,8 +4125,6 @@ usermod -a -G wireshark testuser' ]
   run --separate-stderr samba.server.install
   [ "${status}" -eq 69 ]
   [[ "${stderr}" == *'macOS shares files with its own SMB server'* ]]
-  run samba.server.versions
-  [ "${status}" -eq 69 ]
   [ "$(<"${BREW_LOG}")" = 'install samba' ]
 
   use_platform ubuntu 24.04 noble

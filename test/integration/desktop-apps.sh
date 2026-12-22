@@ -16,7 +16,7 @@ source /etc/os-release
 
 # @description Install the latest VS Code twice and check its version and package repository.
 check_vscode_package() (
-latest="$(vscode.versions | tail -n 1)"
+latest="$(_vscode.versions | tail -n 1)"
 [[ -n "$latest" ]]
 printf 'VS Code version: %s\n' "$latest"
 if [[ "$ID" == ubuntu && "$VERSION_ID" == 18.04 ]]; then
@@ -101,7 +101,7 @@ vscode.install
 expect_window code code --no-sandbox --disable-gpu --user-data-dir "$work/code" --new-window
 
 printf '== Google Chrome\n'
-[[ -n "$(chrome.versions)" ]]
+[[ -n "$(_chrome.versions)" ]]
 chrome.install
 google-chrome --version
 google-chrome --headless --no-sandbox --disable-gpu --dump-dom 'data:text/html,<p>bashstock</p>' |
@@ -110,7 +110,7 @@ expect_window google-chrome google-chrome --no-sandbox --disable-gpu --no-first-
   --user-data-dir="$work/chrome" about:blank
 
 printf '== Microsoft Edge\n'
-edge_versions="$(microsoft-edge.versions)"
+edge_versions="$(_microsoft-edge.versions)"
 if [[ "$architecture" != x86_64 ]]; then
   # Microsoft builds Edge for Linux on amd64 only.
   [[ -z "$edge_versions" ]]

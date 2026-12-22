@@ -13,7 +13,6 @@ Chrome is installed from Google's package source; profiles live in the Chrome us
 * [chrome.profile.email](#chromeprofileemail)
 * [chrome.profile.find-by-email](#chromeprofilefind-by-email)
 * [chrome.profile.export-user-data-by-email](#chromeprofileexport-user-data-by-email)
-* [chrome.versions](#chromeversions)
 * [chrome.install](#chromeinstall)
 
 ### chrome.profile.export-bookmarks
@@ -135,29 +134,6 @@ chrome.profile.export-user-data-by-email alice@example.com "${HOME}/chrome-backu
 * **66**: Chrome's user data directory does not exist.
 * **74**: The destination could not be created or a file could not be copied.
 
-### chrome.versions
-
-Write Google Chrome versions available to the current platform.
-
-#### Example
-
-```bash
-chrome.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-* **74**: The repository index could not be downloaded.
-
-#### Output on stdout
-
-* Google Chrome versions, one per line; on Ubuntu only builds that the installed C library can run.
-
 ### chrome.install
 
 Install Google Chrome from the Google repository or Homebrew.
@@ -173,7 +149,7 @@ chrome.install
 
 #### Arguments
 
-* **$1** (string): Optional version from chrome.versions; on macOS only the current version. Defaults to the newest runnable one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest runnable one.
 
 #### Exit codes
 

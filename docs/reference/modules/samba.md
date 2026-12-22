@@ -8,32 +8,8 @@ The Samba client is installed with Homebrew on macOS and from the system package
 
 ## Index
 
-* [samba.client.versions](#sambaclientversions)
 * [samba.client.install](#sambaclientinstall)
-* [samba.server.versions](#sambaserverversions)
 * [samba.server.install](#sambaserverinstall)
-
-### samba.client.versions
-
-Write Samba client versions available to the current platform.
-
-#### Example
-
-```bash
-samba.client.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-
-#### Output on stdout
-
-* Versions of the client package, one per line.
 
 ### samba.client.install
 
@@ -53,7 +29,7 @@ smbclient --list fileserver.local --user alice
 
 #### Arguments
 
-* **$1** (string): Optional version from samba.client.versions. Defaults to the newest one.
+* **$1** (string): Optional version. Defaults to the newest one.
 
 #### Exit codes
 
@@ -61,28 +37,6 @@ smbclient --list fileserver.local --user alice
 * **64**: The argument count is wrong.
 * **69**: The platform is unsupported, or the version is unavailable.
 * other The status of the package manager.
-
-### samba.server.versions
-
-Write Samba file server versions available to the current platform.
-
-#### Example
-
-```bash
-samba.server.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is not Ubuntu or Fedora.
-
-#### Output on stdout
-
-* Versions of the samba package, one per line.
 
 ### samba.server.install
 
@@ -102,7 +56,7 @@ sudo smbpasswd -a "$USER"
 
 #### Arguments
 
-* **$1** (string): Optional version from samba.server.versions. Defaults to the newest one.
+* **$1** (string): Optional version. Defaults to the newest one.
 
 #### Exit codes
 

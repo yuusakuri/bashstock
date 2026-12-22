@@ -10,7 +10,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require container os=linux sudo systemd
 integration.load-library
 
-version="$(docker.versions | tail -n 1)"
+version="$(_docker.versions | tail -n 1)"
 [[ -n "$version" ]]
 printf 'Docker selected version: %s\n' "$version"
 docker.install "$version"

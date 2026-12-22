@@ -39,7 +39,6 @@ Static addresses are written to the Netplan configuration of Ubuntu; SSH keys an
 * [net.ssh.key.generate-rsa4096](#netsshkeygenerate-rsa4096)
 * [net.ssh.key.generate-ed25519](#netsshkeygenerate-ed25519)
 * [net.ssh.kill-all](#netsshkill-all)
-* [net.ssh.server.versions](#netsshserverversions)
 * [net.ssh.server.install](#netsshserverinstall)
 
 ### net.curl.install
@@ -859,28 +858,6 @@ _Function has no arguments._
 * **64**: An argument was given.
 * **69**: pkill is unavailable.
 
-### net.ssh.server.versions
-
-Write OpenSSH server versions available to the current platform.
-
-#### Example
-
-```bash
-net.ssh.server.versions
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-
-#### Output on stdout
-
-* OpenSSH server package versions, one per line.
-
 ### net.ssh.server.install
 
 Install the OpenSSH server, enable it at boot, and start it.
@@ -893,7 +870,7 @@ net.ssh.server.install
 
 #### Arguments
 
-* **$1** (string): Optional version from net.ssh.server.versions. Defaults to the newest one.
+* **$1** (string): Optional version. Defaults to the newest one.
 
 #### Exit codes
 

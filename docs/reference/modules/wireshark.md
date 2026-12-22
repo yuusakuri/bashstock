@@ -8,31 +8,8 @@ Wireshark is installed with Homebrew on macOS and from the system package on Ubu
 
 ## Index
 
-* [wireshark.versions](#wiresharkversions)
 * [wireshark.install](#wiresharkinstall)
 * [wireshark.capture.allow-group](#wiresharkcaptureallow-group)
-
-### wireshark.versions
-
-Write Wireshark versions available to the current platform.
-
-#### Example
-
-```bash
-wireshark.versions | tail -n 1
-```
-
-_Function has no arguments._
-
-#### Exit codes
-
-* **0**: The versions were written.
-* **64**: An argument was given.
-* **69**: The platform is unsupported.
-
-#### Output on stdout
-
-* Wireshark versions, one per line.
 
 ### wireshark.install
 
@@ -57,7 +34,7 @@ tshark --version
 
 #### Arguments
 
-* **$1** (string): Optional version from wireshark.versions; on macOS only the current version. Defaults to the newest one.
+* **$1** (string): Optional version; on macOS only the current version. Defaults to the newest one.
 
 #### Exit codes
 

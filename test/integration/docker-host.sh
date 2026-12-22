@@ -8,7 +8,7 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.bash"
 integration.require runner os=ubuntu sudo systemd
 integration.load-library
-version="$(docker.versions | tail -n 1)"
+version="$(_docker.versions | tail -n 1)"
 test -n "${version}"
 docker.install "${version}"
 docker.install "${version}"
