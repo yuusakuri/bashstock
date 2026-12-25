@@ -111,18 +111,21 @@ _shell.read-answer() {
   return 66
 }
 
-# @description Read and normalize a yes-or-no answer.
+# @description Ask a yes-or-no question and write the answer as yes or no.
 #
 # The question goes to standard error and the answer is read from standard input.
-# y and n are accepted as abbreviations, without regard to case.
+# The hint after the question shows the default in capitals, as in apt:
+# [y/N] when the default is no, [Y/n] when it is yes, and [y/n] without one.
+# y, yes, n, and no are accepted without regard to case, an empty answer selects
+# the default, and any other answer asks again.
 #
 # @arg $1 string Question without newlines.
-# @arg $2 string Optional default for an empty answer: yes or no. Without it an empty answer is invalid.
+# @arg $2 string Optional default for an empty answer: yes or no. Use no before a destructive action.
 # @stdout yes or no.
-# @stderr The question followed by [yes/no], and a message when the answer is invalid.
+# @stderr The question followed by the hint, and a message before asking again.
 # @exitcode 0 An answer was written.
-# @exitcode 64 The answer or the default is invalid.
-# @exitcode 66 Standard input ended before an answer.
+# @exitcode 64 An argument is invalid.
+# @exitcode 66 Standard input ended before a valid answer.
 # @example
 #   if [[ "$(shell.confirm 'Remove the cache?' no)" == yes ]]; then
 #     rm -rf -- "${cache}"
@@ -136,35 +139,40 @@ shell.confirm() {
 
   local message="$1"
   local default="${2-}"
-  local value=''
+  local hint='' value=''
 
-  if [[ -n "${default}" && "${default}" != 'yes' && "${default}" != 'no' ]]; then
-    _arg.invalid
-    return 64
-  fi
-
-  printf '%s [yes/no]: ' "${message}" >&2
-  value="$(_shell.read-answer)" || return "$?"
-  value="$(string.lower "${value}")" || return "$?"
-  case "${value}" in
-    y | yes)
-      printf 'yes\n'
-      ;;
-    n | no)
-      printf 'no\n'
-      ;;
-    '')
-      if [[ -z "${default}" ]]; then
-        _console.write-error 'Answer yes or no.'
-        return 64
-      fi
-      printf '%s\n' "${default}"
-      ;;
+  case "${default}" in
+    yes) hint='[Y/n]' ;;
+    no) hint='[y/N]' ;;
+    '') hint='[y/n]' ;;
     *)
-      _console.write-error 'Answer yes or no.'
+      _arg.invalid
       return 64
       ;;
   esac
+
+  while true; do
+    printf '%s %s ' "${message}" "${hint}" >&2
+    value="$(_shell.read-answer)" || return "$?"
+    value="$(string.lower "${value}")" || return "$?"
+    case "${value}" in
+      y | yes)
+        printf 'yes\n'
+        return 0
+        ;;
+      n | no)
+        printf 'no\n'
+        return 0
+        ;;
+      '')
+        if [[ -n "${default}" ]]; then
+          printf '%s\n' "${default}"
+          return 0
+        fi
+        ;;
+    esac
+    _console.write-error 'Answer y or n.'
+  done
 }
 
 # @description Read one line and substitute a default only for empty input.
@@ -191,69 +199,6 @@ shell.read-line() {
     value="$2"
   fi
   printf '%s\n' "${value}"
-}
-
-# @description Read and normalize a yes, no, or cancel answer.
-#
-# y, n, and c are accepted as abbreviations, without regard to case.
-#
-# @arg $1 string Question without newlines.
-# @arg $2 string Optional default for an empty answer: yes, no, or cancel.
-# @stdout yes, no, or cancel.
-# @stderr The question followed by [yes/no/cancel], and a message when the answer is invalid.
-# @exitcode 0 An answer was written.
-# @exitcode 64 The answer or the default is invalid.
-# @exitcode 66 Standard input ended before an answer.
-# @example
-#   case "$(shell.confirm-or-cancel 'Overwrite settings.json?' cancel)" in
-#     yes) cp new.json settings.json ;;
-#     cancel) return 1 ;;
-#   esac
-shell.confirm-or-cancel() {
-  if [[ "$#" -lt 1 || "$#" -gt 2 ]] ||
-    ! _string.require-one-line "$1"; then
-    _arg.invalid
-    return 64
-  fi
-
-  local message="$1"
-  local default="${2-}"
-  local value=''
-
-  case "${default}" in
-    '' | yes | no | cancel)
-      ;;
-    *)
-      _arg.invalid
-      return 64
-      ;;
-  esac
-
-  printf '%s [yes/no/cancel]: ' "${message}" >&2
-  value="$(_shell.read-answer)" || return "$?"
-  value="$(string.lower "${value}")" || return "$?"
-  case "${value}" in
-    y | yes)
-      printf 'yes\n'
-      ;;
-    n | no)
-      printf 'no\n'
-      ;;
-    c | cancel)
-      printf 'cancel\n'
-      ;;
-    '')
-      if [[ -z "${default}" ]]; then
-        _console.write-error 'Answer yes, no, or cancel.'
-        return 64
-      fi
-      printf '%s\n' "${default}"
-      ;;
-    *)
-      _console.write-error 'Answer yes, no, or cancel.'
-      return 64
-      ;;
-  esac
 }
 
 # @description Display indexed choices and write the selected value.

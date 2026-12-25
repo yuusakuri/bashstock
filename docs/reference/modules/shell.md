@@ -14,7 +14,6 @@ Tests return 0 or 1 without output; prompts read from the controlling terminal a
 * [shell.zsh.enable-interactive-comments](#shellzshenable-interactive-comments)
 * [shell.confirm](#shellconfirm)
 * [shell.read-line](#shellread-line)
-* [shell.confirm-or-cancel](#shellconfirm-or-cancel)
 * [shell.choose-one](#shellchoose-one)
 * [shell.pause](#shellpause)
 * [shell.command.exists](#shellcommandexists)
@@ -114,10 +113,13 @@ _Function has no arguments._
 
 ### shell.confirm
 
-Read and normalize a yes-or-no answer.
+Ask a yes-or-no question and write the answer as yes or no.
 
 The question goes to standard error and the answer is read from standard input.
-y and n are accepted as abbreviations, without regard to case.
+The hint after the question shows the default in capitals, as in apt:
+[y/N] when the default is no, [Y/n] when it is yes, and [y/n] without one.
+y, yes, n, and no are accepted without regard to case, an empty answer selects
+the default, and any other answer asks again.
 
 #### Example
 
@@ -130,13 +132,13 @@ fi
 #### Arguments
 
 * **$1** (string): Question without newlines.
-* **$2** (string): Optional default for an empty answer: yes or no. Without it an empty answer is invalid.
+* **$2** (string): Optional default for an empty answer: yes or no. Use no before a destructive action.
 
 #### Exit codes
 
 * **0**: An answer was written.
-* **64**: The answer or the default is invalid.
-* **66**: Standard input ended before an answer.
+* **64**: An argument is invalid.
+* **66**: Standard input ended before a valid answer.
 
 #### Output on stdout
 
@@ -144,7 +146,7 @@ fi
 
 #### Output on stderr
 
-* The question followed by [yes/no], and a message when the answer is invalid.
+* The question followed by the hint, and a message before asking again.
 
 ### shell.read-line
 
@@ -174,40 +176,6 @@ name="$(shell.read-line 'Branch' main)"
 #### Output on stderr
 
 * The prompt followed by a colon.
-
-### shell.confirm-or-cancel
-
-Read and normalize a yes, no, or cancel answer.
-
-y, n, and c are accepted as abbreviations, without regard to case.
-
-#### Example
-
-```bash
-case "$(shell.confirm-or-cancel 'Overwrite settings.json?' cancel)" in
-  yes) cp new.json settings.json ;;
-  cancel) return 1 ;;
-esac
-```
-
-#### Arguments
-
-* **$1** (string): Question without newlines.
-* **$2** (string): Optional default for an empty answer: yes, no, or cancel.
-
-#### Exit codes
-
-* **0**: An answer was written.
-* **64**: The answer or the default is invalid.
-* **66**: Standard input ended before an answer.
-
-#### Output on stdout
-
-* yes, no, or cancel.
-
-#### Output on stderr
-
-* The question followed by [yes/no/cancel], and a message when the answer is invalid.
 
 ### shell.choose-one
 
