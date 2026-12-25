@@ -3,19 +3,39 @@
 load test_helper
 bats_require_minimum_version 1.5.0
 
-@test "confirmation normalizes one input line" {
-  run --separate-stderr shell.confirm 'Continue' yes <<<"Y"
+@test "confirmation shows the default in the hint and accepts y or n" {
+  run --separate-stderr shell.confirm 'Continue' yes <<<"N"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'no' ]
+  [ "${stderr}" = 'Continue [Y/n]' ]
+
+  run --separate-stderr shell.confirm 'Continue' yes <<<""
   [ "${status}" -eq 0 ]
   [ "${output}" = 'yes' ]
-  [ "${stderr}" = 'Continue [yes/no]:' ]
 
   run --separate-stderr shell.confirm 'Continue' no <<<""
   [ "${status}" -eq 0 ]
   [ "${output}" = 'no' ]
+  [ "${stderr}" = 'Continue [y/N]' ]
 
-  run --separate-stderr shell.confirm 'Continue' <<<"maybe"
+  run --separate-stderr shell.confirm 'Continue' <<<"Yes"
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'yes' ]
+  [ "${stderr}" = 'Continue [y/n]' ]
+}
+
+@test "confirmation asks again until the answer is valid" {
+  run --separate-stderr shell.confirm 'Continue' no <<<$'maybe\ny'
+  [ "${status}" -eq 0 ]
+  [ "${output}" = 'yes' ]
+  [ "${stderr}" = $'Continue [y/N] bashstock: Answer y or n.\nContinue [y/N]' ]
+
+  run --separate-stderr shell.confirm 'Continue' <<<""
+  [ "${status}" -eq 66 ]
+  [ "${stderr}" = $'Continue [y/n] bashstock: Answer y or n.\nContinue [y/n]' ]
+
+  run --separate-stderr shell.confirm 'Continue' maybe <<<"y"
   [ "${status}" -eq 64 ]
-  [ "${stderr}" = 'Continue [yes/no]: bashstock: Answer yes or no.' ]
 }
 
 @test "line input uses the default only for empty input" {
@@ -28,11 +48,7 @@ bats_require_minimum_version 1.5.0
   [[ "${output}" == *'default' ]]
 }
 
-@test "cancel confirmation and selection normalize results" {
-  run shell.confirm-or-cancel 'Continue' cancel <<<"C"
-  [ "${status}" -eq 0 ]
-  [[ "${output}" == *'cancel' ]]
-
+@test "selection normalizes results" {
   run shell.choose-one 'Choose' first 'second value' <<<"2"
   [ "${status}" -eq 0 ]
   [[ "${output}" == *'second value' ]]
@@ -40,10 +56,6 @@ bats_require_minimum_version 1.5.0
   run --separate-stderr shell.choose-one 'Choose' first second <<<"3"
   [ "${status}" -eq 64 ]
   [[ "${stderr}" == *'Selection: bashstock: Choose a number from 1 to 2.' ]]
-
-  run --separate-stderr shell.confirm-or-cancel 'Continue' <<<"maybe"
-  [ "${status}" -eq 64 ]
-  [ "${stderr}" = 'Continue [yes/no/cancel]: bashstock: Answer yes, no, or cancel.' ]
 }
 
 @test "time functions format one fixed real-time value" {

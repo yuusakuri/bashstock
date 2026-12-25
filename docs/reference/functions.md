@@ -115,9 +115,8 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`shell.editor.set-default`](modules/shell.md#shelleditorset-default) | Set the default editor of new Bash and Zsh sessions and the current process. |
 | [`shell.completion.enable-ignore-case`](modules/shell.md#shellcompletionenable-ignore-case) | Make Bash and Zsh completion ignore letter case. |
 | [`shell.zsh.enable-interactive-comments`](modules/shell.md#shellzshenable-interactive-comments) | Allow comments that start with # in interactive Zsh sessions. |
-| [`shell.confirm`](modules/shell.md#shellconfirm) | Read and normalize a yes-or-no answer. |
+| [`shell.confirm`](modules/shell.md#shellconfirm) | Ask a yes-or-no question and write the answer as yes or no. |
 | [`shell.read-line`](modules/shell.md#shellread-line) | Read one line and substitute a default only for empty input. |
-| [`shell.confirm-or-cancel`](modules/shell.md#shellconfirm-or-cancel) | Read and normalize a yes, no, or cancel answer. |
 | [`shell.choose-one`](modules/shell.md#shellchoose-one) | Display indexed choices and write the selected value. |
 | [`shell.pause`](modules/shell.md#shellpause) | Wait for one line from the controlling terminal. |
 | [`shell.command.exists`](modules/shell.md#shellcommandexists) | Test whether a command name resolves in the current environment. |
