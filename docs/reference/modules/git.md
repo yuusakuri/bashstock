@@ -783,7 +783,10 @@ git.push feature/login
 
 ### git.push.force-with-lease
 
-Push a branch without overwriting a remote update.
+Force-push a branch unless the remote has commits that the local branch never included.
+
+A fetch alone does not allow the push: commits on the remote must have been
+integrated into the local branch first. This needs Git 2.30 or later.
 
 #### Example
 
@@ -802,6 +805,7 @@ git rebase origin/main && git.push.force-with-lease
 * **0**: The branch was pushed.
 * **1**: No branch was given and HEAD is detached.
 * **64**: More than three arguments were given.
+* **69**: Git does not support --force-if-includes. Nothing was pushed.
 * other The status of git push.
 
 ### git.remote.delete-branch

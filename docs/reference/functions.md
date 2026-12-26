@@ -549,7 +549,7 @@ BashStockが公開する関数を名前空間ごとに示します。
 | [`git.cherry-pick-continue`](modules/git.md#gitcherry-pick-continue) | Continue an in-progress cherry-pick. |
 | [`git.cherry-pick-abort`](modules/git.md#gitcherry-pick-abort) | Abort an in-progress cherry-pick. |
 | [`git.push`](modules/git.md#gitpush) | Push a branch to a remote. |
-| [`git.push.force-with-lease`](modules/git.md#gitpushforce-with-lease) | Push a branch without overwriting a remote update. |
+| [`git.push.force-with-lease`](modules/git.md#gitpushforce-with-lease) | Force-push a branch unless the remote has commits that the local branch never included. |
 | [`git.remote.delete-branch`](modules/git.md#gitremotedelete-branch) | Delete a branch on a remote. |
 | [`git.submodule.update-all`](modules/git.md#gitsubmoduleupdate-all) | Update all submodules recursively. |
 | [`git.commit.discard`](modules/git.md#gitcommitdiscard) | Discard all changes in a working tree. |
