@@ -560,7 +560,10 @@ git.push() {
   _git.run-in-directory "$directory" push "$remote" "$branch"
 }
 
-# @description Push a branch without overwriting a remote update.
+# @description Force-push a branch unless the remote has commits that the local branch never included.
+#
+# A fetch alone does not allow the push: commits on the remote must have been
+# integrated into the local branch first. This needs Git 2.30 or later.
 #
 # @arg $1 string Optional branch. Defaults to the current branch.
 # @arg $2 string Optional remote. Defaults to origin.
@@ -568,6 +571,7 @@ git.push() {
 # @exitcode 0 The branch was pushed.
 # @exitcode 1 No branch was given and HEAD is detached.
 # @exitcode 64 More than three arguments were given.
+# @exitcode 69 Git does not support --force-if-includes. Nothing was pushed.
 # @exitcode other The status of git push.
 # @example
 #   git rebase origin/main && git.push.force-with-lease
@@ -575,7 +579,11 @@ git.push.force-with-lease() {
   [[ "$#" -le 3 ]] || { _arg.invalid; return 64; }
   local branch="${1:-}" remote="${2:-origin}" directory="${3:-.}"
   [[ -n "$branch" ]] || branch="$(git.branch.current "$directory")" || return "$?"
-  _git.run-in-directory "$directory" push --force-with-lease "$remote" "$branch"
+  if [[ "$(command git push -h 2>&1)" != *force-if-includes* ]]; then
+    _console.write-error 'git.push.force-with-lease needs Git 2.30 or later.'
+    return 69
+  fi
+  _git.run-in-directory "$directory" push --force-with-lease --force-if-includes "$remote" "$branch"
 }
 
 # @description Delete a branch on a remote.

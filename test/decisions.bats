@@ -165,7 +165,7 @@ DART
   [ "$(cat "$sdk/ignored")" = kept ]
 }
 
-@test "normal push rejects stale history and force-with-lease requires a fresh fetch" {
+@test "normal push rejects stale history and force-with-lease requires integrating remote commits" {
   local remote="$BATS_TEST_TMPDIR/remote.git" first="$BATS_TEST_TMPDIR/first" second="$BATS_TEST_TMPDIR/second"
   git init -q --bare -b main "$remote"
   git clone -q "$remote" "$first"
@@ -189,8 +189,28 @@ DART
   [ "$status" -ne 0 ]
   git -C "$second" fetch -q origin
   run git.push.force-with-lease main origin "$second"
+  [ "$status" -ne 0 ]
+  [ "$(git --git-dir="$remote" rev-parse main)" = "$(git -C "$first" rev-parse main)" ]
+  git -C "$second" rebase -q -X theirs origin/main
+  git -C "$second" commit -q --amend -m rewritten
+  git.push main origin "$second" >/dev/null
+  git -C "$second" commit -q --amend -m 'rewritten again'
+  run git.push main origin "$second"
+  [ "$status" -ne 0 ]
+  run git.push.force-with-lease main origin "$second"
   [ "$status" -eq 0 ]
   [ "$(git --git-dir="$remote" rev-parse main)" = "$(git -C "$second" rev-parse main)" ]
+}
+
+@test "force-with-lease pushes nothing when Git lacks force-if-includes" {
+  local bin="$BATS_TEST_TMPDIR/bin" log="$BATS_TEST_TMPDIR/git.log"
+  mkdir "$bin"
+  printf '#!/bin/sh\necho "$*" >>"%s"\necho "    --force-with-lease"\nexit 129\n' "$log" >"$bin/git"
+  chmod +x "$bin/git"
+  PATH="$bin:$PATH" run git.push.force-with-lease main origin "$BATS_TEST_TMPDIR"
+  [ "$status" -eq 69 ]
+  [[ "$output" == *'needs Git 2.30 or later.'* ]]
+  [ "$(cat "$log")" = 'push -h' ]
 }
 
 @test "cherry-pick abort saves untracked files and leaves ignored files" {
